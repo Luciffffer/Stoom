@@ -1,0 +1,29 @@
+image: gradle:8-jdk17
+
+variables:
+  GITLAB_TOKEN: $CI_JOB_TOKEN
+
+stages:
+  - publish
+  - publish-main
+
+publish:
+  stage: publish
+  script:
+    - |
+    - SAFE_BRANCH="${CI_COMMIT_REF_SLUG}"
+    - VERSION="1.0.0-${SAFE_BRANCH}-SNAPSHOT"
+    - echo "Publishing version: $VERSION"
+    - gradle -Pversion=$VERSION publish
+  only:
+    - branches
+  except:
+    - main
+
+publish-main:
+  stage: publish
+  script:
+    - gradle publish
+  only:
+    - main
+
