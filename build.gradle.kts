@@ -24,13 +24,13 @@ publishing {
 
     repositories {
         maven {
-            url = uri("https://gitlab.com/api/v4/groups/118881597/packages/maven")
-            credentials(BasicAuthentication::class) {
-                username = "Private-Token"
-                password = System.getenv("GITLAB_TOKEN")
+            url = uri("https://gitlab.com/api/v4/groups/118881597/-/packages/maven")
+            credentials(HttpHeaderCredentials::class) {
+                name = "Private-Token"
+                value = System.getenv("GITLAB_TOKEN")
             }
             authentication {
-                create("basic", BasicAuthentication::class)
+                create("header", HttpHeaderAuthentication::class)
             }
         }
     }
