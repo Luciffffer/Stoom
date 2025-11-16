@@ -25,7 +25,6 @@ publishing {
     repositories {
         maven {
             url = uri("https://gitlab.com/api/v4/groups/118881597/packages/maven")
-            name = "GitLab"
             credentials(HttpHeaderCredentials::class) {
                 name = "Private-Token"
                 value = System.getenv("GITLAB_TOKEN")
