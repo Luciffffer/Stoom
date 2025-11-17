@@ -24,7 +24,7 @@ publishing {
 
     repositories {
         maven {
-            url = uri("https://gitlab.com/api/v4/groups/118881597/packages/maven")
+            url = uri("https://gitlab.com/api/v4/projects/76105594/packages/maven")
             credentials(HttpHeaderCredentials::class) {
                 name = "Job-Token"
                 value = System.getenv("CI_JOB_TOKEN")
