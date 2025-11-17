@@ -1,8 +1,5 @@
 image: gradle:8-jdk21-alpine
 
-variables:
-  GITLAB_TOKEN: $CI_JOB_TOKEN
-
 stages:
   - publish
   - publish-main
@@ -22,7 +19,7 @@ publish:
 publish-main:
   stage: publish
   script:
-    - gradle publish
+    - 'gradle publish'
   only:
     - main
 
