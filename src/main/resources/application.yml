@@ -1,0 +1,37 @@
+spring:
+
+  application:
+    name: backend
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:8180/realms/stoom/protocol/openid-connect/certs
+          issuer-uri: http://localhost:8180/realms/stoom
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  datasource:
+    url: jdbc:postgresql://localhost:5443/postgres?currentSchema=platform
+    username: user
+    password: password
+
+  jpa:
+    hibernate:
+      ddl-auto: create
+    open-in-view: false
+    defer-datasource-initialization: true
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: user
+    password: password
+
+  jackson:
+    mapper:
+      accept-case-insensitive-enums: true
