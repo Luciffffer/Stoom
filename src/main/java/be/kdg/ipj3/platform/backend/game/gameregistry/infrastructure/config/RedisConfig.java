@@ -1,7 +1,5 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.config;
 
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
-import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.idempotency.redis.RedisGameEntity;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
