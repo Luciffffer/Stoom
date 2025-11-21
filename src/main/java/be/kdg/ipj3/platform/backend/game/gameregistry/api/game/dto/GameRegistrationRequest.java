@@ -4,21 +4,25 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-
-import java.util.UUID;
+import jakarta.validation.constraints.Pattern;
 
 public record GameRegistrationRequest(
-        @NotNull(message = "Instance ID must be provided")
-        UUID instanceId,
+        @NotBlank(message = "Game ID must not be blank")
+        String gameId,
 
-        @NotNull(message = "Game specs must be provided")
+        @NotBlank(message = "Game api base URL must not be blank")
+        @Pattern(regexp = "^(http|https)://.*$", message = "Game api base URL must be a valid URL starting with http:// or https://")
+        String apiBaseUrl,
+
+        @NotBlank(message = "Game health check url must not be blank")
+        @Pattern(regexp = "^(http|https)://.*$", message = "Game health check url must be a valid URL starting with http:// or https://")
+        String healthCheckUrl,
+
+        @NotNull(message = "Version must not be null")
+        @Min(value = 1, message = "Version must be at least 1")
+        int version,
+
         @Valid
-        GameSpecsDto gameSpecs,
-
-        @NotBlank(message = "Host must not be blank")
-        String host,
-
-        @NotNull(message = "Port must be provided")
-        @Min(0)
-        int port
+        @NotNull(message = "Game specifications must not be null")
+        GameSpecsDto gameSpecs
 ) { }

@@ -11,52 +11,68 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
     @Identity
     private final GameId gameId;
 
-    // General game information
-    // Always keep this up to date with latest version from instances
+    private int version;
+    private String apiBaseUrl;
+    private String healthCheckUrl;
     private GameInformation gameInformation;
 
-    private Double latestVersion;
     private LocalDateTime registeredAt;
     private LocalDateTime lastUpdatedAt;
+    private boolean online;
 
     public Game(
             final GameId gameId,
-            final GameInformation gameInformation,
-            final Double latestVersion
+            final int version,
+            final String apiBaseUrl,
+            final String healthCheckUrl,
+            final GameInformation gameInformation
     ) {
         this.gameId = gameId;
+        this.version = version;
+        this.apiBaseUrl = apiBaseUrl;
+        this.healthCheckUrl = healthCheckUrl;
         this.gameInformation = gameInformation;
-        this.latestVersion = latestVersion;
         this.registeredAt = LocalDateTime.now();
         this.lastUpdatedAt = LocalDateTime.now();
+        this.online = true;
     }
 
     public Game(
             final GameId gameId,
+            final int version,
+            final String apiBaseUrl,
+            final String healthCheckUrl,
             final GameInformation gameInformation,
-            final Double latestVersion,
             final LocalDateTime registeredAt,
-            final LocalDateTime lastUpdatedAt
+            final LocalDateTime lastUpdatedAt,
+            final boolean online
     ) {
         this.gameId = gameId;
+        this.version = version;
+        this.apiBaseUrl = apiBaseUrl;
+        this.healthCheckUrl = healthCheckUrl;
         this.gameInformation = gameInformation;
-        this.latestVersion = latestVersion;
         this.registeredAt = registeredAt;
         this.lastUpdatedAt = lastUpdatedAt;
+        this.online = online;
     }
 
     // Setters / Updaters
 
-    public void updateGameInformationBasedOnVersion(
-            final double version,
-            final String title,
-            final String description
+    public void updateToNewVersion(
+            final int newVersion,
+            final String newApiBaseUrl,
+            final String newHealthCheckUrl,
+            final GameInformation newGameInformation
     ) {
-        if (version > this.latestVersion) {
-            this.latestVersion = version;
-            this.gameInformation = new GameInformation(title, description);
-            this.lastUpdatedAt = LocalDateTime.now();
+        if (this.version >= newVersion) {
+            return; // No update needed
         }
+        this.version = newVersion;
+        this.apiBaseUrl = newApiBaseUrl;
+        this.healthCheckUrl = newHealthCheckUrl;
+        this.gameInformation = newGameInformation;
+        this.lastUpdatedAt = LocalDateTime.now();
     }
 
     // Getters
@@ -65,12 +81,20 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         return gameId;
     }
 
-    public GameInformation getGameInformation() {
-        return gameInformation;
+    public int getVersion() {
+        return version;
     }
 
-    public Double getLatestVersion() {
-        return latestVersion;
+    public String getApiBaseUrl() {
+        return apiBaseUrl;
+    }
+
+    public String getHealthCheckUrl() {
+        return healthCheckUrl;
+    }
+
+    public GameInformation getGameInformation() {
+        return gameInformation;
     }
 
     public LocalDateTime getRegisteredAt() {
@@ -79,6 +103,10 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
 
     public LocalDateTime getLastUpdatedAt() {
         return lastUpdatedAt;
+    }
+
+    public boolean isOnline() {
+        return online;
     }
 
 }
