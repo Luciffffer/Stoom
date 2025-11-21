@@ -1,0 +1,27 @@
+package be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.match;
+
+import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
+import be.kdg.ipj3.tictactoe.backend.domain.match.MatchRepository;
+import be.kdg.ipj3.tictactoe.backend.domain.session.Session;
+import be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.match.jpa.JpaMatchEntity;
+import be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.match.jpa.JpaMatchRepository;
+import be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.session.jpa.JpaSessionEntity;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class DbMatchRepository implements MatchRepository {
+
+    private final JpaMatchRepository jpaMatchRepository;
+
+    public DbMatchRepository(JpaMatchRepository jpaMatchRepository) {
+        this.jpaMatchRepository = jpaMatchRepository;
+    }
+
+    @Override
+    public void save(Match match) {
+        JpaMatchEntity jpaMatchEntity = JpaMatchEntity.fromDomain(match);
+        this.jpaMatchRepository.save(jpaMatchEntity);
+    }
+
+
+}

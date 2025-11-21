@@ -1,0 +1,77 @@
+package be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.match.jpa;
+
+
+import be.kdg.ipj3.tictactoe.backend.domain.match.Board;
+import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
+import be.kdg.ipj3.tictactoe.backend.domain.match.MatchId;
+import be.kdg.ipj3.tictactoe.backend.domain.match.MatchType;
+import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
+import jakarta.persistence.*;
+import org.jmolecules.ddd.annotation.AggregateRoot;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+@Entity
+@Table(name = "matches")
+public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.AggregateRoot {
+    @Id
+    private UUID id;
+
+
+    @OneToOne(cascade = CascadeType.ALL,
+            orphanRemoval = true,
+            fetch = FetchType.LAZY)
+    private JpaBoardEntity board;
+
+
+    @Enumerated(value = EnumType.STRING)
+    @Column(nullable = false)
+    private  MatchType matchType;
+
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "match_sessions", joinColumns = @JoinColumn(name = "match_id"))
+    @Column(name = "session_id", columnDefinition = "uuid")
+    private List<UUID> sessionIds = new ArrayList<>();
+
+
+    protected JpaMatchEntity() {} // for JPA
+
+
+    private JpaMatchEntity(UUID id, MatchType matchType, JpaBoardEntity board, List<UUID> sessionIds) {
+        this.id = id;
+        this.matchType = matchType;
+        this.board = board;
+        this.sessionIds.addAll(sessionIds);
+    }
+
+
+    public static JpaMatchEntity fromDomain(Match match) {
+        JpaBoardEntity jpaBoard = JpaBoardEntity.fromDomain(match.getBoard());
+
+        return new JpaMatchEntity(
+                match.getId().id(),
+                match.getMatchType(),
+                jpaBoard,
+                match.getSessionIds().stream().map(SessionId::id).toList()
+        );
+    }
+
+    public Match toDomain() {
+        Board board = this.board.toDomain();
+
+        return new Match(
+                new MatchId(this.id),
+                board,
+                this.matchType,
+                this.sessionIds.stream().map(SessionId::new).toList()
+        );
+    }
+
+    public UUID getId() { return id; }
+    public JpaBoardEntity getBoard() { return board; }
+    public MatchType getMatchType() { return matchType; }
+    public List<UUID> getSessionIds() { return sessionIds; }
+}
