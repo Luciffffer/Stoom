@@ -33,19 +33,6 @@ public class RedisConfig {
         template.setHashValueSerializer(serializer);
         return template;
     }
-//
-//    @Bean
-//    public RedisTemplate<String, RedisGameEntity> redisGameTemplate(RedisConnectionFactory connectionFactory) {
-//        var serializer = new GenericJackson2JsonRedisSerializer(objectMapper);
-//
-//        RedisTemplate<String, RedisGameEntity> template = new RedisTemplate<>();
-//        template.setConnectionFactory(connectionFactory);
-//        template.setKeySerializer(new StringRedisSerializer());
-//        template.setValueSerializer(serializer);
-//        template.setHashKeySerializer(new StringRedisSerializer());
-//        template.setHashValueSerializer(serializer);
-//        return template;
-//    }
 
     @Bean
     public RedisTemplate<String, String> redisStringTemplate(RedisConnectionFactory connectionFactory) {
