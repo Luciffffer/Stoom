@@ -1,6 +1,9 @@
 import {Button} from "@/components/ui/button.tsx";
+import {useContext} from "react";
+import SecurityContext from "@/context/SecurityContext.ts";
 
 export default function Hero() {
+    const {isAuthenticated, login, isInitialised} = useContext(SecurityContext);
     return (
         <div className="flex-1 items-center justify-center pt-40 flex flex-col">
             <h1 className="text-white text-5xl font-bold">Your Online Game Store</h1>
@@ -12,7 +15,12 @@ export default function Hero() {
 
             <div className="flex gap-4 items-center mt-10">
                 <Button className="bg-green-700 hover:bg-green-900 text-white">All games</Button>
-                <Button className=" text-white">Sign up</Button>
+
+                {!isAuthenticated() &&
+                    <Button className=" text-white"   onClick={login}
+                            disabled={!isInitialised}>Sign up</Button>
+                }
+
 
             </div>
         </div>

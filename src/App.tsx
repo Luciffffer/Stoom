@@ -1,10 +1,13 @@
 import './App.css'
 import Home from "@/pages/Home.tsx";
+import SecurityContextProvider from "@/context/SecurityContextProvider.tsx";
 
 function App() {
 
     return (
-        <Home/>
+        <SecurityContextProvider>
+            <Home/>
+        </SecurityContextProvider>
     )
 }
 
