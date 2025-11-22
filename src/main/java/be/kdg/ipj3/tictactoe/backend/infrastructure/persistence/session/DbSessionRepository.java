@@ -3,6 +3,7 @@ package be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.session;
 import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
 import be.kdg.ipj3.tictactoe.backend.domain.match.MatchRepository;
 import be.kdg.ipj3.tictactoe.backend.domain.session.Session;
+import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionRepository;
 import be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.match.jpa.JpaMatchRepository;
 import be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.session.jpa.JpaSessionEntity;
@@ -10,6 +11,7 @@ import be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.session.jpa.JpaS
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Repository
@@ -33,5 +35,11 @@ public class DbSessionRepository implements SessionRepository {
                 .map(JpaSessionEntity::fromDomain)
                 .collect(Collectors.toList());
         jpaSessionRepository.saveAll(entities);
+    }
+
+    @Override
+    public Optional<Session> findById(SessionId sessionId) {
+        return this.jpaSessionRepository.findById(sessionId.id())
+                .map(JpaSessionEntity::toDomain);
     }
 }

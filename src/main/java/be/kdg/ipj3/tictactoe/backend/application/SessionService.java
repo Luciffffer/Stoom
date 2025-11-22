@@ -1,11 +1,13 @@
 package be.kdg.ipj3.tictactoe.backend.application;
 
 import be.kdg.ipj3.tictactoe.backend.domain.UserId;
+import be.kdg.ipj3.tictactoe.backend.domain.match.events.SymbolAssignedEvent;
 import be.kdg.ipj3.tictactoe.backend.domain.session.Session;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionRepository;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionsCreatedEvent;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,4 +61,19 @@ public class SessionService {
 
 
 
+    /**
+     * Handle the SymbolAssignedEvent to update the session with the assigned symbol.
+     * @param event the SymbolAssignedEvent containing session ID and assigned symbol
+     */
+    @EventListener
+    public void handleSymbolAssigned(SymbolAssignedEvent event) {
+        Session session = sessionRepository.findById(event.getSessionId())
+                .orElseThrow(() -> new IllegalStateException(
+                        "Session not found for symbol assignment: " + event.getSessionId()
+                ));
+
+        session.assignSymbol(event.getAssignedSymbol());
+
+        sessionRepository.save(session);
+    }
 }

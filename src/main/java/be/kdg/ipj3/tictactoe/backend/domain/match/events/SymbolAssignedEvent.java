@@ -13,4 +13,12 @@ public class SymbolAssignedEvent extends DomainEvent {
         this.assignedSymbol = assignedSymbol;
         this.sessionId = sessionId;
     }
+
+    public Symbol getAssignedSymbol() {
+        return assignedSymbol;
+    }
+
+    public SessionId getSessionId() {
+        return sessionId;
+    }
 }
