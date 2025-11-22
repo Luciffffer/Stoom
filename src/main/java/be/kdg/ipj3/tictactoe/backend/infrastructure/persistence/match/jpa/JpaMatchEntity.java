@@ -28,7 +28,7 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
     private  MatchType matchType;
 
     @Enumerated(value = EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = true)
     private Symbol aiSymbol;
 
 

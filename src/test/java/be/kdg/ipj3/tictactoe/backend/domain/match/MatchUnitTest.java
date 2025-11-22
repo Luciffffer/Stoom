@@ -1,5 +1,6 @@
 package be.kdg.ipj3.tictactoe.backend.domain.match;
 
+import be.kdg.ipj3.tictactoe.backend.domain.match.events.SymbolAssignedEvent;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,6 +35,29 @@ class MatchUnitTest {
         assert match.getMatchType() == MatchType.PVP;
         assert match.getSessionIds().size() == 2;
         assert match.getBoard() != null;
+        assert match.getAiSymbol() == null;
+
+        // Assert: exactly 2 domain events
+        assert match.getDomainEvents().size() == 2;
+
+
+        // Assert: both events are SymbolAssignedEvent
+        assert match.getDomainEvents().stream().allMatch(e -> e instanceof SymbolAssignedEvent);
+
+        // Assert: one X and one O assigned
+        long xCount =  match.getDomainEvents().stream()
+                .map(e -> (SymbolAssignedEvent) e)
+                .filter(e -> e.getAssignedSymbol() == Symbol.X)
+                .count();
+
+        long oCount =  match.getDomainEvents().stream()
+                .map(e -> (SymbolAssignedEvent) e)
+                .filter(e -> e.getAssignedSymbol() == Symbol.O)
+                .count();
+
+        assert xCount == 1;
+        assert oCount == 1;
+
     }
 
     @Test
@@ -48,6 +72,16 @@ class MatchUnitTest {
         assert match.getMatchType() == MatchType.AI;
         assert match.getSessionIds().size() == 1;
         assert match.getBoard() != null;
+        assert match.getAiSymbol() != null;
+
+        // Assert: exactly 1 domain event
+        assert match.getDomainEvents().size() == 1;
+        // Assert: event is SymbolAssignedEvent
+        assert match.getDomainEvents().stream().allMatch(e -> e instanceof SymbolAssignedEvent);
+
+        // assert that aiSymbol is different from assigned symbol in event
+        SymbolAssignedEvent event = (SymbolAssignedEvent) match.getDomainEvents().get(0);
+        assert event.getAssignedSymbol() != match.getAiSymbol();
     }
 
     @Test

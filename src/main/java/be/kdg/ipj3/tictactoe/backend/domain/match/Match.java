@@ -35,7 +35,6 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     }
 
 
-
     public void startGame(List<SessionId> sessions, MatchType matchType) {
         if (this.sessionIds.size() > 0) {
             throw new IllegalStateException("Match has already started");

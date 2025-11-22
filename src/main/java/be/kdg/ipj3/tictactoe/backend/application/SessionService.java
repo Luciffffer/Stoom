@@ -5,7 +5,7 @@ import be.kdg.ipj3.tictactoe.backend.domain.match.events.SymbolAssignedEvent;
 import be.kdg.ipj3.tictactoe.backend.domain.session.Session;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionRepository;
-import be.kdg.ipj3.tictactoe.backend.domain.session.SessionsCreatedEvent;
+import be.kdg.ipj3.tictactoe.backend.domain.session.events.SessionsCreatedEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
@@ -63,6 +63,7 @@ public class SessionService {
 
     /**
      * Handle the SymbolAssignedEvent to update the session with the assigned symbol.
+     *
      * @param event the SymbolAssignedEvent containing session ID and assigned symbol
      */
     @EventListener

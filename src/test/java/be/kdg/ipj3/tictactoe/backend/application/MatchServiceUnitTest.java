@@ -4,13 +4,14 @@ import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
 import be.kdg.ipj3.tictactoe.backend.domain.match.MatchRepository;
 import be.kdg.ipj3.tictactoe.backend.domain.match.MatchType;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
-import be.kdg.ipj3.tictactoe.backend.domain.session.SessionsCreatedEvent;
+import be.kdg.ipj3.tictactoe.backend.domain.session.events.SessionsCreatedEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
@@ -27,6 +28,9 @@ class MatchServiceUnitTest {
 
     @InjectMocks
     private MatchService sut;
+
+    @Mock
+    private ApplicationEventPublisher publisher;
 
     @Test
     void handleSessionsCreatedShouldCreatePvpMatch() {
