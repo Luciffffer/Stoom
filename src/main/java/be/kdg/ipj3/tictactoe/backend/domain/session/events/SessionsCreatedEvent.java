@@ -1,6 +1,7 @@
-package be.kdg.ipj3.tictactoe.backend.domain.session;
+package be.kdg.ipj3.tictactoe.backend.domain.session.events;
 
 import be.kdg.ipj3.tictactoe.backend.domain.common.DomainEvent;
+import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
 
 import java.util.List;
 
