@@ -60,9 +60,9 @@ public class ErrorHandling {
         return ResponseEntity.status(409).body(errorResponse);
     }
 
-    @ExceptionHandler(UnauthorizedException.class)
-    public ResponseEntity<ErrorResponse> handleUnauthorizedException(final UnauthorizedException ex) {
-        log.warn("Unauthorized access attempt: {}", ex.getMessage());
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ErrorResponse> handleForbiddenException(final ForbiddenException ex) {
+        log.warn("Forbidden access attempt: {}", ex.getMessage());
         ErrorResponse errorResponse = new ErrorResponse(ex.getMessage());
         return ResponseEntity.status(403).body(errorResponse);
     }

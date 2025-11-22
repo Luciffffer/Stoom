@@ -6,7 +6,6 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameRepository;
-import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.idempotency.GameIdempotencyStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

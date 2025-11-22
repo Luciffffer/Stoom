@@ -20,7 +20,10 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            CustomAuthenticationEntryPoint entryPoint
+    ) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
@@ -30,7 +33,8 @@ public class SecurityConfig {
                 .sessionManagement(mgmt ->
                         mgmt.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .oauth2ResourceServer(rs ->
-                        rs.jwt(jwt -> jwtAuthenticationConverter()));
+                        rs.jwt(jwt -> jwtAuthenticationConverter())
+                                .authenticationEntryPoint(entryPoint));
         return http.build();
     }
 
