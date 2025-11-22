@@ -1,10 +1,7 @@
 package be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.match.jpa;
 
 
-import be.kdg.ipj3.tictactoe.backend.domain.match.Board;
-import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
-import be.kdg.ipj3.tictactoe.backend.domain.match.MatchId;
-import be.kdg.ipj3.tictactoe.backend.domain.match.MatchType;
+import be.kdg.ipj3.tictactoe.backend.domain.match.*;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
 import jakarta.persistence.*;
 import org.jmolecules.ddd.annotation.AggregateRoot;
@@ -30,6 +27,10 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
     @Column(nullable = false)
     private  MatchType matchType;
 
+    @Enumerated(value = EnumType.STRING)
+    @Column(nullable = false)
+    private Symbol aiSymbol;
+
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "match_sessions", joinColumns = @JoinColumn(name = "match_id"))
@@ -40,10 +41,11 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
     protected JpaMatchEntity() {} // for JPA
 
 
-    private JpaMatchEntity(UUID id, MatchType matchType, JpaBoardEntity board, List<UUID> sessionIds) {
+    private JpaMatchEntity(UUID id, MatchType matchType, JpaBoardEntity board, Symbol aiSymbol, List<UUID> sessionIds) {
         this.id = id;
         this.matchType = matchType;
         this.board = board;
+        this.aiSymbol = aiSymbol;
         this.sessionIds.addAll(sessionIds);
     }
 
@@ -55,6 +57,7 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
                 match.getId().id(),
                 match.getMatchType(),
                 jpaBoard,
+                match.getAiSymbol(),
                 match.getSessionIds().stream().map(SessionId::id).toList()
         );
     }
@@ -66,6 +69,7 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
                 new MatchId(this.id),
                 board,
                 this.matchType,
+                this.aiSymbol,
                 this.sessionIds.stream().map(SessionId::new).toList()
         );
     }
