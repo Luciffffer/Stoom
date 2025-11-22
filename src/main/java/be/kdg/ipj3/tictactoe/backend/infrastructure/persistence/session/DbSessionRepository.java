@@ -9,6 +9,9 @@ import be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.session.jpa.JpaS
 import be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.session.jpa.JpaSessionRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Repository
 public class DbSessionRepository implements SessionRepository {
 
@@ -22,5 +25,13 @@ public class DbSessionRepository implements SessionRepository {
     public void save(Session session) {
         JpaSessionEntity jpaSessionEntity = JpaSessionEntity.fromDomain(session);
         this.jpaSessionRepository.save(jpaSessionEntity);
+    }
+
+    @Override
+    public void saveAll(List<Session> sessions) {
+        List<JpaSessionEntity> entities = sessions.stream()
+                .map(JpaSessionEntity::fromDomain)
+                .collect(Collectors.toList());
+        jpaSessionRepository.saveAll(entities);
     }
 }

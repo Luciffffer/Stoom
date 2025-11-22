@@ -22,14 +22,33 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         this.sessionIds.addAll(sessionIdList);
     }
 
-    public void startGame(List<SessionId> sessions, MatchType matchType) {
-        this.sessionIds.addAll(sessions);
-        this.matchType = matchType;
-
-        // create new board
-        this.board = new Board( BoardId.create());
+    public Match() {
+        this.id = MatchId.create();
+        this.board = new Board(BoardId.create());
     }
 
+
+
+    public void startGame(List<SessionId> sessions, MatchType matchType) {
+        if (this.sessionIds.size() > 0) {
+            throw new IllegalStateException("Match has already started");
+        }
+        if (sessions == null || sessions.isEmpty()) {
+            throw new IllegalArgumentException("Cannot start a match without sessions");
+        }
+
+        if(matchType == MatchType.AI && sessions.size() != 1) {
+            throw new IllegalArgumentException("AI matches must have exactly one session");
+        }
+
+        if(matchType == MatchType.PVP && sessions.size() != 2) {
+            throw new IllegalArgumentException("PVP matches must have exactly two sessions");
+        }
+
+        this.sessionIds.addAll(sessions);
+        this.matchType = matchType;
+        this.board = new Board(BoardId.create());
+    }
 
     public Board getBoard() {
         return board;
@@ -44,6 +63,7 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     }
 
     public List<SessionId> getSessionIds() {
-        return sessionIds;
+        return List.copyOf(sessionIds); // immutable copy
     }
+
 }

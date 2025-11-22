@@ -1,0 +1,62 @@
+package be.kdg.ipj3.tictactoe.backend.application;
+
+import be.kdg.ipj3.tictactoe.backend.domain.UserId;
+import be.kdg.ipj3.tictactoe.backend.domain.session.Session;
+import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
+import be.kdg.ipj3.tictactoe.backend.domain.session.SessionRepository;
+import be.kdg.ipj3.tictactoe.backend.domain.session.SessionsCreatedEvent;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@Transactional
+public class SessionService {
+    private final SessionRepository sessionRepository;
+    private final ApplicationEventPublisher eventPublisher;
+
+
+    public SessionService(SessionRepository sessionRepository,
+                          ApplicationEventPublisher eventPublisher) {
+        this.sessionRepository = sessionRepository;
+        this.eventPublisher = eventPublisher;
+    }
+
+
+    /**
+     * Create sessions for the given users.
+     * Publish SessionsCreatedEvent after ALL sessions are created.
+     * @param users the users to create sessions for
+     * @param isAiGame indicates if the game is against an AI because this influences match creation
+     */
+    public List<Session> createSessions(List<UserId> users, Boolean isAiGame) {
+
+        // Create sessions and collect their IDs
+        List<Session> sessions = users.stream()
+                .map(userId -> new Session(SessionId.create(), userId))
+                .toList();
+
+        // Save all sessions at once
+        sessionRepository.saveAll(sessions);
+
+        // Extract the session IDs to include in the event
+        List<SessionId> sessionIds = sessions.stream()
+                .map(Session::getId)
+                .toList();
+
+        // We publish application here and not in the session aggregate because we
+        // only need to publish event once to initialize game and not per session created
+        // We only handle event if session are persisted successfully
+        eventPublisher.publishEvent(
+                new SessionsCreatedEvent(sessionIds, isAiGame)
+        );
+
+        // Return the created sessions
+        return sessions;
+    }
+
+
+
+}
