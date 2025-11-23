@@ -42,15 +42,14 @@ public class ServiceRegistration implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        registerService();
-    }
-
-    private void registerService() {
         if (!registrationRequired) {
             log.info("Service registration is disabled.");
             return;
         }
+        registerService();
+    }
 
+    public void registerService() {
         try {
             log.info("Starting registration service...");
             var request = new RegistrationRequest(
