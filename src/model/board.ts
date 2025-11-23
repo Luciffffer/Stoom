@@ -1,6 +1,6 @@
 export type Cell = "X" | "O" | "";
 
 export interface Board {
-    boardId: string;
+    id: string;
     grid: Cell[][];
 }

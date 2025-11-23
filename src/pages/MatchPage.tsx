@@ -1,22 +1,33 @@
 import {useParams} from "react-router-dom";
 import BoardComponent from "../components/board/BoardComponent.tsx";
-import type {Board} from "../model/board.ts";
+import {useMatchForSession} from "../hooks/useMatch.tsx";
+import LoadingMessage from "../components/common/loadingMessage/LoadingMessage.tsx";
 
 
 export function MatchPage(){
     const {sessionId} = useParams()
 
-    // const {match, isLoading, isError } = useMatch(roomId!);
+    const {match, isLoading, isError } = useMatchForSession(sessionId!);
 
-    const board: Board = {
+    if(isLoading) return(
+       <LoadingMessage/>
+    )
+
+    if (!match || isError) return (
+        <div>
+            <p>Something went wrong</p>
+        </div>
+    )
+
+
+  /*  const board: Board = {
         boardId: "test-board-1",
         grid: [
             ["X", "O", ""],
             ["", "X", ""],
             ["O", "", ""]
         ]
-    };
+    };*/
 
-    return <BoardComponent board={board} />;
-
+    return <BoardComponent board={match.board} />;
 }
