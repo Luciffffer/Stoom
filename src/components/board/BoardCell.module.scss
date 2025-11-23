@@ -1,0 +1,32 @@
+@use "../../styles/variables" as *;
+
+.boardCell{
+   background-color:$board-cell-clr;
+   //box-shadow: 0px 2px 0px 0px rgba(40,84,159,1);
+  border-radius: 1rem;
+  transition: transform 150ms ease-in-out, background-color 100ms ease-in-out;
+  z-index: 6;
+
+  display: grid;
+  place-items: center;
+  position: relative;
+  color:white;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  &:hover{
+    background-color: $board-cell-clr-hover;
+    cursor: pointer;
+
+  }
+  &.disabled{
+    pointer-events: none;
+    background-color: $board-cell-clr-disabled;
+  }
+}
+
+
+.icon{
+  width: 60%;
+  height: 60%;
+  object-fit: contain;
+}
