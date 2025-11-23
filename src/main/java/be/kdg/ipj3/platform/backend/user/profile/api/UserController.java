@@ -22,9 +22,11 @@ public class UserController {
 
     @PostMapping("/sync")
     public ResponseEntity<Void> syncUser() {
-        UserId userId = new UserId(authenticatedUserProvider.getUserId()); // from JWT
-        String email = authenticatedUserProvider.getUserEmail(); // also from JWT
+        final UserId userId = new UserId(authenticatedUserProvider.getUserId());
+        final String email = authenticatedUserProvider.getUserEmail();
+
         userService.sync(userId, email);
+
         return ResponseEntity.ok().build();
     }
 }

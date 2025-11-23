@@ -25,4 +25,12 @@ public class User {
             // TODO: Maybe send an event for Mohamed's analytics?
         }
     }
+
+    public UserId getUserId() {
+        return userId;
+    }
+
+    public String getEmail() {
+        return email;
+    }
 }
