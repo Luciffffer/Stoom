@@ -1,0 +1,15 @@
+@use "../../styles/variables" as *;
+
+.turnStatus {
+  h3{
+    color: $txt-clr;
+    font-size: 2.6rem;
+
+  }
+  .timer{
+    color: $txt-clr;
+    font-size: 2rem;
+    font-weight: 600
+  }
+
+}
