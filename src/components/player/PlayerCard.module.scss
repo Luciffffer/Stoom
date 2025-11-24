@@ -26,10 +26,9 @@
   }
 
   &.active{
-    border-width: 3px;
     box-shadow:
-            0 0 5px $border-clr-light,
-            0 0 10px $border-clr-light,
+            0 0 5px $border-clr,
+            0 0 10px $border-clr,
             0 0 20px $border-clr-light;
 
   }

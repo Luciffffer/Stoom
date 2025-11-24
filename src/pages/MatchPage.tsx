@@ -6,6 +6,8 @@ import PlayerList from "../components/player/PlayerList.tsx";
 import type {Player} from "../model/player.ts";
 import {useSession} from "../hooks/useSession.tsx";
 import TurnStatus from "../components/turnStatus/TurnStatus.tsx";
+import {usePlaceMove} from "../hooks/usePlaceMove.tsx";
+import toast from "react-hot-toast";
 
 
 export function MatchPage(){
@@ -14,6 +16,11 @@ export function MatchPage(){
     const { match, isLoading, isError, refetch } = useMatchForSession(sessionId!);
 
     const {session, isLoading: isLoadingSession, isError: isErrorSession } = useSession(sessionId!);
+
+
+    const { placeMoveMutation} = usePlaceMove();
+
+
 
 
     if(isLoading || isLoadingSession) return(
@@ -46,9 +53,26 @@ export function MatchPage(){
     const myTurn = match.currentPlayer === session.userId;
 
 
+    function handleClickCell(row: number, col: number) {
+
+        if (!myTurn) {
+            toast.error("Not your turn!");
+            return;
+        }
+
+        console.log("Clicked Cell ["+row+", "+col+"]");
+        placeMoveMutation({
+            matchId: match!.id,
+            sessionId: sessionId!,
+            row,
+            col,
+        });
+    }
+
+
     return (
        <>
-           <PlayerList leftPlayer={loggedInPlayer} rightPlayer={opponentPlayer} />
+           <PlayerList leftPlayer={loggedInPlayer} rightPlayer={opponentPlayer} currentPlayer={match.currentPlayer} />
            <TurnStatus
                myTurn={myTurn}
                turnEnd={match.turnEndsAt}
@@ -57,7 +81,11 @@ export function MatchPage(){
                }}
            />
 
-           <BoardComponent board={match.board} />
+
+           <BoardComponent
+               board={match.board}
+               onClickCell={handleClickCell}
+           />
        </>
 
     )
