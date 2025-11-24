@@ -13,7 +13,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 public class BackendApplication {
 
-    private static final Logger log = LoggerFactory.getLogger(BackendApplication.class);
+//    private static final Logger log = LoggerFactory.getLogger(BackendApplication.class);
 
     public static void main(String[] args) {
         SpringApplication.run(BackendApplication.class, args);
@@ -22,7 +22,7 @@ public class BackendApplication {
     @EventListener(ApplicationStartedEvent.class)
     void onApplicationStarted() {
         ApplicationModules modules = ApplicationModules.of(BackendApplication.class);
-        modules.forEach(module -> log.info("\n{}", module));
+//        modules.forEach(module -> log.info("\n{}", module));
     }
 
 }
