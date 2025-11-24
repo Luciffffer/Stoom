@@ -5,12 +5,14 @@ import LoadingMessage from "../components/common/loadingMessage/LoadingMessage.t
 import PlayerList from "../components/player/PlayerList.tsx";
 import type {Player} from "../model/player.ts";
 import {useSession} from "../hooks/useSession.tsx";
+import TurnStatus from "../components/turnStatus/TurnStatus.tsx";
 
 
 export function MatchPage(){
     const {sessionId} = useParams()
 
-    const {match, isLoading, isError } = useMatchForSession(sessionId!);
+    const { match, isLoading, isError, refetch } = useMatchForSession(sessionId!);
+
     const {session, isLoading: isLoadingSession, isError: isErrorSession } = useSession(sessionId!);
 
 
@@ -41,11 +43,20 @@ export function MatchPage(){
                 symbol: match.opponentSymbol,
             };
 
+    const myTurn = match.currentPlayer === session.userId;
 
 
     return (
        <>
            <PlayerList leftPlayer={loggedInPlayer} rightPlayer={opponentPlayer} />
+           <TurnStatus
+               myTurn={myTurn}
+               turnEnd={match.turnEndsAt}
+               onExpire={() => {
+                   refetch();
+               }}
+           />
+
            <BoardComponent board={match.board} />
        </>
 
