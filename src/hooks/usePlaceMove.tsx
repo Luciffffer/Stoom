@@ -1,5 +1,6 @@
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {placeMove} from "../services/matchService.ts";
+import toast from "react-hot-toast";
 
 
 export interface PlaceMovePayload {
@@ -20,6 +21,9 @@ export function usePlaceMove() {
             await queryClient.invalidateQueries({
                 queryKey: ["match"]
             });
+        },
+        onError: () => {
+            toast.error("Failed to place move, try again");
         },
     });
 

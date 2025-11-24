@@ -7,6 +7,7 @@ import type {Player} from "../model/player.ts";
 import {useSession} from "../hooks/useSession.tsx";
 import TurnStatus from "../components/turnStatus/TurnStatus.tsx";
 import {usePlaceMove} from "../hooks/usePlaceMove.tsx";
+import toast from "react-hot-toast";
 
 
 export function MatchPage(){
@@ -17,7 +18,9 @@ export function MatchPage(){
     const {session, isLoading: isLoadingSession, isError: isErrorSession } = useSession(sessionId!);
 
 
-    const { placeMoveMutation } = usePlaceMove();
+    const { placeMoveMutation} = usePlaceMove();
+
+
 
 
     if(isLoading || isLoadingSession) return(
@@ -49,8 +52,13 @@ export function MatchPage(){
 
     const myTurn = match.currentPlayer === session.userId;
 
+
     function handleClickCell(row: number, col: number) {
-        if (!myTurn) return;
+
+        if (!myTurn) {
+            toast.error("Not your turn!");
+            return;
+        }
 
         console.log("Clicked Cell ["+row+", "+col+"]");
         placeMoveMutation({

@@ -4,6 +4,7 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {BrowserRouter, Route, Routes} from "react-router-dom";
 import MainLayout from "./components/layout/MainLayout.tsx";
 import {MatchPage} from "./pages/MatchPage.tsx";
+import {Toaster} from "react-hot-toast";
 
 
 
@@ -15,6 +16,21 @@ function App() {
 
     return (
         <QueryClientProvider client={queryClient}>
+            <Toaster
+                position="top-center"
+                toastOptions={{
+                    duration: 3000,
+                    style: {
+                        borderRadius: ".7rem",
+                        background: "#143259",
+                        padding: "1rem 1.2rem",
+                        fontSize: "1.2rem",
+                        color: "#fff",
+                    },
+                }}
+            />
+
+
             <BrowserRouter>
                 <Routes>
                     <Route path="/match/:sessionId" element={<MainLayout><MatchPage/></MainLayout>}/>
