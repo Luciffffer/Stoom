@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button.tsx';
 import { useContext } from 'react';
-import SecurityContext from '@/context/security/SecurityContext.ts';
+import SecurityContext from '@/context/security/security-context';
 
 export default function Hero() {
   const { isAuthenticated, login, isInitialised } = useContext(SecurityContext);

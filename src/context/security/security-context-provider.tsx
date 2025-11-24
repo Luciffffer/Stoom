@@ -1,5 +1,5 @@
 import { type PropsWithChildren, useEffect, useState } from 'react';
-import SecurityContext from './SecurityContext';
+import SecurityContext from './security-context';
 import {
   addAccessTokenToAuthHeader,
   removeAccessTokenFromAuthHeader,

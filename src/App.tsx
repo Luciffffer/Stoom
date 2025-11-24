@@ -1,16 +1,25 @@
 import Home from '@/pages/Home.tsx';
-import SecurityContextProvider from '@/context/security/SecurityContextProvider.tsx';
+import SecurityContextProvider from '@/context/security/security-context-provider';
 import { BrowserRouter, Routes, Route } from 'react-router';
+import Games from './pages/Games';
+import Layout from './components/layout/layout';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from './lib/query-client';
 
 function App() {
   return (
-    <SecurityContextProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />} />
-        </Routes>
-      </BrowserRouter>
-    </SecurityContextProvider>
+    <QueryClientProvider client={queryClient}>
+      <SecurityContextProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route path="/" element={<Home />} />
+              <Route path="/games" element={<Games />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </SecurityContextProvider>
+    </QueryClientProvider>
   );
 }
 

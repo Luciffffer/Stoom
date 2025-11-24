@@ -10,7 +10,7 @@ import {
 import { Avatar, AvatarFallback } from '@/components/ui/avatar.tsx';
 import { AvatarImage } from '@radix-ui/react-avatar';
 import { useContext } from 'react';
-import SecurityContext from '@/context/security/SecurityContext.ts';
+import SecurityContext from '@/context/security/security-context';
 
 export default function UserMenu() {
   const { logout } = useContext(SecurityContext);
