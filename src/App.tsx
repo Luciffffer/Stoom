@@ -7,7 +7,7 @@ import {MatchPage} from "./pages/MatchPage.tsx";
 
 
 
-axios.defaults.baseURL = 'http://localhost:8080/api'
+axios.defaults.baseURL = 'http://localhost:8081/api'
 const queryClient = new QueryClient()
 
 

@@ -1,0 +1,10 @@
+@use "../../styles/variables" as *;
+
+.playerList{
+  width: 100%;
+  display: flex;
+  gap: 10%;
+  justify-content: space-between;
+  padding: 2rem;
+
+}
