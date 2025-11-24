@@ -26,5 +26,4 @@ public class RedisIdempotencyStore implements IdempotencyStore {
     public void put(String key, String value) {
         stringRedisTemplate.opsForValue().set(key, value, TTL);
     }
-
 }

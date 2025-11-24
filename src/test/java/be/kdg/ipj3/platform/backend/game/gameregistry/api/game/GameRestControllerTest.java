@@ -3,7 +3,6 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.api.game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrationRequest;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameSpecsDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
-import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.idempotency.IdempotencyStore;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.game.DbGameRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -33,9 +33,6 @@ class GameRestControllerTest {
     @Autowired
     private DbGameRepository gameRepository;
 
-    @Autowired
-    private IdempotencyStore idempotencyStore;
-
     @Test
     void shouldRegisterGameSuccessfully() throws Exception {
         // Given
@@ -54,7 +51,8 @@ class GameRestControllerTest {
 
         // When & Then
         mockMvc.perform(post("/api/games/register")
-                        .with(SecurityMockMvcRequestPostProcessors.jwt())
+                        .with(SecurityMockMvcRequestPostProcessors.jwt()
+                                .authorities(new SimpleGrantedAuthority("ROLE_game")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
@@ -87,7 +85,8 @@ class GameRestControllerTest {
         );
 
         mockMvc.perform(post("/api/games/register")
-                        .with(SecurityMockMvcRequestPostProcessors.jwt())
+                        .with(SecurityMockMvcRequestPostProcessors.jwt()
+                                .authorities(new SimpleGrantedAuthority("ROLE_game")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated());
@@ -96,7 +95,8 @@ class GameRestControllerTest {
 
         // When - Second registration (idempotent)
         mockMvc.perform(post("/api/games/register")
-                        .with(SecurityMockMvcRequestPostProcessors.jwt())
+                        .with(SecurityMockMvcRequestPostProcessors.jwt()
+                                .authorities(new SimpleGrantedAuthority("ROLE_game")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
@@ -106,5 +106,29 @@ class GameRestControllerTest {
 
         // Then - No new game created
         assertEquals(gameRepository.count(), initialCount);
+    }
+
+    @Test
+    void shouldReturnForbiddenWhenNoGameRole() throws Exception {
+        // Given
+        var request = new GameRegistrationRequest(
+                "checkers",
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                1,
+                new GameSpecsDto(
+                        "Checkers",
+                        "Classic Checkers game",
+                        "Board Games Inc.",
+                        "Strategy"
+                )
+        );
+
+        // When & Then
+        mockMvc.perform(post("/api/games/register")
+                        .with(SecurityMockMvcRequestPostProcessors.jwt()) // No ROLE_game authority
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isForbidden());
     }
 }
