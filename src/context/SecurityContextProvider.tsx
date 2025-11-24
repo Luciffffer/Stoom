@@ -4,6 +4,7 @@ import {addAccessTokenToAuthHeader, removeAccessTokenFromAuthHeader} from '../se
 import {isExpired} from 'react-jwt'
 import Keycloak from 'keycloak-js'
 import type {User} from "../model/user.ts"
+import {syncUserWithBackend} from "@/services/userService.ts";
 
 
 const keycloakConfig = {
@@ -72,6 +73,10 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
             name,
             roles: realmRoles,
         })
+
+        if (keycloak.token) {
+            syncUserWithBackend();
+        }
     }
 
 
