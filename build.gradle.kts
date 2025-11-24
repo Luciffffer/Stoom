@@ -64,6 +64,7 @@ dependencies {
     testImplementation("org.springframework.modulith:spring-modulith-starter-test")
     testImplementation("org.springframework.security:spring-security-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    implementation("org.jmolecules.integrations:jmolecules-starter-ddd:0.29.0")
     testImplementation("org.jmolecules.integrations:jmolecules-starter-test:0.29.0")
 
     // Custom integration events library
