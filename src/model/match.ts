@@ -18,4 +18,8 @@ export interface Match {
     turnStartedAt: string; // ISO date string
     turnEndsAt: string; // ISO date string
 
+    winner: string; // userId, empty if ai won
+    isDraw: boolean;
+    isOver: boolean;
+
 }

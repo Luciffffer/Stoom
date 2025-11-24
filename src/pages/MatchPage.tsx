@@ -8,6 +8,7 @@ import {useSession} from "../hooks/useSession.tsx";
 import TurnStatus from "../components/turnStatus/TurnStatus.tsx";
 import {usePlaceMove} from "../hooks/usePlaceMove.tsx";
 import toast from "react-hot-toast";
+import MatchResult from "../components/matchResult/MatchResult.tsx";
 
 
 export function MatchPage(){
@@ -19,8 +20,6 @@ export function MatchPage(){
 
 
     const { placeMoveMutation} = usePlaceMove();
-
-
 
 
     if(isLoading || isLoadingSession) return(
@@ -37,6 +36,22 @@ export function MatchPage(){
 
 
     console.log(loggedInPlayer);
+
+
+    // TODO: remove after full backend implementation
+    // Simulate ai player won
+    // (match as any).isOver = true;
+    // (match as any).winner = "";
+
+    // Simulate loggedInPlayer win
+    // (match as any).isOver = true;
+    // (match as any).winner = session.userId;
+
+    // Simulate draw
+    // (match as any).isOver = true;
+    // (match as any).isDraw = true;
+
+
 
     const opponentPlayer: Player =
         match.matchType === "AI"
@@ -71,22 +86,47 @@ export function MatchPage(){
 
 
     return (
-       <>
-           <PlayerList leftPlayer={loggedInPlayer} rightPlayer={opponentPlayer} currentPlayer={match.currentPlayer} />
-           <TurnStatus
-               myTurn={myTurn}
-               turnEnd={match.turnEndsAt}
-               onExpire={() => {
-                   refetch();
-               }}
-           />
+        <>
+            <PlayerList
+                leftPlayer={loggedInPlayer}
+                rightPlayer={opponentPlayer}
+                currentPlayer={match.currentPlayer}
+            />
+
+            {/* Shared UI position */}
+            <div style={{ marginTop: "1rem" }}>
+                {match.isOver ? (
+                    <MatchResult
+                        isDraw={match.isDraw}
+                        loggedInPlayer={loggedInPlayer}
+                        winner={
+                            match.isDraw
+                                ? undefined
+                                : match.winner === loggedInPlayer.userId
+                                    ? loggedInPlayer
+                                    : match.matchType === "AI"
+                                        ? { username: "AI bot", symbol: match.aiSymbol! }
+                                        : opponentPlayer
+                        }
+                    />
+                ) : (
+                    <TurnStatus
+                        myTurn={myTurn}
+                        turnEnd={match.turnEndsAt}
+                        onExpire={() => refetch()}
+                    />
+                )}
+            </div>
+
+            {/* Board always visible */}
+            <BoardComponent
+                board={match.board}
+                disabled={match.isOver}
+                onClickCell={handleClickCell}
+            />
+        </>
+    );
 
 
-           <BoardComponent
-               board={match.board}
-               onClickCell={handleClickCell}
-           />
-       </>
 
-    )
 }

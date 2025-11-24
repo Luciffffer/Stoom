@@ -7,14 +7,15 @@ import styles from './Board.module.scss'
 
 interface BoardComponentProps {
     board: Board;
+    disabled: boolean;
     onClickCell: (row: number, col: number) => void;
 }
 
 
 
-export default function BoardComponent({ board, onClickCell }: BoardComponentProps) {
+export default function BoardComponent({ board, disabled, onClickCell }: BoardComponentProps) {
     return (
-        <div className={styles.board}>
+        <div className={`${styles.board} ${disabled ? styles.disabled : ""}`}>
             {board.grid.map((row, rowIndex) =>
                 row.map((cell, colIndex) => (
                     <BoardCell

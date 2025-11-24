@@ -12,4 +12,9 @@
   width: 100%;
   max-width: 600px;
   margin: 0 auto;
+  transition: 300ms ease-in-out;
+  &.disabled{
+    pointer-events: none;
+    opacity: 0.75;
+  }
 }
