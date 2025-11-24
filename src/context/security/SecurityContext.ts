@@ -1,5 +1,5 @@
 import {createContext} from 'react'
-import type {User} from "../model/user.ts"
+import type {User} from "@/model/user.ts"
 
 export type SecurityContext = {
     isInitialised: boolean
