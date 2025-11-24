@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "be.kdg.ipj3"
-version = "1.0-SNAPSHOT"
+version = System.getenv("VERSION") ?: "1.0-SNAPSHOT"
 
 repositories {
     mavenCentral()

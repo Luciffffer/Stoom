@@ -9,8 +9,8 @@ publish:
   script:
     - |
     - SAFE_BRANCH="${CI_COMMIT_REF_SLUG}"
-    - VERSION="1.0.0-${SAFE_BRANCH}-SNAPSHOT"
-    - gradle -Pversion=$VERSION publish
+    - export VERSION="${SAFE_BRANCH}-SNAPSHOT"
+    - gradle publish
   only:
     - branches
   except:
