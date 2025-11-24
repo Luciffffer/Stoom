@@ -2,15 +2,18 @@ import { useEffect, useState } from "react";
 import styles from './MatchResult.module.scss';
 import type { Player } from "../../model/player.ts";
 import { useNavigate } from "react-router-dom";
+import MatchResultConfetti from "./MatchResultConfetti.tsx";
 
 interface MatchResultProps {
     winner?: Player;   // optional when draw
     isDraw: boolean;
+    loggedInPlayer: Player;
 }
 
-export default function MatchResult({ winner, isDraw }: MatchResultProps) {
+export default function MatchResult({ winner, isDraw, loggedInPlayer}: MatchResultProps) {
     const [seconds, setSeconds] = useState(15);
     const navigate = useNavigate();
+
 
     useEffect(() => {
         const interval = setInterval(() => {
@@ -30,8 +33,16 @@ export default function MatchResult({ winner, isDraw }: MatchResultProps) {
         navigate("/platform");
     }
 
+    const shouldCelebrate =
+        isDraw || (winner && winner.userId === loggedInPlayer.userId);
+
+
     return (
         <div className={styles.matchResult}>
+            {/* Render confetti only under conditions */}
+            {shouldCelebrate && <MatchResultConfetti />}
+
+
             {isDraw ? (
                 <h3>It's a draw!</h3>
             ) : (

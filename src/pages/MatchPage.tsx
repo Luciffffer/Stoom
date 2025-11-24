@@ -38,6 +38,7 @@ export function MatchPage(){
     console.log(loggedInPlayer);
 
 
+    // TODO: remove after full backend implementation
     // Simulate ai player won
     // (match as any).isOver = true;
     // (match as any).winner = "";
@@ -45,6 +46,11 @@ export function MatchPage(){
     // Simulate loggedInPlayer win
     // (match as any).isOver = true;
     // (match as any).winner = session.userId;
+
+    // Simulate draw
+    // (match as any).isOver = true;
+    // (match as any).isDraw = true;
+
 
 
     const opponentPlayer: Player =
@@ -92,6 +98,7 @@ export function MatchPage(){
                 {match.isOver ? (
                     <MatchResult
                         isDraw={match.isDraw}
+                        loggedInPlayer={loggedInPlayer}
                         winner={
                             match.isDraw
                                 ? undefined
