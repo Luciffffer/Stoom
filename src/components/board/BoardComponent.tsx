@@ -5,17 +5,23 @@ import styles from './Board.module.scss'
 
 
 
-interface BoardComponentProps{
-    board: Board
+interface BoardComponentProps {
+    board: Board;
+    onClickCell: (row: number, col: number) => void;
 }
 
 
-export default function BoardComponent({ board }: BoardComponentProps) {
+
+export default function BoardComponent({ board, onClickCell }: BoardComponentProps) {
     return (
         <div className={styles.board}>
             {board.grid.map((row, rowIndex) =>
                 row.map((cell, colIndex) => (
-                    <BoardCell key={`${rowIndex}-${colIndex}`} cell={cell} />
+                    <BoardCell
+                        key={`${rowIndex}-${colIndex}`}
+                        cell={cell}
+                        onClick={() => onClickCell(rowIndex, colIndex)
+                    } />
                 ))
             )}
         </div>
