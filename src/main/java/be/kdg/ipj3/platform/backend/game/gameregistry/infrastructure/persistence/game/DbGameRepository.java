@@ -50,6 +50,17 @@ public class DbGameRepository implements GameRepository {
         }
     }
 
+    @Override
+    public long count() {
+        log.debug("Counting all games");
+        try {
+            return jpaGameRepository.count();
+        } catch (Exception e) {
+            log.error("Error counting all games", e);
+            throw e;
+        }
+    }
+
     // INSERT / UPDATE
 
     @Override

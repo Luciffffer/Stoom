@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto;
 
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -16,4 +17,12 @@ public record GameSpecsDto(
         @NotBlank(message = "Category must not be blank")
         String category
 ) {
+    public static GameSpecsDto fromDomain(GameInformation gameInformation) {
+        return new GameSpecsDto(
+                gameInformation.title(),
+                gameInformation.description(),
+                gameInformation.publisher(),
+                ""
+        );
+    }
 }

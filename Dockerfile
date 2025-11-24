@@ -5,10 +5,17 @@ FROM eclipse-temurin:21-jdk AS builder
 WORKDIR /app
 
 # Copy necessary files for dependency resolution
-COPY . .
+COPY build.gradle.kts settings.gradle.kts gradle.properties gradlew ./
+COPY gradle gradle
+
+# Resolve dependencies
+RUN chmod +x ./gradlew && ./gradlew dependencies --no-daemon
+
+# Copy the rest of the source code
+COPY src src
 
 # Build the application
-RUN chmod +x ./gradlew && ./gradlew clean bootJar --no-daemon -x test
+RUN ./gradlew clean bootJar --no-daemon -x test
 
 # --- RUN STAGE ---
 FROM eclipse-temurin:21-jre
@@ -19,8 +26,8 @@ WORKDIR /app
 # Copy built jar
 COPY --from=builder /app/build/libs/*.jar app.jar
 
-# Expose the default Spring Boot port
-EXPOSE 8080
+# Expose port 8081
+EXPOSE 8081
 
 # Run the application
 ENTRYPOINT ["java", "-jar", "app.jar"]

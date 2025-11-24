@@ -11,6 +11,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class GameRegistryService {
 
@@ -29,6 +31,11 @@ public class GameRegistryService {
         log.debug("Getting game by id: {}", id);
         return games.findById(id)
                 .orElseThrow(() -> new NotFoundException("Game with id " + id.value() + " not found"));
+    }
+
+    public List<Game> getAll() {
+        log.debug("Getting all games");
+        return games.findAll();
     }
 
     // Registration

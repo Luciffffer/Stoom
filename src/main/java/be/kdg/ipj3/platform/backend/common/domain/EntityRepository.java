@@ -9,6 +9,7 @@ import java.util.Optional;
 public interface EntityRepository<T, ID> {
     Optional<T> findById(ID id);
     List<T> findAll();
+    long count();
     void save(T entity);
     void delete(T entity);
 }
