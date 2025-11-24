@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.user.profile.infrastructure.persistence.jpa;
 
+import be.kdg.ipj3.platform.backend.user.profile.domain.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
 import jakarta.persistence.Column;
@@ -26,10 +27,10 @@ public class JpaUserEntity {
     }
 
     public static JpaUserEntity fromDomain(User user) {
-        return new JpaUserEntity(user.getUserId().id(), user.getEmail());
+        return new JpaUserEntity(user.getUserId().id(), user.getEmail().email());
     }
 
     public User toDomain() {
-        return User.create(new UserId(id), email);
+        return User.create(new UserId(id), new Email(email));
     }
 }

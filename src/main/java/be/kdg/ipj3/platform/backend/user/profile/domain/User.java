@@ -5,32 +5,35 @@ import org.jmolecules.ddd.annotation.Identity;
 
 @AggregateRoot
 public class User {
-    // Same ID as keycloak user ID
     @Identity
     private final UserId userId;
-    private String email;
+    private Email email;
 
-    private User(UserId userId, String email) {
+    private User(UserId userId, Email email) {
         this.userId = userId;
         this.email = email;
     }
 
-    public static User create(UserId userId, String email) {
+    public static User create(UserId userId, Email email) {
         return new User(userId, email);
     }
 
-    public void sync(String email) {
-        if (!this.email.equals(email)) {
-            this.email = email;
-            // TODO: Maybe send an event for Mohamed's analytics?
+    public boolean update(String email) {
+        final Email newEmail = new Email(email);
+
+        if (this.email.equals(newEmail)) {
+            return false;
         }
+
+        this.email = newEmail;
+        return true;
     }
 
     public UserId getUserId() {
         return userId;
     }
 
-    public String getEmail() {
+    public Email getEmail() {
         return email;
     }
 }

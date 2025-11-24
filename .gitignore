@@ -36,7 +36,5 @@ out/
 ### VS Code ###
 .vscode/
 
-### Application properties ###
-application.yaml
-
-application-*.yaml
+## Environment files ###
+.env

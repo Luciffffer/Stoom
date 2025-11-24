@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.user.profile.application;
 
 import be.kdg.ipj3.platform.backend.user.profile.api.UserController;
+import be.kdg.ipj3.platform.backend.user.profile.domain.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
@@ -19,7 +20,7 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public User sync(final UserId userId, final String email) {
+    public User update(final UserId userId, final String email) {
         log.debug("Syncing user {} with email {}", userId, email);
         return userRepository.findById(userId)
                 .map(user -> updateExistingUser(user, email))
@@ -27,16 +28,18 @@ public class UserService {
     }
 
     private User updateExistingUser(final User user, final String email) {
-        user.sync(email);
-        save(user);
-        log.info("Updated user with id {} and email {}", user.getUserId().id(), email);
+        boolean changed = user.update(email);
+        if (changed) {
+            save(user);
+            log.info("Updated user with id {} and email {}", user.getUserId().id(), email);
+        }
         return user;
     }
 
     private User create(final UserId userId, final String email) {
         log.debug("Creating user with id {} and email {}", userId.id(), email);
 
-        var newUser = User.create(userId, email);
+        var newUser = User.create(userId, new Email(email));
         save(newUser);
 
         log.info("Created new user with id {} and email {}", userId.id(), email);

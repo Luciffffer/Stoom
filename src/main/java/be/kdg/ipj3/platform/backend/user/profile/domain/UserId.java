@@ -16,6 +16,10 @@ public record UserId(UUID id) {
         return new NotFoundException("User with id " + id + " not found");
     }
 
+    public static UserId fromString(String userId) {
+        return new UserId(UUID.fromString(userId));
+    }
+
     public static UserId create() {
         return new UserId(UUID.randomUUID());
     }
