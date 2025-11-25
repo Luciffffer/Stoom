@@ -40,7 +40,7 @@ class SessionServiceUnitTest {
     void handleSymbolAssignedShouldUpdateSessionSymbol() {
         // Arrange
         SessionId sessionId = new SessionId(UUID.fromString("00000000-0000-0000-0000-000000000300"));
-        Session session = new Session(sessionId, UserId.create());
+        Session session = new Session(sessionId, UserId.create(), "Joske");
         given(sessionRepository.findById(sessionId)).willReturn(Optional.of(session));
 
         SymbolAssignedEvent event = new SymbolAssignedEvent(sessionId, Symbol.X);
@@ -61,7 +61,7 @@ class SessionServiceUnitTest {
     void handleSymbolAssignedShouldNotOverwriteExistingSymbol() {
         // Arrange
         SessionId sessionId = new SessionId(UUID.fromString("00000000-0000-0000-0000-000000000302"));
-        Session session = new Session(sessionId, UserId.create());
+        Session session = new Session(sessionId, UserId.create(), "Joske");
         session.assignSymbol(Symbol.X); // already assigned
         given(sessionRepository.findById(sessionId)).willReturn(Optional.of(session));
 
@@ -77,7 +77,7 @@ class SessionServiceUnitTest {
     void handleSymbolAssignedShouldThrowIfSymbolIsNull() {
         // Arrange
         SessionId sessionId = new SessionId(UUID.fromString("00000000-0000-0000-0000-000000000303"));
-        Session session = new Session(sessionId, UserId.create());
+        Session session = new Session(sessionId, UserId.create(), "Joske");
         given(sessionRepository.findById(sessionId)).willReturn(Optional.of(session));
 
         SymbolAssignedEvent event = new SymbolAssignedEvent(sessionId, null);

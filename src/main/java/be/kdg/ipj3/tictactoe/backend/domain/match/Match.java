@@ -1,10 +1,12 @@
 package be.kdg.ipj3.tictactoe.backend.domain.match;
 
 
+import be.kdg.ipj3.tictactoe.backend.domain.UserId;
 import be.kdg.ipj3.tictactoe.backend.domain.match.events.SymbolAssignedEvent;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -18,14 +20,21 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     private MatchType matchType;
     List<SessionId> sessionIds = new ArrayList<>();
 
+    private UserId currentPlayer;
+    private LocalDateTime turnStartedAt;
+    private LocalDateTime turnEndsAt;
+
     // Only used for AI matches to know which symbol the AI has because there is no session for ai
     private Symbol aiSymbol;
 
-    public Match(MatchId id, Board board, MatchType matchType, Symbol aiSymbol, List<SessionId> sessionIdList) {
+    public Match(MatchId id, Board board, MatchType matchType, Symbol aiSymbol, UserId currentPlayer, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<SessionId> sessionIdList) {
         this.board = board;
         this.id = id;
         this.matchType = matchType;
         this.aiSymbol = aiSymbol;
+        this.currentPlayer = currentPlayer;
+        this.turnEndsAt = turnEndsAt;
+        this.turnStartedAt = turnStartedAt;
         this.sessionIds.addAll(sessionIdList);
     }
 
@@ -107,4 +116,17 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     public Symbol getAiSymbol() {
         return aiSymbol;
     }
+
+    public UserId getCurrentPlayer() {
+        return currentPlayer;
+    }
+
+    public LocalDateTime getTurnEndsAt() {
+        return turnEndsAt;
+    }
+
+    public LocalDateTime getTurnStartedAt() {
+        return turnStartedAt;
+    }
+
 }
