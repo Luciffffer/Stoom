@@ -50,16 +50,6 @@ public class Friendship {
         throw new IllegalArgumentException("Requester is not part of this friendship");
     }
 
-
-    /**
-     * Checks if the friendship involves the given user.
-     * @param userId the user ID to check
-     * @return true if the friendship involves the user, false otherwise
-     */
-    public boolean involves(UserId userId) {
-        return userAId.equals(userId) || userBId.equals(userId);
-    }
-
     public LocalDateTime getEstablishedAt() { return establishedAt; }
 
     public FriendshipId getId() { return id; }

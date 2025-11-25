@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 
@@ -49,6 +50,11 @@ public class FriendshipService {
                 .map(fs -> fs.getOtherUser(requesterId))
                 .toList();
 
+        // If no friends, return empty list
+        if (friendIds.isEmpty()) {
+            return List.of();
+        }
+
         // Fetch all friend users in a single query
         Map<UUID, User> usersById = userRepository.findAllByIdIn(friendIds)
                 .stream()
@@ -62,8 +68,13 @@ public class FriendshipService {
                 .map(fs -> {
                     UserId fid = fs.getOtherUser(requesterId);
                     User friend = usersById.get(fid.id());
+                    if (friend == null) {
+                        log.warn("Friend with ID {} not found, skipping entry.", fid.id());
+                        return null;
+                    }
                     return FriendDto.from(fs, friend);
                 })
+                .filter(Objects::nonNull)
                 .toList();
     }
 
