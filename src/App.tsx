@@ -1,4 +1,4 @@
-import './App.css'
+import './App.scss'
 import axios from "axios"
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {BrowserRouter, Route, Routes} from "react-router-dom";
@@ -22,7 +22,7 @@ function App() {
                     duration: 3000,
                     style: {
                         borderRadius: ".7rem",
-                        background: "#143259",
+                        background: "#404367",
                         padding: "1rem 1.2rem",
                         fontSize: "1.2rem",
                         color: "#fff",

@@ -3,6 +3,7 @@ import styles from './MatchResult.module.scss';
 import type { Player } from "../../model/player.ts";
 import { useNavigate } from "react-router-dom";
 import MatchResultConfetti from "./MatchResultConfetti.tsx";
+import winSfx from "../../assets/game_end_win_sfx.mp3";
 
 interface MatchResultProps {
     winner?: Player;   // optional when draw
@@ -29,12 +30,30 @@ export default function MatchResult({ winner, isDraw, loggedInPlayer}: MatchResu
         }
     }, [seconds, navigate]);
 
+
+
+
     function handleManualRedirect() {
         navigate("/platform");
     }
 
     const shouldCelebrate =
         isDraw || (winner && winner.userId === loggedInPlayer.userId);
+
+    useEffect(() => {
+        if (!shouldCelebrate) return;
+
+        const audio = new Audio(winSfx);
+        audio.volume = 1.0; // optional
+        audio.play().catch(() => {});
+
+    }, [shouldCelebrate]);
+
+
+
+
+
+
 
 
     return (

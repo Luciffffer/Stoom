@@ -1,3 +1,5 @@
+import SettingsContainer from "../settings/SettingsContainer.tsx";
+
 interface MainLayoutProps {
     children: React.ReactNode;
 }
@@ -5,7 +7,10 @@ interface MainLayoutProps {
 export default function MainLayout({children}: MainLayoutProps) {
 
     return (
-        children
+        <>
+            <SettingsContainer/>
+            {children}
+        </>
     )
 
 
