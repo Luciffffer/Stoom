@@ -9,8 +9,8 @@ import TurnStatus from "../components/turnStatus/TurnStatus.tsx";
 import {usePlaceMove} from "../hooks/usePlaceMove.tsx";
 import toast from "react-hot-toast";
 import MatchResult from "../components/matchResult/MatchResult.tsx";
-import clickSfx from "../assets/place_move_sfx01.mp3";
-import backgroundMusic from "../assets/background_music.mp3";
+import clickSfx from "../assets/sfx/place_move_sfx01.mp3";
+import backgroundMusic from "../assets/sfx/background_music.mp3";
 import {useEffect} from "react";
 import {useSettingsStore} from "../stores/useSettingsStore.ts";
 
@@ -51,10 +51,6 @@ export function MatchPage(){
             bg.currentTime = 0;
         };
     }, [soundEnabled]);
-
-
-
-
 
     if(isLoading || isLoadingSession) return(
        <LoadingMessage/>

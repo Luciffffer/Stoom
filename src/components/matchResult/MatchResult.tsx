@@ -3,7 +3,7 @@ import styles from './MatchResult.module.scss';
 import type { Player } from "../../model/player.ts";
 import { useNavigate } from "react-router-dom";
 import MatchResultConfetti from "./MatchResultConfetti.tsx";
-import winSfx from "../../assets/game_end_win_sfx.mp3";
+import winSfx from "../../assets/sfx/game_end_win_sfx.mp3";
 
 interface MatchResultProps {
     winner?: Player;   // optional when draw
