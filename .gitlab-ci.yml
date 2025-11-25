@@ -1,10 +1,12 @@
 stages:
+  - compile
   - build
   - test
   - docker
 
 variables:
-  DEFAULT_IMAGE: gradle:8.5-jdk21
+  DEFAULT_GRADLE_JDK_IMAGE: gradle:8.5-jdk21
+  DEFAULT_DOCKER_IMAGE: docker:27-dind
   IMAGE_TAG: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/platform/backend:latest
 
 cache:
@@ -13,9 +15,22 @@ cache:
     - .gradle/
     - build/
 
+
+
+compile-job:
+  stage: compile
+  image: $DEFAULT_GRADLE_JDK_IMAGE
+  script:
+    - chmod +x gradlew
+    - echo "Checking compilation..."
+    - ./gradlew compileJava --no-daemon
+  rules:
+    # Run on every branch except main
+    - if: '$CI_COMMIT_BRANCH != "main" && $CI_PIPELINE_SOURCE != "merge_request_event"'
+
 build-job:
   stage: build
-  image: $DEFAULT_IMAGE
+  image: $DEFAULT_GRADLE_JDK_IMAGE
   script:
     - chmod +x gradlew
     - echo "Building the project..."
@@ -24,10 +39,13 @@ build-job:
     paths:
       - build/libs/*.jar
     expire_in: 1 week
+  rules:
+    # Run on main branch or merge requests
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
 
 test-job:
   stage: test
-  image: $DEFAULT_IMAGE
+  image: $DEFAULT_GRADLE_JDK_IMAGE
   script:
     - chmod +x gradlew
     - echo "Running project tests..."
@@ -40,16 +58,19 @@ test-job:
         - build/test-results/test/*.xml
     expire_in: 1 week
   services:
-    - name: docker:27-dind
+    - name: $DEFAULT_DOCKER_IMAGE
   variables:
     DOCKER_HOST: tcp://docker:2375/
     DOCKER_TLS_CERTDIR: ""
+  rules:
+    # Run on main branch or merge requests
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
 
 docker-job:
   stage: docker
-  image: docker:27-dind
+  image: $DEFAULT_DOCKER_IMAGE
   services:
-    - docker:27-dind
+    - $DEFAULT_DOCKER_IMAGE
   variables:
     DOCKER_HOST: tcp://docker:2375/
     DOCKER_TLS_CERTDIR: ""
@@ -60,3 +81,5 @@ docker-job:
     - docker build -t $IMAGE_TAG .
     - echo "Pushing Docker image to registry..."
     - docker push $IMAGE_TAG
+  rules:
+    - if $CI_COMMIT_BRANCH == "main"
