@@ -3,6 +3,7 @@ package be.kdg.ipj3.tictactoe.backend.application;
 import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
 import be.kdg.ipj3.tictactoe.backend.domain.match.MatchRepository;
 import be.kdg.ipj3.tictactoe.backend.domain.match.MatchType;
+import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
 import be.kdg.ipj3.tictactoe.backend.domain.session.events.SessionsCreatedEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -40,5 +41,11 @@ public class MatchService {
         match.clearDomainEvents();
 
         matchRepository.save(match);
+    }
+
+
+    public Match getMatchOfSession(SessionId sessionId) {
+        return matchRepository.findBySessionId(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException("No match found for session ID: " + sessionId.id()));
     }
 }

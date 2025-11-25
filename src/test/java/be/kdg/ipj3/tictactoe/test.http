@@ -1,0 +1,1 @@
+GET http://localhost:8081/api/matches?sessionId=a1e5d091-e8f6-4b56-9c21-6b0ecd5c5ea1

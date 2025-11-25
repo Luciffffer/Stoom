@@ -9,18 +9,23 @@ public class Session {
 
     private final UserId userId;
 
+    // Projection of username for easier access
+    private final String username;
+
     // For game logic, not used to return session info to platform
     private Symbol symbol;
 
 
-    public Session(SessionId id, UserId userId) {
+    public Session(SessionId id, UserId userId, String username) {
         this.id = id;
         this.userId = userId;
+        this.username = username;
     }
 
-    public Session(SessionId id, UserId userId, Symbol symbol) {
+    public Session(SessionId id, UserId userId, String username, Symbol symbol) {
         this.id = id;
         this.userId = userId;
+        this.username = username;
         this.symbol = symbol;
     }
 
@@ -35,6 +40,10 @@ public class Session {
 
     public Symbol getSymbol() {
         return symbol;
+    }
+
+    public String getUsername() {
+        return username;
     }
 
     public void assignSymbol(Symbol symbol) {

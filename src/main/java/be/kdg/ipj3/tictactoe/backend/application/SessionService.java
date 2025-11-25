@@ -37,7 +37,7 @@ public class SessionService {
 
         // Create sessions and collect their IDs
         List<Session> sessions = users.stream()
-                .map(userId -> new Session(SessionId.create(), userId))
+                .map(userId -> new Session(SessionId.create(), userId, "Joske"))
                 .toList();
 
         // Save all sessions at once
@@ -76,5 +76,11 @@ public class SessionService {
         session.assignSymbol(event.getAssignedSymbol());
 
         sessionRepository.save(session);
+    }
+
+
+    public Session getSessionById(SessionId sessionId) {
+        return sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException("No session found for ID: " + sessionId.id()));
     }
 }
