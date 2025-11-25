@@ -8,24 +8,27 @@ public class User {
     @Identity
     private final UserId userId;
     private Email email;
+    private String username;
 
-    private User(UserId userId, Email email) {
+    private User(UserId userId, Email email, String username) {
         this.userId = userId;
         this.email = email;
+        this.username = username;
     }
 
-    public static User create(UserId userId, Email email) {
-        return new User(userId, email);
+    public static User create(UserId userId, Email email, String username) {
+        return new User(userId, email, username);
     }
 
-    public boolean update(String email) {
+    public boolean update(String email, String username) {
         final Email newEmail = new Email(email);
 
-        if (this.email.equals(newEmail)) {
+        if (this.email.equals(newEmail) && this.username.equals(username)) {
             return false;
         }
 
         this.email = newEmail;
+        this.username = username;
         return true;
     }
 
@@ -36,4 +39,6 @@ public class User {
     public Email getEmail() {
         return email;
     }
+
+    public String getUsername() { return username; }
 }

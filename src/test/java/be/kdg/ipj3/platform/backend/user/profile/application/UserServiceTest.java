@@ -32,16 +32,18 @@ class UserServiceTest {
 
         var userId = UserId.create();
         var email = new Email("test@test.com");
+        var username = "testuser";
 
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
         // Act
-        sut.update(userId, email.email());
+        sut.update(userId, email.email(), username);
 
         // Assert
         verify(userRepository).save(argThat(user ->
                 user.getUserId().equals(userId) &&
-                        user.getEmail().equals(email)
+                        user.getEmail().equals(email) &&
+                        user.getUsername().equals(username)
         ));
         verifyNoMoreInteractions(userRepository);
     }
@@ -52,37 +54,41 @@ class UserServiceTest {
 
         var userId = UserId.create();
         var email = new Email("test@test.com");
+        var username = "testuser";
 
-        User existingUser = User.create(userId, email);
+        User existingUser = User.create(userId, email, username);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));
 
         // Act
-        sut.update(userId, email.email());
+        sut.update(userId, email.email(), username);
 
         // Assert
         verify(userRepository, never()).save(any());
     }
 
     @Test
-    void shouldUpdateUserEmailIfChanged() {
+    void shouldUpdateUserEmailAndUsernameIfChanged() {
         // Arrange
         var userId = UserId.create();
+        var oldUsername = "testuser";
+        var newUsername = "testuserchanged";
         var oldEmail = new Email("test@test.com");
         var newEmailStr = "lol@lol.com";
         var newEmail = new Email(newEmailStr);
 
-        User existingUser = User.create(userId, oldEmail);
+        User existingUser = User.create(userId, oldEmail, oldUsername);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));
 
         // Act
-        sut.update(userId, newEmailStr);
+        sut.update(userId, newEmailStr, newUsername);
 
         // Assert
         verify(userRepository).save(argThat(user ->
                 user.getUserId().equals(userId) &&
-                        user.getEmail().equals(newEmail)
+                        user.getEmail().equals(newEmail) &&
+                        user.getUsername().equals(newUsername)
         ));
         verifyNoMoreInteractions(userRepository);
     }
@@ -90,8 +96,9 @@ class UserServiceTest {
     @Test
     void shouldThrowWhenUserIdIsNull() {
         var email = "test@example.com";
+        var username = "testuser";
         assertThrows(NullPointerException.class,
-                () -> sut.update(null, email)
+                () -> sut.update(null, email, username)
         );
         verify(userRepository, never()).save(any());
     }
@@ -99,8 +106,19 @@ class UserServiceTest {
     @Test
     void shouldThrowWhenEmailIsNull() {
         var userId = UserId.create();
+        var username = "testuser";
         assertThrows(IllegalArgumentException.class,
-                () -> sut.update(userId, null)
+                () -> sut.update(userId, null, username)
+        );
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowWhenUsernameIsNull() {
+        var userId = UserId.create();
+        var email = "test@example.com";
+        assertThrows(IllegalArgumentException.class,
+                () -> sut.update(userId,email, null)
         );
         verify(userRepository, never()).save(any());
     }

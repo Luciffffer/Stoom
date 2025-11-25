@@ -44,7 +44,6 @@ public class Friendship {
         return userAId.equals(userId) || userBId.equals(userId);
     }
 
-
     public LocalDateTime getEstablishedAt() { return establishedAt; }
 
     public FriendshipId getId() { return id; }

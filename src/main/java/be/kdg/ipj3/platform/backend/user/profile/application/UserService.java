@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.Assert;
 
 @Service
 @Transactional
@@ -20,29 +21,29 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public User update(final UserId userId, final String email) {
-        log.debug("Syncing user {} with email {}", userId, email);
+    public User update(final UserId userId, final String email, final String username) {
+        log.debug("Syncing user {} with email {} and username {}", userId, email, username);
         return userRepository.findById(userId)
-                .map(user -> updateExistingUser(user, email))
-                .orElseGet(() -> create(userId, email));
+                .map(user -> updateExistingUser(user, email, username))
+                .orElseGet(() -> create(userId, email, username));
     }
 
-    private User updateExistingUser(final User user, final String email) {
-        boolean changed = user.update(email);
+    private User updateExistingUser(final User user, final String email, final String username) {
+        boolean changed = user.update(email, username);
         if (changed) {
             save(user);
-            log.info("Updated user with id {} and email {}", user.getUserId().id(), email);
+            log.info("Updated user with id {} and email {}, username {}", user.getUserId().id(), email, username);
         }
         return user;
     }
 
-    private User create(final UserId userId, final String email) {
-        log.debug("Creating user with id {} and email {}", userId.id(), email);
-
-        var newUser = User.create(userId, new Email(email));
+    private User create(final UserId userId, final String email, final String username) {
+        log.debug("Creating user with id {} and email {}, username {}", userId.id(), email, username);
+        Assert.hasText(username, "Username must not be empty");
+        var newUser = User.create(userId, new Email(email), username);
         save(newUser);
 
-        log.info("Created new user with id {} and email {}", userId.id(), email);
+        log.info("Created new user with id {} and email {}, username {}", userId.id(), email, username);
         return newUser;
 
     }
