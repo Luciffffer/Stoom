@@ -15,6 +15,10 @@ spring:
           keycloak:
             token-uri: ${TOKEN_URI:http://localhost:8180/realms/stoom/protocol/openid-connect/token}
 
+  web:
+    cors:
+      allowed-origins: http://localhost:5173
+
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5443}/postgres?currentSchema=tictactoe
     username: ${DB_USER:user}

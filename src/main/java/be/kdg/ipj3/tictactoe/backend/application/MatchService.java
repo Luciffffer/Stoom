@@ -4,8 +4,8 @@ import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
 import be.kdg.ipj3.tictactoe.backend.domain.match.MatchId;
 import be.kdg.ipj3.tictactoe.backend.domain.match.MatchRepository;
 import be.kdg.ipj3.tictactoe.backend.domain.match.MatchType;
-import be.kdg.ipj3.tictactoe.backend.domain.session.Session;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
+import be.kdg.ipj3.tictactoe.backend.domain.session.Session;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionRepository;
 import be.kdg.ipj3.tictactoe.backend.domain.session.events.SessionsCreatedEvent;
 import org.springframework.context.ApplicationEventPublisher;
@@ -85,4 +85,8 @@ public class MatchService {
         throw new UnsupportedOperationException("AI move not yet implemented");
     }
 
+    public Match getMatchOfSession(SessionId sessionId) {
+        return matchRepository.findBySessionId(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException("No match found for session ID: " + sessionId.id()));
+    }
 }

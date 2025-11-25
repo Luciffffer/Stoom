@@ -1,6 +1,7 @@
 package be.kdg.ipj3.tictactoe.backend.domain.match;
 
 
+import be.kdg.ipj3.tictactoe.backend.domain.UserId;
 import be.kdg.ipj3.tictactoe.backend.domain.match.events.DrawEvent;
 import be.kdg.ipj3.tictactoe.backend.domain.match.events.MovePlayedEvent;
 import be.kdg.ipj3.tictactoe.backend.domain.match.events.SymbolAssignedEvent;
@@ -34,11 +35,14 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     private SessionId winner; // null when none
     private boolean isOver = false;
 
-    public Match(MatchId id, Board board, MatchType matchType, Symbol aiSymbol, List<SessionId> sessionIdList) {
+    public Match(MatchId id, Board board, MatchType matchType, Symbol aiSymbol, SessionId currentPlayer, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<SessionId> sessionIdList) {
         this.board = board;
         this.id = id;
         this.matchType = matchType;
         this.aiSymbol = aiSymbol;
+        this.currentPlayer = currentPlayer;
+        this.turnEndsAt = turnEndsAt;
+        this.turnStartedAt = turnStartedAt;
         this.sessionIds.addAll(sessionIdList);
     }
 
@@ -237,4 +241,13 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     public boolean getIsOver() {
         return isOver;
     }
+
+    public LocalDateTime getTurnEndsAt() {
+        return turnEndsAt;
+    }
+
+    public LocalDateTime getTurnStartedAt() {
+        return turnStartedAt;
+    }
+
 }

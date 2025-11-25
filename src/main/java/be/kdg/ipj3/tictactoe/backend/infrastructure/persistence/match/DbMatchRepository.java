@@ -5,10 +5,13 @@ import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
 import be.kdg.ipj3.tictactoe.backend.domain.match.MatchId;
 import be.kdg.ipj3.tictactoe.backend.domain.match.MatchRepository;
 import be.kdg.ipj3.tictactoe.backend.domain.session.Session;
+import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
 import be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.match.jpa.JpaMatchEntity;
 import be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.match.jpa.JpaMatchRepository;
 import be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.session.jpa.JpaSessionEntity;
 import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
 
 @Repository
 public class DbMatchRepository implements MatchRepository {
@@ -30,4 +33,13 @@ public class DbMatchRepository implements MatchRepository {
         Optional<JpaMatchEntity> ent = this.jpaMatchRepository.findById(id.id());
         return ent.map(JpaMatchEntity::toDomain);
     }
+
+    @Override
+    public Optional<Match> findBySessionId(SessionId sessionId) {
+        return jpaMatchRepository
+                .findBySessionIdsContaining(sessionId.id())
+                .map(JpaMatchEntity::toDomain);
+    }
+
+
 }
