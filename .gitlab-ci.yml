@@ -1,25 +1,17 @@
 stages:
-#  - compile
   - build
   - test
-
+  - docker
 
 variables:
   DEFAULT_IMAGE: gradle:8.5-jdk21
+  IMAGE_TAG: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/platform/backend:latest
 
 cache:
   key: gradle-cache
   paths:
     - .gradle/
     - build/
-
-#compile-job:
-#    stage: compile
-#    image: $DEFAULT_IMAGE
-#    script:
-#        - chmod +x gradlew
-#        - echo "Compiling the project..."
-#        - ./gradlew compileJava --no-daemon
 
 build-job:
   stage: build
@@ -31,7 +23,6 @@ build-job:
   artifacts:
     paths:
       - build/libs/*.jar
-      - build/classes/java/test/
     expire_in: 1 week
 
 test-job:
@@ -53,3 +44,19 @@ test-job:
   variables:
     DOCKER_HOST: tcp://docker:2375/
     DOCKER_TLS_CERTDIR: ""
+
+docker-job:
+  stage: docker
+  image: docker:27-dind
+  services:
+    - docker:27-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375/
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - echo "Logging in to GitLab Container Registry..."
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - echo "Building Docker image..."
+    - docker build -t $IMAGE_TAG .
+    - echo "Pushing Docker image to registry..."
+    - docker push $IMAGE_TAG
