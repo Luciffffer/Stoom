@@ -13,7 +13,7 @@ COPY gradle gradle
 RUN --mount=type=secret,id=gitlab_maven_read_token \
     export GITLAB_MAVEN_READ_TOKEN=$(cat /run/secrets/gitlab_maven_read_token) && \
     chmod +x ./gradlew && \
-    ./gradlew dependencies --no-daemon \
+    ./gradlew dependencies --no-daemon
 
 # Copy the rest of the source code
 COPY src src
@@ -21,7 +21,7 @@ COPY src src
 # Build the application
 RUN --mount=type=secret,id=gitlab_maven_read_token \
     export GITLAB_MAVEN_READ_TOKEN=$(cat /run/secrets/gitlab_maven_read_token) && \
-    ./gradlew clean bootJar --no-daemon -x test \
+    ./gradlew clean bootJar --no-daemon -x test
 
 # --- RUN STAGE ---
 FROM eclipse-temurin:21-jre
