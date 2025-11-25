@@ -13,10 +13,10 @@
   color:white;
   aspect-ratio: 1 / 1;
   width: 100%;
+  border: 1px solid $border-clr;
   &:hover{
     background-color: $board-cell-clr-hover;
     cursor: pointer;
-
   }
   &.disabled{
     pointer-events: none;
@@ -29,4 +29,5 @@
   width: 60%;
   height: 60%;
   object-fit: contain;
+  user-select: none;
 }

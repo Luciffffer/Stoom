@@ -1,3 +1,6 @@
+import SettingsContainer from "../settings/SettingsContainer.tsx";
+import ParallaxBG from "./ParallaxBg.tsx";
+
 interface MainLayoutProps {
     children: React.ReactNode;
 }
@@ -5,7 +8,11 @@ interface MainLayoutProps {
 export default function MainLayout({children}: MainLayoutProps) {
 
     return (
-        children
+        <>
+            <SettingsContainer/>
+            {children}
+            <ParallaxBG />
+        </>
     )
 
 

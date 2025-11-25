@@ -9,6 +9,11 @@ import TurnStatus from "../components/turnStatus/TurnStatus.tsx";
 import {usePlaceMove} from "../hooks/usePlaceMove.tsx";
 import toast from "react-hot-toast";
 import MatchResult from "../components/matchResult/MatchResult.tsx";
+import clickSfx from "../assets/sfx/place_move_sfx01.mp3";
+import backgroundMusic from "../assets/sfx/background_music.mp3";
+import {useEffect} from "react";
+import {useSettingsStore} from "../stores/useSettingsStore.ts";
+
 
 
 export function MatchPage(){
@@ -21,6 +26,31 @@ export function MatchPage(){
 
     const { placeMoveMutation} = usePlaceMove();
 
+    const soundEnabled = useSettingsStore((s) => s.soundEnabled);
+
+    useEffect(() => {
+        const bg = new Audio(backgroundMusic);
+        bg.loop = true;
+        bg.volume = 0.2;
+
+        if (soundEnabled) {
+            // try to play immediately
+            bg.play().catch(() => {
+                // fallback: allow user interaction to start audio
+                const handler = () => {
+                    bg.play().catch(() => {});
+                    window.removeEventListener("click", handler);
+                };
+                window.addEventListener("click", handler);
+            });
+        }
+
+        // cleanup
+        return () => {
+            bg.pause();
+            bg.currentTime = 0;
+        };
+    }, [soundEnabled]);
 
     if(isLoading || isLoadingSession) return(
        <LoadingMessage/>
@@ -53,6 +83,9 @@ export function MatchPage(){
 
 
 
+
+
+
     const opponentPlayer: Player =
         match.matchType === "AI"
             ? {
@@ -69,6 +102,8 @@ export function MatchPage(){
 
 
     function handleClickCell(row: number, col: number) {
+        const clickSound = new Audio(clickSfx);
+        clickSound.play().catch(() => {});
 
         if (!myTurn) {
             toast.error("Not your turn!");
@@ -82,7 +117,11 @@ export function MatchPage(){
             row,
             col,
         });
+
+
     }
+
+
 
 
     return (
