@@ -23,17 +23,33 @@ public class Friendship {
 
     /**
      * Establishes a new friendship between two users.
-     * @param userAId the ID of the first user
-     * @param userBId the ID of the second user
-     * @return a new Friendship instance
+     * Guaranteed ordering: smaller UUID -> userA, larger UUID -> userB.
      * @throws IllegalArgumentException if both user IDs are the same
      */
-    public static Friendship establish(UserId userAId, UserId userBId) {
-        if (userAId.equals(userBId)) {
+    public static Friendship establish(UserId a, UserId b) {
+        if (a.equals(b)) {
             throw new IllegalArgumentException("A user cannot befriend themselves.");
         }
-        return new Friendship(FriendshipId.create(), userAId, userBId, LocalDateTime.now());
+
+        // always store smallest UUID first
+        UserId first = a.id().compareTo(b.id()) < 0 ? a : b;
+        UserId second = a.id().compareTo(b.id()) < 0 ? b : a;
+
+        return new Friendship(FriendshipId.create(), first, second, LocalDateTime.now());
     }
+
+    /**
+     * Given one user ID, returns the ID of the other user in the friendship.
+     * @param requester the user ID of the requester
+     * @return the user ID of the other user in the friendship
+     * @throws IllegalArgumentException if the requester is not part of this friendship
+     */
+    public UserId getOtherUser(UserId requester) {
+        if (userAId.equals(requester)) return userBId;
+        if (userBId.equals(requester)) return userAId;
+        throw new IllegalArgumentException("Requester is not part of this friendship");
+    }
+
 
     /**
      * Checks if the friendship involves the given user.
