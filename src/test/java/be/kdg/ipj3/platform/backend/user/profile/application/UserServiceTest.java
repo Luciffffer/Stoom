@@ -4,7 +4,6 @@ import be.kdg.ipj3.platform.backend.user.profile.domain.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
-import be.kdg.ipj3.platform.backend.user.profile.domain.exception.NotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
