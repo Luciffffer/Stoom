@@ -15,24 +15,24 @@ cache:
     - .gradle/
     - build/
 
-
+.gradle-job-template:
+  image: $DEFAULT_GRADLE_JDK_IMAGE
+  before_script:
+    - chmod +x gradlew
 
 compile-job:
   stage: compile
-  image: $DEFAULT_GRADLE_JDK_IMAGE
+  extends: .gradle-job-template
   script:
-    - chmod +x gradlew
     - echo "Checking compilation..."
     - ./gradlew compileJava --no-daemon
   rules:
-    # Run on every branch except main
     - if: '$CI_COMMIT_BRANCH != "main" && $CI_PIPELINE_SOURCE != "merge_request_event"'
 
 build-job:
   stage: build
-  image: $DEFAULT_GRADLE_JDK_IMAGE
+  extends: .gradle-job-template
   script:
-    - chmod +x gradlew
     - echo "Building the project..."
     - ./gradlew clean build -x test --no-daemon
   artifacts:
@@ -40,14 +40,12 @@ build-job:
       - build/libs/*.jar
     expire_in: 1 week
   rules:
-    # Run on main branch or merge requests
     - if: '$CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
 
 test-job:
   stage: test
-  image: $DEFAULT_GRADLE_JDK_IMAGE
+  extends: .gradle-job-template
   script:
-    - chmod +x gradlew
     - echo "Running project tests..."
     - ./gradlew test --no-daemon
   dependencies:
@@ -63,7 +61,6 @@ test-job:
     DOCKER_HOST: tcp://docker:2375/
     DOCKER_TLS_CERTDIR: ""
   rules:
-    # Run on main branch or merge requests
     - if: '$CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
 
 docker-job:
