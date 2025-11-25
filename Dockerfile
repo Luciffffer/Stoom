@@ -1,27 +1,27 @@
+# syntax=docker/dockerfile:1.5
 # --- BUILD STAGE ---
 FROM eclipse-temurin:21-jdk AS builder
 
 # Set working directory
 WORKDIR /app
 
-# Add build argument
-ARG GITLAB_MAVEN_READ_TOKEN
-
-# Make Gradle aware of the token
-ENV GITLAB_MAVEN_READ_TOKEN=$GITLAB_MAVEN_READ_TOKEN
-
 # Copy necessary files for dependency resolution
 COPY build.gradle.kts settings.gradle.kts gradlew ./
 COPY gradle gradle
 
 # Resolve dependencies
-RUN chmod +x ./gradlew && ./gradlew dependencies --no-daemon
+RUN --mount=type=secret,id=gitlab_maven_read_token \
+    export GITLAB_MAVEN_READ_TOKEN=$(cat /run/secrets/gitlab_maven_read_token) && \
+    chmod +x ./gradlew && \
+    ./gradlew dependencies --no-daemon \
 
 # Copy the rest of the source code
 COPY src src
 
 # Build the application
-RUN ./gradlew clean bootJar --no-daemon -x test
+RUN --mount=type=secret,id=gitlab_maven_read_token \
+    export GITLAB_MAVEN_READ_TOKEN=$(cat /run/secrets/gitlab_maven_read_token) && \
+    ./gradlew clean bootJar --no-daemon -x test \
 
 # --- RUN STAGE ---
 FROM eclipse-temurin:21-jre
