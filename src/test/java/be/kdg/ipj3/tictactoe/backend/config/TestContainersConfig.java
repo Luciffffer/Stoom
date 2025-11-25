@@ -1,4 +1,4 @@
-package be.kdg.ipj3.tictactoe.config;
+package be.kdg.ipj3.tictactoe.backend.config;
 
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;

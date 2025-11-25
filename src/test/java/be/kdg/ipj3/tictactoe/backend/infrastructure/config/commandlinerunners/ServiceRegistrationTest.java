@@ -1,10 +1,8 @@
 package be.kdg.ipj3.tictactoe.backend.infrastructure.config.commandlinerunners;
 
-import be.kdg.ipj3.tictactoe.config.TestContainersConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.wiremock.spring.EnableWireMock;
@@ -14,7 +12,6 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
-@Import(TestContainersConfig.class)
 @ActiveProfiles("test")
 @EnableWireMock
 @TestPropertySource(properties = {

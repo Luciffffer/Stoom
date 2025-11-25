@@ -71,11 +71,12 @@ docker-job:
   variables:
     DOCKER_HOST: tcp://docker:2375/
     DOCKER_TLS_CERTDIR: ""
+    DOCKER_BUILDKIT: 1
   script:
     - echo "Logging in to GitLab Container Registry..."
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
     - echo "Building Docker image..."
-    - docker build -t $IMAGE_TAG .
+    - docker build --secret id=gitlab_maven_read_token,env=GITLAB_MAVEN_READ_TOKEN -t $IMAGE_TAG .
     - echo "Pushing Docker image to registry..."
     - docker push $IMAGE_TAG
   rules:
