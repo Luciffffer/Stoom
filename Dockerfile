@@ -4,8 +4,14 @@ FROM eclipse-temurin:21-jdk AS builder
 # Set working directory
 WORKDIR /app
 
+# Add build argument
+ARG GITLAB_MAVEN_READ_TOKEN
+
+# Make Gradle aware of the token
+ENV GITLAB_MAVEN_READ_TOKEN=$GITLAB_MAVEN_READ_TOKEN
+
 # Copy necessary files for dependency resolution
-COPY build.gradle.kts settings.gradle.kts gradle.properties gradlew ./
+COPY build.gradle.kts settings.gradle.kts gradlew ./
 COPY gradle gradle
 
 # Resolve dependencies
