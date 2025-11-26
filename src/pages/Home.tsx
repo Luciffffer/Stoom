@@ -1,11 +1,9 @@
-import Header from "@/components/Header.tsx";
-import Hero from "@/components/Hero.tsx";
+import Hero from '@/components/layout/home/hero';
 
 export default function Home() {
-    return (
-        <div className="flex flex-col">
-            <Header/>
-            <Hero/>
-        </div>
-    )
+  return (
+    <div className="flex flex-col">
+      <Hero />
+    </div>
+  );
 }

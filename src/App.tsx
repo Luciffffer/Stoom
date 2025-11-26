@@ -1,19 +1,30 @@
-import './App.css'
-import Home from "@/pages/Home.tsx";
-import SecurityContextProvider from "@/context/SecurityContextProvider.tsx";
-import {BrowserRouter, Routes, Route} from "react-router";
+import Home from '@/pages/Home.tsx';
+import SecurityContextProvider from '@/context/security/security-context-provider';
+import { BrowserRouter, Routes, Route } from 'react-router';
+import Games from './pages/Games';
+import Layout from './components/layout/layout';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from './lib/query-client';
+import { Toaster } from './components/ui/sonner';
+import GameDetail from './pages/GameDetail';
 
 function App() {
-
-    return (
-        <SecurityContextProvider>
-            <BrowserRouter>
-                <Routes>
-                    <Route path="/" element={<Home/>}/>
-                </Routes>
-            </BrowserRouter>
-        </SecurityContextProvider>
-    )
+  return (
+    <QueryClientProvider client={queryClient}>
+      <SecurityContextProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route path="/" element={<Home />} />
+              <Route path="/games" element={<Games />} />
+              <Route path="/games/:id" element={<GameDetail />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+        <Toaster />
+      </SecurityContextProvider>
+    </QueryClientProvider>
+  );
 }
 
-export default App
+export default App;

@@ -1,0 +1,20 @@
+import api from "@/lib/api";
+import type { Game } from "@/model/game";
+import { gameKeys } from "../keys/game";
+
+export const gameQueries = {
+  all: () => ({
+    queryKey: gameKeys.all,
+    queryFn: async (): Promise<Game[]> => {
+      const { data } = await api.get<Game[]>('/games');
+      return data;
+    }
+  }),
+  byId: (id: string) => ({
+    queryKey: gameKeys.byId(id),
+    queryFn: async (): Promise<Game> => {
+      const { data } = await api.get<Game>(`/games/${id}`);
+      return data;
+    }
+  })
+}
