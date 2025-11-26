@@ -2,9 +2,13 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.api.game;
 
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrationRequest;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameSpecsDto;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.game.DbGameRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.tomakehurst.wiremock.client.WireMock;
+import com.google.cloud.spring.core.GcpProjectIdProvider;
 import com.google.cloud.storage.Blob;
 import com.google.cloud.storage.BlobInfo;
 import com.google.cloud.storage.Storage;
@@ -16,12 +20,15 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.wiremock.spring.ConfigureWireMock;
 import org.wiremock.spring.EnableWireMock;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,6 +39,7 @@ import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -55,7 +63,13 @@ class GameRestControllerTest {
     @MockitoBean
     private Storage storage;
 
-    private String wiremockBaseUrl = "http://localhost:8089";
+    @MockitoBean
+    private ClientRegistrationRepository clientRegistrationRepository;
+
+    @MockitoBean
+    private OAuth2AuthorizedClientService authorizedClientService;
+
+    private final String wiremockBaseUrl = "http://localhost:8089";
 
     @BeforeEach
     void setup() {
@@ -64,25 +78,25 @@ class GameRestControllerTest {
     }
 
     private void setupWireMock() {
-        stubFor(get(urlEqualTo("/game-images/chess.png"))
+        stubFor(WireMock.get(urlEqualTo("/game-images/chess.png"))
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "image/png")
                         .withBody(createMockImageBytes())));
 
-        stubFor(get(urlEqualTo("/game-images/chess-thumb.png"))
+        stubFor(WireMock.get(urlEqualTo("/game-images/chess-thumb.png"))
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "image/png")
                         .withBody(createMockImageBytes())));
 
-        stubFor(get(urlEqualTo("/game-images/screenshot.png"))
+        stubFor(WireMock.get(urlEqualTo("/game-images/screenshot.png"))
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "image/png")
                         .withBody(createMockImageBytes())));
 
-        stubFor(get(urlEqualTo("/game-images/screenshot2.png"))
+        stubFor(WireMock.get(urlEqualTo("/game-images/screenshot2.png"))
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "image/png")
@@ -403,4 +417,63 @@ class GameRestControllerTest {
     }
 
     // endregion
+
+    // region get all games
+
+    @Test
+    void anonymousUserShouldGetAllGames() throws Exception {
+        // Given 2 games in repository
+        gameRepository.save(new Game(
+                new GameId("game1"),
+                1,
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                new GameInformation(
+                        "Game One",
+                        "First Game",
+                        "Game Studios",
+                        4,
+                        new GameInformation.ImageAssets(
+                                "path/to/cover1.png",
+                                "path/to/banner1.png",
+                                List.of("path/to/screen1.png", "path/to/screen2.png")
+                        )
+                ),
+                LocalDateTime.now(),
+                LocalDateTime.now(),
+                true
+        ));
+
+        gameRepository.save(new Game(
+                new GameId("game2"),
+                1,
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                new GameInformation(
+                        "Game Two",
+                        "Second Game",
+                        "Game Studios",
+                        4,
+                        new GameInformation.ImageAssets(
+                                "path/to/cover1.png",
+                                "path/to/banner1.png",
+                                List.of("path/to/screen1.png", "path/to/screen2.png")
+                        )
+                ),
+                LocalDateTime.now(),
+                LocalDateTime.now(),
+                true
+        ));
+
+        // When & Then
+        mockMvc.perform(get("/api/games"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[1].id").value("game2"))
+                .andExpect(jsonPath("$[0].id").value("game1"));
+    }
+
+    // endregion
+
 }

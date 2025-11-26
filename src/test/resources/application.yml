@@ -7,3 +7,22 @@ spring:
     properties:
       hibernate:
         default_schema: platform
+
+  cloud:
+    gcp:
+      core:
+        enabled: false
+      storage:
+        enabled: false
+      pubsub:
+        binder:
+          enabled: false
+        enabled: false
+
+management:
+  health:
+    pubsub:
+      enabled: false
+
+gcs:
+  bucket-name: test-bucket
