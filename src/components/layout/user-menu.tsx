@@ -13,14 +13,22 @@ import { useContext } from 'react';
 import SecurityContext from '@/context/security/security-context';
 
 export default function UserMenu() {
-  const { logout } = useContext(SecurityContext);
+  const { logout, loggedInUser } = useContext(SecurityContext);
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="rounded-full focus:outline-none focus-visible:ring-0">
         <Avatar>
-          <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
-          <AvatarFallback>CN</AvatarFallback>
+          <AvatarImage
+            src="https://github.com/theonelucifer.png"
+            alt="@theonelucifer"
+          />
+          <AvatarFallback>
+            {loggedInUser?.name
+              .split(' ')
+              .map(n => n[0])
+              .join('')}
+          </AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end">

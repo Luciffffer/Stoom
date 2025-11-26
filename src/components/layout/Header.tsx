@@ -21,7 +21,7 @@ export default function Header() {
         <div className="flex gap-4 items-center">
           <h2 className="font-bold pr-3">Stoom</h2>
           <NavigationMenu>
-            <NavigationMenuList>
+            <NavigationMenuList className="gap-3 flex">
               <NavigationMenuItem>
                 <NavigationMenuLink asChild>
                   <Link to="/">Home</Link>
@@ -35,7 +35,7 @@ export default function Header() {
             </NavigationMenuList>
           </NavigationMenu>
         </div>
-        <div className="flex gap-3 ml-auto items-center">
+        <div className="flex gap-6 ml-auto items-center">
           {isAuthenticated() ? (
             <>
               <ButtonGroup>
@@ -49,11 +49,7 @@ export default function Header() {
               <UserMenu />
             </>
           ) : (
-            <Button
-              className="bg-green-700 hover:bg-green-900 text-white"
-              onClick={login}
-              disabled={!isInitialised}
-            >
+            <Button onClick={login} disabled={!isInitialised}>
               Login
             </Button>
           )}

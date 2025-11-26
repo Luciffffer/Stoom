@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button.tsx';
 import { useContext } from 'react';
 import SecurityContext from '@/context/security/security-context';
+import { Link } from 'react-router';
 
 export default function Hero() {
   const { isAuthenticated, login, isInitialised } = useContext(SecurityContext);
@@ -19,7 +20,9 @@ export default function Hero() {
       </p>
 
       <div className="flex gap-4 items-center mt-12">
-        <Button>All games</Button>
+        <Button asChild>
+          <Link to="/games">All games</Link>
+        </Button>
 
         {!isAuthenticated() && (
           <Button variant="outline" onClick={login} disabled={!isInitialised}>
