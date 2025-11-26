@@ -22,6 +22,10 @@ public record GameSpecsDto(
         @NotBlank(message = "Category must not be blank")
         String category,
 
+        @NotNull(message = "Player count must not be null")
+        @Min(value = 2, message = "Player count must be at least 2")
+        int playerCount,
+
         @NotBlank(message = "Cover image URLs must not be blank")
         String coverImageUrl,
 
@@ -46,6 +50,7 @@ public record GameSpecsDto(
                 gameInformation.description(),
                 gameInformation.publisher(),
                 "",
+                gameInformation.playerCount(),
                 coverImageUrl,
                 bannerImageUrl,
                 screenshotUrls

@@ -59,6 +59,7 @@ public class GameRegistryService {
                                 gameRegistrationRequest.gameSpecs().title(),
                                 gameRegistrationRequest.gameSpecs().description(),
                                 gameRegistrationRequest.gameSpecs().publisher(),
+                                gameRegistrationRequest.gameSpecs().playerCount(),
                                 imageAssets
                         )
                 );
@@ -84,6 +85,7 @@ public class GameRegistryService {
                         gameRegistrationRequest.gameSpecs().title(),
                         gameRegistrationRequest.gameSpecs().description(),
                         gameRegistrationRequest.gameSpecs().publisher(),
+                        gameRegistrationRequest.gameSpecs().playerCount(),
                         imageAssets
                 )
         );

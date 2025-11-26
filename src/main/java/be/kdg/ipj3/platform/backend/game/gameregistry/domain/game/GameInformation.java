@@ -6,6 +6,7 @@ public record GameInformation(
         String title,
         String description,
         String publisher,
+        int playerCount,
         ImageAssets imageAssets
 ) {
     public record ImageAssets(

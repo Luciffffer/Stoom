@@ -17,6 +17,9 @@ public class JpaGameInformationEmbeddable {
     @Column(nullable = false)
     private String publisher;
 
+    @Column(nullable = false)
+    private int playerCount;
+
     @Embedded
     private JpaGameImageAssetsEmbeddable imageAssets;
 
@@ -26,11 +29,13 @@ public class JpaGameInformationEmbeddable {
             final String title,
             final String description,
             final String publisher,
+            final int playerCount,
             final JpaGameImageAssetsEmbeddable imageAssets
     ) {
         this.title = title;
         this.description = description;
         this.publisher = publisher;
+        this.playerCount = playerCount;
         this.imageAssets = imageAssets;
     }
 
@@ -39,6 +44,7 @@ public class JpaGameInformationEmbeddable {
                 this.title,
                 this.description,
                 this.publisher,
+                this.playerCount,
                 this.imageAssets.toDomain()
         );
     }
@@ -48,6 +54,7 @@ public class JpaGameInformationEmbeddable {
                 information.title(),
                 information.description(),
                 information.publisher(),
+                information.playerCount(),
                 JpaGameImageAssetsEmbeddable.fromDomain(information.imageAssets())
         );
     }
