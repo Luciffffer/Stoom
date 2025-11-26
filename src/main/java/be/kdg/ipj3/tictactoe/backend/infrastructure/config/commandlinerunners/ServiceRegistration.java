@@ -9,6 +9,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Component
 public class ServiceRegistration implements CommandLineRunner {
 
@@ -17,24 +20,28 @@ public class ServiceRegistration implements CommandLineRunner {
 
     private static final String GAME_ID = "tictactoe";
 
-    private static final GameSpecsDto GAME_SPECS = new GameSpecsDto(
-            "Tic Tac Toe",
-            "Classic Tic Tac Toe game",
-            "Stoom",
-            "Classic"
-    );
-
     @Value("${service.registration.version}")
     private String version;
 
-    @Value("${service.registration.apiBaseUrl}")
-    private String apiBaseUrl;
+    @Value("${service.registration.baseUrl}")
+    private String baseUrl;
 
     @Value("${service.registration.healthCheckUrl}")
     private String healthCheckUrl;
 
     @Value("${service.registration.required}")
     private boolean registrationRequired;
+
+    private static final GameSpecsDto INITIAL_GAME_SPECS = new GameSpecsDto(
+            "Tic Tac Toe",
+            "Classic Tic Tac Toe game",
+            "Stoom",
+            "Classic",
+            2,
+            null,
+            null,
+            null
+    );
 
     public ServiceRegistration(RegistrationClient registrationClient) {
         this.registrationClient = registrationClient;
@@ -54,10 +61,24 @@ public class ServiceRegistration implements CommandLineRunner {
             log.info("Starting registration service...");
             var request = new RegistrationRequest(
                     GAME_ID,
-                    apiBaseUrl,
+                    baseUrl,
                     healthCheckUrl,
                     Integer.parseInt(version),
-                    GAME_SPECS
+                    new GameSpecsDto(
+                            INITIAL_GAME_SPECS.title(),
+                            INITIAL_GAME_SPECS.description(),
+                            INITIAL_GAME_SPECS.publisher(),
+                            INITIAL_GAME_SPECS.category(),
+                            INITIAL_GAME_SPECS.playerCount(),
+                            this.baseUrl + "/tictactoe_banner_16-9.jpg",
+                            this.baseUrl + "/tictactoe_banner_16-5.jpg",
+                            new ArrayList<>(
+                                    List.of(
+                                            this.baseUrl + "/tictactoe_screenshot_1.png",
+                                            this.baseUrl + "/tictactoe_screenshot_2.png"
+                                    )
+                            )
+                    )
             );
             registrationClient.registerService(request);
         } catch (Exception e) {

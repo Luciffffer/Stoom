@@ -3,6 +3,7 @@ package be.kdg.ipj3.tictactoe.backend.infrastructure.config.commandlinerunners;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.wiremock.spring.EnableWireMock;
 
@@ -11,11 +12,12 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
+@ActiveProfiles("test")
 @EnableWireMock
 @TestPropertySource(properties = {
         "service.registration.required=false",
         "service.registration.version=1",
-        "service.registration.apiBaseUrl=http://localhost:8081/api",
+        "service.registration.baseUrl=http://localhost:8081",
         "service.registration.healthCheckUrl=http://localhost:8081/health",
         "service.registration.url=http://localhost:${wiremock.server.port}"
 })
@@ -38,7 +40,7 @@ class ServiceRegistrationTest {
         // then: request was sent with correct information
         verify(postRequestedFor(urlEqualTo("/api/games/register"))
                 .withRequestBody(matchingJsonPath("$.gameId", equalTo("tictactoe")))
-                .withRequestBody(matchingJsonPath("$.apiBaseUrl", equalTo("http://localhost:8081/api")))
+                .withRequestBody(matchingJsonPath("$.baseUrl", equalTo("http://localhost:8081")))
                 .withRequestBody(matchingJsonPath("$.healthCheckUrl", equalTo("http://localhost:8081/health")))
                 .withRequestBody(matchingJsonPath("$.version", equalTo("1"))));
     }
