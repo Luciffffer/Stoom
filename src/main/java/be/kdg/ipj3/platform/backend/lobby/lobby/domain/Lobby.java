@@ -15,23 +15,24 @@ public class Lobby {
     private final GameId gameId;
     private final LobbyType type;
     private final int maxPlayers;
-    private final PlayerId host;
+    private final PlayerId hostPlayerId;
     private List<PlayerId> players;
     private final String inviteCode;
+    //ToDO: lobbystatus for query optimization
 
-    private Lobby(LobbyId id, GameId gameId, LobbyType type, int maxPlayers, PlayerId host, List<PlayerId> players, String inviteCode) {
+    public Lobby(LobbyId id, GameId gameId, LobbyType type, int maxPlayers, PlayerId hostPlayerId, List<PlayerId> players, String inviteCode) {
         Assert.notNull(id, "id must not be null");
         Assert.notNull(gameId, "gameId must not be null");
         Assert.notNull(type, "type must not be null");
         Assert.isTrue(maxPlayers > 0, "maxPlayers must be greater than 0");
-        Assert.notNull(host, "host must not be null");
+        Assert.notNull(hostPlayerId, "host must not be null");
         Assert.notNull(players, "players must not be null");
 
         this.id = id;
         this.gameId = gameId;
         this.type = type;
         this.maxPlayers = maxPlayers;
-        this.host = host;
+        this.hostPlayerId = hostPlayerId;
         this.players = players;
         this.inviteCode = inviteCode;
     }
@@ -86,7 +87,7 @@ public class Lobby {
         return inviteCode;
     }
 
-    public PlayerId getHost() {
-        return host;
+    public PlayerId getHostPlayerId() {
+        return hostPlayerId;
     }
 }
