@@ -5,17 +5,22 @@ FROM eclipse-temurin:21-jdk AS builder
 WORKDIR /app
 
 # Copy necessary files for dependency resolution
-COPY build.gradle.kts settings.gradle.kts gradle.properties gradlew ./
+COPY build.gradle.kts settings.gradle.kts gradlew ./
 COPY gradle gradle
 
 # Resolve dependencies
-RUN chmod +x ./gradlew && ./gradlew dependencies --no-daemon
+RUN --mount=type=secret,id=gitlab_maven_read_token \
+    export GITLAB_MAVEN_READ_TOKEN=$(cat /run/secrets/gitlab_maven_read_token) && \
+    chmod +x ./gradlew && \
+    ./gradlew dependencies --no-daemon
 
 # Copy the rest of the source code
 COPY src src
 
 # Build the application
-RUN ./gradlew clean bootJar --no-daemon -x test
+RUN --mount=type=secret,id=gitlab_maven_read_token \
+    export GITLAB_MAVEN_READ_TOKEN=$(cat /run/secrets/gitlab_maven_read_token) && \
+    ./gradlew clean bootJar --no-daemon -x test
 
 # --- RUN STAGE ---
 FROM eclipse-temurin:21-jre

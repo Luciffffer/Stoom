@@ -57,6 +57,8 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.jmolecules.integrations:jmolecules-starter-test:0.29.0")
     testImplementation("org.wiremock.integrations:wiremock-spring-boot:3.10.0")
+    testImplementation("org.springframework.boot:spring-boot-testcontainers")
+    testImplementation("org.testcontainers:postgresql")
 
     // Custom integration events library
     implementation("be.kdg.ipj3:integration-events:1.0-SNAPSHOT")

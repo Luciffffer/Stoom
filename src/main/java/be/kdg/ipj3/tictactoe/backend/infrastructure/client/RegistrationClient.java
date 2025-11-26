@@ -11,5 +11,4 @@ public interface RegistrationClient {
 
     @PostMapping("/api/games/register")
     void registerService(@RequestBody RegistrationRequest request);
-
 }

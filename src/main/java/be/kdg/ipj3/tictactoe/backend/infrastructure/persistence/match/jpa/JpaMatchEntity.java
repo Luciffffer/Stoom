@@ -1,11 +1,13 @@
 package be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.match.jpa;
 
 
+import be.kdg.ipj3.tictactoe.backend.domain.UserId;
 import be.kdg.ipj3.tictactoe.backend.domain.match.*;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
 import jakarta.persistence.*;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -31,6 +33,15 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
     @Column(nullable = true)
     private Symbol aiSymbol;
 
+    @Column(nullable = true)
+    private UUID currentPlayer;
+
+    @Column(nullable = true)
+    private LocalDateTime turnStartedAt;
+
+    @Column(nullable = true)
+    private LocalDateTime turnEndsAt;
+
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "match_sessions", joinColumns = @JoinColumn(name = "match_id"))
@@ -41,11 +52,15 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
     protected JpaMatchEntity() {} // for JPA
 
 
-    private JpaMatchEntity(UUID id, MatchType matchType, JpaBoardEntity board, Symbol aiSymbol, List<UUID> sessionIds) {
+    private JpaMatchEntity(UUID id, MatchType matchType, JpaBoardEntity board, Symbol aiSymbol, UserId currentPlayerId, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<UUID> sessionIds) {
         this.id = id;
         this.matchType = matchType;
         this.board = board;
         this.aiSymbol = aiSymbol;
+        this.currentPlayer = currentPlayerId != null ? currentPlayerId.id() : null;
+        this.turnStartedAt = turnStartedAt;
+        this.turnEndsAt = turnEndsAt;
+
         this.sessionIds.addAll(sessionIds);
     }
 
@@ -58,6 +73,9 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
                 match.getMatchType(),
                 jpaBoard,
                 match.getAiSymbol(),
+                match.getCurrentPlayer() != null ? match.getCurrentPlayer() : null,
+                match.getTurnStartedAt(),
+                match.getTurnEndsAt(),
                 match.getSessionIds().stream().map(SessionId::id).toList()
         );
     }
@@ -70,6 +88,9 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
                 board,
                 this.matchType,
                 this.aiSymbol,
+                this.currentPlayer != null ? new UserId(this.currentPlayer) : null,
+                this.turnStartedAt,
+                this.turnEndsAt,
                 this.sessionIds.stream().map(SessionId::new).toList()
         );
     }

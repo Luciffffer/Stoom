@@ -17,26 +17,31 @@ public class JpaSessionEntity {
     @Column(nullable = false)
     private UUID userId;
 
+    @Column(nullable = false)
+    private String username;
+
     @Enumerated(value = EnumType.STRING)
     @Column(nullable = true)
     private Symbol symbol;
 
     protected JpaSessionEntity() {} // for JPA
 
-    public JpaSessionEntity(UUID id, UUID userId, Symbol symbol) {
+    public JpaSessionEntity(UUID id, UUID userId, String username, Symbol symbol) {
         this.id = id;
         this.userId = userId;
+        this.username = username;
         this.symbol = symbol;
     }
 
     public static JpaSessionEntity fromDomain(Session session){
-        return new JpaSessionEntity(session.getId().id(), session.getUserId().id(), session.getSymbol());
+        return new JpaSessionEntity(session.getId().id(), session.getUserId().id(), session.getUsername(), session.getSymbol());
     }
 
     public static Session toDomain(JpaSessionEntity jpaSessionEntity){
         return new Session(
                 new SessionId(jpaSessionEntity.id),
                 new UserId(jpaSessionEntity.userId),
+                jpaSessionEntity.username,
                 jpaSessionEntity.symbol
         );
     }
