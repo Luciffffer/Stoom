@@ -37,5 +37,9 @@ out/
 ### VS Code ###
 .vscode/
 
+### GCP ###
+gcp-credentials.json
+
 ## Environment files ###
 .env
+application-dev.yml

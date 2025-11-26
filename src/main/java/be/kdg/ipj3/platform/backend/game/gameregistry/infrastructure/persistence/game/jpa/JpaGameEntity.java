@@ -17,7 +17,7 @@ public class JpaGameEntity {
     private JpaGameInformationEmbeddable information;
 
     @Column(nullable = false)
-    private String apiBaseUrl;
+    private String baseUrl;
 
     @Column(nullable = false)
     private String healthCheckUrl;
@@ -39,7 +39,7 @@ public class JpaGameEntity {
     public JpaGameEntity(
             String id,
             JpaGameInformationEmbeddable information,
-            String apiBaseUrl,
+            String baseUrl,
             String healthCheckUrl,
             int version,
             LocalDateTime registeredAt,
@@ -48,7 +48,7 @@ public class JpaGameEntity {
     ) {
         this.id = id;
         this.information = information;
-        this.apiBaseUrl = apiBaseUrl;
+        this.baseUrl = baseUrl;
         this.healthCheckUrl = healthCheckUrl;
         this.version = version;
         this.registeredAt = registeredAt;
@@ -62,7 +62,7 @@ public class JpaGameEntity {
         return new Game(
                 new GameId(this.id),
                 this.version,
-                this.apiBaseUrl,
+                this.baseUrl,
                 this.healthCheckUrl,
                 this.information.toDomain(),
                 this.registeredAt,
@@ -75,7 +75,7 @@ public class JpaGameEntity {
         return new JpaGameEntity(
                 game.getGameId().value(),
                 JpaGameInformationEmbeddable.fromDomain(game.getGameInformation()),
-                game.getApiBaseUrl(),
+                game.getBaseUrl(),
                 game.getHealthCheckUrl(),
                 game.getVersion(),
                 game.getRegisteredAt(),

@@ -35,6 +35,7 @@ repositories {
 
 extra["springCloudVersion"] = "2025.0.0"
 extra["springModulithVersion"] = "1.4.4"
+val springCloudGcpVersion by extra("7.4.1")
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-actuator")
@@ -54,6 +55,9 @@ dependencies {
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
     implementation("org.jmolecules.integrations:jmolecules-starter-ddd:0.29.0")
     implementation("org.springframework.boot:spring-boot-starter-data-redis")
+    implementation("com.google.cloud:spring-cloud-gcp-starter")
+    implementation("com.google.cloud:spring-cloud-gcp-starter-pubsub")
+    implementation("com.google.cloud:spring-cloud-gcp-starter-storage")
     developmentOnly("org.springframework.boot:spring-boot-devtools")
     runtimeOnly("org.postgresql:postgresql")
     runtimeOnly("org.springframework.modulith:spring-modulith-actuator")
@@ -66,6 +70,7 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     implementation("org.jmolecules.integrations:jmolecules-starter-ddd:0.29.0")
     testImplementation("org.jmolecules.integrations:jmolecules-starter-test:0.29.0")
+    testImplementation("org.wiremock.integrations:wiremock-spring-boot:3.10.0")
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.testcontainers:postgresql")
     testImplementation("com.redis:testcontainers-redis")
@@ -78,6 +83,7 @@ dependencyManagement {
     imports {
         mavenBom("org.springframework.modulith:spring-modulith-bom:${property("springModulithVersion")}")
         mavenBom("org.springframework.cloud:spring-cloud-dependencies:${property("springCloudVersion")}")
+        mavenBom("com.google.cloud:spring-cloud-gcp-dependencies:$springCloudGcpVersion")
     }
 }
 
