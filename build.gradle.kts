@@ -57,6 +57,7 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.jmolecules.integrations:jmolecules-starter-test:0.29.0")
     testImplementation("org.wiremock.integrations:wiremock-spring-boot:3.10.0")
+    testImplementation("org.assertj:assertj-core:3.25.3")
 
     // Custom integration events library
     implementation("be.kdg.ipj3:integration-events:1.0-SNAPSHOT")

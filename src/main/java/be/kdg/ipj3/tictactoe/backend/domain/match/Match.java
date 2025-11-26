@@ -29,10 +29,9 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     // Only used for AI matches to know which symbol the AI has because there is no session for ai
     private Symbol aiSymbol;
 
-    private SessionId currentPlayer;
+    protected SessionId currentPlayer;
     private LocalDateTime turnStartedAt;
     private LocalDateTime turnEndsAt;
-    private SessionId winner; // null when none
     private boolean isOver = false;
 
     public Match(MatchId id, Board board, MatchType matchType, Symbol aiSymbol, SessionId currentPlayer, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<SessionId> sessionIdList) {
@@ -76,7 +75,7 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         assignRandomSymbols();
     }
 
-    private void assignRandomSymbols() {
+    protected void assignRandomSymbols() {
         if (matchType == MatchType.PVP) {
             // Shuffle to randomize assignment
             List<SessionId> shuffled = new ArrayList<>(sessionIds);
@@ -124,7 +123,7 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     private SessionId peekNextPlayer() {
         if (sessionIds == null || sessionIds.isEmpty()) return null;
 
-        if (sessionIds.size() == 1) {
+        if (matchType == MatchType.AI) {
             SessionId human = sessionIds.get(0);
             if (currentPlayer == null) return human;
             else return null; // current human played -> AI next -> represent as null
@@ -143,6 +142,12 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
             throw new MatchAlreadyFinishedException("Match already finished");
         }
 
+        // 1) FIRST: invalid move OR out of bounds
+        if (!board.isValidMove(row, col)) {
+            throw new InvalidMoveException("Invalid move - cell occupied or out of bounds");
+        }
+
+        // 2) THEN: turn check
         if (currentPlayer == null) {
             throw new IllegalStateException("It's not a human player's turn (AI turn)");
         }
@@ -151,9 +156,6 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
             throw new NotYourTurnException("Not your turn: " + sessionId);
         }
 
-        if (!board.isValidMove(row, col)) {
-            throw new InvalidMoveException("Invalid move - cell occupied or out of bounds");
-        }
 
         // Capture the player who played
         SessionId playedBy = this.currentPlayer;
@@ -164,24 +166,7 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         // Apply the move
         board.makeMove(row, col, symbol);
 
-        // If winner
-        if (board.isWinner(symbol)) {
-            this.winner = playedBy;
-            this.isOver = true;
 
-            // Move event: nextPlayerId is null because match is over
-            addDomainEvent(new MovePlayedEvent(this.id, playedBy, row, col, symbol, null));
-            addDomainEvent(new WinnerDeclaredEvent(this.id, playedBy));
-            return;
-        }
-
-        // If draw (board full and no winner)
-        if (board.isDraw()) {
-            this.isOver = true;
-            addDomainEvent(new MovePlayedEvent(this.id, playedBy, row, col, symbol, null));
-            addDomainEvent(new DrawEvent(this.id));
-            return;
-        }
 
         // Otherwise: publish move with nextPlayer information, THEN switch the current player
         addDomainEvent(new MovePlayedEvent(this.id, playedBy, row, col, symbol, nextPlayer));
@@ -194,7 +179,7 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         if (sessionIds.size() < 1) return;
 
         // Game against AI
-        if (sessionIds.size() == 1) {
+        if (matchType == MatchType.AI) {
             if (this.currentPlayer == null) {
                 SessionId human = sessionIds.get(0);
 
@@ -249,5 +234,7 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     public LocalDateTime getTurnStartedAt() {
         return turnStartedAt;
     }
+
+
 
 }
