@@ -7,6 +7,7 @@ import be.kdg.ipj3.platform.backend.user.profile.infrastructure.persistence.jpa.
 import be.kdg.ipj3.platform.backend.user.profile.infrastructure.persistence.jpa.JpaUserRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -22,6 +23,17 @@ public class DbUserRepository implements UserRepository {
     public Optional<User> findById(UserId userId) {
         return jpaUserRepository.findById(userId.id())
                 .map(JpaUserEntity::toDomain);
+    }
+
+    @Override
+    public List<User> findAllByIdIn(List<UserId> userIds) {
+        List<JpaUserEntity> entities = jpaUserRepository.findAllById(
+                userIds.stream().map(UserId::id).toList()
+        );
+
+        return entities.stream()
+                .map(JpaUserEntity::toDomain)
+                .toList();
     }
 
     @Override

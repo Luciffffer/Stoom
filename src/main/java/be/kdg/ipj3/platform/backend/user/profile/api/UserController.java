@@ -24,8 +24,9 @@ public class UserController {
     public ResponseEntity<Void> syncUser() {
         final UserId userId = new UserId(authenticatedUserProvider.getUserId());
         final String email = authenticatedUserProvider.getUserEmail();
+        final String username = authenticatedUserProvider.getUsername();
 
-        userService.update(userId, email);
+        userService.update(userId, email, username);
 
         return ResponseEntity.ok().build();
     }

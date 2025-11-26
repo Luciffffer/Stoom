@@ -1,0 +1,26 @@
+### Get Keycloak Access Token
+
+POST http://localhost:8180/realms/stoom/protocol/openid-connect/token HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+
+client_id=backend-test-client&client_secret=MR8MlEe5FBRXlItazqykBdzNUcHbeKlb&username=jirivansteen&password=password&grant_type=password&scope=openid
+
+//saving the access token
+> {%
+    client.global.set("access_token", response.body.access_token);
+%}
+
+
+
+### Get friends of Bob
+GET http://localhost:8080/api/users/5d3b06c8-cb92-4bcd-b53a-083632d998ee/friends
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+### Get friends of Charlie
+GET http://localhost:8080/api/users/b2f3e1a4-d67a-41b9-ae24-341ae7f56af9/friends
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+
+

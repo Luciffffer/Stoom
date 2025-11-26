@@ -1,0 +1,84 @@
+package be.kdg.ipj3.platform.backend.user.friend.application;
+
+import be.kdg.ipj3.platform.backend.user.friend.application.dtos.FriendDto;
+import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
+import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipRepository;
+import be.kdg.ipj3.platform.backend.user.profile.api.UserController;
+import be.kdg.ipj3.platform.backend.user.profile.domain.User;
+import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@Transactional
+public class FriendshipService {
+
+    private final FriendshipRepository friendshipRepository;
+    private final UserRepository userRepository;
+
+    private static final Logger log = LoggerFactory.getLogger(UserController.class);
+
+    public FriendshipService(FriendshipRepository friendshipRepository, UserRepository userRepository) {
+        this.friendshipRepository = friendshipRepository;
+        this.userRepository = userRepository;
+    }
+
+    /**
+     * Retrieves a list of friends for the given requester.
+     *
+     * @param requesterId The ID of the user requesting their friends list.
+     * @return A list of FriendDto representing the user's friends.
+     */
+    public List<FriendDto> getFriends(UserId requesterId) {
+
+        List<Friendship> friendships =
+                friendshipRepository.findAllByUserId(requesterId);
+
+        // Extract friend IDs from friendships
+        List<UserId> friendIds = friendships.stream()
+                .map(fs -> fs.getOtherUser(requesterId))
+                .toList();
+
+        // If no friends, return empty list
+        if (friendIds.isEmpty()) {
+            return List.of();
+        }
+
+        // Fetch all friend users in a single query
+        Map<UUID, User> usersById = userRepository.findAllByIdIn(friendIds)
+                .stream()
+                .collect(Collectors.toMap(
+                        u -> u.getUserId().id(),
+                        u -> u
+                ));
+
+        // Map friendships to FriendDto using the fetched users
+        return friendships.stream()
+                .map(fs -> {
+                    UserId fid = fs.getOtherUser(requesterId);
+                    User friend = usersById.get(fid.id());
+                    if (friend == null) {
+                        log.warn("Friend with ID {} not found, skipping entry.", fid.id());
+                        return null;
+                    }
+                    return FriendDto.from(fs, friend);
+                })
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    public void save(final Friendship friendship) {
+        friendshipRepository.save(friendship);
+    }
+}
