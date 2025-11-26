@@ -1,8 +1,13 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto;
 
+import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+
+import java.util.List;
 
 public record GameSpecsDto(
         @NotBlank(message = "Title must not be blank")
@@ -15,14 +20,35 @@ public record GameSpecsDto(
         String publisher,
 
         @NotBlank(message = "Category must not be blank")
-        String category
+        String category,
+
+        @NotBlank(message = "Cover image URLs must not be blank")
+        String coverImageUrl,
+
+        @NotBlank(message = "Banner image URLs must not be blank")
+        String bannerImageUrl,
+
+        @NotNull(message = "Screenshot URLs must not be null")
+        List<String> screenshotUrls
 ) {
-    public static GameSpecsDto fromDomain(GameInformation gameInformation) {
+    public static GameSpecsDto fromDomain(
+            GameInformation gameInformation,
+            PublicFileManager publicFileManager
+    ) {
+        String coverImageUrl = publicFileManager.getPublicUrl(gameInformation.imageAssets().coverImagePath());
+        String bannerImageUrl = publicFileManager.getPublicUrl(gameInformation.imageAssets().bannerImagePath());
+        List<String> screenshotUrls = gameInformation.imageAssets().screenshotPaths().stream()
+                .map(publicFileManager::getPublicUrl)
+                .toList();
+
         return new GameSpecsDto(
                 gameInformation.title(),
                 gameInformation.description(),
                 gameInformation.publisher(),
-                ""
+                "",
+                coverImageUrl,
+                bannerImageUrl,
+                screenshotUrls
         );
     }
 }

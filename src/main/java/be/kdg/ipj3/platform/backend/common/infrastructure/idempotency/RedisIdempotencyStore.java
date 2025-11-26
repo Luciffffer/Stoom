@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.idempotency;
+package be.kdg.ipj3.platform.backend.common.infrastructure.idempotency;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
