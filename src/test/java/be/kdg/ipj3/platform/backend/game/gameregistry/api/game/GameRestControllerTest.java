@@ -474,6 +474,22 @@ class GameRestControllerTest {
                 .andExpect(jsonPath("$[0].id").value("game1"));
     }
 
+    @Test
+    void shouldReturnEmptyListWhenNoGames() throws Exception {
+        // Given - No games in repository
+        List<Game> games = gameRepository.findAll();
+
+        for (Game game : games) {
+            gameRepository.delete(game);
+        }
+
+        // When & Then
+        mockMvc.perform(get("/api/games"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
     // endregion
 
 }
