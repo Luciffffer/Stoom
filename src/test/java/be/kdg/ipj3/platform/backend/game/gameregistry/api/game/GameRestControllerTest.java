@@ -125,6 +125,7 @@ class GameRestControllerTest {
                         "Classic Chess game",
                         "Board Games Inc.",
                         "Strategy",
+                        2,
                         wiremockBaseUrl + "/game-images/chess.png",
                         wiremockBaseUrl + "/game-images/chess-thumb.png",
                         new ArrayList<>(
@@ -176,6 +177,7 @@ class GameRestControllerTest {
                         "Classic Chess game",
                         "Board Games Inc.",
                         "Strategy",
+                        2,
                         wiremockBaseUrl + "/game-images/chess.png",
                         wiremockBaseUrl + "/game-images/chess-thumb.png",
                         new ArrayList<>(
@@ -233,6 +235,7 @@ class GameRestControllerTest {
                         "Classic Chess game",
                         "Board Games Inc.",
                         "Strategy",
+                        2,
                         wiremockBaseUrl + "/game-images/chess.png",
                         wiremockBaseUrl + "/game-images/chess-thumb.png",
                         new ArrayList<>(
@@ -265,6 +268,7 @@ class GameRestControllerTest {
                         "Classic Chess game",
                         "Board Games Inc.",
                         "Strategy",
+                        2,
                         wiremockBaseUrl + "/game-images/chess.png",
                         wiremockBaseUrl + "/game-images/chess-thumb.png",
                         new ArrayList<>(
@@ -298,6 +302,7 @@ class GameRestControllerTest {
                         "Classic Chess game",
                         "Board Games Inc.",
                         "Strategy",
+                        2,
                         wiremockBaseUrl + "/game-images/nonexistent.png", // This will 404
                         wiremockBaseUrl + "/game-images/chess-thumb.png",
                         new ArrayList<>(
@@ -331,6 +336,7 @@ class GameRestControllerTest {
                         "Classic Checkers game",
                         "Board Games Inc.",
                         "Strategy",
+                        2,
                         wiremockBaseUrl + "/game-images/chess.png",
                         wiremockBaseUrl + "/game-images/chess-thumb.png",
                         new ArrayList<>(
@@ -360,6 +366,7 @@ class GameRestControllerTest {
                         "Enhanced Checkers game",
                         "Board Games Inc.",
                         "Strategy",
+                        2,
                         wiremockBaseUrl + "/game-images/chess.png",
                         wiremockBaseUrl + "/game-images/chess-thumb.png",
                         new ArrayList<>(

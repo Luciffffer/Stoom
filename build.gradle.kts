@@ -68,8 +68,12 @@ dependencies {
     testImplementation("org.springframework.modulith:spring-modulith-starter-test")
     testImplementation("org.springframework.security:spring-security-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    implementation("org.jmolecules.integrations:jmolecules-starter-ddd:0.29.0")
     testImplementation("org.jmolecules.integrations:jmolecules-starter-test:0.29.0")
     testImplementation("org.wiremock.integrations:wiremock-spring-boot:3.10.0")
+    testImplementation("org.springframework.boot:spring-boot-testcontainers")
+    testImplementation("org.testcontainers:postgresql")
+    testImplementation("com.redis:testcontainers-redis")
 
     // Custom integration events library
     implementation("be.kdg.ipj3:integration-events:1.0-SNAPSHOT")

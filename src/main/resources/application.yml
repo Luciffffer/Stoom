@@ -33,6 +33,7 @@ spring:
   sql:
     init:
       mode: always
+      data-locations: classpath:sql/user/friend.sql, classpath:sql/user/user.sql
 
   jpa:
     hibernate:
