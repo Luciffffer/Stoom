@@ -52,7 +52,7 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
     protected JpaMatchEntity() {} // for JPA
 
 
-    private JpaMatchEntity(UUID id, MatchType matchType, JpaBoardEntity board, Symbol aiSymbol, UserId currentPlayerId, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<UUID> sessionIds) {
+    private JpaMatchEntity(UUID id, MatchType matchType, JpaBoardEntity board, Symbol aiSymbol, SessionId currentPlayerId, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<UUID> sessionIds) {
         this.id = id;
         this.matchType = matchType;
         this.board = board;
@@ -88,7 +88,7 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
                 board,
                 this.matchType,
                 this.aiSymbol,
-                this.currentPlayer != null ? new UserId(this.currentPlayer) : null,
+                this.currentPlayer != null ? new SessionId(this.currentPlayer) : null,
                 this.turnStartedAt,
                 this.turnEndsAt,
                 this.sessionIds.stream().map(SessionId::new).toList()

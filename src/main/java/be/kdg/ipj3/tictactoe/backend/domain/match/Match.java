@@ -2,7 +2,13 @@ package be.kdg.ipj3.tictactoe.backend.domain.match;
 
 
 import be.kdg.ipj3.tictactoe.backend.domain.UserId;
+import be.kdg.ipj3.tictactoe.backend.domain.match.events.DrawEvent;
+import be.kdg.ipj3.tictactoe.backend.domain.match.events.MovePlayedEvent;
 import be.kdg.ipj3.tictactoe.backend.domain.match.events.SymbolAssignedEvent;
+import be.kdg.ipj3.tictactoe.backend.domain.match.events.WinnerDeclaredEvent;
+import be.kdg.ipj3.tictactoe.backend.domain.match.exceptions.InvalidMoveException;
+import be.kdg.ipj3.tictactoe.backend.domain.match.exceptions.MatchAlreadyFinishedException;
+import be.kdg.ipj3.tictactoe.backend.domain.match.exceptions.NotYourTurnException;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 
@@ -16,18 +22,19 @@ import java.util.Random;
 @AggregateRoot
 public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.AggregateRoot {
     private final MatchId id;
-    private  Board board;
+    private Board board;
     private MatchType matchType;
     List<SessionId> sessionIds = new ArrayList<>();
-
-    private UserId currentPlayer;
-    private LocalDateTime turnStartedAt;
-    private LocalDateTime turnEndsAt;
 
     // Only used for AI matches to know which symbol the AI has because there is no session for ai
     private Symbol aiSymbol;
 
-    public Match(MatchId id, Board board, MatchType matchType, Symbol aiSymbol, UserId currentPlayer, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<SessionId> sessionIdList) {
+    protected SessionId currentPlayer;
+    private LocalDateTime turnStartedAt;
+    private LocalDateTime turnEndsAt;
+    private boolean isOver = false;
+
+    public Match(MatchId id, Board board, MatchType matchType, Symbol aiSymbol, SessionId currentPlayer, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<SessionId> sessionIdList) {
         this.board = board;
         this.id = id;
         this.matchType = matchType;
@@ -68,7 +75,7 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         assignRandomSymbols();
     }
 
-    private void assignRandomSymbols() {
+    protected void assignRandomSymbols() {
         if (matchType == MatchType.PVP) {
             // Shuffle to randomize assignment
             List<SessionId> shuffled = new ArrayList<>(sessionIds);
@@ -78,6 +85,11 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
             // Events get published in service!
             addDomainEvent(new SymbolAssignedEvent(shuffled.get(0), Symbol.X));
             addDomainEvent(new SymbolAssignedEvent(shuffled.get(1), Symbol.O));
+
+            // set current player to the one with X
+            this.currentPlayer = shuffled.get(0);
+            resetTurnTimes();
+
             return;
         }
 
@@ -91,11 +103,101 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
             this.aiSymbol = aiSymbol;
 
             addDomainEvent(new SymbolAssignedEvent(player, playerSymbol));
+
+            // current player = session that has X
+            if (playerSymbol == Symbol.X) {
+                this.currentPlayer = player; // human starts
+            } else {
+                this.currentPlayer = null; // AI starts — currentPlayer == null indicates AI turn
+            }
+            resetTurnTimes();
         }
     }
 
+    private void resetTurnTimes() {
+        this.turnStartedAt = LocalDateTime.now();
+        this.turnEndsAt = this.turnStartedAt.plusSeconds(30);
+    }
 
 
+    private SessionId peekNextPlayer() {
+        if (sessionIds == null || sessionIds.isEmpty()) return null;
+
+        if (matchType == MatchType.AI) {
+            SessionId human = sessionIds.get(0);
+            if (currentPlayer == null) return human;
+            else return null; // current human played -> AI next -> represent as null
+        }
+
+        // Two humans (PVP) -> return the other session id
+        return sessionIds.stream()
+                .filter(sid -> !sid.equals(this.currentPlayer))
+                .findFirst()
+                .orElse(null);
+    }
+
+
+    public void makeMove(SessionId sessionId, Symbol symbol, int row, int col) {
+        if (isOver) {
+            throw new MatchAlreadyFinishedException("Match already finished");
+        }
+
+        // 1) FIRST: invalid move OR out of bounds
+        if (!board.isValidMove(row, col)) {
+            throw new InvalidMoveException("Invalid move - cell occupied or out of bounds");
+        }
+
+        // 2) THEN: turn check
+        if (currentPlayer == null) {
+            throw new IllegalStateException("It's not a human player's turn (AI turn)");
+        }
+
+        if (!currentPlayer.equals(sessionId)) {
+            throw new NotYourTurnException("Not your turn: " + sessionId);
+        }
+
+
+        // Capture the player who played
+        SessionId playedBy = this.currentPlayer;
+
+        // Determine the 'next' player BEFORE mutating currentPlayer.
+        SessionId nextPlayer = peekNextPlayer();
+
+        // Apply the move
+        board.makeMove(row, col, symbol);
+
+
+
+        // Otherwise: publish move with nextPlayer information, THEN switch the current player
+        addDomainEvent(new MovePlayedEvent(this.id, playedBy, row, col, symbol, nextPlayer));
+
+        // mutate currentPlayer to next and reset timers
+        switchPlayer();
+    }
+
+    public void switchPlayer() {
+        if (sessionIds.size() < 1) return;
+
+        // Game against AI
+        if (matchType == MatchType.AI) {
+            if (this.currentPlayer == null) {
+                SessionId human = sessionIds.get(0);
+
+                this.currentPlayer = human; // AI -> human
+            } else {
+                this.currentPlayer = null;  // human -> AI (represent AI by null)
+            }
+            resetTurnTimes();
+            return;
+        }
+
+        // Two players: switch to the other session
+        this.currentPlayer = sessionIds.stream()
+                .filter(sid -> !sid.equals(this.currentPlayer))
+                .findFirst()
+                .orElse(null);
+        resetTurnTimes();
+    }
 
     public Board getBoard() {
         return board;
@@ -117,8 +219,12 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         return aiSymbol;
     }
 
-    public UserId getCurrentPlayer() {
+    public SessionId getCurrentPlayer() {
         return currentPlayer;
+    }
+
+    public boolean getIsOver() {
+        return isOver;
     }
 
     public LocalDateTime getTurnEndsAt() {
@@ -128,5 +234,7 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     public LocalDateTime getTurnStartedAt() {
         return turnStartedAt;
     }
+
+
 
 }

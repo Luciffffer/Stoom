@@ -1,6 +1,8 @@
 package be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.match;
 
+import java.util.Optional;
 import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
+import be.kdg.ipj3.tictactoe.backend.domain.match.MatchId;
 import be.kdg.ipj3.tictactoe.backend.domain.match.MatchRepository;
 import be.kdg.ipj3.tictactoe.backend.domain.session.Session;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
@@ -26,6 +28,11 @@ public class DbMatchRepository implements MatchRepository {
         this.jpaMatchRepository.save(jpaMatchEntity);
     }
 
+    @Override
+    public Optional<Match> findById(MatchId id) {
+        Optional<JpaMatchEntity> ent = this.jpaMatchRepository.findById(id.id());
+        return ent.map(JpaMatchEntity::toDomain);
+    }
 
     @Override
     public Optional<Match> findBySessionId(SessionId sessionId) {
