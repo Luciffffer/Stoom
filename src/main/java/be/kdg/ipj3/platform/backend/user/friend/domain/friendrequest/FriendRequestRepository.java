@@ -1,0 +1,11 @@
+package be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest;
+
+import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
+import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
+
+import java.util.List;
+
+public interface FriendRequestRepository {
+    void save(FriendRequest request);
+    List<FriendRequest> findAllByReceiverId(UserId userId);
+}
