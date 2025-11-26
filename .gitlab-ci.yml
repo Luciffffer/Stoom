@@ -7,8 +7,8 @@ stages:
 variables:
   DEFAULT_GRADLE_JDK_IMAGE: gradle:8.5-jdk21
   DEFAULT_DOCKER_IMAGE: docker:27-dind
-  IMAGE_TAG: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/platform/backend:latest
-
+  IMAGE_TAG: "$CI_REGISTRY_IMAGE:latest"
+  IMAGE_TAG_SHA: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
 cache:
   key: gradle-cache
   paths:
@@ -78,5 +78,6 @@ docker-job:
     - docker build -t $IMAGE_TAG .
     - echo "Pushing Docker image to registry..."
     - docker push $IMAGE_TAG
+    - docker push $IMAGE_TAG_SHA
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'

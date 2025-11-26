@@ -1,6 +1,5 @@
 package be.kdg.ipj3.platform.backend.user.profile.application;
 
-import be.kdg.ipj3.platform.backend.user.profile.api.UserController;
 import be.kdg.ipj3.platform.backend.user.profile.domain.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
@@ -15,7 +14,7 @@ import org.springframework.util.Assert;
 @Transactional
 public class UserService {
     private final UserRepository userRepository;
-    private static final Logger log = LoggerFactory.getLogger(UserController.class);
+    private static final Logger log = LoggerFactory.getLogger(UserService.class);
 
     public UserService(final UserRepository userRepository) {
         this.userRepository = userRepository;
