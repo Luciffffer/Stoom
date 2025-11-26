@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @TestPropertySource(properties = {
         "service.registration.required=false",
         "service.registration.version=1",
-        "service.registration.apiBaseUrl=http://localhost:8081/api",
+        "service.registration.baseUrl=http://localhost:8081",
         "service.registration.healthCheckUrl=http://localhost:8081/health",
         "service.registration.url=http://localhost:${wiremock.server.port}"
 })
@@ -38,7 +38,7 @@ class ServiceRegistrationTest {
         // then: request was sent with correct information
         verify(postRequestedFor(urlEqualTo("/api/games/register"))
                 .withRequestBody(matchingJsonPath("$.gameId", equalTo("tictactoe")))
-                .withRequestBody(matchingJsonPath("$.apiBaseUrl", equalTo("http://localhost:8081/api")))
+                .withRequestBody(matchingJsonPath("$.baseUrl", equalTo("http://localhost:8081")))
                 .withRequestBody(matchingJsonPath("$.healthCheckUrl", equalTo("http://localhost:8081/health")))
                 .withRequestBody(matchingJsonPath("$.version", equalTo("1"))));
     }

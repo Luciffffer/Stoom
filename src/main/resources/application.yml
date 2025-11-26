@@ -4,6 +4,10 @@ spring:
 
   security:
     oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWK_SET_URI:http://localhost:8180/realms/stoom/protocol/openid-connect/certs}
+          issuer-uri: ${ISSUER_URI:http://localhost:8180/realms/stoom}
       client:
         registration:
           keycloak:
@@ -46,7 +50,7 @@ spring:
 service:
   registration:
     required: true
-    apiBaseUrl: ${API_BASE_URL:http://localhost:8081/api}
+    baseUrl: ${BASE_URL:http://localhost:8081}
     healthCheckUrl: ${HEALTH_CHECK_URL:http://localhost:8081/actuator/health}
     version: ${VERSION:1}
     url: ${PLATFORM_SERVICE_URL:http://localhost:8080}
