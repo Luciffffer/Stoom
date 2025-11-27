@@ -7,7 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton.tsx';
 interface FriendCardProps {
   username?: string;
   avatarUrl?: string;
-  variant?: 'default' | 'incoming-request' | 'outgoing-request';
+  variant?: 'default' | 'received-request' | 'sent-request';
 
   shouldShowSkeleton: boolean;
 
@@ -34,14 +34,14 @@ export function FriendCard({
         </div>
 
         <div className="flex items-center gap-1.5">
-          {variant === 'incoming-request' && (
+          {variant === 'received-request' && (
             <>
               <Skeleton className="w-7 h-7 rounded bg-muted" />
               <Skeleton className="w-7 h-7 rounded bg-muted" />
             </>
           )}
 
-          {variant === 'outgoing-request' && (
+          {variant === 'sent-request' && (
             <Skeleton className="w-7 h-7 rounded bg-muted" />
           )}
         </div>
@@ -54,7 +54,7 @@ export function FriendCard({
       <div className="flex items-center gap-4">
         <Avatar className="w-10 h-10">
           <AvatarImage src={avatarUrl} alt={`${username} avatar`} />
-          <AvatarFallback>{username[0]}</AvatarFallback>
+          <AvatarFallback>{username?.[0]}</AvatarFallback>
         </Avatar>
 
         <h5 className="text-foreground font-medium text-sm">{username}</h5>
@@ -62,7 +62,7 @@ export function FriendCard({
 
       {/* Action buttons */}
       <div className="flex items-center gap-1.5">
-        {variant === 'incoming-request' && (
+        {variant === 'received-request' && (
           <>
             <Button
               variant="outline"
@@ -84,7 +84,7 @@ export function FriendCard({
           </>
         )}
 
-        {variant === 'outgoing-request' && (
+        {variant === 'sent-request' && (
           <Button
             variant="outline"
             size="icon"
