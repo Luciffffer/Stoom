@@ -1,9 +1,15 @@
 import axios from "axios";
-import type {LobbyType} from "@/model/lobby.ts";
+import type {Lobby, LobbyType} from "@/model/lobby.ts";
 
 export const addLobby = (gameId: string, lobbyType: LobbyType) => {
     return axios.post('/api/lobbies', {
         gameId,
         type: lobbyType
     });
+
 };
+
+export async function getLobby() {
+    const {data} = await axios.get<Lobby[]>(`/lobby`)
+    return data
+}

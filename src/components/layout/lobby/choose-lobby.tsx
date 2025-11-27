@@ -6,7 +6,8 @@ import {
     DialogTitle
 } from "@/components/ui/dialog.tsx"
 import {Bot, DoorOpen, LockIcon} from "lucide-react";
-import {addLobby} from "@/services/lobbyService.ts";
+import {useLobby} from "@/hooks/useLobby.ts";
+import {toast} from "sonner";
 
 interface ChooseLobbyProps {
     gameId: string
@@ -14,6 +15,11 @@ interface ChooseLobbyProps {
 }
 
 export function ChooseLobby({gameId}: ChooseLobbyProps) {
+    const {createLobbyMutation, isAddingLobby, isErrorAddingLobby} = useLobby();
+
+    if (isErrorAddingLobby) {
+        toast.error("Error creating lobby. Please try again.");
+    }
     return (
         <form>
             <DialogContent>
@@ -24,15 +30,18 @@ export function ChooseLobby({gameId}: ChooseLobbyProps) {
                     </DialogDescription>
                 </DialogHeader>
                 <div className="flex gap-4 items-end justify-between w-full p-5">
-                    <Button className="flex-1 min-w-0 min-h-44" onClick={() => addLobby(gameId, 'PUBLIC')}>
+                    <Button className="flex-1 min-w-0 min-h-44"
+                            onClick={() => createLobbyMutation({gameId, type: 'PUBLIC'})} disabled={isAddingLobby}>
                         <DoorOpen/>
                         <p className="text-base font-medium">Public</p>
                     </Button>
-                    <Button className="flex-1 min-w-0 min-h-44" variant="outline">
+                    <Button className="flex-1 min-w-0 min-h-44" variant="outline"
+                            onClick={() => createLobbyMutation({gameId, type: 'PRIVATE'})} disabled={isAddingLobby}>
                         <LockIcon/>
                         Private
                     </Button>
-                    <Button className="flex-1 min-w-0 min-h-44" variant="outline">
+                    <Button className="flex-1 min-w-0 min-h-44" variant="outline"
+                            onClick={() => createLobbyMutation({gameId, type: 'AI'})} disabled={isAddingLobby}>
                         <Bot/>
                         AI
                     </Button>

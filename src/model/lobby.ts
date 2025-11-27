@@ -6,3 +6,8 @@ export interface Lobby {
     gameId: string;
     type: LobbyType;
 }
+
+export interface CreateLobbyPayload {
+    gameId: string;
+    type: LobbyType;
+}
