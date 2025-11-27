@@ -15,6 +15,7 @@ import { Link } from 'react-router';
 export default function Header() {
   const { isAuthenticated, login, isInitialised } = useContext(SecurityContext);
 
+  // return
   return (
     <div className="px-6">
       <header className="flex gap-6 h-16 mx-auto w-full max-w-7xl items-center">

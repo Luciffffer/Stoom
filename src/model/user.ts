@@ -1,4 +1,5 @@
 export type User = {
-    name: string,
-    roles: string[]
-}
+  id: string;
+  name: string;
+  roles: string[];
+};
