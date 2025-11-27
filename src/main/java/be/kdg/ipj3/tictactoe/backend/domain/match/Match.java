@@ -281,4 +281,12 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     public SessionId getWinner() {
         return winner;
     }
+
+    public void _setCurrentPlayerForTest(SessionId id) {
+        this.currentPlayer = id;
+    }
+
+    public void _setTurnEndsAtForTest(LocalDateTime t) {
+        this.turnEndsAt = t;
+    }
 }
