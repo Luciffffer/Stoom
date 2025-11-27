@@ -2,10 +2,7 @@ package be.kdg.ipj3.tictactoe.backend.domain.match;
 
 
 import be.kdg.ipj3.tictactoe.backend.domain.UserId;
-import be.kdg.ipj3.tictactoe.backend.domain.match.events.DrawEvent;
-import be.kdg.ipj3.tictactoe.backend.domain.match.events.MovePlayedEvent;
-import be.kdg.ipj3.tictactoe.backend.domain.match.events.SymbolAssignedEvent;
-import be.kdg.ipj3.tictactoe.backend.domain.match.events.WinnerDeclaredEvent;
+import be.kdg.ipj3.tictactoe.backend.domain.match.events.*;
 import be.kdg.ipj3.tictactoe.backend.domain.match.exceptions.InvalidMoveException;
 import be.kdg.ipj3.tictactoe.backend.domain.match.exceptions.MatchAlreadyFinishedException;
 import be.kdg.ipj3.tictactoe.backend.domain.match.exceptions.NotYourTurnException;
@@ -137,6 +134,12 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
                 .orElse(null);
     }
 
+    public SessionId getOpponentOf(SessionId sessionId) {
+        return sessionIds.stream()
+                .filter(s -> !s.equals(sessionId))
+                .findFirst()
+                .orElse(null);
+    }
 
     public void makeMove(SessionId sessionId, Symbol symbol, int row, int col) {
         if (isOver) {
@@ -215,6 +218,28 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
                 .findFirst()
                 .orElse(null);
         resetTurnTimes();
+    }
+
+    public void abandonDueToTimeout(SessionId expiredPlayer) {
+        if (isOver) return; // already finished
+
+        // Determine winner = opponent
+        SessionId winner = sessionIds.stream()
+                .filter(sid -> !sid.equals(expiredPlayer))
+                .findFirst()
+                .orElse(null); // null only in AI case where expired is human and winner is AI
+
+        this.winner = winner;
+        this.isOver = true;
+
+        addDomainEvent(
+                new AbandonedEvent(
+                        this.id,
+                        winner,
+                        expiredPlayer,
+                        "Opponent did not play within 30 seconds"
+                )
+        );
     }
 
     public Board getBoard() {

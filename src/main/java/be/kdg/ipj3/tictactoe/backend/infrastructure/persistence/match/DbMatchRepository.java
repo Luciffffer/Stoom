@@ -1,5 +1,6 @@
 package be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.match;
 
+import java.util.List;
 import java.util.Optional;
 import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
 import be.kdg.ipj3.tictactoe.backend.domain.match.MatchId;
@@ -41,5 +42,13 @@ public class DbMatchRepository implements MatchRepository {
                 .map(JpaMatchEntity::toDomain);
     }
 
+    @Override
+    public List<Match> findByIsOverFalse() {
+        return jpaMatchRepository
+                .findByIsOverFalse()
+                .stream()
+                .map(JpaMatchEntity::toDomain)
+                .toList();
+    }
 
 }
