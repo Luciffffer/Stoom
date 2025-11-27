@@ -14,12 +14,10 @@
 
         "session_id":        { "type": "keyword" },
 
-        "player": {
+        "user": {
           "type": "object",
           "properties": {
-            "id":            { "type": "keyword" },
-            "country":       { "type": "keyword" },
-            "age":           { "type": "integer" }
+            "id":            { "type": "keyword" }
           }
         },
 
@@ -34,10 +32,10 @@
           }
         },
 
-        "players": {
+        "users": {
           "type": "nested",
           "properties": {
-            "player_id":    { "type": "keyword" },
+            "user_id":    { "type": "keyword" },
             "result":       { "type": "keyword" }
           }
         },
