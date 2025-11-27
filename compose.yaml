@@ -19,9 +19,11 @@ services:
 
   app_rabbitmq:
     image: rabbitmq:3.13.7-management-alpine
+    hostname: app_rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: 'user'
       RABBITMQ_DEFAULT_PASS: 'password'
+      RABBITMQ_DEFINITIONS_FILE: /etc/rabbitmq/definitions.json
     ports:
       - "5672:5672" #AMQP
       - "15672:15672" #MGMT
@@ -30,6 +32,8 @@ services:
     volumes:
       - ./rabbitmq/data/:/var/lib/rabbitmq/
       - ./rabbitmq/log/:/var/log/rabbitmq/
+      - ./rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+      - ./rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
 
   idp_keycloak:
     image: quay.io/keycloak/keycloak:26.3

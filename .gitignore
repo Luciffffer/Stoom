@@ -1,2 +1,4 @@
-rabbitmq/
+rabbitmq/log
+rabbitmq/data
 postresql/
+/.idea
