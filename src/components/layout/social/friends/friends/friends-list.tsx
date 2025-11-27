@@ -40,6 +40,7 @@ export function FriendsList() {
             key={f.username}
             username={f.username}
             avatarUrl={f.avatarUrl}
+            shouldShowSkeleton={true}
           />
         ))}
       </SocialPanelSection>
@@ -50,6 +51,7 @@ export function FriendsList() {
             key={f.username}
             username={f.username}
             avatarUrl={f.avatarUrl}
+            shouldShowSkeleton={true}
           />
         ))}
       </SocialPanelSection>

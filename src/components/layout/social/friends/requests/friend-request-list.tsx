@@ -33,6 +33,7 @@ export function FriendRequestList() {
             username={req.username}
             avatarUrl={req.avatarUrl}
             variant="incoming-request"
+            shouldShowSkeleton={true}
             onAccept={() => console.log('Accept', req.username)}
             onDecline={() => console.log('Decline', req.username)}
           />
@@ -46,6 +47,7 @@ export function FriendRequestList() {
             username={req.username}
             avatarUrl={req.avatarUrl}
             variant="outgoing-request"
+            shouldShowSkeleton={true}
             onCancel={() => console.log('Cancel', req.username)}
           />
         ))}
