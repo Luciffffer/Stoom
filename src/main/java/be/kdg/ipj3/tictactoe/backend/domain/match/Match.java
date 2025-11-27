@@ -2,10 +2,7 @@ package be.kdg.ipj3.tictactoe.backend.domain.match;
 
 
 import be.kdg.ipj3.tictactoe.backend.domain.UserId;
-import be.kdg.ipj3.tictactoe.backend.domain.match.events.DrawEvent;
-import be.kdg.ipj3.tictactoe.backend.domain.match.events.MovePlayedEvent;
-import be.kdg.ipj3.tictactoe.backend.domain.match.events.SymbolAssignedEvent;
-import be.kdg.ipj3.tictactoe.backend.domain.match.events.WinnerDeclaredEvent;
+import be.kdg.ipj3.tictactoe.backend.domain.match.events.*;
 import be.kdg.ipj3.tictactoe.backend.domain.match.exceptions.InvalidMoveException;
 import be.kdg.ipj3.tictactoe.backend.domain.match.exceptions.MatchAlreadyFinishedException;
 import be.kdg.ipj3.tictactoe.backend.domain.match.exceptions.NotYourTurnException;
@@ -35,7 +32,7 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     private SessionId winner;
     private boolean isOver = false;
 
-    public Match(MatchId id, Board board, MatchType matchType, Symbol aiSymbol, SessionId currentPlayer, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<SessionId> sessionIdList) {
+    public Match(MatchId id, Board board, MatchType matchType, Symbol aiSymbol, SessionId currentPlayer, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<SessionId> sessionIdList, boolean isOver) {
         this.board = board;
         this.id = id;
         this.matchType = matchType;
@@ -44,6 +41,7 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         this.turnEndsAt = turnEndsAt;
         this.turnStartedAt = turnStartedAt;
         this.sessionIds.addAll(sessionIdList);
+        this.isOver = isOver;
     }
 
     public Match() {
@@ -137,6 +135,12 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
                 .orElse(null);
     }
 
+    public SessionId getOpponentOf(SessionId sessionId) {
+        return sessionIds.stream()
+                .filter(s -> !s.equals(sessionId))
+                .findFirst()
+                .orElse(null);
+    }
 
     public void makeMove(SessionId sessionId, Symbol symbol, int row, int col) {
         if (isOver) {
@@ -217,6 +221,28 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         resetTurnTimes();
     }
 
+    public void abandonDueToTimeout(SessionId expiredPlayer) {
+        if (isOver) return; // already finished
+
+        // Determine winner = opponent
+        SessionId winner = sessionIds.stream()
+                .filter(sid -> !sid.equals(expiredPlayer))
+                .findFirst()
+                .orElse(null); // null only in AI case where expired is human and winner is AI
+
+        this.winner = winner;
+        this.isOver = true;
+
+        addDomainEvent(
+                new AbandonedEvent(
+                        this.id,
+                        winner,
+                        expiredPlayer,
+                        "Opponent did not play within 30 seconds"
+                )
+        );
+    }
+
     public Board getBoard() {
         return board;
     }
@@ -255,5 +281,13 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
 
     public SessionId getWinner() {
         return winner;
+    }
+
+    public void _setCurrentPlayerForTest(SessionId id) {
+        this.currentPlayer = id;
+    }
+
+    public void _setTurnEndsAtForTest(LocalDateTime t) {
+        this.turnEndsAt = t;
     }
 }

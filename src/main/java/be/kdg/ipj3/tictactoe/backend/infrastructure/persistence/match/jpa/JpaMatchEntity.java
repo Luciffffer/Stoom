@@ -42,6 +42,9 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
     @Column(nullable = true)
     private LocalDateTime turnEndsAt;
 
+    @Column(nullable = true)
+    private boolean isOver;
+
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "match_sessions", joinColumns = @JoinColumn(name = "match_id"))
@@ -52,7 +55,7 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
     protected JpaMatchEntity() {} // for JPA
 
 
-    private JpaMatchEntity(UUID id, MatchType matchType, JpaBoardEntity board, Symbol aiSymbol, SessionId currentPlayerId, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<UUID> sessionIds) {
+    private JpaMatchEntity(UUID id, MatchType matchType, JpaBoardEntity board, Symbol aiSymbol, SessionId currentPlayerId, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<UUID> sessionIds, boolean isOver) {
         this.id = id;
         this.matchType = matchType;
         this.board = board;
@@ -62,6 +65,8 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
         this.turnEndsAt = turnEndsAt;
 
         this.sessionIds.addAll(sessionIds);
+
+        this.isOver = isOver;
     }
 
 
@@ -76,7 +81,8 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
                 match.getCurrentPlayer() != null ? match.getCurrentPlayer() : null,
                 match.getTurnStartedAt(),
                 match.getTurnEndsAt(),
-                match.getSessionIds().stream().map(SessionId::id).toList()
+                match.getSessionIds().stream().map(SessionId::id).toList(),
+                match.getIsOver()
         );
     }
 
@@ -91,7 +97,8 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
                 this.currentPlayer != null ? new SessionId(this.currentPlayer) : null,
                 this.turnStartedAt,
                 this.turnEndsAt,
-                this.sessionIds.stream().map(SessionId::new).toList()
+                this.sessionIds.stream().map(SessionId::new).toList(),
+                this.isOver
         );
     }
 
