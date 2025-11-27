@@ -31,7 +31,13 @@ public class DbFriendRequestRepository implements FriendRequestRepository {
 
     @Override
     public List<FriendRequest> findAllByReceiverIdAndStatus(UserId receiverId, FriendRequestStatus status) {
-        return this.jpaFriendRequestRepository.findByReceiverUserId(receiverId.id())
+        return this.jpaFriendRequestRepository.findByReceiverUserIdAndStatus(receiverId.id(), status)
+                .stream().map(JpaFriendRequestEntity::toDomain).toList();
+    }
+
+    @Override
+    public List<FriendRequest> findAllBySenderIdAndStatus(UserId senderId, FriendRequestStatus status) {
+        return this.jpaFriendRequestRepository.findBySenderUserIdAndStatus(senderId.id(), status)
                 .stream().map(JpaFriendRequestEntity::toDomain).toList();
     }
 }

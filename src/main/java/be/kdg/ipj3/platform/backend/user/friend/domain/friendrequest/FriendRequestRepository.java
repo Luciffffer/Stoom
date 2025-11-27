@@ -8,5 +8,6 @@ import java.util.List;
 public interface FriendRequestRepository {
     void save(FriendRequest request);
     List<FriendRequest> findAllByReceiverIdAndStatus(UserId receiverId, FriendRequestStatus status);
+    List<FriendRequest> findAllBySenderIdAndStatus(UserId senderId, FriendRequestStatus status);
 
 }
