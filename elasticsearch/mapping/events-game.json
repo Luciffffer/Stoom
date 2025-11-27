@@ -1,0 +1,54 @@
+{
+  "index_patterns": ["analytics-events-*"],
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 1,
+      "refresh_interval": "5s"
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "event_type":        { "type": "keyword" },
+        "timestamp":         { "type": "date" },
+
+        "session_id":        { "type": "keyword" },
+
+        "player": {
+          "type": "object",
+          "properties": {
+            "id":            { "type": "keyword" },
+            "country":       { "type": "keyword" },
+            "age":           { "type": "integer" }
+          }
+        },
+
+        "friend_id":         { "type": "keyword" },
+
+        "game": {
+          "type": "object",
+          "properties": {
+            "id":          { "type": "keyword" },
+            "name":        { "type": "keyword" },
+            "genre":       { "type": "keyword" }
+          }
+        },
+
+        "players": {
+          "type": "nested",
+          "properties": {
+            "player_id":    { "type": "keyword" },
+            "result":       { "type": "keyword" }
+          }
+        },
+
+        "start_time":          { "type": "date" },
+        "end_time":            { "type": "date" },
+        "session_duration_sec":{ "type": "long" },
+
+        "achievement_id":      { "type": "keyword" },
+        "amount":              { "type": "float" }
+      }
+    }
+  }
+}
