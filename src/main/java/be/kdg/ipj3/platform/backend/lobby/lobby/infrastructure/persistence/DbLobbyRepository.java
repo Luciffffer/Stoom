@@ -3,6 +3,7 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.persistence;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.LobbyId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.LobbyRepository;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.PlayerId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.persistence.jpa.JpaLobbyEntity;
 import be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.persistence.jpa.JpaLobbyRepository;
 import org.springframework.stereotype.Repository;
@@ -42,5 +43,11 @@ public class DbLobbyRepository implements LobbyRepository {
     @Override
     public void delete(Lobby entity) {
 
+    }
+
+    @Override
+    public Optional<Lobby> findLobbyByPlayerId(PlayerId playerId) {
+        return jpaLobbyRepository.findByPlayersIsContaining(playerId.id())
+                .map(JpaLobbyEntity::toDomain);
     }
 }

@@ -1,9 +1,6 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.GameId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.Lobby;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.LobbyType;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.PlayerId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -13,13 +10,26 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class LobbyService {
     private static final Logger log = LoggerFactory.getLogger(LobbyService.class);
+    private final LobbyRepository lobbyRepository;
+
+    public LobbyService(LobbyRepository lobbyRepository) {
+        this.lobbyRepository = lobbyRepository;
+    }
+
 
     public Lobby createLobby(GameId gameId, LobbyType type, PlayerId hostPlayerId) {
         log.debug("Creating lobby for gameId: {}, type: {}, hostPlayerId: {}", gameId, type, hostPlayerId);
 
-        Lobby lobby = Lobby.create(gameId, type, 2, hostPlayerId);
-        log.info("Lobby created with ID: {}", lobby.getId());
+        var existingLobby = lobbyRepository.findLobbyByPlayerId(hostPlayerId);
+        if (existingLobby.isPresent()) {
+            log.warn("Player {} is already in a lobby: {}", hostPlayerId, existingLobby.get().getId());
+            throw new IllegalStateException("Player is already in a lobby");
+        }
 
+        Lobby lobby = Lobby.create(gameId, type, 2, hostPlayerId);
+        lobbyRepository.save(lobby);
+
+        log.info("Lobby created with ID: {}", lobby.getId());
         return lobby;
     }
 }

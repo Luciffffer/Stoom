@@ -43,3 +43,6 @@ gcp-credentials.json
 ## Environment files ###
 .env
 application-dev.yml
+
+### Mac ###
+.DS_Store
