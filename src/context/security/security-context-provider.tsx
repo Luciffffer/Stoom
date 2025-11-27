@@ -69,10 +69,12 @@ export default function SecurityContextProvider({
   function updateUserFromToken() {
     if (!keycloak.idTokenParsed || !keycloak.tokenParsed) return;
 
+    const id = keycloak.idTokenParsed.sub ?? '';
     const name = keycloak.idTokenParsed.given_name;
     const realmRoles = keycloak.tokenParsed.realm_access?.roles ?? [];
 
     setLoggedInUser({
+      id,
       name,
       roles: realmRoles,
     });

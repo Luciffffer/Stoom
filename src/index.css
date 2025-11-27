@@ -146,3 +146,21 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer utilities {
+  /* Error toast border red */
+  .toaster [data-type="error"] {
+    border: 1px solid var(--destructive);
+  }
+
+  /* Success toast border green */
+  .toaster [data-type="success"] {
+    border: 1px solid var(--success);
+  }
+
+  /* Warning toast border yellow */
+  .toaster [data-type="warning"] {
+    border: 1px solid var(--warning);
+  }
+}
+

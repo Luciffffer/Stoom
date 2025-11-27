@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button.tsx';
 import { Skeleton } from '@/components/ui/skeleton.tsx';
 
 interface FriendCardProps {
-  username: string;
-  avatarUrl: string;
+  username?: string;
+  avatarUrl?: string;
   variant?: 'default' | 'incoming-request' | 'outgoing-request';
 
   shouldShowSkeleton: boolean;

@@ -1,59 +1,57 @@
 import { SocialPanelSection } from '@/components/layout/social/social-panel-section.tsx';
 import { FriendCard } from '@/components/layout/social/friends/friend-card.tsx';
-
-const onlineFriends = [
-  {
-    username: 'Alice',
-    avatarUrl: 'https://github.com/alice.png',
-  },
-  {
-    username: 'Bob',
-    avatarUrl: 'https://github.com/homy.png',
-  },
-  {
-    username: 'mousiee',
-    avatarUrl: 'https://github.com/mouse.png',
-  },
-  {
-    username: 'Pinkgamer123',
-    avatarUrl: 'https://github.com/pink.png',
-  },
-];
-
-const offlineFriends = [
-  {
-    username: 'Charlie',
-    avatarUrl: 'https://github.com/charlie.png',
-  },
-  {
-    username: 'Diana',
-    avatarUrl: 'https://github.com/diana.png',
-  },
-];
+import { toast } from 'sonner';
+import { useFriends } from '@/hooks/friends/useFriends.ts';
+import type { JSX } from 'react';
 
 export function FriendsList() {
+  const { friends, isLoading, isError } = useFriends();
+
+  if (isError) {
+    toast.error('Failed to load friends. Please try again later.');
+  }
+
+  const skeletons = Array.from({ length: 8 }).map((_, index) => (
+    <FriendCard key={index} variant="default" shouldShowSkeleton />
+  ));
+
+  const offlineFriends =
+    friends?.map(f => (
+      <FriendCard
+        key={f.username}
+        username={f.username}
+        avatarUrl={f.avatarUrl}
+        shouldShowSkeleton={false}
+      />
+    )) ?? [];
+
+  const onlineFriends: JSX.Element[] = [];
+
+  const isEmptyOnline =
+    !isLoading && !isError && onlineFriends && onlineFriends.length === 0;
+  const isEmptyOffline =
+    !isLoading && !isError && offlineFriends && offlineFriends.length === 0;
+
   return (
     <div className="flex flex-col gap-y-8">
       <SocialPanelSection title="Online friends">
-        {onlineFriends.map(f => (
-          <FriendCard
-            key={f.username}
-            username={f.username}
-            avatarUrl={f.avatarUrl}
-            shouldShowSkeleton={true}
-          />
-        ))}
+        {isLoading || isError ? (
+          skeletons
+        ) : isEmptyOnline ? (
+          <p className="text-sm text-muted-foreground">No friends online.</p>
+        ) : (
+          onlineFriends
+        )}
       </SocialPanelSection>
 
       <SocialPanelSection title="Offline friends">
-        {offlineFriends.map(f => (
-          <FriendCard
-            key={f.username}
-            username={f.username}
-            avatarUrl={f.avatarUrl}
-            shouldShowSkeleton={true}
-          />
-        ))}
+        {isLoading || isError ? (
+          skeletons
+        ) : isEmptyOffline ? (
+          <p className="text-sm text-muted-foreground">No offline friends.</p>
+        ) : (
+          offlineFriends
+        )}
       </SocialPanelSection>
     </div>
   );
