@@ -2,10 +2,7 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.application.game;
 
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrationRequest;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameRepository;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -18,11 +15,13 @@ public class GameRegistryService {
 
     private final GameRepository games;
     private static final Logger log = LoggerFactory.getLogger(GameRegistryService.class);
+    private final GameImageTransferService gameImageTransferService;
 
     public GameRegistryService(
-            GameRepository games
-    ) {
+            GameRepository games,
+            GameImageTransferService gameImageTransferService) {
         this.games = games;
+        this.gameImageTransferService = gameImageTransferService;
     }
 
     // Get
@@ -48,16 +47,23 @@ public class GameRegistryService {
         if (gameOptional.isPresent()) {
             // Update existing game if version differs
             game = gameOptional.get();
-            game.updateToNewVersion(
-                    gameRegistrationRequest.version(),
-                    gameRegistrationRequest.apiBaseUrl(),
-                    gameRegistrationRequest.healthCheckUrl(),
-                    new GameInformation(
-                            gameRegistrationRequest.gameSpecs().title(),
-                            gameRegistrationRequest.gameSpecs().description(),
-                            gameRegistrationRequest.gameSpecs().publisher()
-                    )
-            );
+            if (game.shouldUpdateVersion(gameRegistrationRequest.version())) {
+                gameImageTransferService.deleteCurrentImages(game);
+                var imageAssets = transferImages(gameRegistrationRequest);
+
+                game.updateToNewVersion(
+                        gameRegistrationRequest.version(),
+                        gameRegistrationRequest.baseUrl(),
+                        gameRegistrationRequest.healthCheckUrl(),
+                        new GameInformation(
+                                gameRegistrationRequest.gameSpecs().title(),
+                                gameRegistrationRequest.gameSpecs().description(),
+                                gameRegistrationRequest.gameSpecs().publisher(),
+                                gameRegistrationRequest.gameSpecs().playerCount(),
+                                imageAssets
+                        )
+                );
+            }
         } else {
             // Create new game
             game = createNewGame(gameRegistrationRequest);
@@ -68,16 +74,48 @@ public class GameRegistryService {
     }
 
     private Game createNewGame(GameRegistrationRequest gameRegistrationRequest) {
+        var imageAssets = transferImages(gameRegistrationRequest);
+
         return new Game(
                 new GameId(gameRegistrationRequest.gameId()),
                 gameRegistrationRequest.version(),
-                gameRegistrationRequest.apiBaseUrl(),
+                gameRegistrationRequest.baseUrl(),
                 gameRegistrationRequest.healthCheckUrl(),
                 new GameInformation(
                         gameRegistrationRequest.gameSpecs().title(),
                         gameRegistrationRequest.gameSpecs().description(),
-                        gameRegistrationRequest.gameSpecs().publisher()
+                        gameRegistrationRequest.gameSpecs().publisher(),
+                        gameRegistrationRequest.gameSpecs().playerCount(),
+                        imageAssets
                 )
+        );
+    }
+
+    private GameInformation.ImageAssets transferImages(GameRegistrationRequest gameRegistrationRequest) {
+        String coverPath = gameImageTransferService.downloadAndTransfer(
+                gameRegistrationRequest.gameSpecs().coverImageUrl(),
+                new GameId(gameRegistrationRequest.gameId()),
+                GameImageTransferService.ImageType.COVER
+        );
+
+        String bannerPath = gameImageTransferService.downloadAndTransfer(
+                gameRegistrationRequest.gameSpecs().bannerImageUrl(),
+                new GameId(gameRegistrationRequest.gameId()),
+                GameImageTransferService.ImageType.BANNER
+        );
+
+        List<String> screenshotPaths = gameRegistrationRequest.gameSpecs().screenshotUrls().stream()
+                .map(url -> gameImageTransferService.downloadAndTransfer(
+                        url,
+                        new GameId(gameRegistrationRequest.gameId()),
+                        GameImageTransferService.ImageType.SCREENSHOT
+                ))
+                .toList();
+
+        return new GameInformation.ImageAssets(
+                coverPath,
+                bannerPath,
+                screenshotPaths
         );
     }
 

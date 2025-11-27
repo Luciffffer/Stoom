@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.config;
+package be.kdg.ipj3.platform.backend.common.infrastructure.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;

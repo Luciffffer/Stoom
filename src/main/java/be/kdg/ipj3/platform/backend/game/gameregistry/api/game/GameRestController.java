@@ -1,11 +1,11 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.api.game;
 
+import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrationRequest;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegistryService;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
-import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.idempotency.IdempotencyStore;
+import be.kdg.ipj3.platform.backend.common.infrastructure.idempotency.IdempotencyStore;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -25,16 +25,20 @@ public class GameRestController {
     private final GameRegistryService games;
     private final IdempotencyStore idempotencyStore;
     private final ObjectMapper objectMapper;
+    private final PublicFileManager publicFileManager;
+
     private static final Logger log = LoggerFactory.getLogger(GameRestController.class);
 
     public GameRestController(
             GameRegistryService games,
             IdempotencyStore idempotencyStore,
-            ObjectMapper objectMapper
+            ObjectMapper objectMapper,
+            PublicFileManager publicFileManager
     ) {
         this.games = games;
         this.idempotencyStore = idempotencyStore;
         this.objectMapper = objectMapper;
+        this.publicFileManager = publicFileManager;
     }
 
     @PostMapping("/register")
@@ -54,7 +58,7 @@ public class GameRestController {
         }
 
         var game = games.register(gameRegistrationRequest);
-        String json = objectMapper.writeValueAsString(GameDto.fromDomain(game));
+        String json = objectMapper.writeValueAsString(GameDto.fromDomain(game, publicFileManager));
 
         idempotencyStore.put(key, json);
 
@@ -68,7 +72,7 @@ public class GameRestController {
     public ResponseEntity<List<GameDto>> getAllGames() {
         return ResponseEntity.ok(games.getAll()
                 .stream()
-                .map(GameDto::fromDomain)
+                .map(game -> GameDto.fromDomain(game, publicFileManager))
                 .toList());
     }
 
@@ -76,7 +80,7 @@ public class GameRestController {
     public ResponseEntity<GameDto> getGame(
             @PathVariable String gameId
     ) {
-        return ResponseEntity.ok(GameDto.fromDomain(games.getById(new GameId(gameId))));
+        return ResponseEntity.ok(GameDto.fromDomain(games.getById(new GameId(gameId)), publicFileManager));
     }
 
 }

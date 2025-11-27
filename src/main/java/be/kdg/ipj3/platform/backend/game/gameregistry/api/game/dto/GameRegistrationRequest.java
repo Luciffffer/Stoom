@@ -12,7 +12,7 @@ public record GameRegistrationRequest(
 
         @NotBlank(message = "Game api base URL must not be blank")
         @Pattern(regexp = "^(http|https)://.*$", message = "Game api base URL must be a valid URL starting with http:// or https://")
-        String apiBaseUrl,
+        String baseUrl,
 
         @NotBlank(message = "Game health check url must not be blank")
         @Pattern(regexp = "^(http|https)://.*$", message = "Game health check url must be a valid URL starting with http:// or https://")

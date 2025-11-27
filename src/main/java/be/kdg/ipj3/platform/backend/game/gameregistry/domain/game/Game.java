@@ -12,7 +12,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
     private final GameId gameId;
 
     private int version;
-    private String apiBaseUrl;
+    private String baseUrl;
     private String healthCheckUrl;
     private GameInformation gameInformation;
 
@@ -23,13 +23,13 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
     public Game(
             final GameId gameId,
             final int version,
-            final String apiBaseUrl,
+            final String baseUrl,
             final String healthCheckUrl,
             final GameInformation gameInformation
     ) {
         this.gameId = gameId;
         this.version = version;
-        this.apiBaseUrl = apiBaseUrl;
+        this.baseUrl = baseUrl;
         this.healthCheckUrl = healthCheckUrl;
         this.gameInformation = gameInformation;
         this.registeredAt = LocalDateTime.now();
@@ -40,7 +40,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
     public Game(
             final GameId gameId,
             final int version,
-            final String apiBaseUrl,
+            final String baseUrl,
             final String healthCheckUrl,
             final GameInformation gameInformation,
             final LocalDateTime registeredAt,
@@ -49,7 +49,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
     ) {
         this.gameId = gameId;
         this.version = version;
-        this.apiBaseUrl = apiBaseUrl;
+        this.baseUrl = baseUrl;
         this.healthCheckUrl = healthCheckUrl;
         this.gameInformation = gameInformation;
         this.registeredAt = registeredAt;
@@ -61,7 +61,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
 
     public void updateToNewVersion(
             final int newVersion,
-            final String newApiBaseUrl,
+            final String newBaseUrl,
             final String newHealthCheckUrl,
             final GameInformation newGameInformation
     ) {
@@ -69,7 +69,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
             return; // No update needed
         }
         this.version = newVersion;
-        this.apiBaseUrl = newApiBaseUrl;
+        this.baseUrl = newBaseUrl;
         this.healthCheckUrl = newHealthCheckUrl;
         this.gameInformation = newGameInformation;
         this.lastUpdatedAt = LocalDateTime.now();
@@ -85,8 +85,8 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         return version;
     }
 
-    public String getApiBaseUrl() {
-        return apiBaseUrl;
+    public String getBaseUrl() {
+        return baseUrl;
     }
 
     public String getHealthCheckUrl() {
@@ -107,6 +107,10 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
 
     public boolean isOnline() {
         return online;
+    }
+
+    public boolean shouldUpdateVersion(int newVersion) {
+        return this.version < newVersion;
     }
 
 }

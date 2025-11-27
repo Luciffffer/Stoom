@@ -9,6 +9,16 @@ spring:
         jwt:
           jwk-set-uri: ${JWK_SET_URI:http://localhost:8180/realms/stoom/protocol/openid-connect/certs}
           issuer-uri: ${ISSUER_URI:http://localhost:8180/realms/stoom}
+      client:
+        registration:
+          keycloak:
+            client-id: ${CLIENT_ID:stoom-backend}
+            client-secret: ${CLIENT_SECRET}
+            authorization-grant-type: client_credentials
+            scope: openid
+        provider:
+          keycloak:
+            token-uri: ${TOKEN_URI:http://localhost:8180/realms/stoom/protocol/openid-connect/token}
 
   data:
     redis:
@@ -16,7 +26,7 @@ spring:
       port: ${REDIS_PORT:6379}
 
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5443}/postgres?currentSchema=platform
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/postgres?currentSchema=platform
     username: ${DB_USER:user}
     password: ${DB_PASS:password}
 
@@ -43,6 +53,15 @@ spring:
   jackson:
     mapper:
       accept-case-insensitive-enums: true
+
+  cloud:
+    gcp:
+      project-id: ${GCP_PROJECT_ID:core-site-479301-t7}
+      credentials:
+        location: ${GCP_CREDENTIALS_LOCATION:file:src/main/resources/gcp-credentials.json}
+
+gcs:
+    bucket-name: ${GCS_BUCKET_NAME:stoom-images}
 
 logging:
   level:

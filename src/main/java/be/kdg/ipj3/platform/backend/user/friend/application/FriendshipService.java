@@ -27,7 +27,7 @@ public class FriendshipService {
     private final FriendshipRepository friendshipRepository;
     private final UserRepository userRepository;
 
-    private static final Logger log = LoggerFactory.getLogger(UserController.class);
+    private static final Logger log = LoggerFactory.getLogger(FriendshipService.class);
 
     public FriendshipService(FriendshipRepository friendshipRepository, UserRepository userRepository) {
         this.friendshipRepository = friendshipRepository;
@@ -69,7 +69,7 @@ public class FriendshipService {
                     UserId fid = fs.getOtherUser(requesterId);
                     User friend = usersById.get(fid.id());
                     if (friend == null) {
-                        log.warn("Friend with ID {} not found, skipping entry.", fid.id());
+                        log.warn("User with ID {} not found, skipping entry.", fid.id());
                         return null;
                     }
                     return FriendDto.from(fs, friend);
