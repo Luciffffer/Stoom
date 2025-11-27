@@ -19,6 +19,7 @@ services:
 
   app_rabbitmq:
     image: rabbitmq:3.13.7-management-alpine
+    hostname: app_rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: 'user'
       RABBITMQ_DEFAULT_PASS: 'password'
