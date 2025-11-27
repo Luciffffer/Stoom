@@ -178,7 +178,13 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
             return;
         }
 
-
+        // If draw (board full and no winner)
+        if (board.isDraw()) {
+            this.isOver = true;
+            addDomainEvent(new MovePlayedEvent(this.id, playedBy, row, col, symbol, null));
+            addDomainEvent(new DrawEvent(this.id));
+            return;
+        }
 
         // Otherwise: publish move with nextPlayer information, THEN switch the current player
         addDomainEvent(new MovePlayedEvent(this.id, playedBy, row, col, symbol, nextPlayer));
