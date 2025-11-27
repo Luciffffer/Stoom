@@ -1,2 +1,3 @@
-rabbitmq/
+rabbitmq/log
+rabbitmq/data
 postresql/
