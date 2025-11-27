@@ -247,6 +247,7 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         return turnStartedAt;
     }
 
-
-
+    public SessionId getWinner() {
+        return winner;
+    }
 }
