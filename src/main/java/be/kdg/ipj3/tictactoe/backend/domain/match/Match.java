@@ -32,6 +32,7 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     protected SessionId currentPlayer;
     private LocalDateTime turnStartedAt;
     private LocalDateTime turnEndsAt;
+    private SessionId winner;
     private boolean isOver = false;
 
     public Match(MatchId id, Board board, MatchType matchType, Symbol aiSymbol, SessionId currentPlayer, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<SessionId> sessionIdList) {
@@ -166,6 +167,17 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         // Apply the move
         board.makeMove(row, col, symbol);
 
+        // If winner
+        if (board.isWinner(symbol)) {
+            this.winner = playedBy;
+            this.isOver = true;
+
+            // Move event: nextPlayerId is null because match is over
+            addDomainEvent(new MovePlayedEvent(this.id, playedBy, row, col, symbol, null));
+            addDomainEvent(new WinnerDeclaredEvent(this.id, playedBy));
+            return;
+        }
+
 
 
         // Otherwise: publish move with nextPlayer information, THEN switch the current player
@@ -235,6 +247,7 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         return turnStartedAt;
     }
 
-
-
+    public SessionId getWinner() {
+        return winner;
+    }
 }
