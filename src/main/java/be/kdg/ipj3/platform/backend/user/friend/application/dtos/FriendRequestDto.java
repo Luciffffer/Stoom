@@ -7,20 +7,36 @@ import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+
 public record FriendRequestDto(
         UUID requestId,
+
+        // Full Identity Data
         UUID senderId,
         String senderUsername,
+        UUID receiverId,
+        String receiverUsername,
+
+        // Request Details
         LocalDateTime sentAt,
         FriendRequestStatus status
 ) {
-    public static FriendRequestDto from(FriendRequest request, User sender) {
+    /**
+     * Creates a DTO using the complete details of the sender and the receiver.
+     * @param request The domain FriendRequest entity.
+     * @param sender The User object representing the sender.
+     * @param receiver The User object representing the receiver.
+     */
+    public static FriendRequestDto from(FriendRequest request, User sender, User receiver) {
         return new FriendRequestDto(
                 request.getId().id(),
                 sender.getUserId().id(),
                 sender.getUsername(),
+                receiver.getUserId().id(),
+                receiver.getUsername(),
                 request.getSentAt(),
                 request.getStatus()
         );
     }
 }
+
