@@ -1,37 +1,45 @@
 import { Outlet } from 'react-router';
-import {SidebarProvider} from "@/components/ui/sidebar.tsx";
-import {SocialSidebar} from "@/components/layout/social/social-sidebar.tsx";
-import Header from "./header.tsx";
-import {SocialDrawer} from "@/components/layout/social/social-drawer.tsx";
-import {useIsTablet} from "@/hooks/use-tablet.ts";
-
+import { SidebarProvider } from '@/components/ui/sidebar.tsx';
+import { SocialSidebar } from '@/components/layout/social/social-sidebar.tsx';
+import Header from './header.tsx';
+import { SocialDrawer } from '@/components/layout/social/social-drawer.tsx';
+import { useIsTablet } from '@/hooks/use-tablet.ts';
+import { useContext } from 'react';
+import SecurityContext from '@/context/security/security-context.ts';
 
 function Layout() {
-    const isTablet = useIsTablet()
+  const isTablet = useIsTablet();
+  const { isAuthenticated } = useContext(SecurityContext);
 
-    if(isTablet){
-        return (
-            <>
-                <Header />
-                <main>
-                    <Outlet />
-                </main>
-                <SocialDrawer />
-            </>
-        )
-    }
-
+  // Tablet layout (drawer)
+  if (isTablet) {
     return (
-        <SidebarProvider >
-            <div className="w-full">
-                <Header />
-                <main>
-                    <Outlet />
-                </main>
-            </div>
-            <SocialSidebar />
-        </SidebarProvider>
+      <>
+        <Header />
+        <main>
+          <Outlet />
+        </main>
+
+        {/* Show drawer only if authenticated */}
+        {isAuthenticated() && <SocialDrawer />}
+      </>
     );
+  }
+
+  // Desktop layout (sidebar)
+  return (
+    <SidebarProvider>
+      <div className="w-full">
+        <Header />
+        <main>
+          <Outlet />
+        </main>
+      </div>
+
+      {/* Show sidebar only if authenticated */}
+      {isAuthenticated() && <SocialSidebar />}
+    </SidebarProvider>
+  );
 }
 
 export default Layout;

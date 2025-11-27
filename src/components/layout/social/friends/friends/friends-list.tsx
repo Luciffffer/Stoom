@@ -25,6 +25,7 @@ export function FriendsList() {
       />
     )) ?? [];
 
+  // todo
   const onlineFriends: JSX.Element[] = [];
 
   const isEmptyOnline =
