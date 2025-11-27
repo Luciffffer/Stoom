@@ -1,61 +1,86 @@
 import { SocialPanelSection } from '@/components/layout/social/social-panel-section.tsx';
 import { FriendCard } from '@/components/layout/social/friends/friend-card.tsx';
 import { toast } from 'sonner';
-import { useIncomingFriendRequests } from '@/hooks/friends/useIncomingFriendRequests.ts';
-import type { JSX } from 'react';
+import {
+  useReceivedFriendRequests,
+  useSentFriendRequests,
+} from '@/hooks/friends/useFriendRequests.ts';
 
 export function FriendRequestList() {
-  const { requests, isLoading, isError } = useIncomingFriendRequests();
+  const {
+    requests: receivedRequests,
+    isLoading: isLoadingReceived,
+    isError: isErrorReceived,
+  } = useReceivedFriendRequests();
+  const {
+    requests: sentRequests,
+    isLoading: isLoadingSent,
+    isError: isErrorSent,
+  } = useSentFriendRequests();
 
-  if (isError) {
+  if (isErrorReceived || isErrorSent) {
     toast.error('Failed to load friend requests. Please try again later.');
   }
 
-  const skeletons = Array.from({ length: 4 }).map((_, index) => (
-    <FriendCard key={index} variant="incoming-request" shouldShowSkeleton />
+  const skeletonsReceived = Array.from({ length: 4 }).map((_, index) => (
+    <FriendCard key={index} variant="received-request" shouldShowSkeleton />
   ));
 
-  console.log('requests', requests);
+  const skeletonsSent = Array.from({ length: 4 }).map((_, index) => (
+    <FriendCard key={index} variant="sent-request" shouldShowSkeleton />
+  ));
 
-  const incoming =
-    requests?.map(req => (
+  const received =
+    receivedRequests?.map(req => (
       <FriendCard
         key={req.requestId}
         username={req.senderUsername}
         avatarUrl={req.senderAvatarUrl}
-        variant="incoming-request"
+        variant="received-request"
         shouldShowSkeleton={false}
         onAccept={() => console.log('Accept', req.senderUsername)}
         onDecline={() => console.log('Decline', req.senderUsername)}
       />
     )) ?? [];
 
-  // Outgoing // todo
-  const outgoing: JSX.Element[] = [];
+  const sent =
+    sentRequests?.map(req => (
+      <FriendCard
+        key={req.requestId}
+        username={req.receiverUsername}
+        avatarUrl={req.receiverAvatarUrl}
+        variant="sent-request"
+        shouldShowSkeleton={false}
+        onAccept={() => console.log('Accept', req.senderUsername)}
+        onDecline={() => console.log('Decline', req.senderUsername)}
+        onCancel={() => console.log('Cancel', req.receiverUsername)}
+      />
+    )) ?? [];
 
-  const isEmptyIncoming = !isLoading && !isError && incoming.length === 0;
+  const isEmptyReceived =
+    !isLoadingReceived && !isErrorReceived && received.length === 0;
 
-  const isEmptyOutgoing = !isLoading && !isError && outgoing.length === 0;
+  const isEmptySent = !isLoadingSent && !isErrorSent && sent.length === 0;
 
   return (
     <div className="flex flex-col gap-y-8">
       <SocialPanelSection title="Incoming requests">
-        {isLoading || isError ? (
-          skeletons
-        ) : isEmptyIncoming ? (
-          <p className="text-sm text-muted-foreground">No incoming requests.</p>
+        {isLoadingReceived || isErrorReceived ? (
+          skeletonsReceived
+        ) : isEmptyReceived ? (
+          <p className="text-sm text-muted-foreground">No received requests.</p>
         ) : (
-          incoming
+          received
         )}
       </SocialPanelSection>
 
       <SocialPanelSection title="Outgoing requests">
-        {isLoading || isError ? (
-          skeletons
-        ) : isEmptyOutgoing ? (
-          <p className="text-sm text-muted-foreground">No outgoing requests.</p>
+        {isLoadingSent || isErrorSent ? (
+          skeletonsSent
+        ) : isEmptySent ? (
+          <p className="text-sm text-muted-foreground">No sent requests.</p>
         ) : (
-          outgoing
+          sent
         )}
       </SocialPanelSection>
     </div>

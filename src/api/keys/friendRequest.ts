@@ -2,6 +2,8 @@ const FRIEND = 'friendRequests' as const;
 
 export const friendRequestKeys = {
   all: [FRIEND] as const,
-  incoming: (userId: string | null) =>
-    [...friendRequestKeys.all, 'incoming', userId] as const,
+  received: (userId: string | null) =>
+    [...friendRequestKeys.all, 'received', userId] as const,
+  sent: (userId: string | null) =>
+    [...friendRequestKeys.all, 'sent', userId] as const,
 };

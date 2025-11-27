@@ -3,6 +3,11 @@ export interface FriendRequest {
   senderId: string;
   senderUsername: string;
   senderAvatarUrl: string;
+
+  receiverId: string;
+  receiverUsername: string;
+  receiverAvatarUrl: string;
+
   sentAt: string;
   status: string;
 }
