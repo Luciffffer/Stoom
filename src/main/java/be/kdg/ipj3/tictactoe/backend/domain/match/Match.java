@@ -32,7 +32,7 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     private SessionId winner;
     private boolean isOver = false;
 
-    public Match(MatchId id, Board board, MatchType matchType, Symbol aiSymbol, SessionId currentPlayer, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<SessionId> sessionIdList) {
+    public Match(MatchId id, Board board, MatchType matchType, Symbol aiSymbol, SessionId currentPlayer, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<SessionId> sessionIdList, boolean isOver) {
         this.board = board;
         this.id = id;
         this.matchType = matchType;
@@ -41,6 +41,7 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         this.turnEndsAt = turnEndsAt;
         this.turnStartedAt = turnStartedAt;
         this.sessionIds.addAll(sessionIdList);
+        this.isOver = isOver;
     }
 
     public Match() {
