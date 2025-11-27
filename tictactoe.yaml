@@ -1,0 +1,35 @@
+name: stoom-tictactoe
+
+services:
+  tictactoe-backend:
+    container_name: tictactoe-backend
+    image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/tic-tac-toe/backend:latest
+    environment:
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_USER=${DB_USER}
+      - DB_PASS=${DB_PASS}
+      - RABBIT_HOST=${RABBIT_HOST}
+      - RABBIT_PORT=${RABBIT_PORT}
+      - RABBIT_USER=${RABBIT_USER}
+      - RABBIT_PASS=${RABBIT_PASS}
+      - CLIENT_SECRET=${TICTACTOE_CLIENT_SECRET}
+      - BASE_URL=http://tictactoe-backend:8081
+      - HEALTH_CHECK_URL=http://tictactoe-backend:8081/actuator/health
+      - PLATFORM_SERVICE_URL=http://platform-backend:8080
+      - TOKEN_URI=${TOKEN_URI}
+      - JWK_SET_URI=${JWK_SET_URI}
+      - ISSUER_URI=${ISSUER_URI}
+    env_file:
+      - .env
+    ports:
+      - "8081:8081"
+    networks:
+      - backend
+
+networks:
+  backend:
+    external: true
+    name: stoom_network

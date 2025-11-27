@@ -1,2 +1,5 @@
 rabbitmq/
 postresql/
+volumes/
+.env
+gcp-credentials.json
