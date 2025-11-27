@@ -18,7 +18,7 @@ docker-job:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
     - echo "Building Docker image..."
-    - docker build -t $IMAGE_TAG .
+    - docker build -t $IMAGE_TAG -t $IMAGE_TAG_SHA .
     - echo "Pushing Docker image..."
     - docker push $IMAGE_TAG
     - docker push $IMAGE_TAG_SHA
