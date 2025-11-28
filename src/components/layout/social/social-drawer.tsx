@@ -1,23 +1,20 @@
-import { useState } from 'react';
+import { useContext } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Drawer,
-  DrawerTrigger,
   DrawerContent,
   DrawerFooter,
   DrawerClose,
 } from '@/components/ui/drawer';
 import { SocialPanel } from '@/components/layout/social/social-panel.tsx';
+import { LayoutContext } from '@/context/layout/layout-context.tsx';
 
 export function SocialDrawer() {
-  const [open, setOpen] = useState(true);
+  const { isSocialSidebarOpen, setSocialSidebarOpen } =
+    useContext(LayoutContext);
 
   return (
-    <Drawer open={open} onOpenChange={setOpen}>
-      <DrawerTrigger asChild>
-        <Button variant="outline">Edit Profile</Button>
-      </DrawerTrigger>
-
+    <Drawer open={isSocialSidebarOpen} onOpenChange={setSocialSidebarOpen}>
       <DrawerContent className={`h-full !max-h-[92%]`}>
         <div className="pt-7 px-10">
           <SocialPanel />
