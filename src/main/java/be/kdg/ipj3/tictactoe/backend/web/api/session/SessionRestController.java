@@ -5,7 +5,6 @@ import be.kdg.ipj3.tictactoe.backend.application.SessionService;
 import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
 import be.kdg.ipj3.tictactoe.backend.domain.session.Session;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
-import be.kdg.ipj3.tictactoe.backend.web.api.match.dtos.MatchDto;
 import be.kdg.ipj3.tictactoe.backend.web.api.session.dtos.SessionDto;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,9 +15,7 @@ import java.util.UUID;
 @RequestMapping("/api/sessions")
 public class SessionRestController {
 
-
     private final SessionService sessionService;
-
 
     public SessionRestController(SessionService sessionService) {
         this.sessionService = sessionService;

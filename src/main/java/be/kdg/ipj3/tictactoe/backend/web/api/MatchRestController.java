@@ -2,9 +2,9 @@ package be.kdg.ipj3.tictactoe.backend.web.api;
 
 
 import be.kdg.ipj3.tictactoe.backend.application.MatchService;
+import be.kdg.ipj3.tictactoe.backend.application.dtos.MatchDto;
 import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
-import be.kdg.ipj3.tictactoe.backend.web.api.match.dtos.MatchDto;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,11 +25,8 @@ public class MatchRestController {
 
     @GetMapping
     public ResponseEntity<MatchDto> getMatchOfSession(@RequestParam UUID sessionId) {
-
-        Match match = matchService.getMatchOfSession(new SessionId(sessionId));
-        MatchDto dto = MatchDto.from(match);
-
-        return ResponseEntity.ok(dto);
+        MatchDto match = matchService.getMatchOfSession(new SessionId(sessionId));
+        return ResponseEntity.ok(match);
     }
 
 

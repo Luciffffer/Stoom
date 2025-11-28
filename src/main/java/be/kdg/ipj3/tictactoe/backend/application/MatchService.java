@@ -1,5 +1,7 @@
 package be.kdg.ipj3.tictactoe.backend.application;
 
+import be.kdg.ipj3.tictactoe.backend.application.dtos.MatchDto;
+import be.kdg.ipj3.tictactoe.backend.domain.UserId;
 import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
 import be.kdg.ipj3.tictactoe.backend.domain.match.MatchId;
 import be.kdg.ipj3.tictactoe.backend.domain.match.MatchRepository;
@@ -85,8 +87,59 @@ public class MatchService {
         throw new UnsupportedOperationException("AI move not yet implemented");
     }
 
-    public Match getMatchOfSession(SessionId sessionId) {
-        return matchRepository.findBySessionId(sessionId)
-                .orElseThrow(() -> new IllegalArgumentException("No match found for session ID: " + sessionId.id()));
+    /* Fetches the MatchDto for the match associated with the given session ID.
+     * Handles both PVP and AI match types, returning appropriate opponent info.
+     */
+    public MatchDto getMatchOfSession(SessionId requestSessionId) {
+        // Fetch Match and Current Player Session
+        Match match = matchRepository.findBySessionId(requestSessionId)
+                .orElseThrow(() -> new IllegalArgumentException("No match found for session ID: " + requestSessionId.id()));
+
+        // Convert Current Player SessionId to UserId
+        Session currentPlayerSession = fetchSession(match.getCurrentPlayer());
+        UserId currentPlayer = currentPlayerSession.getUserId();
+
+        // Convert Winner SessionId to UserId (if any)
+        UserId winnerUserId = determineWinnerUserId(match.getWinner());
+
+        //  Handle PVP vs. AI and create DTO
+        if (match.getMatchType() == MatchType.PVP) {
+            // Find the opponent's SessionId
+            SessionId opponentSessionId = match.getSessionIds().stream()
+                    .filter(sid -> !sid.equals(requestSessionId))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("No opponent session found for session ID: " + requestSessionId.id()));
+
+            // Fetch opponent session
+            Session opponentSession = fetchSession(opponentSessionId);
+
+            // Return DTO with opponent info
+            return MatchDto.from(match, currentPlayer, winnerUserId,
+                    opponentSession.getUserId(),
+                    opponentSession.getUsername(),
+                    opponentSession.getSymbol());
+        }
+
+        // AI match, no opponent info
+        return MatchDto.from(match, currentPlayer, winnerUserId, null, null, null);
+    }
+
+
+    private Session fetchSession(SessionId sessionId) {
+        if (sessionId == null) {
+            throw new IllegalArgumentException("Cannot fetch session for a null SessionId.");
+        }
+        return sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException("Session ID does not exist in db: " + sessionId.id()));
+    }
+
+    private UserId determineWinnerUserId(SessionId winnerSessionId) {
+        if (winnerSessionId == null) {
+            return null;
+        }
+
+        // Fetch the winner's session and get the UserId
+        Session winnerSession = fetchSession(winnerSessionId);
+        return winnerSession.getUserId();
     }
 }
