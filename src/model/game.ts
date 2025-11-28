@@ -5,6 +5,7 @@ export interface GameSpecs {
   bannerImageUrl: string;
   coverImageUrl: string;
   screenshotUrls: string[];
+  categories: string[];
 }
 
 export interface Game {

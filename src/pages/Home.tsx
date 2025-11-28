@@ -1,4 +1,4 @@
-import Hero from '@/components/layout/home/hero';
+import Hero from '@/components/layout/home/hero.tsx';
 
 export default function Home() {
   return (
