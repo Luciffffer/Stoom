@@ -16,11 +16,8 @@ function GameList({ allGames: games, shouldShowSkeleton }: GameListProps) {
 
   return (
     <section className="max-w-7xl mx-auto">
-      <div className="flex justify-between items-center">
-        <div
-          className="flex gap-3 items-center text-muted-foreground uppercase font-medium
-              mb-3"
-        >
+      <div className="flex justify-between items-center mb-3">
+        <div className="flex gap-3 items-center text-muted-foreground uppercase font-medium">
           <Columns3 className="aspect-square w-5" />
           <h1>
             {searchQuery ? `Search Results for "${searchQuery}"` : 'All Games'}

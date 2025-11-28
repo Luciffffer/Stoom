@@ -1,3 +1,5 @@
+import type { Achievement } from "./achievement";
+
 export interface GameSpecs {
   title: string;
   description: string;
@@ -13,5 +15,6 @@ export interface Game {
   version: number;
   online: boolean;
   gameSpecs: GameSpecs;
+  achievements: Achievement[];
   updatedAt: Date;
 }
