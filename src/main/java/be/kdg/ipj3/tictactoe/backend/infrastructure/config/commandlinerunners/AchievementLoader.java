@@ -4,6 +4,7 @@ import be.kdg.ipj3.tictactoe.backend.domain.achievement.Achievement;
 import be.kdg.ipj3.tictactoe.backend.domain.achievement.AchievementRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import com.fasterxml.jackson.core.type.TypeReference;
 
@@ -11,6 +12,7 @@ import java.io.InputStream;
 import java.util.List;
 
 @Component
+@Order(1)
 public class AchievementLoader implements CommandLineRunner {
 
     private final AchievementRepository achievementRepository;

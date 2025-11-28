@@ -3,84 +3,84 @@
     "id": "first-game",
     "name": "First Game",
     "description": "Begin your journey by playing your very first game of Tic-Tac-Toe.",
-    "iconUrl": "first_game_achievement.png"
+    "iconUrl": "achievements/first_game_achievement.png"
   },
   {
     "id": "rookie",
     "name": "Rookie",
     "description": "You're getting the hang of it! Play 5 games.",
-    "iconUrl": "rookie_achievement.png"
+    "iconUrl": "achievements/rookie_achievement.png"
   },
   {
     "id": "veteran",
     "name": "Veteran",
     "description": "A seasoned player. Complete 20 games.",
-    "iconUrl": "veteran_achievement.png"
+    "iconUrl": "achievements/veteran_achievement.png"
   },
   {
     "id": "expert",
     "name": "Expert",
     "description": "Dedication recognized. Play a total of 50 games.",
-    "iconUrl": "expert_achievement.png"
+    "iconUrl": "achievements/expert_achievement.png"
   },
   {
     "id": "first-victory",
     "name": "First Victory",
     "description": "Taste the sweet thrill of your very first win!",
-    "iconUrl": "first_victory_achievement.png"
+    "iconUrl": "achievements/first_victory_achievement.png"
   },
   {
     "id": "competitor",
     "name": "Competitor",
     "description": "Proving you're a force to be reckoned with. Win 5 games.",
-    "iconUrl": "competitor_achievement.png"
+    "iconUrl": "achievements/competitor_achievement.png"
   },
   {
     "id": "champion",
     "name": "Champion",
     "description": "An impressive record. Claim 20 victories.",
-    "iconUrl": "champion_achievement.png"
+    "iconUrl": "achievements/champion_achievement.png"
   },
   {
     "id": "master-of-tic-tac-toe",
     "name": "Master of Tic-Tac-Toe",
     "description": "Unquestionably dominant. Achieve 50 total wins.",
-    "iconUrl": "master_achievement.png"
+    "iconUrl": "achievements/master_achievement.png"
   },
   {
     "id": "first-draw",
     "name": "First Draw",
     "description": "A stalemate! Complete your first game without a winner.",
-    "iconUrl": "first_draw_achievement.png"
+    "iconUrl": "achievements/first_draw_achievement.png"
   },
   {
     "id": "balancer",
     "name": "Balancer",
     "description": "Maintain equilibrium across the board. Achieve 5 draws.",
-    "iconUrl": "balancer_achievement.png"
+    "iconUrl": "achievements/balancer_achievement.png"
   },
   {
     "id": "equalizer",
     "name": "Equalizer",
     "description": "No one can break your defense. Record 20 draws.",
-    "iconUrl": "equalizer_achievement.png"
+    "iconUrl": "achievements/equalizer_achievement.png"
   },
   {
     "id": "peacekeeper",
     "name": "Peacekeeper",
     "description": "The ultimate defender. Reach 50 drawn games.",
-    "iconUrl": "peacekeeper_achievement.png"
+    "iconUrl": "achievements/peacekeeper_achievement.png"
   },
   {
     "id": "music-hater",
     "name": "Music Hater",
     "description": "Silence is golden. Toggle the background music off.",
-    "iconUrl": "music_hater_achievement.png"
+    "iconUrl": "achievements/music_hater_achievement.png"
   },
   {
     "id": "feet-lover",
     "name": "Feet Lover",
     "description": "Show your support for the game by purchasing it.",
-    "iconUrl": "feet_lover_achievement.png"
+    "iconUrl": "achievements/feet_lover_achievement.png"
   }
 ]

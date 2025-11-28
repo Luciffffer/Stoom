@@ -24,4 +24,14 @@ public class Achievement {
     public String getId() { return id; }
 
     public String getName() { return name; }
+
+    @Override
+    public String toString() {
+        return "Achievement{" +
+                "description='" + description + '\'' +
+                ", id='" + id + '\'' +
+                ", name='" + name + '\'' +
+                ", iconUrl='" + iconUrl + '\'' +
+                '}';
+    }
 }
