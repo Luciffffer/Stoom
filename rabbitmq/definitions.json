@@ -10,6 +10,16 @@
   "vhosts": [
     { "name": "/" }
   ],
+
+  "permissions": [
+    {
+      "user": "user",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
   "queues": [
     {
       "name": "analytics_queue",
@@ -22,7 +32,8 @@
       "name": "analytics_exchange",
       "vhost": "/",
       "type": "direct",
-      "durable": true
+      "durable": true,
+      "auto_delete": false
     }
   ],
   "bindings": [
