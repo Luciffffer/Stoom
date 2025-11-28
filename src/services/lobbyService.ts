@@ -10,6 +10,6 @@ export const addLobby = (gameId: string, lobbyType: LobbyType) => {
 };
 
 export async function getLobby() {
-    const {data} = await axios.get<Lobby[]>(`/lobby`)
+    const {data} = await axios.get<Lobby>(`/api/lobbies`)
     return data
 }
