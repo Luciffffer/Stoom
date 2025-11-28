@@ -11,7 +11,7 @@ interface LobbyPlayerCardProps {
 export function LobbyPlayerCard({imageUrl, name}: LobbyPlayerCardProps) {
 
     return (
-        <Card className="w-40 flex flex-col items-center justify-center">
+        <Card className="w-40 flex flex-col items-center justify-center h-55">
             <CardContent className="pt-6">
                 <div className="h-24 w-24 rounded-2xl overflow-hidden">
                     <Avatar className="h-full w-full">
