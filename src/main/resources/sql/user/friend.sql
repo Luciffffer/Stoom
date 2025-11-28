@@ -4,7 +4,6 @@ INSERT INTO friendships (id, useraid, userbid, established_at) VALUES
                                                                    ('f5bbd2a2-f0cb-4a46-a6cd-5cceb5a7ef08', 'c9b44fcb-47c6-4fc3-8bd2-445701d232c7', 'f3121e63-4b94-4c76-9b43-9925df0b7657', '2025-01-03 08:55:12.918273'), -- tim and mohamed
                                                                    ('b1e74371-8f64-48cd-a95a-2c845105a1b4', '82145678-82c2-46af-8c04-ff13185b32b2', 'c9b44fcb-47c6-4fc3-8bd2-445701d232c7', '2025-02-15 19:01:55.112233'), -- jiri and tim
                                                                    ('d6ab49f2-9631-4d63-a2ac-76d77cc5c14d', '5d3b06c8-cb92-4bcd-b53a-083632d998ee', 'b2f3e1a4-d67a-41b9-ae24-341ae7f56af9', '2025-02-17 11:44:03.327722'), -- siebe and nichola
-                                                                   ('ef98b114-fd32-40fc-b820-6d2395198c21', '82145678-82c2-46af-8c04-ff13185b32b2', 'f3121e63-4b94-4c76-9b43-9925df0b7657', '2025-03-01 15:12:49.887611'), -- jiri and mohamed
                                                                    ('0fb7b4d2-9e48-418f-9df3-32df4759e90d', 'b2f3e1a4-d67a-41b9-ae24-341ae7f56af9', 'f3121e63-4b94-4c76-9b43-9925df0b7657', '2025-03-05 10:30:22.554400'); -- nichola and mohamed
 
 
@@ -14,7 +13,6 @@ INSERT INTO friend_requests (id, sender_user_id, receiver_user_id, status, sent_
                                                                                                       ('f5bbd2a2-f0cb-4a46-a6cd-5cceb5a7ef08', 'c9b44fcb-47c6-4fc3-8bd2-445701d232c7', 'f3121e63-4b94-4c76-9b43-9925df0b7657', 'ACCEPTED', '2025-01-03 08:55:12.918273', '2025-01-03 08:55:12.918273'), -- tim -> mohamed
                                                                                                       ('b1e74371-8f64-48cd-a95a-2c845105a1b4', '82145678-82c2-46af-8c04-ff13185b32b2', 'c9b44fcb-47c6-4fc3-8bd2-445701d232c7', 'ACCEPTED', '2025-02-15 19:01:55.112233', '2025-02-15 19:01:55.112233'), -- jiri -> tim
                                                                                                       ('d6ab49f2-9631-4d63-a2ac-76d77cc5c14d', '5d3b06c8-cb92-4bcd-b53a-083632d998ee', 'b2f3e1a4-d67a-41b9-ae24-341ae7f56af9', 'ACCEPTED', '2025-02-17 11:44:03.327722', '2025-02-17 11:44:03.327722'), -- siebe -> nichola
-                                                                                                      ('ef98b114-fd32-40fc-b820-6d2395198c21', '82145678-82c2-46af-8c04-ff13185b32b2', 'f3121e63-4b94-4c76-9b43-9925df0b7657', 'ACCEPTED', '2025-03-01 15:12:49.887611', '2025-03-01 15:12:49.887611'), -- jiri -> mohamed
                                                                                                       ('0fb7b4d2-9e48-418f-9df3-32df4759e90d', 'b2f3e1a4-d67a-41b9-ae24-341ae7f56af9', 'f3121e63-4b94-4c76-9b43-9925df0b7657', 'ACCEPTED', '2025-03-05 10:30:22.554400', '2025-03-05 10:30:22.554400'); -- nichola -> mohamed
 
 -- REJECTED FRIEND REQUESTS
@@ -27,5 +25,6 @@ INSERT INTO friend_requests (id, sender_user_id, receiver_user_id, status, sent_
 INSERT INTO friend_requests (id, sender_user_id, receiver_user_id, status, sent_at) VALUES
                                                                                         ('f8e7d6c5-b4a3-210e-9d8c-7b6a5f4e3d2c', 'c9b44fcb-47c6-4fc3-8bd2-445701d232c7', 'f3121e63-4b94-4c76-9b43-9925df0b7657', 'PENDING', '2025-03-22 10:00:00.000000'), -- SENDER: tim -> RECEIVER: mohamed (openstaand)
                                                                                         ('a1b2c3d4-e5f6-7890-1234-567890a1b2c3', 'c9b44fcb-47c6-4fc3-8bd2-445701d232c7', 'b2f3e1a4-d67a-41b9-ae24-341ae7f56af9', 'PENDING', '2025-03-22 11:00:00.000000'), -- SENDER: tim -> RECEIVER: nichola (openstaand)
-                                                                                        ('a1b2c3d4-e5f6-7890-1234-567890a1b2c5',  'b2f3e1a4-d67a-41b9-ae24-341ae7f56af9','82145678-82c2-46af-8c04-ff13185b32b2', 'PENDING', '2025-03-22 11:00:00.000000'); -- SENDER: tim -> RECEIVER: nichola (openstaand)
+                                                                                        ('6959f044-d9a7-4099-b393-6713eb698adc',  'b2f3e1a4-d67a-41b9-ae24-341ae7f56af9','82145678-82c2-46af-8c04-ff13185b32b2', 'PENDING', '2025-03-22 11:00:00.000000'), -- SENDER: tim -> RECEIVER: nichola (openstaand)
+                                                                                        ('571ee46b-7e9a-4c70-b153-2b91059f473d',  '82145678-82c2-46af-8c04-ff13185b32b2','f3121e63-4b94-4c76-9b43-9925df0b7657', 'PENDING', '2025-03-22 11:00:00.000000'); -- SENDER: jiri -> RECEIVER: nichola (openstaand)
 

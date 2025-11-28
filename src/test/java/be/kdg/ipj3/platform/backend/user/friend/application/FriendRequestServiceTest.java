@@ -18,12 +18,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 
@@ -35,61 +36,182 @@ class FriendRequestServiceTest {
 
     @InjectMocks private FriendRequestService sut;
 
-    private UserId requesterId;
-    private UserId senderId;
+    private UserId aliceId; // The current requester (Receiver for incoming, Sender for outgoing)
+    private UserId bobId;
+    private UserId charlieId;
+
+    private User alice;
+    private User bob;
+    private User charlie;
 
     @BeforeEach
     void setup() {
-        requesterId = new UserId(UUID.randomUUID());
-        senderId = new UserId(UUID.randomUUID());
+        aliceId = new UserId(UUID.randomUUID());
+        bobId = new UserId(UUID.randomUUID());
+        charlieId = new UserId(UUID.randomUUID());
+
+        alice = User.create(aliceId, new Email("alice@mail.com"), "AliceUser");
+        bob = User.create(bobId, new Email("bob@mail.com"), "BobUser");
+        charlie = User.create(charlieId, new Email("charlie@mail.com"), "CharlieUser");
     }
 
-    // region getFriendRequests
+    // region getReceivedFriendRequests
 
     @Test
-    void getFriendRequestsShouldReturnDtosWithSenderData() {
+    void getReceivedFriendRequestsShouldReturnDtosWithFullSenderAndReceiverData() {
         // Arrange
         LocalDateTime now = LocalDateTime.now();
 
+        // Bob (Sender) sends to Alice (Receiver/Requester)
         FriendRequest request = new FriendRequest(
                 FriendRequestId.create(),
-                senderId,
-                requesterId,
+                bobId, // Sender: Bob
+                aliceId, // Receiver: Alice
                 FriendRequestStatus.PENDING,
                 now,
                 null
         );
 
-        User sender = User.create(senderId, new Email("sender@mail.com"), "senderUser");
-
-        given(friendRequestRepository.findAllByReceiverIdAndStatus(requesterId, FriendRequestStatus.PENDING))
+        // Repository call: Alice (Receiver) looks for pending requests
+        given(friendRequestRepository.findAllByReceiverIdAndStatus(aliceId, FriendRequestStatus.PENDING))
                 .willReturn(List.of(request));
 
-        given(userRepository.findAllByIdIn(List.of(senderId)))
-                .willReturn(List.of(sender));
+        // User fetch: We need details for BOTH Bob (Sender) and Alice (Receiver)
+        given(userRepository.findAllByIdIn(List.of(bobId, aliceId)))
+                .willReturn(List.of(bob, alice));
 
         // Act
-        List<FriendRequestDto> result = sut.getFriendRequests(requesterId);
+        List<FriendRequestDto> result = sut.getReceivedFriendRequests(aliceId);
 
         // Assert
         assertThat(result).hasSize(1);
         FriendRequestDto dto = result.get(0);
 
+        // Verify DTO contains full, correct data
         assertThat(dto.requestId()).isEqualTo(request.getId().id());
-        assertThat(dto.senderId()).isEqualTo(senderId.id());
-        assertThat(dto.senderUsername()).isEqualTo("senderUser");
         assertThat(dto.sentAt()).isEqualTo(now);
         assertThat(dto.status()).isEqualTo(FriendRequestStatus.PENDING);
+
+        // Assert SENDER data (Bob)
+        assertThat(dto.senderId()).isEqualTo(bobId.id());
+        assertThat(dto.senderUsername()).isEqualTo("BobUser");
+
+        // Assert RECEIVER data (Alice)
+        assertThat(dto.receiverId()).isEqualTo(aliceId.id());
+        assertThat(dto.receiverUsername()).isEqualTo("AliceUser");
     }
 
     @Test
-    void getFriendRequestsShouldReturnEmptyListWhenNoneExist() {
+    void getReceivedFriendRequestsShouldReturnEmptyListWhenNoneExist() {
         // Arrange
-        given(friendRequestRepository.findAllByReceiverIdAndStatus(requesterId, FriendRequestStatus.PENDING))
+        given(friendRequestRepository.findAllByReceiverIdAndStatus(aliceId, FriendRequestStatus.PENDING))
                 .willReturn(List.of());
 
         // Act
-        List<FriendRequestDto> result = sut.getFriendRequests(requesterId);
+        List<FriendRequestDto> result = sut.getReceivedFriendRequests(aliceId);
+
+        // Assert
+        assertThat(result).isEmpty();
+        // Should not try to fetch any users
+        verify(userRepository, never()).findAllByIdIn(any());
+    }
+
+    @Test
+    void getReceivedFriendRequestsShouldSkipRequestsIfSenderOrReceiverNotFound() {
+        // Arrange
+        FriendRequest request1 = FriendRequest.send(bobId, aliceId); // Alice is Receiver, Bob is Sender
+        FriendRequest request2 = FriendRequest.send(charlieId, aliceId); // Alice is Receiver, Charlie is Sender (Charlie will be missing)
+
+        given(friendRequestRepository.findAllByReceiverIdAndStatus(aliceId, FriendRequestStatus.PENDING))
+                .willReturn(List.of(request1, request2));
+
+        // Simulate Charlie missing from the user fetch result
+        given(userRepository.findAllByIdIn(anyList()))
+                .willReturn(List.of(bob, alice));
+
+        // Act
+        List<FriendRequestDto> result = sut.getReceivedFriendRequests(aliceId);
+
+        // Assert
+        // Only request1 (Bob -> Alice) should remain
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).senderUsername()).isEqualTo("BobUser");
+    }
+
+
+    // endregion
+
+    // region getSentFriendRequests
+
+    @Test
+    void getSentFriendRequestsShouldReturnDtosWithFullSenderAndReceiverData() {
+        // Arrange
+        LocalDateTime now = LocalDateTime.now();
+
+        // Alice (Sender/Requester) sends to Bob (Receiver)
+        FriendRequest request1 = new FriendRequest(
+                FriendRequestId.create(),
+                aliceId, // Sender
+                bobId, // Receiver
+                FriendRequestStatus.PENDING,
+                now,
+                null
+        );
+
+        // Alice (Sender) sends to Charlie (Receiver)
+        FriendRequest request2 = new FriendRequest(
+                FriendRequestId.create(),
+                aliceId, // Sender
+                charlieId, // Receiver
+                FriendRequestStatus.PENDING,
+                now.minusDays(1),
+                null
+        );
+
+        given(friendRequestRepository.findAllBySenderIdAndStatus(aliceId, FriendRequestStatus.PENDING))
+                .willReturn(List.of(request1, request2));
+
+        given(userRepository.findAllByIdIn(List.of(aliceId, bobId, charlieId)))
+                .willReturn(List.of(alice, bob, charlie));
+
+        // Act
+        List<FriendRequestDto> result = sut.getSentFriendRequests(aliceId);
+
+        // Assert
+        assertThat(result).hasSize(2);
+
+        // Assert DTO 1 (Sent to Bob)
+        FriendRequestDto dto1 = result.stream().filter(d -> d.receiverUsername().equals("BobUser")).findFirst().get();
+        assertThat(dto1.requestId()).isEqualTo(request1.getId().id());
+
+        // Assert SENDER data (Alice)
+        assertThat(dto1.senderId()).isEqualTo(aliceId.id());
+        assertThat(dto1.senderUsername()).isEqualTo("AliceUser");
+
+        // Assert RECEIVER data (Bob)
+        assertThat(dto1.receiverId()).isEqualTo(bobId.id());
+        assertThat(dto1.receiverUsername()).isEqualTo("BobUser");
+
+        // Assert DTO 2 (Sent to Charlie)
+        FriendRequestDto dto2 = result.stream().filter(d -> d.receiverUsername().equals("CharlieUser")).findFirst().get();
+
+        // Assert SENDER data (Alice)
+        assertThat(dto2.senderId()).isEqualTo(aliceId.id());
+        assertThat(dto2.senderUsername()).isEqualTo("AliceUser");
+
+        // Assert RECEIVER data (Charlie)
+        assertThat(dto2.receiverId()).isEqualTo(charlieId.id());
+        assertThat(dto2.receiverUsername()).isEqualTo("CharlieUser");
+    }
+
+    @Test
+    void getSentFriendRequestsShouldReturnEmptyListWhenNoneExist() {
+        // Arrange
+        given(friendRequestRepository.findAllBySenderIdAndStatus(aliceId, FriendRequestStatus.PENDING))
+                .willReturn(List.of());
+
+        // Act
+        List<FriendRequestDto> result = sut.getSentFriendRequests(aliceId);
 
         // Assert
         assertThat(result).isEmpty();
@@ -97,23 +219,25 @@ class FriendRequestServiceTest {
     }
 
     @Test
-    void getFriendRequestsShouldSkipRequestsIfSenderNotFound() {
+    void getSentFriendRequestsShouldSkipRequestsIfSenderOrReceiverNotFound() {
         // Arrange
-        FriendRequest request = FriendRequest.send(senderId, requesterId);
+        FriendRequest request1 = FriendRequest.send(aliceId, bobId); // Alice is Sender, Bob is Receiver (All good)
+        FriendRequest request2 = FriendRequest.send(aliceId, charlieId); // Alice is Sender, Charlie is Receiver (Charlie will be missing)
 
-        given(friendRequestRepository.findAllByReceiverIdAndStatus(requesterId, FriendRequestStatus.PENDING))
-                .willReturn(List.of(request));
+        given(friendRequestRepository.findAllBySenderIdAndStatus(aliceId, FriendRequestStatus.PENDING))
+                .willReturn(List.of(request1, request2));
 
-        // simulate missing sender user
-        given(userRepository.findAllByIdIn(List.of(senderId)))
-                .willReturn(List.of());
+        // Simulate Charlie missing from the user fetch result
+        given(userRepository.findAllByIdIn(List.of(aliceId, bobId, charlieId)))
+                .willReturn(List.of(alice, bob)); // Only Alice and Bob are returned
 
         // Act
-        List<FriendRequestDto> result = sut.getFriendRequests(requesterId);
+        List<FriendRequestDto> result = sut.getSentFriendRequests(aliceId);
 
         // Assert
-        assertThat(result).isEmpty();
-        verify(userRepository).findAllByIdIn(List.of(senderId));
+        // Only request1 (Alice -> Bob) should remain
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).receiverUsername()).isEqualTo("BobUser");
     }
 
     // endregion
