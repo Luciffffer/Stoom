@@ -26,7 +26,7 @@ public class MatchController {
     private final MatchService matchService;
     private final SessionService sessionService;
 
-    public MatchController(MatchService matchService) {
+    public MatchController(MatchService matchService, SessionService sessionService) {
         this.matchService = matchService;
         this.sessionService = sessionService;
     }
