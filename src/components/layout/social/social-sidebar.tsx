@@ -3,7 +3,7 @@ import { SocialPanel } from '@/components/layout/social/social-panel.tsx';
 
 export function SocialSidebar() {
   return (
-    <Sidebar side={'right'} variant="floating">
+    <Sidebar side={'right'} variant="floating" collapsible="offcanvas">
       <SidebarContent className="pt-5 px-7 mt-2">
         <SocialPanel />
       </SidebarContent>
