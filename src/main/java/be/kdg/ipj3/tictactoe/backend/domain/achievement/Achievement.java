@@ -10,7 +10,7 @@ public class Achievement {
 
     private final String iconUrl;
 
-    public Achievement(String description, String id, String name, String iconUrl) {
+    public Achievement(String id, String name, String description,  String iconUrl) {
         this.description = description;
         this.id = id;
         this.name = name;

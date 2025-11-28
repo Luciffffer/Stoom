@@ -28,4 +28,25 @@ public class DbAchievementRepository implements AchievementRepository {
     public List<Achievement> findAll() {
         return this.jpaAchievementRepository.findAll().stream().map(JpaAchievementEntity::toDomain).toList();
     }
+
+    @Override
+    public Optional<Achievement> findById(String achievementId) {
+        return this.jpaAchievementRepository.findById(achievementId)
+                .map(JpaAchievementEntity::toDomain);
+    }
+
+    @Override
+    public void save(Achievement achievement) {
+        JpaAchievementEntity entity = JpaAchievementEntity.fromDomain(achievement);
+        this.jpaAchievementRepository.save(entity);
+    }
+
+    @Override
+    public void saveAll(List<Achievement> achievements) {
+        List<JpaAchievementEntity> entities = achievements.stream()
+                .map(JpaAchievementEntity::fromDomain)
+                .toList();
+
+        this.jpaAchievementRepository.saveAll(entities);
+    }
 }

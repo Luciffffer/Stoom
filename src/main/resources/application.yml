@@ -24,7 +24,7 @@ spring:
       allowed-origins: http://localhost:5173
 
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/postgres?currentSchema=tictactoe
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5443}/postgres?currentSchema=tictactoe
     username: ${DB_USER:user}
     password: ${DB_PASS:password}
 
@@ -54,7 +54,7 @@ spring:
 
 service:
   registration:
-    required: true
+    required: false
     baseUrl: ${BASE_URL:http://localhost:8081}
     healthCheckUrl: ${HEALTH_CHECK_URL:http://localhost:8081/actuator/health}
     version: ${VERSION:1}
