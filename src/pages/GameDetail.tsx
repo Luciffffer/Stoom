@@ -1,25 +1,30 @@
-import { gameQueries } from '@/api/queries/game';
+import {gameQueries} from '@/api/queries/game';
 import ImageSelect from '@/components/layout/image-select';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import { toSentenceCase } from '@/lib/strings';
-import { useQuery } from '@tanstack/react-query';
 import { Play } from 'lucide-react';
-import { useParams } from 'react-router';
-import { toast } from 'sonner';
+import {Button} from '@/components/ui/button';
+import {Skeleton} from '@/components/ui/skeleton';
+import {useQuery} from '@tanstack/react-query';
+import {useParams} from 'react-router';
+import {toast} from 'sonner';
+import {LobbyDialog} from "@/components/layout/lobby/lobby-dialog.tsx";
+import {useContext, useState} from "react";
+import SecurityContext from "@/context/security/security-context.ts";
 
 function GameDetail() {
-  const { id } = useParams();
+    const {id} = useParams();
 
-  const { data: game, isLoading, isError } = useQuery(gameQueries.byId(id!));
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const {data: game, isLoading, isError} = useQuery(gameQueries.byId(id!));
+    const {isAuthenticated} = useContext(SecurityContext);
 
-  if (isError) {
-    toast.error('Failed to load game details. Please try again later.');
-  }
+    if (isError) {
+        toast.error('Failed to load game details. Please try again later.');
+    }
 
-  const allImages = game
-    ? [game.gameSpecs.coverImageUrl, ...game.gameSpecs.screenshotUrls]
-    : [];
+    const allImages = game
+        ? [game.gameSpecs.coverImageUrl, ...game.gameSpecs.screenshotUrls]
+        : [];
 
   return (
     <div className="px-6 mt-9 pb-24">
@@ -50,7 +55,7 @@ function GameDetail() {
                   game.gameSpecs.categories.map(category => (
                     <li
                       key={category}
-                      className="border shadow-xs px-4 rounded-full h-8 flex items-center text-sm font-medium 
+                      className="border shadow-xs px-4 rounded-full h-8 flex items-center text-sm font-medium
                         hover:text-accent-foreground bg-input/30 border-input"
                     >
                       {toSentenceCase(category)}
@@ -58,13 +63,17 @@ function GameDetail() {
                   ))}
               </ul>
             </div>
-            <Button
-              className="sm:w-52 h-12 text-base font-medium w-full transition-colors ml-auto"
-              size="lg"
-            >
-              <Play className="w-4! h-4!" />
-              Play
-            </Button>
+              <Button
+                  className="sm:w-52 h-12 text-base font-medium w-full transition-colors ml-auto"
+                  size="lg"
+                  onClick={() => setIsDialogOpen(true)}
+                  disabled={!isAuthenticated()}
+              >
+                  <Play className="w-4! h-4!"/>
+                  Play
+              </Button>
+              {/*Only render lobbydialog if the game is loaded*/}
+              {game && <LobbyDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} gameId={game?.id}/>}
           </div>
           <p className="mt-12 md:mt-6 text-muted-foreground">
             {isLoading || isError ? (
