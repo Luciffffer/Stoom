@@ -79,6 +79,22 @@ public class MatchService {
         }
     }
 
+    @Transactional
+    public void resign(MatchId matchId, SessionId sessionId) {
+        Match match = matchRepository.findById(matchId)
+                .orElseThrow(() -> new IllegalArgumentException("Match not found: " + matchId));
+
+        // Perform resign
+        match.resign(sessionId);
+
+        // publish events
+        match.getDomainEvents().forEach(publisher::publishEvent);
+        match.clearDomainEvents();
+
+        // persist
+        matchRepository.save(match);
+    }
+
     private void playAiMove(Match match) {
         // TODO: implement AI client call in next user story
 
