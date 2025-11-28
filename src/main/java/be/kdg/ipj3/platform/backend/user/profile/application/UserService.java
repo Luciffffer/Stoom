@@ -40,6 +40,8 @@ public class UserService {
     private User create(final UserId userId, final String email, final String username, final String firstName, final String lastName) {
         log.debug("Creating user with id {} and email {}, username {}", userId.id(), email, username);
         Assert.hasText(username, "Username must not be empty");
+        Assert.hasText(firstName, "First name must not be empty");
+        Assert.hasText(lastName, "Last name must not be empty");
         var newUser = User.create(userId, new Email(email), username, firstName, lastName);
         save(newUser);
 

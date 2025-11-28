@@ -32,11 +32,13 @@ class UserServiceTest {
         var userId = UserId.create();
         var email = new Email("test@test.com");
         var username = "testuser";
+        var firstName = "Test";
+        var lastName = "User";
 
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
         // Act
-        sut.update(userId, email.email(), username);
+        sut.update(userId, email.email(), username, firstName, lastName);
 
         // Assert
         verify(userRepository).save(argThat(user ->
@@ -54,13 +56,15 @@ class UserServiceTest {
         var userId = UserId.create();
         var email = new Email("test@test.com");
         var username = "testuser";
+        var firstName = "Test";
+        var lastName = "User";
 
-        User existingUser = User.create(userId, email, username);
+        User existingUser = User.create(userId, email, username, firstName, lastName);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));
 
         // Act
-        sut.update(userId, email.email(), username);
+        sut.update(userId, email.email(), username, firstName, lastName);
 
         // Assert
         verify(userRepository, never()).save(any());
@@ -76,19 +80,28 @@ class UserServiceTest {
         var newEmailStr = "lol@lol.com";
         var newEmail = new Email(newEmailStr);
 
-        User existingUser = User.create(userId, oldEmail, oldUsername);
+        var oldFirstName = "Test";
+        var newFirstName = "TestChanged";
+        var oldLastName = "User";
+        var newLastName = "UserChanged";
+
+
+
+        User existingUser = User.create(userId, oldEmail, oldUsername, oldFirstName, oldLastName);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));
 
         // Act
-        sut.update(userId, newEmailStr, newUsername);
+        sut.update(userId, newEmailStr, newUsername, newFirstName, newLastName);
 
         // Assert
         verify(userRepository).save(argThat(user ->
                 user.getUserId().equals(userId) &&
                         user.getEmail().equals(newEmail) &&
-                        user.getUsername().equals(newUsername)
-        ));
+                        user.getUsername().equals(newUsername) &&
+                        user.getFirstName().equals(newFirstName) &&
+                        user.getLastName().equals(newLastName
+        )));
         verifyNoMoreInteractions(userRepository);
     }
 
@@ -96,8 +109,10 @@ class UserServiceTest {
     void shouldThrowWhenUserIdIsNull() {
         var email = "test@example.com";
         var username = "testuser";
+        var firstName = "Test";
+        var lastName = "User";
         assertThrows(NullPointerException.class,
-                () -> sut.update(null, email, username)
+                () -> sut.update(null, email, username,firstName, lastName )
         );
         verify(userRepository, never()).save(any());
     }
@@ -106,8 +121,10 @@ class UserServiceTest {
     void shouldThrowWhenEmailIsNull() {
         var userId = UserId.create();
         var username = "testuser";
+        var firstName = "Test";
+        var lastName = "User";
         assertThrows(IllegalArgumentException.class,
-                () -> sut.update(userId, null, username)
+                () -> sut.update(userId, null, username, firstName, lastName)
         );
         verify(userRepository, never()).save(any());
     }
@@ -116,9 +133,80 @@ class UserServiceTest {
     void shouldThrowWhenUsernameIsNull() {
         var userId = UserId.create();
         var email = "test@example.com";
+        var firstName = "Test";
+        var lastName = "User";
+
         assertThrows(IllegalArgumentException.class,
-                () -> sut.update(userId,email, null)
+                () -> sut.update(userId, email, null, firstName, lastName)
         );
+
         verify(userRepository, never()).save(any());
     }
+
+    @Test
+    void shouldThrowWhenFirstNameIsNull() {
+        var userId = UserId.create();
+        var email = "test@example.com";
+        var username = "testuser";
+        var lastName = "User";
+
+        assertThrows(IllegalArgumentException.class,
+                () -> sut.update(userId, email, username, null, lastName)
+        );
+
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowWhenLastNameIsNull() {
+        var userId = UserId.create();
+        var email = "test@example.com";
+        var username = "testuser";
+        var firstName = "Test";
+
+        assertThrows(IllegalArgumentException.class,
+                () -> sut.update(userId, email, username, firstName, null)
+        );
+
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldReturnUserWhenExists() {
+        // Arrange
+        var userId = UserId.create();
+        var email = new Email("test@test.com");
+        var username = "jiri";
+        var firstName = "Jiri";
+        var lastName = "Van Steen";
+
+        User user = User.create(userId, email, username, firstName, lastName);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        // Act
+        var result = sut.getById(userId);
+
+        // Assert
+        verify(userRepository).findById(userId);
+        verifyNoMoreInteractions(userRepository);
+        assert result == user;  // identity check
+    }
+
+    @Test
+    void shouldThrowWhenUserNotFound() {
+        // Arrange
+        var userId = UserId.create();
+
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+        // Act + Assert
+        assertThrows(RuntimeException.class,
+                () -> sut.getById(userId)
+        );
+
+        verify(userRepository).findById(userId);
+        verifyNoMoreInteractions(userRepository);
+    }
+
 }

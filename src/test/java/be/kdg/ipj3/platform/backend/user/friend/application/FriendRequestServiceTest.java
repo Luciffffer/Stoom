@@ -50,9 +50,9 @@ class FriendRequestServiceTest {
         bobId = new UserId(UUID.randomUUID());
         charlieId = new UserId(UUID.randomUUID());
 
-        alice = User.create(aliceId, new Email("alice@mail.com"), "AliceUser");
-        bob = User.create(bobId, new Email("bob@mail.com"), "BobUser");
-        charlie = User.create(charlieId, new Email("charlie@mail.com"), "CharlieUser");
+        alice = User.create(aliceId, new Email("alice@mail.com"), "AliceUser", "Alice", "Anderson");
+        bob = User.create(bobId, new Email("bob@mail.com"), "BobUser", "Bob", "Brown");
+        charlie = User.create(charlieId, new Email("charlie@mail.com"), "CharlieUser", "Charlie", "Clark");
     }
 
     // region getReceivedFriendRequests
