@@ -7,6 +7,7 @@ export interface Lobby {
     gameId: string;
     type: LobbyType;
     status: LobbyStatus;
+    inviteCode: string;
 }
 
 export interface CreateLobbyPayload {
