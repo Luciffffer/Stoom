@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 
+import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,5 +32,31 @@ public class LobbyService {
 
         log.info("Lobby created with ID: {}", lobby.getId());
         return lobby;
+    }
+
+    public Lobby getLobbyByPlayerId(PlayerId playerId) {
+        log.debug("Retrieving lobby for playerId: {}", playerId);
+        return lobbyRepository.findLobbyByPlayerId(playerId)
+                .orElseThrow(() -> {
+                    log.warn("No lobby found for playerId: {}", playerId);
+                    return new NotFoundException("Player is not in a lobby");
+                });
+    }
+
+    public void leaveLobby(PlayerId playerId) {
+
+        log.debug("Player {} is leaving their lobby", playerId);
+        Lobby lobby = getLobbyByPlayerId(playerId);
+        lobby.removePlayer(playerId);
+
+
+        if (lobby.getPlayers().isEmpty()) {
+            lobbyRepository.delete(lobby);
+            log.info("Lobby {} has been deleted as it has no more players", lobby.getId());
+            return;
+        }
+
+        lobbyRepository.save(lobby);
+        log.info("Player {} has left the lobby {}", playerId, lobby.getId());
     }
 }
