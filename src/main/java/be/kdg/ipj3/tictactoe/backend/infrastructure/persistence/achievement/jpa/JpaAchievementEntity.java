@@ -46,9 +46,9 @@ public class JpaAchievementEntity {
 
     public static Achievement toDomain(JpaAchievementEntity entity){
         return new Achievement(
-                entity.description, // description is de 1e parameter in Domain constructor
                 entity.id,          // id is de 2e parameter
                 entity.name,        // name is de 3e parameter
+                entity.description, // description is de 1e parameter in Domain constructor
                 entity.iconUrl      // iconUrl is de 4e parameter
         );
     }

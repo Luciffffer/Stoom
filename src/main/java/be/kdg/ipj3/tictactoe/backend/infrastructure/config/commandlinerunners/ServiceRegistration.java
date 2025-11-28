@@ -1,5 +1,7 @@
 package be.kdg.ipj3.tictactoe.backend.infrastructure.config.commandlinerunners;
 
+import be.kdg.ipj3.tictactoe.backend.application.AchievementService;
+import be.kdg.ipj3.tictactoe.backend.domain.achievement.Achievement;
 import be.kdg.ipj3.tictactoe.backend.infrastructure.client.RegistrationClient;
 import be.kdg.ipj3.tictactoe.backend.infrastructure.client.dto.GameSpecsDto;
 import be.kdg.ipj3.tictactoe.backend.infrastructure.client.dto.RegistrationRequest;
@@ -7,15 +9,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Component
+@Order(2) // run after achievements are loaded
 public class ServiceRegistration implements CommandLineRunner {
 
     private final RegistrationClient registrationClient;
+    private final AchievementService achievementService;
     private final Logger log = LoggerFactory.getLogger(ServiceRegistration.class);
 
     private static final String GAME_ID = "tictactoe";
@@ -48,8 +53,10 @@ public class ServiceRegistration implements CommandLineRunner {
             null
     );
 
-    public ServiceRegistration(RegistrationClient registrationClient) {
+    public ServiceRegistration(RegistrationClient registrationClient,
+                               AchievementService achievementService) {
         this.registrationClient = registrationClient;
+        this.achievementService = achievementService;
     }
 
     @Override
@@ -62,6 +69,24 @@ public class ServiceRegistration implements CommandLineRunner {
     }
 
     public void registerService() {
+
+        // Fetch achievements & map
+        var achievements = achievementService.getAllAchievements()
+                .stream()
+                .map(a -> new Achievement(
+                        a.getId(),
+                        a.getName(),
+                        a.getDescription(),
+                        baseUrl + "/" + a.getIconUrl()
+                ))
+                .toList();
+
+        System.out.println("achievements to register:");
+        for (var a : achievements) {
+            System.out.println(" - " + a.toString());
+        }
+
+
         try {
             log.info("Starting registration service...");
             var request = new RegistrationRequest(
@@ -83,7 +108,8 @@ public class ServiceRegistration implements CommandLineRunner {
                                             this.baseUrl + "/tictactoe_screenshot_2.png"
                                     )
                             )
-                    )
+                    ),
+                    achievements
             );
             registrationClient.registerService(request);
         } catch (Exception e) {
