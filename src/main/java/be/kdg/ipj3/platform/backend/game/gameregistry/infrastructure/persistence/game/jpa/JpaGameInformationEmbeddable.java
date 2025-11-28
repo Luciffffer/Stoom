@@ -1,9 +1,11 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.game.jpa;
 
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
-import jakarta.persistence.Column;
-import jakarta.persistence.Embeddable;
-import jakarta.persistence.Embedded;
+import jakarta.persistence.*;
+
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Embeddable
 public class JpaGameInformationEmbeddable {
@@ -11,7 +13,7 @@ public class JpaGameInformationEmbeddable {
     @Column(nullable = false)
     private String title;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 1000)
     private String description;
 
     @Column(nullable = false)
@@ -23,6 +25,14 @@ public class JpaGameInformationEmbeddable {
     @Embedded
     private JpaGameImageAssetsEmbeddable imageAssets;
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+            name = "game_categories",
+            joinColumns = @JoinColumn(name = "game_id")
+    )
+    @Column(name = "category", nullable = false)
+    private Set<String> categories;
+
     protected JpaGameInformationEmbeddable() { } // For JPA
 
     public JpaGameInformationEmbeddable(
@@ -30,13 +40,15 @@ public class JpaGameInformationEmbeddable {
             final String description,
             final String publisher,
             final int playerCount,
-            final JpaGameImageAssetsEmbeddable imageAssets
+            final JpaGameImageAssetsEmbeddable imageAssets,
+            final Set<String> categories
     ) {
         this.title = title;
         this.description = description;
         this.publisher = publisher;
         this.playerCount = playerCount;
         this.imageAssets = imageAssets;
+        this.categories = categories;
     }
 
     public GameInformation toDomain() {
@@ -45,7 +57,10 @@ public class JpaGameInformationEmbeddable {
                 this.description,
                 this.publisher,
                 this.playerCount,
-                this.imageAssets.toDomain()
+                this.imageAssets.toDomain(),
+                this.categories.stream()
+                        .map(Category::new)
+                        .collect(Collectors.toSet())
         );
     }
 
@@ -55,7 +70,10 @@ public class JpaGameInformationEmbeddable {
                 information.description(),
                 information.publisher(),
                 information.playerCount(),
-                JpaGameImageAssetsEmbeddable.fromDomain(information.imageAssets())
+                JpaGameImageAssetsEmbeddable.fromDomain(information.imageAssets()),
+                information.categories().stream()
+                        .map(Category::name)
+                        .collect(Collectors.toSet())
         );
     }
 

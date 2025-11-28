@@ -4,6 +4,7 @@ import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 
 import java.time.LocalDateTime;
+import java.util.*;
 
 @AggregateRoot
 public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRoot {

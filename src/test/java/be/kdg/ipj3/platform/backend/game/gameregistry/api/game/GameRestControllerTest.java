@@ -2,6 +2,7 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.api.game;
 
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrationRequest;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameSpecsDto;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
@@ -12,6 +13,7 @@ import com.google.cloud.spring.core.GcpProjectIdProvider;
 import com.google.cloud.storage.Blob;
 import com.google.cloud.storage.BlobInfo;
 import com.google.cloud.storage.Storage;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -30,7 +32,9 @@ import org.wiremock.spring.EnableWireMock;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 
@@ -75,6 +79,17 @@ class GameRestControllerTest {
     void setup() {
         setupWireMock();
         setupMocks();
+    }
+
+    @AfterEach
+    void tearDown() {
+        List<Game> games = gameRepository.findAll();
+
+        for (Game game : games) {
+            gameRepository.delete(game);
+        }
+
+        WireMock.reset();
     }
 
     private void setupWireMock() {
@@ -138,7 +153,7 @@ class GameRestControllerTest {
                         "Chess",
                         "Classic Chess game",
                         "Board Games Inc.",
-                        "Strategy",
+                        new ArrayList<>(List.of("Strategy")),
                         2,
                         wiremockBaseUrl + "/game-images/chess.png",
                         wiremockBaseUrl + "/game-images/chess-thumb.png",
@@ -190,7 +205,7 @@ class GameRestControllerTest {
                         "Chess",
                         "Classic Chess game",
                         "Board Games Inc.",
-                        "Strategy",
+                        new ArrayList<>(List.of("Strategy")),
                         2,
                         wiremockBaseUrl + "/game-images/chess.png",
                         wiremockBaseUrl + "/game-images/chess-thumb.png",
@@ -248,7 +263,7 @@ class GameRestControllerTest {
                         "Chess",
                         "Classic Chess game",
                         "Board Games Inc.",
-                        "Strategy",
+                        new ArrayList<>(List.of("Strategy")),
                         2,
                         wiremockBaseUrl + "/game-images/chess.png",
                         wiremockBaseUrl + "/game-images/chess-thumb.png",
@@ -281,7 +296,7 @@ class GameRestControllerTest {
                         "Chess",
                         "Classic Chess game",
                         "Board Games Inc.",
-                        "Strategy",
+                        new ArrayList<>(List.of("Strategy")),
                         2,
                         wiremockBaseUrl + "/game-images/chess.png",
                         wiremockBaseUrl + "/game-images/chess-thumb.png",
@@ -315,7 +330,7 @@ class GameRestControllerTest {
                         "Chess",
                         "Classic Chess game",
                         "Board Games Inc.",
-                        "Strategy",
+                        new ArrayList<>(List.of("Strategy")),
                         2,
                         wiremockBaseUrl + "/game-images/nonexistent.png", // This will 404
                         wiremockBaseUrl + "/game-images/chess-thumb.png",
@@ -349,7 +364,7 @@ class GameRestControllerTest {
                         "Checkers",
                         "Classic Checkers game",
                         "Board Games Inc.",
-                        "Strategy",
+                        new ArrayList<>(List.of("Strategy")),
                         2,
                         wiremockBaseUrl + "/game-images/chess.png",
                         wiremockBaseUrl + "/game-images/chess-thumb.png",
@@ -379,7 +394,7 @@ class GameRestControllerTest {
                         "Checkers Deluxe",
                         "Enhanced Checkers game",
                         "Board Games Inc.",
-                        "Strategy",
+                        new ArrayList<>(List.of("Strategy")),
                         2,
                         wiremockBaseUrl + "/game-images/chess.png",
                         wiremockBaseUrl + "/game-images/chess-thumb.png",
@@ -437,7 +452,8 @@ class GameRestControllerTest {
                                 "path/to/cover1.png",
                                 "path/to/banner1.png",
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
-                        )
+                        ),
+                        new HashSet<>(Set.of(new Category("test")))
                 ),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
@@ -458,7 +474,8 @@ class GameRestControllerTest {
                                 "path/to/cover1.png",
                                 "path/to/banner1.png",
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
-                        )
+                        ),
+                        new HashSet<>(Set.of(new Category("test")))
                 ),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
@@ -477,14 +494,256 @@ class GameRestControllerTest {
     @Test
     void shouldReturnEmptyListWhenNoGames() throws Exception {
         // Given - No games in repository
-        List<Game> games = gameRepository.findAll();
-
-        for (Game game : games) {
-            gameRepository.delete(game);
-        }
 
         // When & Then
         mockMvc.perform(get("/api/games"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    // endregion
+
+    // region search games
+
+    @Test
+    void shouldMatchMultipleGames_WhenSearching() throws Exception {
+        // Given - 2 games in repository
+        gameRepository.save(new Game(
+                new GameId("checkers"),
+                1,
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                new GameInformation(
+                        "Checkers",
+                        "First Game",
+                        "Game Studios",
+                        4,
+                        new GameInformation.ImageAssets(
+                                "path/to/cover1.png",
+                                "path/to/banner1.png",
+                                List.of("path/to/screen1.png", "path/to/screen2.png")
+                        ),
+                        new HashSet<>(Set.of(new Category("test")))
+                ),
+                LocalDateTime.now(),
+                LocalDateTime.now(),
+                true
+        ));
+
+        gameRepository.save(new Game(
+                new GameId("chess"),
+                1,
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                new GameInformation(
+                        "Chess",
+                        "Second Game",
+                        "Game Studios",
+                        4,
+                        new GameInformation.ImageAssets(
+                                "path/to/cover1.png",
+                                "path/to/banner1.png",
+                                List.of("path/to/screen1.png", "path/to/screen2.png")
+                        ),
+                        new HashSet<>(Set.of(new Category("test")))
+                ),
+                LocalDateTime.now(),
+                LocalDateTime.now(),
+                true
+        ));
+
+        // When & Then
+        mockMvc.perform(get("/api/games/search?query=ch"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].id").value("chess"))
+                .andExpect(jsonPath("$[1].id").value("checkers"));
+    }
+
+    @Test
+    void shouldMatchOneGame_WhenSearching() throws Exception {
+        // Given - 2 games in repository
+        gameRepository.save(new Game(
+                new GameId("checkers"),
+                1,
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                new GameInformation(
+                        "Checkers",
+                        "First Game",
+                        "Game Studios",
+                        4,
+                        new GameInformation.ImageAssets(
+                                "path/to/cover1.png",
+                                "path/to/banner1.png",
+                                List.of("path/to/screen1.png", "path/to/screen2.png")
+                        ),
+                        new HashSet<>(Set.of(new Category("test")))
+                ),
+                LocalDateTime.now(),
+                LocalDateTime.now(),
+                true
+        ));
+
+        gameRepository.save(new Game(
+                new GameId("chess"),
+                1,
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                new GameInformation(
+                        "Chess",
+                        "Second Game",
+                        "Game Studios",
+                        4,
+                        new GameInformation.ImageAssets(
+                                "path/to/cover1.png",
+                                "path/to/banner1.png",
+                                List.of("path/to/screen1.png", "path/to/screen2.png")
+                        ),
+                        new HashSet<>(Set.of(new Category("test")))
+                ),
+                LocalDateTime.now(),
+                LocalDateTime.now(),
+                true
+        ));
+
+        // When & Then
+        mockMvc.perform(get("/api/games/search?query=ches"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value("chess"));
+    }
+
+    @Test
+    void shouldReturnMultipleGames_WhenSearchingByCategory() throws Exception {
+        // Given - 3 games in repository
+        gameRepository.save(new Game(
+                new GameId("chess"),
+                1,
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                new GameInformation(
+                        "Game One",
+                        "First Game",
+                        "Game Studios",
+                        4,
+                        new GameInformation.ImageAssets(
+                                "path/to/cover1.png",
+                                "path/to/banner1.png",
+                                List.of("path/to/screen1.png", "path/to/screen2.png")
+                        ),
+                        new HashSet<>(Set.of(new Category("strategy")))
+                ),
+                LocalDateTime.now(),
+                LocalDateTime.now(),
+                true
+        ));
+
+        gameRepository.save(new Game(
+                new GameId("checkers"),
+                1,
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                new GameInformation(
+                        "Game Two",
+                        "Second Game",
+                        "Game Studios",
+                        4,
+                        new GameInformation.ImageAssets(
+                                "path/to/cover1.png",
+                                "path/to/banner1.png",
+                                List.of("path/to/screen1.png", "path/to/screen2.png")
+                        ),
+                        new HashSet<>(Set.of(new Category("strategy")))
+                ),
+                LocalDateTime.now(),
+                LocalDateTime.now(),
+                true
+        ));
+
+        gameRepository.save(new Game(
+                new GameId("puzzlemania"),
+                1,
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                new GameInformation(
+                        "Game Three",
+                        "Third Game",
+                        "Game Studios",
+                        4,
+                        new GameInformation.ImageAssets(
+                                "path/to/cover1.png",
+                                "path/to/banner1.png",
+                                List.of("path/to/screen1.png", "path/to/screen2.png")
+                        ),
+                        new HashSet<>(Set.of(new Category("puzzle")))
+                ),
+                LocalDateTime.now(),
+                LocalDateTime.now(),
+                true
+        ));
+
+        // When & Then
+        mockMvc.perform(get("/api/games/search?category=strategy"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].id").value("checkers"))
+                .andExpect(jsonPath("$[1].id").value("chess"));
+    }
+
+    @Test
+    void shouldReturnEmptyList_WhenSearchingByNonExistentCategory() throws Exception {
+        // Given - 2 games in repository
+        gameRepository.save(new Game(
+                new GameId("chess"),
+                1,
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                new GameInformation(
+                        "Game One",
+                        "First Game",
+                        "Game Studios",
+                        4,
+                        new GameInformation.ImageAssets(
+                                "path/to/cover1.png",
+                                "path/to/banner1.png",
+                                List.of("path/to/screen1.png", "path/to/screen2.png")
+                        ),
+                        new HashSet<>(Set.of(new Category("strategy")))
+                ),
+                LocalDateTime.now(),
+                LocalDateTime.now(),
+                true
+        ));
+
+        gameRepository.save(new Game(
+                new GameId("checkers"),
+                1,
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                new GameInformation(
+                        "Game Two",
+                        "Second Game",
+                        "Game Studios",
+                        4,
+                        new GameInformation.ImageAssets(
+                                "path/to/cover1.png",
+                                "path/to/banner1.png",
+                                List.of("path/to/screen1.png", "path/to/screen2.png")
+                        ),
+                        new HashSet<>(Set.of(new Category("strategy")))
+                ),
+                LocalDateTime.now(),
+                LocalDateTime.now(),
+                true
+        ));
+
+        // When & Then
+        mockMvc.perform(get("/api/games/search?category=adventure"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.length()").value(0));

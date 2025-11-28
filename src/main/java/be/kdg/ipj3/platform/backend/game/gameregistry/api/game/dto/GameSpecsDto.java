@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto;
 
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -19,8 +20,8 @@ public record GameSpecsDto(
         @NotBlank(message = "Publisher must not be blank")
         String publisher,
 
-        @NotBlank(message = "Category must not be blank")
-        String category,
+        @NotNull(message = "Categories must not be null")
+        List<String> categories,
 
         @NotNull(message = "Player count must not be null")
         @Min(value = 2, message = "Player count must be at least 2")
@@ -49,7 +50,7 @@ public record GameSpecsDto(
                 gameInformation.title(),
                 gameInformation.description(),
                 gameInformation.publisher(),
-                "",
+                gameInformation.categories().stream().map(Category::name).toList(),
                 gameInformation.playerCount(),
                 coverImageUrl,
                 bannerImageUrl,
