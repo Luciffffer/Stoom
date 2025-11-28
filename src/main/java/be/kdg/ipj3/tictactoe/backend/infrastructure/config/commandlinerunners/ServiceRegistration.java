@@ -33,10 +33,15 @@ public class ServiceRegistration implements CommandLineRunner {
     private boolean registrationRequired;
 
     private static final GameSpecsDto INITIAL_GAME_SPECS = new GameSpecsDto(
-            "Tic Tac Toe",
-            "Classic Tic Tac Toe game",
+            "Tic Tac Teen",
+            "This classic two-player strategy game challenges opponents to outsmart each other on a simple 3×3 grid. " +
+                    "Players take turns placing their symbols in empty spaces, racing to be the first to align three in a row—horizontally, " +
+                    "vertically, or diagonally. Easy to learn yet endlessly replayable, it’s a perfect quick-thinking showdown for all ages, " +
+                    "ideal for travel, family game nights, or sharpening strategic skills in just a few minutes.",
             "Stoom",
-            "Classic",
+            new ArrayList<>(
+                    List.of("1v1", "Strategy", "Casual", "Easy")
+            ),
             2,
             null,
             null,
@@ -68,7 +73,7 @@ public class ServiceRegistration implements CommandLineRunner {
                             INITIAL_GAME_SPECS.title(),
                             INITIAL_GAME_SPECS.description(),
                             INITIAL_GAME_SPECS.publisher(),
-                            INITIAL_GAME_SPECS.category(),
+                            INITIAL_GAME_SPECS.categories(),
                             INITIAL_GAME_SPECS.playerCount(),
                             this.baseUrl + "/tictactoe_banner_16-9.jpg",
                             this.baseUrl + "/tictactoe_banner_16-5.jpg",
