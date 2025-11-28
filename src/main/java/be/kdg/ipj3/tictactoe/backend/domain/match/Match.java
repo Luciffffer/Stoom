@@ -1,7 +1,5 @@
 package be.kdg.ipj3.tictactoe.backend.domain.match;
 
-
-import be.kdg.ipj3.tictactoe.backend.domain.UserId;
 import be.kdg.ipj3.tictactoe.backend.domain.match.events.*;
 import be.kdg.ipj3.tictactoe.backend.domain.match.exceptions.InvalidMoveException;
 import be.kdg.ipj3.tictactoe.backend.domain.match.exceptions.MatchAlreadyFinishedException;
@@ -245,6 +243,26 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
                         "Opponent did not play within 30 seconds"
                 )
         );
+    }
+
+    public void resign(SessionId resigner) {
+        if (isOver) return;
+
+        // opponent = anyone except resigner (or null for AI)
+        SessionId winner = sessionIds.stream()
+                .filter(s -> !s.equals(resigner))
+                .findFirst()
+                .orElse(null);
+
+        this.winner = winner;
+        this.isOver = true;
+
+        addDomainEvent(new AbandonedEvent(
+                this.id,
+                winner,
+                resigner,
+                "Player resigned"
+        ));
     }
 
     public Board getBoard() {

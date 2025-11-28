@@ -9,6 +9,7 @@ import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
 import be.kdg.ipj3.tictactoe.backend.web.api.dto.CreateMatchSessionsRequestDto;
 import be.kdg.ipj3.tictactoe.backend.web.api.dto.MoveRequest;
 import be.kdg.ipj3.tictactoe.backend.web.api.dto.UserSessionDto;
+import be.kdg.ipj3.tictactoe.backend.web.api.dto.ResignRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,7 +26,7 @@ public class MatchController {
     private final MatchService matchService;
     private final SessionService sessionService;
 
-    public MatchController(MatchService matchService, SessionService sessionService) {
+    public MatchController(MatchService matchService) {
         this.matchService = matchService;
         this.sessionService = sessionService;
     }
@@ -62,5 +63,17 @@ public class MatchController {
                                       @RequestBody MoveRequest request) {
         matchService.playMove( new MatchId(fromString(matchId)), new SessionId(fromString(request.sessionId())), request.row(), request.col());
         return ResponseEntity.ok().body(Map.of("status", "ok"));
+    }
+
+    @PostMapping("/{matchId}/resign")
+    public ResponseEntity<?> resign(@PathVariable("matchId") String matchId,
+                                    @RequestBody ResignRequest request) {
+
+        matchService.resign(
+                new MatchId(fromString(matchId)),
+                new SessionId(fromString(request.sessionId()))
+        );
+
+        return ResponseEntity.ok().body(Map.of("status", "resigned"));
     }
 }

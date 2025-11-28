@@ -6,7 +6,7 @@ public record GameSpecsDto (
         String title,
         String description,
         String publisher,
-        String category,
+        List<String> categories,
         int playerCount,
         String coverImageUrl,
         String bannerImageUrl,

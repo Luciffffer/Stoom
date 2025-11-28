@@ -54,7 +54,7 @@ spring:
 
 service:
   registration:
-    required: true
+    required: false
     baseUrl: ${BASE_URL:http://localhost:8081}
     healthCheckUrl: ${HEALTH_CHECK_URL:http://localhost:8081/actuator/health}
     version: ${VERSION:1}
