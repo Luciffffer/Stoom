@@ -14,6 +14,9 @@ public class Profile {
 
     public Profile(String avatarUrl, String bio, Visibility achievementsVisibility, Visibility favouritesVisibility) {
         AvatarUrl = avatarUrl;
+        this.bio = bio;
+        this.achievementsVisibility = achievementsVisibility;
+        this.favouritesVisibility = favouritesVisibility;
     }
 
 

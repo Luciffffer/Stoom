@@ -34,3 +34,10 @@ Accept: application/json
 
 
 
+/users/{id}
+
+### Get profile of jiri
+GET http://localhost:8080/api/users/82145678-82c2-46af-8c04-ff13185b32b2
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
