@@ -25,8 +25,10 @@ public class UserController {
         final UserId userId = new UserId(authenticatedUserProvider.getUserId());
         final String email = authenticatedUserProvider.getUserEmail();
         final String username = authenticatedUserProvider.getUsername();
+        final String firstName = authenticatedUserProvider.getUserFirstName();
+        final String lastName = authenticatedUserProvider.getUserLastName();
 
-        userService.update(userId, email, username);
+        userService.update(userId, email, username, firstName, lastName);
 
         return ResponseEntity.ok().build();
     }

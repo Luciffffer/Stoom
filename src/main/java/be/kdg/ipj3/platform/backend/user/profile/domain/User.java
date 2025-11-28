@@ -9,26 +9,35 @@ public class User {
     private final UserId userId;
     private Email email;
     private String username;
+    private String firstName;
+    private String lastName;
+    private Profile profile;
 
-    private User(UserId userId, Email email, String username) {
+    public User(UserId userId, Email email, String username, String firstName, String lastName, Profile profile) {
         this.userId = userId;
         this.email = email;
+        this.firstName = firstName;
+        this.lastName = lastName;
         this.username = username;
+        this.profile = profile;
     }
 
-    public static User create(UserId userId, Email email, String username) {
-        return new User(userId, email, username);
+    public static User create(UserId userId, Email email, String username, String firstName, String lastName) {
+        Profile profile = Profile.create();
+        return new User(userId, email, username, firstName, lastName, profile);
     }
 
-    public boolean update(String email, String username) {
+    public boolean update(String email, String username, String firstName, String lastName) {
         final Email newEmail = new Email(email);
 
-        if (this.email.equals(newEmail) && this.username.equals(username)) {
+        if (this.email.equals(newEmail) && this.username.equals(username) && this.firstName.equals(firstName) && this.lastName.equals(lastName)) {
             return false;
         }
 
         this.email = newEmail;
         this.username = username;
+        this.firstName = firstName;
+        this.lastName = lastName;
         return true;
     }
 
@@ -41,4 +50,10 @@ public class User {
     }
 
     public String getUsername() { return username; }
+
+    public Profile getProfile() { return profile; }
+
+    public String getFirstName() { return firstName; }
+
+    public String getLastName() { return lastName; }
 }
