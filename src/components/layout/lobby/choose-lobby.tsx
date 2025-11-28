@@ -5,7 +5,7 @@ import {
     DialogTitle
 } from "@/components/ui/dialog.tsx"
 import {Bot, DoorOpen, LockIcon} from "lucide-react";
-import {useLobby} from "@/hooks/useLobby.ts";
+import {useLobby} from "@/hooks/use-lobby.ts";
 import {toast} from "sonner";
 
 

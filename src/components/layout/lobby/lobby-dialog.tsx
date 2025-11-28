@@ -2,11 +2,11 @@ import {
     DialogContent,
 
 } from "@/components/ui/dialog.tsx"
-import {useLobby} from "@/hooks/useLobby.ts";
 import {Dialog} from "@radix-ui/react-dialog";
 import {ChooseLobby} from "@/components/layout/lobby/choose-lobby.tsx";
 import {AILobby} from "@/components/layout/lobby/ai/ai-lobby.tsx";
 import type {Game} from "@/model/game.ts";
+import {useLobby} from "@/hooks/use-lobby.ts";
 
 interface DialogDemoProps {
     open: boolean
@@ -23,7 +23,6 @@ export function LobbyDialog({open, onOpenChange, game}: DialogDemoProps) {
                 <DialogContent>
                     {!lobby && <ChooseLobby gameId={game.id}/>}
                     {lobby && lobby.type === "AI" && <AILobby game={game}/>
-
                     }
                 </DialogContent>
 

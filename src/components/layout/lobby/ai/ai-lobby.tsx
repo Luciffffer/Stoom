@@ -3,7 +3,7 @@ import {
     DialogHeader,
     DialogTitle
 } from "@/components/ui/dialog.tsx"
-import {useLobby} from "@/hooks/useLobby.ts";
+import {useLobby} from "@/hooks/use-lobby.ts";
 import {toast} from "sonner";
 import type {Game} from "@/model/game.ts";
 import {LobbyPlayerCard} from "@/components/layout/lobby/lobby-player-card.tsx";
@@ -58,7 +58,7 @@ export function AILobby({game}: AILobbyProps) {
                     <DialogHeader>
                         <DialogTitle>AI Lobby - {game.gameSpecs.title}</DialogTitle>
                         <DialogDescription>
-                            Press play to start a game against AI
+                            You are about to play against an AI opponent on {difficulty} difficulty.
                         </DialogDescription>
                     </DialogHeader>
 
@@ -77,7 +77,6 @@ export function AILobby({game}: AILobbyProps) {
                     <DialogFooter>
                         <Button className="w-full" onClick={() => setLobbyState('lobbyScreen')}>Play game</Button>
                     </DialogFooter>
-
                 </div>
             )
             }

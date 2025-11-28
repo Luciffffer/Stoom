@@ -14,7 +14,8 @@ export function useLobby() {
         useQuery(
             {
                 queryKey: ['lobby'],
-                queryFn: () => getLobby()
+                queryFn: () => getLobby(),
+                refetchInterval: 1000,
             });
     const {
         mutate: createLobbyMutation,
@@ -28,8 +29,8 @@ export function useLobby() {
 
         });
     return {
-        isLoading,
-        isError,
+        isLoadingLobby: isLoading,
+        hasLobbyError: isError,
         lobby,
         createLobbyMutation: createLobbyMutation,
         isAddingLobby: isAddingLobby,

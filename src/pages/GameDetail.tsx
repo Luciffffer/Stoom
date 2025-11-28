@@ -10,7 +10,7 @@ import {toast} from 'sonner';
 import {LobbyDialog} from "@/components/layout/lobby/lobby-dialog.tsx";
 import {useContext, useState} from "react";
 import SecurityContext from "@/context/security/security-context.ts";
-import {useLobby} from "@/hooks/useLobby.ts";
+import {useLobby} from "@/hooks/use-lobby.ts";
 
 function GameDetail() {
     const {id} = useParams();
@@ -73,7 +73,6 @@ function GameDetail() {
                             {lobby ? <Gamepad2 className="w-4! h-4!"/> : <Play className="w-4! h-4!"/>}
                             {lobby ? "Current lobby" : "Play"}
                         </Button>
-                        {/*Only render lobbydialog if the game is loaded*/}
                         {game && <LobbyDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} game={game}/>}
                     </div>
                     <p className="mt-12 md:mt-6 text-muted-foreground">
