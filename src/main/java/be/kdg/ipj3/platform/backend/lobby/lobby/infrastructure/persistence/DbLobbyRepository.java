@@ -1,0 +1,53 @@
+package be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.persistence;
+
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.Lobby;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.LobbyId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.LobbyRepository;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.PlayerId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.persistence.jpa.JpaLobbyEntity;
+import be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.persistence.jpa.JpaLobbyRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public class DbLobbyRepository implements LobbyRepository {
+    private final JpaLobbyRepository jpaLobbyRepository;
+
+    public DbLobbyRepository(JpaLobbyRepository jpaLobbyRepository) {
+        this.jpaLobbyRepository = jpaLobbyRepository;
+    }
+
+    @Override
+    public Optional<Lobby> findById(LobbyId lobbyId) {
+        return jpaLobbyRepository.findById(lobbyId.id())
+                .map(JpaLobbyEntity::toDomain);
+    }
+
+    @Override
+    public List<Lobby> findAll() {
+        return List.of();
+    }
+
+    @Override
+    public long count() {
+        return 0;
+    }
+
+    @Override
+    public void save(Lobby lobby) {
+        jpaLobbyRepository.save(JpaLobbyEntity.fromDomain(lobby));
+    }
+
+    @Override
+    public void delete(Lobby entity) {
+
+    }
+
+    @Override
+    public Optional<Lobby> findLobbyByPlayerId(PlayerId playerId) {
+        return jpaLobbyRepository.findByPlayersIsContaining(playerId.id())
+                .map(JpaLobbyEntity::toDomain);
+    }
+}

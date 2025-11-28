@@ -1,6 +1,6 @@
 package be.kdg.ipj3.platform.backend.user.friend.domain.friendship;
 
-import be.kdg.ipj3.platform.backend.user.profile.domain.exception.NotFoundException;
+import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.util.Assert;
 
