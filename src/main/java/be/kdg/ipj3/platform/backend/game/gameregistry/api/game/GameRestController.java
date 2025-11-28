@@ -4,8 +4,10 @@ import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManage
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrationRequest;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegistryService;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.common.infrastructure.idempotency.IdempotencyStore;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameQuery;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -17,6 +19,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/games")
@@ -76,11 +81,55 @@ public class GameRestController {
                 .toList());
     }
 
+    @GetMapping("/search")
+    public ResponseEntity<List<GameDto>> searchGames(
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) List<String> category,
+            @RequestParam(defaultValue = "NEWEST") String sort
+    ) {
+        var searchTerm = query != null && !query.isBlank()
+                ? Optional.of(query)
+                : Optional.<String>empty();
+
+        var categorySet = category != null && !category.isEmpty()
+                ? category.stream()
+                    .map(Category::new)
+                    .collect(Collectors.toSet())
+                : Set.<Category>of();
+
+        var sortOrder = switch(sort.toUpperCase()) {
+            case "TITLE_ASC", "A-Z", "AZ" -> GameQuery.SortOrder.TITLE_ASC;
+            case "TITLE_DESC", "Z-A", "ZA" -> GameQuery.SortOrder.TITLE_DESC;
+            case "OLDEST", "DATE_ASC" -> GameQuery.SortOrder.OLDEST;
+            default -> GameQuery.SortOrder.NEWEST;
+        };
+
+        var gameQuery = new GameQuery(
+                searchTerm,
+                categorySet,
+                sortOrder
+        );
+
+        return ResponseEntity.ok(
+                games.searchGames(gameQuery)
+                        .stream()
+                        .map(game -> GameDto.fromDomain(game, publicFileManager))
+                        .toList()
+        );
+    }
+
     @GetMapping("/{gameId}")
     public ResponseEntity<GameDto> getGame(
             @PathVariable String gameId
     ) {
         return ResponseEntity.ok(GameDto.fromDomain(games.getById(new GameId(gameId)), publicFileManager));
+    }
+
+    @GetMapping("/categories")
+    public ResponseEntity<List<String>> getAllCategories() {
+        return ResponseEntity.ok(games.getAllCategories().stream()
+                .map(Category::name)
+                .toList());
     }
 
 }

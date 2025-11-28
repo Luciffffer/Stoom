@@ -4,7 +4,7 @@ import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 
 import java.time.LocalDateTime;
-import java.util.Set;
+import java.util.*;
 
 @AggregateRoot
 public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRoot {
@@ -20,8 +20,6 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
     private LocalDateTime registeredAt;
     private LocalDateTime lastUpdatedAt;
     private boolean online;
-
-    private Set<Category> categories;
 
     public Game(
             final GameId gameId,
@@ -48,8 +46,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
             final GameInformation gameInformation,
             final LocalDateTime registeredAt,
             final LocalDateTime lastUpdatedAt,
-            final boolean online,
-            final Set<Category> categories
+            final boolean online
     ) {
         this.gameId = gameId;
         this.version = version;
@@ -59,7 +56,6 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         this.registeredAt = registeredAt;
         this.lastUpdatedAt = lastUpdatedAt;
         this.online = online;
-        this.categories = categories;
     }
 
     // Setters / Updaters

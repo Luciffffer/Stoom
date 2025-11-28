@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class GameRegistryService {
@@ -37,6 +38,16 @@ public class GameRegistryService {
         return games.findAll();
     }
 
+    public List<Game> searchGames(GameQuery query) {
+        log.debug("Searching games with query: {}", query);
+        return games.findByQuery(query);
+    }
+
+    public List<Category> getAllCategories() {
+        log.debug("Getting all categories");
+        return games.findAllDistinctCategories();
+    }
+
     // Registration
 
     @Transactional
@@ -60,7 +71,10 @@ public class GameRegistryService {
                                 gameRegistrationRequest.gameSpecs().description(),
                                 gameRegistrationRequest.gameSpecs().publisher(),
                                 gameRegistrationRequest.gameSpecs().playerCount(),
-                                imageAssets
+                                imageAssets,
+                                gameRegistrationRequest.gameSpecs().categories().stream()
+                                        .map(Category::new)
+                                        .collect(Collectors.toSet())
                         )
                 );
             }
@@ -86,7 +100,10 @@ public class GameRegistryService {
                         gameRegistrationRequest.gameSpecs().description(),
                         gameRegistrationRequest.gameSpecs().publisher(),
                         gameRegistrationRequest.gameSpecs().playerCount(),
-                        imageAssets
+                        imageAssets,
+                        gameRegistrationRequest.gameSpecs().categories().stream()
+                                .map(Category::new)
+                                .collect(Collectors.toSet())
                 )
         );
     }

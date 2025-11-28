@@ -6,10 +6,15 @@ import org.jmolecules.ddd.annotation.ValueObject;
 public record Category(
         String name
 ) {
-    public static Category fromName(String name) {
+    public Category {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Category name cannot be null or blank");
         }
-        return new Category(name);
+
+        name = name.toLowerCase().trim();
+
+        if (name.length() < 3 || name.length() > 35) {
+            throw new IllegalArgumentException("Category name cannot be less than 3 or more than 35 characters");
+        }
     }
 }
