@@ -1,6 +1,7 @@
 package be.kdg.ipj3.tictactoe.backend.web.api;
 
 import be.kdg.ipj3.tictactoe.backend.application.MatchService;
+import be.kdg.ipj3.tictactoe.backend.application.SessionService;
 import be.kdg.ipj3.tictactoe.backend.web.api.dto.ResignRequest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -28,6 +29,8 @@ class MatchControllerResignTest {
 
     @MockitoBean
     MatchService matchService;
+    @MockitoBean
+    SessionService sessionService;
 
     @Test
     void resignEndpointCallsServiceAndReturnsOk() throws Exception {

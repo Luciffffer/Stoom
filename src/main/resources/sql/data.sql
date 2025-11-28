@@ -6,15 +6,18 @@ INSERT INTO boards (id, grid_state) VALUES
      'X,null,null|null,null,null|O,null,null');
 
 -- Insert matc
-INSERT INTO matches (id, board_id, match_type, ai_symbol, current_player, turn_started_at, turn_ends_at)
+INSERT INTO matches (id, board_id, match_type, ai_symbol, current_player, turn_started_at, turn_ends_at, is_over, is_draw, winner)
 VALUES (
            '36e4d843-2d5f-4b2f-bb3e-59d8a7f1f53c',
            'd3a1c19b-8a86-4b19-9f1b-0f7b7d4c0a12',
            'PVP',
            NULL,
-           'f7b2a5c9-1c22-4d58-8be5-335e3c7d8d79',
+           'a1e5d091-e8f6-4b56-9c21-6b0ecd5c5ea1',
            NOW(),
-           NOW() + INTERVAL '5 minutes'
+           NOW() + INTERVAL '30 seconds',
+        false,
+                false,
+                NULL
        );
 -- Insert sessions (players)
 INSERT INTO sessions (id, user_id, username, symbol) VALUES

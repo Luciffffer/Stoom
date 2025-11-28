@@ -1,12 +1,17 @@
 package be.kdg.ipj3.tictactoe.backend.domain.match;
 
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
 public class Board {
+    private static final Logger log = LoggerFactory.getLogger(Board.class);
     private final BoardId id;
     private String[][] Grid;
+
+
 
     public Board(BoardId id, String[][] grid) {
         this.id = id;
@@ -39,6 +44,8 @@ public class Board {
     }
 
     public boolean isWinner(Symbol symbol) {
+        log.info("isWinner() checking for board");
+        log.info(Grid.toString());
         String s = symbol.name();
         // rows
         for (int r=0;r<3;r++) {
@@ -56,6 +63,8 @@ public class Board {
     }
 
     public boolean isDraw() {
+        log.info("isDraw() checking for board");
+        log.info(Grid.toString());
         for (int r=0;r<3;r++) for (int c=0;c<3;c++) if (Grid[r][c] == null) return false;
         // no null cells -> draw
         return true;

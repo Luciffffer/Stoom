@@ -29,8 +29,9 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     private LocalDateTime turnEndsAt;
     private SessionId winner;
     private boolean isOver = false;
+    private boolean isDraw = false;
 
-    public Match(MatchId id, Board board, MatchType matchType, Symbol aiSymbol, SessionId currentPlayer, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<SessionId> sessionIdList, boolean isOver) {
+    public Match(MatchId id, Board board, MatchType matchType, Symbol aiSymbol, SessionId currentPlayer, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<SessionId> sessionIdList, SessionId winner, boolean isOver, boolean isDraw) {
         this.board = board;
         this.id = id;
         this.matchType = matchType;
@@ -39,7 +40,9 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         this.turnEndsAt = turnEndsAt;
         this.turnStartedAt = turnStartedAt;
         this.sessionIds.addAll(sessionIdList);
+        this.winner = winner;
         this.isOver = isOver;
+        this.isDraw = isDraw;
     }
 
     public Match() {
@@ -56,11 +59,11 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
             throw new IllegalArgumentException("Cannot start a match without sessions");
         }
 
-        if(matchType == MatchType.AI && sessions.size() != 1) {
+        if (matchType == MatchType.AI && sessions.size() != 1) {
             throw new IllegalArgumentException("AI matches must have exactly one session");
         }
 
-        if(matchType == MatchType.PVP && sessions.size() != 2) {
+        if (matchType == MatchType.PVP && sessions.size() != 2) {
             throw new IllegalArgumentException("PVP matches must have exactly two sessions");
         }
 
@@ -183,6 +186,7 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         // If draw (board full and no winner)
         if (board.isDraw()) {
             this.isOver = true;
+            this.isDraw = true;
             addDomainEvent(new MovePlayedEvent(this.id, playedBy, row, col, symbol, null));
             addDomainEvent(new DrawEvent(this.id));
             return;
@@ -287,6 +291,10 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
 
     public boolean getIsOver() {
         return isOver;
+    }
+
+    public boolean getIsDraw() {
+        return isDraw;
     }
 
     public LocalDateTime getTurnEndsAt() {

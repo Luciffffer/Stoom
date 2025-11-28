@@ -43,7 +43,14 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
     private LocalDateTime turnEndsAt;
 
     @Column(nullable = true)
+    private UUID winner;
+
+    @Column(nullable = false)
     private boolean isOver;
+
+    @Column(nullable = false)
+    private boolean isDraw;
+
 
 
     @ElementCollection(fetch = FetchType.EAGER)
@@ -55,7 +62,7 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
     protected JpaMatchEntity() {} // for JPA
 
 
-    private JpaMatchEntity(UUID id, MatchType matchType, JpaBoardEntity board, Symbol aiSymbol, SessionId currentPlayerId, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<UUID> sessionIds, boolean isOver) {
+    private JpaMatchEntity(UUID id, MatchType matchType, JpaBoardEntity board, Symbol aiSymbol, SessionId currentPlayerId, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<UUID> sessionIds, SessionId winner, boolean isOver, boolean isDraw) {
         this.id = id;
         this.matchType = matchType;
         this.board = board;
@@ -65,8 +72,9 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
         this.turnEndsAt = turnEndsAt;
 
         this.sessionIds.addAll(sessionIds);
-
+        this.winner = winner != null ? winner.id() : null;
         this.isOver = isOver;
+        this.isDraw = isDraw;
     }
 
 
@@ -82,7 +90,9 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
                 match.getTurnStartedAt(),
                 match.getTurnEndsAt(),
                 match.getSessionIds().stream().map(SessionId::id).toList(),
-                match.getIsOver()
+                match.getWinner(),
+                match.getIsOver(),
+                match.getIsDraw()
         );
     }
 
@@ -98,7 +108,9 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
                 this.turnStartedAt,
                 this.turnEndsAt,
                 this.sessionIds.stream().map(SessionId::new).toList(),
-                this.isOver
+                this.winner != null ? new SessionId(this.winner) : null,
+                this.isOver,
+                this.isDraw
         );
     }
 
