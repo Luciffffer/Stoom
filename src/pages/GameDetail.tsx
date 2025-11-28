@@ -2,6 +2,7 @@ import { gameQueries } from '@/api/queries/game';
 import ImageSelect from '@/components/layout/image-select';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { toSentenceCase } from '@/lib/strings';
 import { useQuery } from '@tanstack/react-query';
 import { Play } from 'lucide-react';
 import { useParams } from 'react-router';
@@ -34,15 +35,27 @@ function GameDetail() {
                   game?.gameSpecs.title
                 )}
               </h1>
-              <ul className="flex flex-wrap gap-2 mt-3">
-                {Array.from({ length: 4 }).map((_, index) => (
-                  <li
-                    key={index}
-                    className="bg-muted px-3 py-1 rounded-full text-sm"
-                  >
-                    Category
-                  </li>
-                ))}
+              <ul className="flex flex-wrap gap-2 mt-4">
+                {(isLoading || isError) &&
+                  Array.from({ length: 4 }).map((_, index) => (
+                    <Skeleton
+                      key={index}
+                      className="h-8 w-20 rounded-full"
+                    ></Skeleton>
+                  ))}
+
+                {game &&
+                  !isLoading &&
+                  !isError &&
+                  game.gameSpecs.categories.map(category => (
+                    <li
+                      key={category}
+                      className="border shadow-xs px-4 rounded-full h-8 flex items-center text-sm font-medium 
+                        hover:text-accent-foreground bg-input/30 border-input"
+                    >
+                      {toSentenceCase(category)}
+                    </li>
+                  ))}
               </ul>
             </div>
             <Button

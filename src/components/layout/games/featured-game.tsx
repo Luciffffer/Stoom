@@ -1,4 +1,6 @@
 import { Skeleton } from '@/components/ui/skeleton';
+import { useGameFilter } from '@/context/game-filter/hook';
+import { toSentenceCase } from '@/lib/strings';
 import type { Game } from '@/model/game';
 import { LayoutDashboard } from 'lucide-react';
 import { Link } from 'react-router';
@@ -9,7 +11,13 @@ interface FeaturedGameProps {
 }
 
 function FeaturedGame({ game, shouldShowSkeleton }: FeaturedGameProps) {
-  if (!game && !shouldShowSkeleton) {
+  const { selectedCategories, searchQuery } = useGameFilter();
+
+  if (
+    (!game && !shouldShowSkeleton) ||
+    selectedCategories.length > 0 ||
+    searchQuery
+  ) {
     return null;
   }
 
@@ -35,13 +43,29 @@ function FeaturedGame({ game, shouldShowSkeleton }: FeaturedGameProps) {
       )}
 
       {game && !shouldShowSkeleton && (
-        <Link to={`/games/${game.id}`} className="grid grid-cols-5 gap-3">
-          <img
-            src={game.gameSpecs.bannerImageUrl}
-            alt={game.gameSpecs.title}
-            className="aspect-16/5 bg-muted rounded-lg col-span-4"
-          />
-          <div className="grid grid-rows-2 gap-3">
+        <Link
+          to={`/games/${game.id}`}
+          className="grid grid-cols-1 md:grid-cols-5 gap-3"
+        >
+          <div className="relative aspect-16/5 rounded-lg col-span-4 overflow-hidden">
+            <img
+              src={game.gameSpecs.bannerImageUrl}
+              alt={game.gameSpecs.title}
+              className="bg-muted"
+            />
+            <ul className="absolute left-3 bottom-3 max-w-full flex gap-3 flex-wrap">
+              {game.gameSpecs.categories.slice(0, 3).map(category => (
+                <li
+                  key={category}
+                  className="border shadow-xs px-4 rounded-full h-8 flex items-center text-sm font-medium 
+                        hover:text-accent-foreground bg-input/30 border-input"
+                >
+                  {toSentenceCase(category)}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="grid-rows-2 gap-3 hidden md:grid">
             <img
               className="bg-muted rounded-lg h-full object-cover"
               src={game.gameSpecs.screenshotUrls[0]}

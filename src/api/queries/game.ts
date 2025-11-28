@@ -16,5 +16,12 @@ export const gameQueries = {
       const { data } = await api.get<Game>(`/games/${id}`);
       return data;
     }
+  }),
+  search: ( params: { query?: string; categories?: string[], sort?: string }) => ({
+    queryKey: gameKeys.search(params),
+    queryFn: async (): Promise<Game[]> => {
+      const { data } = await api.get<Game[]>('/games/search', { params });
+      return data;
+    }
   })
 }
