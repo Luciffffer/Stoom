@@ -3,9 +3,11 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistenc
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "games")
@@ -16,6 +18,9 @@ public class JpaGameEntity {
 
     @Embedded
     private JpaGameInformationEmbeddable information;
+
+    @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<JpaAchievementEntity> achievements;
 
     @Column(nullable = false)
     private String baseUrl;
@@ -57,6 +62,19 @@ public class JpaGameEntity {
         this.online = online;
     }
 
+    // Getters
+
+    public String getId() {
+        return id;
+    }
+
+    // Setters
+
+    public void setAchievements(List<JpaAchievementEntity> achievements) {
+        this.achievements = achievements;
+        achievements.forEach(achievement -> achievement.setGame(this));
+    }
+
     // Mapping methods
 
     public Game toDomain() {
@@ -66,6 +84,9 @@ public class JpaGameEntity {
                 this.baseUrl,
                 this.healthCheckUrl,
                 this.information.toDomain(),
+                this.achievements.stream()
+                        .map(JpaAchievementEntity::toDomain)
+                        .toList(),
                 this.registeredAt,
                 this.lastUpdatedAt,
                 this.online
@@ -73,7 +94,7 @@ public class JpaGameEntity {
     }
 
     public static JpaGameEntity fromDomain(Game game) {
-        return new JpaGameEntity(
+        var entity = new JpaGameEntity(
                 game.getGameId().value(),
                 JpaGameInformationEmbeddable.fromDomain(game.getGameInformation()),
                 game.getBaseUrl(),
@@ -83,6 +104,13 @@ public class JpaGameEntity {
                 game.getLastUpdatedAt(),
                 game.isOnline()
         );
+
+        var achievementEntities = game.getAchievements().stream()
+                .map(JpaAchievementEntity::fromDomain)
+                .toList();
+
+        entity.setAchievements(achievementEntities);
+        return entity;
     }
 
 }
