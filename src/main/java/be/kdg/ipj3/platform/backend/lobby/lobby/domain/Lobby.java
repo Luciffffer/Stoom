@@ -18,7 +18,6 @@ public class Lobby {
     private final PlayerId hostPlayerId;
     private List<PlayerId> players;
     private final String inviteCode;
-    //ToDO: lobbystatus for query optimization
 
     public Lobby(LobbyId id, GameId gameId, LobbyType type, int maxPlayers, PlayerId hostPlayerId, List<PlayerId> players, String inviteCode) {
         Assert.notNull(id, "id must not be null");
@@ -56,9 +55,9 @@ public class Lobby {
     }
 
     public void addPlayer(PlayerId playerId) {
-        if (players.size() >= maxPlayers) {
-            throw new IllegalStateException("Lobby is full");
-        }
+        if (players.size() >= maxPlayers) throw new IllegalStateException("Lobby is full");
+        if (type == LobbyType.AI) throw new IllegalStateException("Cannot add players to an AI lobby");
+
         players.add(playerId);
     }
 
