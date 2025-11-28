@@ -8,6 +8,7 @@ export interface GameSpecs {
   coverImageUrl: string;
   screenshotUrls: string[];
   categories: string[];
+  playerCount: number;
 }
 
 export interface Game {

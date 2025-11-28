@@ -1,18 +1,33 @@
 import {
-    Dialog,
+    DialogContent,
+
 } from "@/components/ui/dialog.tsx"
+import {Dialog} from "@radix-ui/react-dialog";
 import {ChooseLobby} from "@/components/layout/lobby/choose-lobby.tsx";
+import {AILobby} from "@/components/layout/lobby/ai/ai-lobby.tsx";
+import type {Game} from "@/model/game.ts";
+import {useLobby} from "@/hooks/use-lobby.ts";
 
 interface DialogDemoProps {
     open: boolean
     onOpenChange: (open: boolean) => void
-    gameId: string
+    game: Game
 }
 
-export function LobbyDialog({open, onOpenChange, gameId}: DialogDemoProps) {
+export function LobbyDialog({open, onOpenChange, game}: DialogDemoProps) {
+    const {lobby} = useLobby();
+
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <ChooseLobby gameId={gameId}/>
+            <form>
+                <DialogContent>
+                    {!lobby && <ChooseLobby gameId={game.id}/>}
+                    {lobby && lobby.type === "AI" && <AILobby game={game}/>
+                    }
+                </DialogContent>
+
+
+            </form>
         </Dialog>
     )
 }

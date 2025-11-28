@@ -1,7 +1,7 @@
 import { gameQueries } from '@/api/queries/game';
 import ImageSelect from '@/components/layout/image-select';
 import { toSentenceCase } from '@/lib/strings';
-import { Play } from 'lucide-react';
+import { Gamepad2, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { LobbyDialog } from '@/components/layout/lobby/lobby-dialog.tsx';
 import { useContext, useState } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
+import { useLobby } from '@/hooks/use-lobby.ts';
 import AchievementsList from '@/components/layout/game/achievements-list';
 
 function GameDetail() {
@@ -18,6 +19,7 @@ function GameDetail() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { data: game, isLoading, isError } = useQuery(gameQueries.byId(id!));
   const { isAuthenticated } = useContext(SecurityContext);
+  const { lobby } = useLobby();
 
   if (isError) {
     toast.error('Failed to load game details. Please try again later.');
@@ -77,15 +79,18 @@ function GameDetail() {
               onClick={() => setIsDialogOpen(true)}
               disabled={!isAuthenticated()}
             >
-              <Play className="w-4! h-4!" />
-              Play
+              {lobby ? (
+                <Gamepad2 className="w-4! h-4!" />
+              ) : (
+                <Play className="w-4! h-4!" />
+              )}
+              {lobby ? 'Current lobby' : 'Play'}
             </Button>
-            {/*Only render lobbydialog if the game is loaded*/}
             {game && (
               <LobbyDialog
                 open={isDialogOpen}
                 onOpenChange={setIsDialogOpen}
-                gameId={game?.id}
+                game={game}
               />
             )}
           </div>
@@ -111,7 +116,6 @@ function GameDetail() {
               className="bg-muted rounded-lg"
             />
           )}
-
           <AchievementsList
             achievements={!isError ? game?.achievements || null : null}
           />
