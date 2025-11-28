@@ -3,11 +3,14 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.application.game;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrationRequest;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.*;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -61,6 +64,7 @@ public class GameRegistryService {
             if (game.shouldUpdateVersion(gameRegistrationRequest.version())) {
                 gameImageTransferService.deleteCurrentImages(game);
                 var imageAssets = transferImages(gameRegistrationRequest);
+                var achievements = createAchievements(gameRegistrationRequest);
 
                 game.updateToNewVersion(
                         gameRegistrationRequest.version(),
@@ -75,7 +79,8 @@ public class GameRegistryService {
                                 gameRegistrationRequest.gameSpecs().categories().stream()
                                         .map(Category::new)
                                         .collect(Collectors.toSet())
-                        )
+                        ),
+                        achievements
                 );
             }
         } else {
@@ -104,7 +109,8 @@ public class GameRegistryService {
                         gameRegistrationRequest.gameSpecs().categories().stream()
                                 .map(Category::new)
                                 .collect(Collectors.toSet())
-                )
+                ),
+                createAchievements(gameRegistrationRequest)
         );
     }
 
@@ -134,6 +140,29 @@ public class GameRegistryService {
                 bannerPath,
                 screenshotPaths
         );
+    }
+
+    private List<Achievement> createAchievements(GameRegistrationRequest gameRegistrationRequest) {
+        // Needed for image transfer
+
+        List<Achievement> achievements = new ArrayList<>();
+
+        for (var achievementRequest : gameRegistrationRequest.achievements()) {
+            var achievementPath = gameImageTransferService.downloadAndTransfer(
+                    achievementRequest.iconUrl(),
+                    new GameId(gameRegistrationRequest.gameId()),
+                    GameImageTransferService.ImageType.ACHIEVEMENT_ICON
+            );
+            Achievement achievement = new Achievement(
+                    new AchievementId(achievementRequest.id()),
+                    achievementRequest.name(),
+                    achievementRequest.description(),
+                    achievementPath
+            );
+            achievements.add(achievement);
+        }
+
+        return achievements;
     }
 
 }

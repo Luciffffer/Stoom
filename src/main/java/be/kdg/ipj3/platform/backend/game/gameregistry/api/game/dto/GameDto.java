@@ -4,11 +4,13 @@ import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManage
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public record GameDto(
         String id,
         int version,
         GameSpecsDto gameSpecs,
+        List<AchievementDto> achievements,
         boolean online,
         LocalDateTime updatedAt
 ) {
@@ -20,6 +22,9 @@ public record GameDto(
                 game.getGameId().value(),
                 game.getVersion(),
                 GameSpecsDto.fromDomain(game.getGameInformation(), publicFileManager),
+                game.getAchievements().stream()
+                        .map(achievement -> AchievementDto.fromDomain(achievement, publicFileManager))
+                        .toList(),
                 game.isOnline(),
                 game.getLastUpdatedAt()
         );
