@@ -13,3 +13,8 @@ INSERT INTO platform.achievements (description, achievement_id, game_id, icon_pa
 INSERT INTO platform.achievements (description, achievement_id, game_id, icon_path, name) VALUES ('Silence is golden. Toggle the background music off.', 'music-hater', 'tictactoe', 'games/tictactoe/achievement_icon_1764451411976.png', 'Music Hater');
 INSERT INTO platform.achievements (description, achievement_id, game_id, icon_path, name) VALUES ('Show your support for the game by purchasing it.', 'feet-lover', 'tictactoe', 'games/tictactoe/achievement_icon_1764451412186.png', 'Feet Lover');
 
+
+INSERT INTO platform.achievements_assignments (unlocked_at, user_id, achievement_id, game_id) VALUES ('2025-11-29 10:30:00', '82145678-82c2-46af-8c04-ff13185b32b2', 'first-draw', 'tictactoe');
+INSERT INTO platform.achievements_assignments (unlocked_at, user_id, achievement_id, game_id) VALUES ('2025-11-29 10:30:00', '82145678-82c2-46af-8c04-ff13185b32b2', 'feet-lover', 'tictactoe');
+INSERT INTO platform.achievements_assignments (unlocked_at, user_id, achievement_id, game_id) VALUES ('2025-11-29 10:30:00', 'c9b44fcb-47c6-4fc3-8bd2-445701d232c7', 'first-victory', 'tictactoe');
+

@@ -7,5 +7,5 @@ Content-Type: application/json
 {
   "properties": {},
   "routing_key": "achievement.unlocked",
-  "payload": "{\"achievementId\":\"first-draw\",\"userId\":\"82145678-82c2-46af-8c04-ff13185b32b2\",\"gameId\":\"tictactoe\",\"unlockedAt\":\"2025-11-29T10:30:00\"}",  "payload_encoding": "string"
+  "payload": "{\"achievementId\":\"first-victory\",\"userId\":\"c9b44fcb-47c6-4fc3-8bd2-445701d232c7\",\"gameId\":\"tictactoe\",\"unlockedAt\":\"2025-11-29T10:30:00\"}",  "payload_encoding": "string"
 }
