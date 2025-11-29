@@ -40,4 +40,12 @@ public class DbUserRepository implements UserRepository {
     public void save(User user) {
         jpaUserRepository.save(JpaUserEntity.fromDomain(user));
     }
+
+    @Override
+    public List<User> findAllById(List<UserId> userIds) {
+        return jpaUserRepository.findAllById(
+                        userIds.stream().map(UserId::id).toList()).stream()
+                .map(JpaUserEntity::toDomain)
+                .toList();
+    }
 }

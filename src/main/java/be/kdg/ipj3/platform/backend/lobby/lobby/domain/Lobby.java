@@ -15,17 +15,15 @@ public class Lobby {
     private final GameId gameId;
     private final LobbyType type;
     private final int maxPlayers;
-    private PlayerId hostPlayerId;
     private List<PlayerId> players;
     private final String inviteCode;
     private LobbyStatus status;
 
-    public Lobby(LobbyId id, GameId gameId, LobbyType type, int maxPlayers, PlayerId hostPlayerId, List<PlayerId> players, String inviteCode, LobbyStatus status) {
+    public Lobby(LobbyId id, GameId gameId, LobbyType type, int maxPlayers, List<PlayerId> players, String inviteCode, LobbyStatus status) {
         Assert.notNull(id, "id must not be null");
         Assert.notNull(gameId, "gameId must not be null");
         Assert.notNull(type, "type must not be null");
         Assert.isTrue(maxPlayers > 0, "maxPlayers must be greater than 0");
-        Assert.notNull(hostPlayerId, "host must not be null");
         Assert.notNull(players, "players must not be null");
         Assert.notNull(status, "status must not be null");
 
@@ -33,17 +31,16 @@ public class Lobby {
         this.gameId = gameId;
         this.type = type;
         this.maxPlayers = maxPlayers;
-        this.hostPlayerId = hostPlayerId;
         this.players = new ArrayList<>(players);
         this.inviteCode = inviteCode;
         this.status = status;
 
     }
 
-    public static Lobby create(final GameId gameId, final LobbyType type, final int maxPlayers, final PlayerId host) {
+    public static Lobby create(final GameId gameId, final LobbyType type, final int maxPlayers, final PlayerId firstPlayer) {
 
         List<PlayerId> initialPlayers = new ArrayList<>();
-        initialPlayers.add(host);
+        initialPlayers.add(firstPlayer);
 
         String inviteCode = null;
 
@@ -51,7 +48,7 @@ public class Lobby {
             inviteCode = generateInviteCode();
         }
 
-        return new Lobby(LobbyId.create(), gameId, type, maxPlayers, host, initialPlayers, inviteCode, LobbyStatus.PREGAME);
+        return new Lobby(LobbyId.create(), gameId, type, maxPlayers, initialPlayers, inviteCode, LobbyStatus.PREGAME);
     }
 
     private static String generateInviteCode() {
@@ -59,7 +56,8 @@ public class Lobby {
     }
 
     public void addPlayer(PlayerId playerId) {
-        if (status != LobbyStatus.PREGAME) throw new IllegalStateException("Cannot join a lobby that has already started");
+        if (status != LobbyStatus.PREGAME)
+            throw new IllegalStateException("Cannot join a lobby that has already started");
         if (players.size() >= maxPlayers) throw new IllegalStateException("Lobby is full");
         if (type == LobbyType.AI) throw new IllegalStateException("Cannot add players to an AI lobby");
 
@@ -67,9 +65,16 @@ public class Lobby {
     }
 
     public void removePlayer(PlayerId playerId) {
-        if (status != LobbyStatus.PREGAME) throw new IllegalStateException("Cannot leave a lobby that has already started");
-//        if (hostPlayerId.equals(playerId)) hostPlayerId = null;
+        if (status != LobbyStatus.PREGAME)
+            throw new IllegalStateException("Cannot leave a lobby that has already started");
         players.remove(playerId);
+    }
+
+    public void startGame(PlayerId playerId) {
+        if (status != LobbyStatus.PREGAME) throw new IllegalStateException("Game has already started");
+        if (players.size() < maxPlayers) throw new IllegalStateException("Not enough players to start the game");
+
+        status = LobbyStatus.INGAME;
     }
 
     // Immutable getter!
@@ -95,10 +100,6 @@ public class Lobby {
 
     public String getInviteCode() {
         return inviteCode;
-    }
-
-    public PlayerId getHostPlayerId() {
-        return hostPlayerId;
     }
 
     public LobbyStatus getStatus() {

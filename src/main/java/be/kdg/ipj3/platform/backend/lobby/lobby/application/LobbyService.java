@@ -59,4 +59,14 @@ public class LobbyService {
         lobbyRepository.save(lobby);
         log.info("Player {} has left the lobby {}", playerId, lobby.getId());
     }
+
+
+    public Lobby startGame(PlayerId playerId) {
+        log.debug("Player {} is starting the game in their lobby", playerId);
+        Lobby lobby = getLobbyByPlayerId(playerId);
+        lobby.startGame(playerId);
+        lobbyRepository.save(lobby);
+        log.info("Game started in lobby {}", lobby.getId());
+        return lobby;
+    }
 }

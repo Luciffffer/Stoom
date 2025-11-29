@@ -8,15 +8,12 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.PlayerId;
 import jakarta.validation.Valid;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/lobbies")
 public class LobbyController {
-    private static final Logger log = LoggerFactory.getLogger(LobbyController.class);
     private final LobbyService lobbyService;
     private final AuthenticatedUserProvider authenticatedUserProvider;
 
@@ -52,4 +49,14 @@ public class LobbyController {
         lobbyService.leaveLobby(playerId);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/start")
+    public ResponseEntity<LobbyDto> startGame() {
+        final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
+
+        final Lobby lobby = lobbyService.startGame(playerId);
+
+        return ResponseEntity.ok(LobbyDto.from(lobby));
+    }
+
 }
