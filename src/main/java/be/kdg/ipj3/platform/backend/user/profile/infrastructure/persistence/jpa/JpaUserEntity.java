@@ -3,10 +3,7 @@ package be.kdg.ipj3.platform.backend.user.profile.infrastructure.persistence.jpa
 import be.kdg.ipj3.platform.backend.user.profile.domain.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.util.UUID;
 
@@ -19,21 +16,45 @@ public class JpaUserEntity {
     private String email;
     @Column(nullable = false)
     private String username;
+    @Column(nullable = false)
+    private String firstName;
+    @Column(nullable = false)
+    private String lastName;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private JpaProfileEntity profile;
 
     protected JpaUserEntity() {
     } // For JPA
 
-    public JpaUserEntity(UUID id, String email, String username) {
+    public JpaUserEntity(UUID id, String email, String username, String firstName, String lastName) {
         this.id = id;
         this.email = email;
         this.username = username;
+        this.firstName = firstName;
+        this.lastName = lastName;
     }
 
+
     public static JpaUserEntity fromDomain(User user) {
-        return new JpaUserEntity(user.getUserId().id(), user.getEmail().email(), user.getUsername());
+        JpaProfileEntity jpaProfileEntity = JpaProfileEntity.fromDomain(user.getUserId().id(), user.getProfile());
+        JpaUserEntity jpaUserEntity = new JpaUserEntity(user.getUserId().id(), user.getEmail().email(), user.getUsername(), user.getFirstName(), user.getLastName());
+        jpaUserEntity.setProfile(jpaProfileEntity);
+        return jpaUserEntity;
     }
 
     public User toDomain() {
-        return User.create(new UserId(id), new Email(email), username);
+        return new User(
+                new UserId(this.id),
+                new Email(this.email),
+                this.username,
+                this.firstName,
+                this.lastName,
+                this.profile.toDomain()
+        );
+    }
+
+    public void setProfile(JpaProfileEntity profile) {
+        this.profile = profile;
     }
 }

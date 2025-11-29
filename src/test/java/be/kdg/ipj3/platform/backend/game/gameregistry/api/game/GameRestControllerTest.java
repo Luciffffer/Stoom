@@ -1,15 +1,17 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.api.game;
 
+import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.AchievementDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrationRequest;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameSpecsDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.game.DbGameRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.client.WireMock;
-import com.google.cloud.spring.core.GcpProjectIdProvider;
 import com.google.cloud.storage.Blob;
 import com.google.cloud.storage.BlobInfo;
 import com.google.cloud.storage.Storage;
@@ -116,6 +118,18 @@ class GameRestControllerTest {
                         .withStatus(200)
                         .withHeader("Content-Type", "image/png")
                         .withBody(createMockImageBytes())));
+
+        stubFor(WireMock.get(urlEqualTo("/game-images/achievement1.png"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "image/png")
+                        .withBody(createMockImageBytes())));
+
+        stubFor(WireMock.get(urlEqualTo("/game-images/achievement2.png"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "image/png")
+                        .withBody(createMockImageBytes())));
     }
 
     private void setupMocks() {
@@ -163,6 +177,22 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/screenshot2.png"
                                 )
                         )
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new AchievementDto(
+                                        "achv1",
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new AchievementDto(
+                                        "achv2",
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
                 )
         );
 
@@ -176,13 +206,74 @@ class GameRestControllerTest {
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.id").value("chess"))
                 .andExpect(jsonPath("$.version").value(1))
-                .andExpect(jsonPath("$.gameSpecs.title").value("Chess"));
+                .andExpect(jsonPath("$.gameSpecs.title").value("Chess"))
+                .andExpect(jsonPath("$.achievements[0].id").value("achv1"))
+                .andExpect(jsonPath("$.achievements[1].id").value("achv2"));
 
         // Verify game is persisted
         var game = gameRepository.findById(new GameId("chess"));
         assertTrue(game.isPresent());
         assertEquals(1, game.get().getVersion());
         assertEquals("Chess", game.get().getGameInformation().title());
+        assertEquals("First Win", game.get().getAchievements().getFirst().name());
+        assertEquals("Champion", game.get().getAchievements().get(1).name());
+
+        // Verfiy images were fetched and stored
+        verify(getRequestedFor(urlEqualTo("/game-images/chess.png")));
+        verify(getRequestedFor(urlEqualTo("/game-images/chess-thumb.png")));
+        verify(getRequestedFor(urlEqualTo("/game-images/screenshot.png")));
+        verify(getRequestedFor(urlEqualTo("/game-images/screenshot2.png")));
+        verify(getRequestedFor(urlEqualTo("/game-images/achievement1.png")));
+        verify(getRequestedFor(urlEqualTo("/game-images/achievement2.png")));
+
+        Mockito.verify(storage, atLeast(6)).create(Mockito.any(BlobInfo.class), Mockito.any(byte[].class));
+    }
+
+    @Test
+    void shouldRegisterGameSuccessfully_WithZeroAchievements() throws Exception {
+        // Given
+        var request = new GameRegistrationRequest(
+                "puzzle",
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                1,
+                new GameSpecsDto(
+                        "Puzzle Game",
+                        "Challenging puzzle game",
+                        "Puzzle Inc.",
+                        new ArrayList<>(List.of("Puzzle")),
+                        2,
+                        wiremockBaseUrl + "/game-images/chess.png",
+                        wiremockBaseUrl + "/game-images/chess-thumb.png",
+                        new ArrayList<>(
+                                List.of(
+                                        wiremockBaseUrl + "/game-images/screenshot.png",
+                                        wiremockBaseUrl + "/game-images/screenshot2.png"
+                                )
+                        )
+                ),
+                new ArrayList<>() // No achievements
+        );
+
+        // When & Then
+        mockMvc.perform(post("/api/games/register")
+                        .with(SecurityMockMvcRequestPostProcessors.jwt()
+                                .authorities(new SimpleGrantedAuthority("ROLE_game")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value("puzzle"))
+                .andExpect(jsonPath("$.version").value(1))
+                .andExpect(jsonPath("$.gameSpecs.title").value("Puzzle Game"))
+                .andExpect(jsonPath("$.achievements").isEmpty());
+
+        // Verify game is persisted
+        var game = gameRepository.findById(new GameId("puzzle"));
+        assertTrue(game.isPresent());
+        assertEquals(1, game.get().getVersion());
+        assertEquals("Puzzle Game", game.get().getGameInformation().title());
+        assertTrue(game.get().getAchievements().isEmpty());
 
         // Verfiy images were fetched and stored
         verify(getRequestedFor(urlEqualTo("/game-images/chess.png")));
@@ -190,7 +281,7 @@ class GameRestControllerTest {
         verify(getRequestedFor(urlEqualTo("/game-images/screenshot.png")));
         verify(getRequestedFor(urlEqualTo("/game-images/screenshot2.png")));
 
-        Mockito.verify(storage, atLeast(4)).create(Mockito.any(BlobInfo.class), Mockito.any(byte[].class));
+        Mockito.verify(storage, Mockito.atMost(4)).create(Mockito.any(BlobInfo.class), Mockito.any(byte[].class));
     }
 
     @Test
@@ -213,6 +304,22 @@ class GameRestControllerTest {
                                 List.of(
                                         wiremockBaseUrl + "/game-images/screenshot.png",
                                         wiremockBaseUrl + "/game-images/screenshot2.png"
+                                )
+                        )
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new AchievementDto(
+                                        "achv1",
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new AchievementDto(
+                                        "achv2",
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
                                 )
                         )
                 )
@@ -248,7 +355,7 @@ class GameRestControllerTest {
         verify(getRequestedFor(urlEqualTo("/game-images/screenshot2.png")));
 
         // Max 4 uploads should have happened (from first request)
-        Mockito.verify(storage, Mockito.atMost(4)).create(Mockito.any(BlobInfo.class), Mockito.any(byte[].class));
+        Mockito.verify(storage, Mockito.atMost(6)).create(Mockito.any(BlobInfo.class), Mockito.any(byte[].class));
     }
 
     @Test
@@ -271,6 +378,22 @@ class GameRestControllerTest {
                                 List.of(
                                         wiremockBaseUrl + "/game-images/screenshot.png",
                                         wiremockBaseUrl + "/game-images/screenshot2.png"
+                                )
+                        )
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new AchievementDto(
+                                        "achv1",
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new AchievementDto(
+                                        "achv2",
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
                                 )
                         )
                 )
@@ -304,6 +427,22 @@ class GameRestControllerTest {
                                 List.of(
                                         wiremockBaseUrl + "/game-images/screenshot.png",
                                         wiremockBaseUrl + "/game-images/screenshot2.png"
+                                )
+                        )
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new AchievementDto(
+                                        "achv1",
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new AchievementDto(
+                                        "achv2",
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
                                 )
                         )
                 )
@@ -340,6 +479,22 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/screenshot2.png"
                                 )
                         )
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new AchievementDto(
+                                        "achv1",
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new AchievementDto(
+                                        "achv2",
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
                 )
         );
 
@@ -374,6 +529,22 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/screenshot2.png"
                                 )
                         )
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new AchievementDto(
+                                        "achv1",
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new AchievementDto(
+                                        "achv2",
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
                 )
         );
 
@@ -402,6 +573,22 @@ class GameRestControllerTest {
                                 List.of(
                                         wiremockBaseUrl + "/game-images/screenshot.png",
                                         wiremockBaseUrl + "/game-images/screenshot2.png"
+                                )
+                        )
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new AchievementDto(
+                                        "achv1",
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new AchievementDto(
+                                        "achv2",
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
                                 )
                         )
                 )
@@ -455,6 +642,22 @@ class GameRestControllerTest {
                         ),
                         new HashSet<>(Set.of(new Category("test")))
                 ),
+                new ArrayList<>(
+                        List.of(
+                                new Achievement(
+                                        new AchievementId("achv1"),
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new Achievement(
+                                        new AchievementId("achv2"),
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
+                ),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
                 true
@@ -476,6 +679,22 @@ class GameRestControllerTest {
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
                         new HashSet<>(Set.of(new Category("test")))
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new Achievement(
+                                        new AchievementId("achv1"),
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new Achievement(
+                                        new AchievementId("achv2"),
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
                 ),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
@@ -526,6 +745,22 @@ class GameRestControllerTest {
                         ),
                         new HashSet<>(Set.of(new Category("test")))
                 ),
+                new ArrayList<>(
+                        List.of(
+                                new Achievement(
+                                        new AchievementId("achv1"),
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new Achievement(
+                                        new AchievementId("achv2"),
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
+                ),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
                 true
@@ -547,6 +782,22 @@ class GameRestControllerTest {
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
                         new HashSet<>(Set.of(new Category("test")))
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new Achievement(
+                                        new AchievementId("achv1"),
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new Achievement(
+                                        new AchievementId("achv2"),
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
                 ),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
@@ -582,6 +833,22 @@ class GameRestControllerTest {
                         ),
                         new HashSet<>(Set.of(new Category("test")))
                 ),
+                new ArrayList<>(
+                        List.of(
+                                new Achievement(
+                                        new AchievementId("achv1"),
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new Achievement(
+                                        new AchievementId("achv2"),
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
+                ),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
                 true
@@ -603,6 +870,22 @@ class GameRestControllerTest {
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
                         new HashSet<>(Set.of(new Category("test")))
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new Achievement(
+                                        new AchievementId("achv1"),
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new Achievement(
+                                        new AchievementId("achv2"),
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
                 ),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
@@ -637,6 +920,22 @@ class GameRestControllerTest {
                         ),
                         new HashSet<>(Set.of(new Category("strategy")))
                 ),
+                new ArrayList<>(
+                        List.of(
+                                new Achievement(
+                                        new AchievementId("achv1"),
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new Achievement(
+                                        new AchievementId("achv2"),
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
+                ),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
                 true
@@ -659,6 +958,22 @@ class GameRestControllerTest {
                         ),
                         new HashSet<>(Set.of(new Category("strategy")))
                 ),
+                new ArrayList<>(
+                        List.of(
+                                new Achievement(
+                                        new AchievementId("achv1"),
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new Achievement(
+                                        new AchievementId("achv2"),
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
+                ),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
                 true
@@ -680,6 +995,22 @@ class GameRestControllerTest {
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
                         new HashSet<>(Set.of(new Category("puzzle")))
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new Achievement(
+                                        new AchievementId("achv1"),
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new Achievement(
+                                        new AchievementId("achv2"),
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
                 ),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
@@ -715,6 +1046,22 @@ class GameRestControllerTest {
                         ),
                         new HashSet<>(Set.of(new Category("strategy")))
                 ),
+                new ArrayList<>(
+                        List.of(
+                                new Achievement(
+                                        new AchievementId("achv1"),
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new Achievement(
+                                        new AchievementId("achv2"),
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
+                ),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
                 true
@@ -736,6 +1083,22 @@ class GameRestControllerTest {
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
                         new HashSet<>(Set.of(new Category("strategy")))
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new Achievement(
+                                        new AchievementId("achv1"),
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new Achievement(
+                                        new AchievementId("achv2"),
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
                 ),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
