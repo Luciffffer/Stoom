@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "achievements")
+@Table(name = "achievements_assignments")
 public class JpaAchievementAssignmentEntity {
 
     @EmbeddedId

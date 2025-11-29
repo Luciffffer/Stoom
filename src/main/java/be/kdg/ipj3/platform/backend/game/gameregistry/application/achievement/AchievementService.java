@@ -1,24 +1,56 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.application.achievement;
 
+import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegistryService;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.UserId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignment;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignmentRepository;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.exception.AchievementNotInGameException;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
+import be.kdg.ipj3.platform.backend.user.UserApi;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 
 @Service
 public class AchievementService {
+    private static final Logger log = LogManager.getLogger(AchievementService.class);
     private final AchievementAssignmentRepository achievementAssignmentRepository;
+    private final UserApi userApi;
+    private final GameRegistryService gameRegistryService;
 
-    public AchievementService(AchievementAssignmentRepository achievementAssignmentRepository) {
+
+    public AchievementService(AchievementAssignmentRepository achievementAssignmentRepository, UserApi userApi, GameRegistryService gameRegistryService) {
         this.achievementAssignmentRepository = achievementAssignmentRepository;
+        this.userApi = userApi;
+        this.gameRegistryService = gameRegistryService;
     }
 
-    public AchievementAssignment AssignAchievement(AchievementId achievementId, GameId gameId, UserId userId, LocalDateTime unlockedAt) {
+    public AchievementAssignment assignAchievement(AchievementId achievementId, GameId gameId, UserId userId, LocalDateTime unlockedAt) {
+        // check if user exists, will throw exception if not
+        userApi.getUserById(userId.id());
+
+        // check if game exists and has the achievement
+        Game game = gameRegistryService.getById(gameId);
+        boolean hasAchievement = game.getAchievements().stream().anyMatch(a -> a.id().equals(achievementId));
+        if (!hasAchievement) {
+            throw new AchievementNotInGameException(achievementId, gameId);
+        }
+
+        // Check if assignment already exists
+        var existingAssignment = achievementAssignmentRepository.findByAchievementIdAndGameIdAndUserId(achievementId, gameId, userId);
+
+        if (existingAssignment.isPresent()) {
+            // Return the existing assignment instead of creating a duplicate
+            log.info("Achievement with id {}, user {} already exists", achievementId.value(), userId.id());
+            return existingAssignment.get();
+        }
+
         AchievementAssignment achievementAssignment = new AchievementAssignment(achievementId, gameId, userId, unlockedAt);
+        log.info("Assigning achievement with id {} to user with id {}", achievementId.value(), userId.id());
         achievementAssignmentRepository.save(achievementAssignment);
         return achievementAssignment;
     }

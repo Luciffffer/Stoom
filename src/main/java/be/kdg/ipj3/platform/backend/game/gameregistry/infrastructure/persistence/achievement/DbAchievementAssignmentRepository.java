@@ -1,17 +1,16 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.achievement;
 
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.UserId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignment;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignmentRepository;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.achievement.jpa.JpaAchievementAssignmentEntity;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.achievement.jpa.JpaAchievementAssignmentRepository;
-import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
-import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipRepository;
-import be.kdg.ipj3.platform.backend.user.friend.infrastructure.persistence.friendship.jpa.JpaFriendshipEntity;
-import be.kdg.ipj3.platform.backend.user.friend.infrastructure.persistence.friendship.jpa.JpaFriendshipRepository;
-import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class DbAchievementAssignmentRepository implements AchievementAssignmentRepository {
@@ -26,6 +25,17 @@ public class DbAchievementAssignmentRepository implements AchievementAssignmentR
     public void save(AchievementAssignment achievementAssignment) {
         JpaAchievementAssignmentEntity jpaAchievementAssignmentEntity = JpaAchievementAssignmentEntity.fromDomain(achievementAssignment);
         this.jpaAchievementAssignmentRepository.save(jpaAchievementAssignmentEntity);
+    }
+
+    @Override
+    public Optional<AchievementAssignment> findByAchievementIdAndGameIdAndUserId(
+            AchievementId achievementId,
+            GameId gameId,
+            UserId userId
+    ) {
+        return this.jpaAchievementAssignmentRepository
+                .findById_AchievementIdAndId_GameIdAndUserId(achievementId.value(), gameId.value(), userId.id())
+                .map(JpaAchievementAssignmentEntity::toDomain);
     }
 
 
