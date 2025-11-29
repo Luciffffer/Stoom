@@ -3,9 +3,10 @@ import { Link } from 'react-router';
 
 interface GameCardProps {
   game: Game;
+  variant?: 'default' | 'small';
 }
 
-function GameCard({ game }: GameCardProps) {
+function GameCard({ game, variant = 'default' }: GameCardProps) {
   return (
     <Link
       to={`/games/${game.id}`}
@@ -25,10 +26,14 @@ function GameCard({ game }: GameCardProps) {
           p-6 group-hover:delay-75"
       >
         <h3 className="text-lg font-bold">{game.gameSpecs.title}</h3>
-        <p className="text-sm text-muted-foreground mt-2 line-clamp-3">
+        <p
+          className={`text-sm text-muted-foreground mt-2 ${
+            variant === 'small' ? 'line-clamp-1' : 'line-clamp-2'
+          }`}
+        >
           {game.gameSpecs.description}
         </p>
-        <div className="grid grid-cols-3 gap-3 mt-4 max-w-full">
+        <div className={`grid gap-3 mt-4 max-w-full grid-cols-3`}>
           {game.gameSpecs.screenshotUrls.slice(0, 2).map((url, index) => {
             return (
               <img
@@ -40,10 +45,10 @@ function GameCard({ game }: GameCardProps) {
             );
           })}
           <button
-            className="aspect-video bg-muted rounded-lg text-xs text-muted-foreground
-            p-2 font-medium"
+            className={`aspect-video bg-muted rounded-lg text-xs text-muted-foreground
+            p-2 font-medium`}
           >
-            View more...
+            {variant === 'small' ? 'More...' : 'View more...'}
           </button>
         </div>
       </div>

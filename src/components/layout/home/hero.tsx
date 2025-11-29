@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 
 export default function Hero() {
   const { isAuthenticated, login, isInitialised } = useContext(SecurityContext);
+
   // return
   return (
     <div className="flex-1 items-center justify-center pt-32 flex flex-col">

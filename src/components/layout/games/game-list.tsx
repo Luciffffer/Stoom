@@ -2,26 +2,35 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { Game } from '@/model/game';
 import { Columns3 } from 'lucide-react';
 import GameCard from './game-card';
+import { useGameFilter } from '@/context/game-filter';
+import { Button } from '@/components/ui/button';
+import GameSort from './game-sort';
 
 interface GameListProps {
   allGames: Game[] | null;
   shouldShowSkeleton: boolean;
-  title?: string;
 }
 
-function GameList({
-  allGames: games,
-  shouldShowSkeleton,
-  title,
-}: GameListProps) {
+function GameList({ allGames: games, shouldShowSkeleton }: GameListProps) {
+  const { searchQuery, selectedCategories, clearFilters } = useGameFilter();
+
   return (
     <section className="max-w-7xl mx-auto">
-      <div
-        className="flex gap-3 items-center text-muted-foreground uppercase font-medium
-            mb-3"
-      >
-        <Columns3 className="aspect-square w-5" />
-        <h1>{title || 'All Games'}</h1>
+      <div className="flex justify-between items-center mb-3">
+        <div className="flex gap-3 items-center text-muted-foreground uppercase font-medium">
+          <Columns3 className="aspect-square w-5" />
+          <h1>
+            {searchQuery ? `Search Results for "${searchQuery}"` : 'All Games'}
+          </h1>
+        </div>
+        <div className="flex items-center gap-3">
+          {(selectedCategories.length > 0 || searchQuery) && (
+            <Button variant="link" onClick={clearFilters}>
+              Clear Filters
+            </Button>
+          )}
+          <GameSort />
+        </div>
       </div>
       <ul className="grid grid-cols-4 gap-3">
         {shouldShowSkeleton &&
@@ -33,7 +42,7 @@ function GameList({
 
         {!shouldShowSkeleton && games?.length === 0 && (
           <p className="text-center col-span-4 text-muted-foreground py-32">
-            No games available.
+            No games found.
           </p>
         )}
 
