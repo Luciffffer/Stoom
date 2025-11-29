@@ -15,7 +15,7 @@ interface HomeCarouselProps {
 }
 
 function HomeCarousel({ games, isLoading, isError }: HomeCarouselProps) {
-  while (games && games.length < 10) games.push(...games);
+  while (games && games.length > 0 && games.length < 10) games.push(...games);
 
   return (
     <div className="px-6 my-24">

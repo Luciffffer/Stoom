@@ -9,10 +9,21 @@ import Keycloak from 'keycloak-js';
 import type { User } from '@/model/user.ts';
 import { syncUserWithBackend } from '@/services/userService.ts';
 
+declare global {
+  interface Window {
+    _env_?: {
+      VITE_KC_URL?: string;
+      VITE_KC_REALM?: string;
+      VITE_KC_CLIENT_ID?: string;
+    };
+  }
+}
+
 const keycloakConfig = {
-  url: import.meta.env.VITE_KC_URL,
-  realm: import.meta.env.VITE_KC_REALM,
-  clientId: import.meta.env.VITE_KC_CLIENT_ID,
+  url: window._env_?.VITE_KC_URL || import.meta.env.VITE_KC_URL,
+  realm: window._env_?.VITE_KC_REALM || import.meta.env.VITE_KC_REALM,
+  clientId:
+    window._env_?.VITE_KC_CLIENT_ID || import.meta.env.VITE_KC_CLIENT_ID,
 };
 
 const keycloak: Keycloak = new Keycloak(keycloakConfig);

@@ -11,6 +11,7 @@ import SecurityContext from '@/context/security/security-context.ts';
 
 export default function Profile() {
   const { id } = useParams();
+
   const { data: user, isLoading, isError } = useQuery(userQueries.byId(id!));
   const { loggedInUser } = useContext(SecurityContext);
 
