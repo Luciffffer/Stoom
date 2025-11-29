@@ -6,7 +6,7 @@ import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import java.util.UUID;
 
 public record UserDto(
-        UUID userId,
+        UUID id,
         String email,
         String username,
         String firstName,
