@@ -6,12 +6,45 @@ import {
 } from '@/components/ui/avatar.tsx';
 import { Button } from '@/components/ui/button.tsx';
 import FriendButton from '@/components/layout/profile/friend-button.tsx';
+import { Skeleton } from '@/components/ui/skeleton.tsx';
+import { Edit2Icon } from 'lucide-react';
 
 interface ProfileHeaderProps {
   user?: User;
+  loggedInUser?: User;
+  shouldShowSkeleton: boolean;
 }
 
-export function ProfileHeader({ user }: ProfileHeaderProps) {
+export function ProfileHeader({
+  user,
+  loggedInUser,
+  shouldShowSkeleton,
+}: ProfileHeaderProps) {
+  const ownProfile = user && loggedInUser ? user.id === loggedInUser.id : false;
+
+  if (shouldShowSkeleton) {
+    return (
+      <div className="w-full mt-[125px]">
+        <div className="flex justify-between items-center mb-10">
+          <div className="flex items-center gap-6">
+            <Skeleton className="w-30 h-30 rounded-full bg-muted" />
+            <div className="space-y-2">
+              <Skeleton className="h-6 w-40 bg-muted rounded" />
+              <Skeleton className="h-4 w-28 bg-muted rounded" />
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-10 w-24 rounded-md bg-muted" />
+            <Skeleton className="h-10 w-24 rounded-md bg-muted" />
+          </div>
+        </div>
+        <Skeleton className="max-w-[800px] h-4 mt-2 bg-muted rounded" />
+        <Skeleton className="max-w-[625px] h-4 mt-2 bg-muted rounded" />
+        <Skeleton className="max-w-[550px] h-4 mt-2 bg-muted rounded" />
+      </div>
+    );
+  }
+
   return (
     <div className="w-full mt-[125px]">
       <div className="flex justify-between items-center mb-10">
@@ -33,9 +66,18 @@ export function ProfileHeader({ user }: ProfileHeaderProps) {
         </div>
 
         <div className="flex items-center gap-3">
-          <Button>Message</Button>
-
-          <FriendButton />
+          {ownProfile ? (
+            <>
+              <Button variant="outline" size="icon" aria-label="Submit">
+                <Edit2Icon />
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button>Message</Button>
+              <FriendButton />
+            </>
+          )}
         </div>
       </div>
       <div className="max-w-[800px]">
