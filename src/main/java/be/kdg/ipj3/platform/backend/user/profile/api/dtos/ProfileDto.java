@@ -8,6 +8,7 @@ import java.util.UUID;
 public record ProfileDto(
         String avatarUrl,
         String bio,
+        String bannerUrl,
         Visibility achievementsVisibility,
         Visibility favouritesVisibility
 ) {
@@ -17,6 +18,7 @@ public record ProfileDto(
         return new ProfileDto(
                 profile.getAvatarUrl(),
                 profile.getBio(),
+                profile.getBannerUrl(),
                 profile.getAchievementsVisibility(),
                 profile.getFavouritesVisibility()
         );

@@ -13,6 +13,7 @@ public class JpaProfileEntity {
 
     private String avatarUrl;
     private String bio;
+    private String bannerUrl;
 
     @Enumerated(EnumType.STRING)
     private Visibility achievementsVisibility;
@@ -28,10 +29,11 @@ public class JpaProfileEntity {
 
     protected JpaProfileEntity() {}
 
-    public JpaProfileEntity(UUID userId, String avatarUrl, String bio, Visibility achievementsVisibility, Visibility favouritesVisibility) {
+    public JpaProfileEntity(UUID userId, String avatarUrl, String bio, String bannerUrl, Visibility achievementsVisibility, Visibility favouritesVisibility) {
         this.userId = userId;
         this.avatarUrl = avatarUrl;
         this.bio = bio;
+        this.bannerUrl = bannerUrl;
         this.achievementsVisibility = achievementsVisibility;
         this.favouritesVisibility = favouritesVisibility;
     }
@@ -41,6 +43,7 @@ public class JpaProfileEntity {
         return new JpaProfileEntity(userId,
                 profile.getAvatarUrl(),
                 profile.getBio(),
+                profile.getBannerUrl(),
                 profile.getAchievementsVisibility(),
                 profile.getFavouritesVisibility()
         );
@@ -50,6 +53,7 @@ public class JpaProfileEntity {
         return new Profile(
                 this.avatarUrl,
                 this.bio,
+                this.bannerUrl,
                 this.achievementsVisibility,
                 this.favouritesVisibility
         );
