@@ -15,6 +15,7 @@ import { LayoutContext } from '@/context/layout/layout-context.tsx';
 
 export default function Header() {
   const { isAuthenticated, login, isInitialised } = useContext(SecurityContext);
+  // return
 
   const { toggleSocialSidebar, isSocialSidebarOpen } =
     useContext(LayoutContext);
