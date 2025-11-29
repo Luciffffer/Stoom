@@ -24,16 +24,19 @@ class ProfileTest {
         // Arrange
         String avatar = "https://github.com/jiri.png";
         String bio = "Hello there!";
+        String bannerUrl = "test.png";
 
         // Act
-        Profile profile = Profile.create(avatar, bio);
+        Profile profile = Profile.create(avatar, bio, bannerUrl);
 
         // Assert
         assertNotNull(profile);
         assertEquals(avatar, profile.getAvatarUrl());
         assertEquals(bio, profile.getBio());
+        assertEquals(bannerUrl, profile.getBannerUrl());
         assertEquals(Visibility.PUBLIC, profile.getAchievementsVisibility());
         assertEquals(Visibility.PUBLIC, profile.getFavouritesVisibility());
+
     }
 
     @Test
@@ -41,16 +44,18 @@ class ProfileTest {
         // Arrange
         String avatar = "avatar.png";
         String bio = "Bio text";
+        String bannerUrl = "test.png";
         Visibility achievements = Visibility.PRIVATE;
         Visibility favourites = Visibility.FRIENDS;
 
         // Act
-        Profile profile = new Profile(avatar, bio, achievements, favourites);
+        Profile profile = new Profile(avatar, bio, bannerUrl, achievements, favourites);
 
         // Assert
         assertNotNull(profile);
         assertEquals(avatar, profile.getAvatarUrl());
         assertEquals(bio, profile.getBio());
+        assertEquals(bannerUrl, profile.getBannerUrl());
         assertEquals(achievements, profile.getAchievementsVisibility());
         assertEquals(favourites, profile.getFavouritesVisibility());
     }
@@ -58,7 +63,7 @@ class ProfileTest {
     @Test
     void shouldAllowNullValuesInConstructor() {
         // Act
-        Profile profile = new Profile(null, null, null, null);
+        Profile profile = new Profile(null, null,null, null, null);
 
         // Assert
         assertNull(profile.getAvatarUrl());
