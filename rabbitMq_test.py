@@ -11,10 +11,12 @@ from datetime import datetime
 RABBIT_HOST = "localhost"
 RABBIT_PORT = 5672
 QUEUE = "analytics_queue"
-EXCHANGE = ""
+EXCHANGE = "analytics_exchange"
+ROUTING_KEY = "analytics"  # Moet matchen met binding in definitions.json
 
-def now_str():
-    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+def now_dateTime():
+
+    return datetime.now().isoformat()
 
 def get_connection():
     credentials = pika.PlainCredentials('user', 'password')
@@ -37,15 +39,15 @@ def send_game_finished_event():
     # Voorbeeld game.finished event
     event = {
         "event_type": "game.finished",
-        "timestamp": now_str(),
+        "timestamp": now_dateTime(),
         "session_id": "88772",
         "game": {
             "id": "uuid-game-1",
             "name": "tic tac toe",
             "genre": "board game"
         },
-        "start_time": now_str(),
-        "end_time": now_str(),
+        "start_time": now_dateTime(),
+        "end_time": now_dateTime(),
         "users": [
             { "user": { "id": "uuid-001" }, "result": "win" },
             { "user": { "id": "uuid-002" }, "result": "lose" }
@@ -54,7 +56,7 @@ def send_game_finished_event():
 
     channel.basic_publish(
         exchange=EXCHANGE,
-        routing_key=QUEUE,
+        routing_key=ROUTING_KEY,  # Gebruik "analytics" zoals in definitions.json binding
         body=json.dumps(event),
         properties=pika.BasicProperties(
             content_type="application/json"
@@ -79,7 +81,7 @@ def send_invalid_json():
 
     channel.basic_publish(
         exchange=EXCHANGE,
-        routing_key=QUEUE,
+        routing_key=ROUTING_KEY,  # Gebruik "analytics" zoals in definitions.json binding
         body=json.dumps(invalid_body) ,
         properties=pika.BasicProperties(
             content_type="application/json"
