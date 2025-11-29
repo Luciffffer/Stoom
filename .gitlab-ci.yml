@@ -22,5 +22,5 @@ docker-job:
     - echo "Pushing Docker image..."
     - docker push $IMAGE_TAG
     - docker push $IMAGE_TAG_SHA
-#  rules:
-#    - if: '$CI_COMMIT_BRANCH == "main"'
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
