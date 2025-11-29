@@ -6,10 +6,13 @@ import { SocialDrawer } from '@/components/layout/social/social-drawer.tsx';
 import { useIsTablet } from '@/hooks/use-tablet.ts';
 import { useContext } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
+import { LayoutContext } from '@/context/layout/layout-context.tsx';
 
 function Layout() {
   const isTablet = useIsTablet();
   const { isAuthenticated } = useContext(SecurityContext);
+  const { isSocialSidebarOpen, setSocialSidebarOpen } =
+    useContext(LayoutContext);
 
   // Tablet layout (drawer)
   if (isTablet) {
@@ -28,7 +31,10 @@ function Layout() {
 
   // Desktop layout (sidebar)
   return (
-    <SidebarProvider>
+    <SidebarProvider
+      open={isSocialSidebarOpen}
+      onOpenChange={setSocialSidebarOpen}
+    >
       <div className="w-full">
         <Header />
         <main>

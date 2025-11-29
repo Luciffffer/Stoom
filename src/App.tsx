@@ -7,8 +7,8 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/query-client';
 import { Toaster } from './components/ui/sonner';
 import GameDetail from './pages/GameDetail';
-import LayoutContextProvider from '@/context/layout/layout-context-provider.tsx';
 import Profile from '@/pages/Profile.tsx';
+import LayoutContextProvider from '@/context/layout/layout-context-provider.tsx';
 
 function App() {
   return (

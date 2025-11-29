@@ -11,9 +11,13 @@ import {
   NavigationMenuList,
 } from '../ui/navigation-menu';
 import { Link } from 'react-router';
+import { LayoutContext } from '@/context/layout/layout-context.tsx';
 
 export default function Header() {
   const { isAuthenticated, login, isInitialised } = useContext(SecurityContext);
+
+  const { toggleSocialSidebar, isSocialSidebarOpen } =
+    useContext(LayoutContext);
 
   // return
   return (
@@ -40,7 +44,12 @@ export default function Header() {
           {isAuthenticated() ? (
             <>
               <ButtonGroup>
-                <Button variant="ghost" size="icon-lg">
+                <Button
+                  variant="ghost"
+                  size="icon-lg"
+                  className={isSocialSidebarOpen ? 'text-primary!' : ''}
+                  onClick={toggleSocialSidebar}
+                >
                   <Users className="w-5! h-5!" />
                 </Button>
                 <Button variant="ghost" size="icon-lg">
