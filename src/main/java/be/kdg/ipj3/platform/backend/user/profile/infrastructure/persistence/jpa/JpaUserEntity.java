@@ -20,6 +20,8 @@ public class JpaUserEntity {
     private String firstName;
     @Column(nullable = false)
     private String lastName;
+    @Version
+    private Long version;  // <-- add this
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private JpaProfileEntity profile;

@@ -14,4 +14,7 @@ public interface JpaGameRepository extends
 
     @Query("SELECT g FROM JpaGameEntity g JOIN g.information.categories c WHERE c = :category")
     List<JpaGameEntity> findAllByCategory(String category);
+
+    @Query("SELECT g.id FROM JpaGameEntity g")
+    List<String> findAllGameIds();
 }

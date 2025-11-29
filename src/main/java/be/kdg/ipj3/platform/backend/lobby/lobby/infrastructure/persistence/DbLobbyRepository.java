@@ -27,7 +27,10 @@ public class DbLobbyRepository implements LobbyRepository {
 
     @Override
     public List<Lobby> findAll() {
-        return List.of();
+        return jpaLobbyRepository.findAll()
+                .stream()
+                .map(JpaLobbyEntity::toDomain)
+                .toList();
     }
 
     @Override

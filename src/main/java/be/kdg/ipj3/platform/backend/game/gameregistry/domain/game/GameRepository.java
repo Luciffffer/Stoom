@@ -7,4 +7,5 @@ import java.util.List;
 public interface GameRepository extends EntityRepository<Game, GameId> {
     List<Category> findAllDistinctCategories();
     List<Game> findByQuery(GameQuery query);
+    List<GameId> findAllGameIds();
 }

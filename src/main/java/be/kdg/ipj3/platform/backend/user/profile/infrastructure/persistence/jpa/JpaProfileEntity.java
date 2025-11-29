@@ -25,6 +25,9 @@ public class JpaProfileEntity {
     @MapsId
     private JpaUserEntity user;
 
+    @Version
+    private Long version;  // <-- add this
+
 
 
     protected JpaProfileEntity() {}
