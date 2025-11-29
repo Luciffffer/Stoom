@@ -1,0 +1,43 @@
+### Get Keycloak Access Token
+
+POST http://localhost:8180/realms/stoom/protocol/openid-connect/token HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+
+client_id=backend-test-client&client_secret=MR8MlEe5FBRXlItazqykBdzNUcHbeKlb&username=jirivansteen&password=password&grant_type=password&scope=openid
+
+//saving the access token
+> {%
+    client.global.set("access_token", response.body.access_token);
+%}
+
+
+
+### Get friends of Tim
+GET http://localhost:8080/api/users/c9b44fcb-47c6-4fc3-8bd2-445701d232c7/friends
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+### Get friends of Jiri
+GET http://localhost:8080/api/users/1f6df4d2-7e83-49db-8c7e-6b8e1c54e5a0/friends
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+### Get friendrequests of jiri
+GET http://localhost:8080/api/users/82145678-82c2-46af-8c04-ff13185b32b2/friendrequests
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+### Get sent friendrequests of jiri
+GET http://localhost:8080/api/users/82145678-82c2-46af-8c04-ff13185b32b2/friendrequests/sent
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+
+
+/users/{id}
+
+### Get profile of jiri
+GET http://localhost:8080/api/users/82145678-82c2-46af-8c04-ff13185b32b2
+Authorization: Bearer {{access_token}}
+Accept: application/json
+

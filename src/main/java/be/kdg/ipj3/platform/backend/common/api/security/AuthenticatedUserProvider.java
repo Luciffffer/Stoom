@@ -24,6 +24,16 @@ public class AuthenticatedUserProvider {
         return jwt.getClaimAsString("preferred_username");
     }
 
+    public String getUserFirstName() {
+        Jwt jwt = getJwt();
+        return jwt.getClaimAsString("given_name");
+    }
+
+    public String getUserLastName() {
+        Jwt jwt = getJwt();
+        return jwt.getClaimAsString("family_name");
+    }
+
     private Jwt getJwt() {
         return (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
