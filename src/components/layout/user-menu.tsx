@@ -11,6 +11,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar.tsx';
 import { AvatarImage } from '@radix-ui/react-avatar';
 import { useContext } from 'react';
 import SecurityContext from '@/context/security/security-context';
+import { Link } from 'react-router';
 
 export default function UserMenu() {
   const { logout, loggedInUser } = useContext(SecurityContext);
@@ -24,7 +25,7 @@ export default function UserMenu() {
             alt="@theonelucifer"
           />
           <AvatarFallback>
-            {loggedInUser?.name
+            {loggedInUser?.username
               .split(' ')
               .map(n => n[0])
               .join('')}
@@ -34,7 +35,9 @@ export default function UserMenu() {
       <DropdownMenuContent className="w-56" align="end">
         <DropdownMenuLabel> Account</DropdownMenuLabel>
         <DropdownMenuGroup>
-          <DropdownMenuItem>Profile</DropdownMenuItem>
+          <DropdownMenuItem>
+            <Link to={`/profile/${loggedInUser?.id}`}>Profile</Link>
+          </DropdownMenuItem>
           <DropdownMenuItem>Settings</DropdownMenuItem>
         </DropdownMenuGroup>
 

@@ -34,6 +34,7 @@ export function FriendRequestList() {
     receivedRequests?.map(req => (
       <FriendCard
         key={req.requestId}
+        userId={req.senderId}
         username={req.senderUsername}
         avatarUrl={req.senderAvatarUrl}
         variant="received-request"
@@ -47,6 +48,7 @@ export function FriendRequestList() {
     sentRequests?.map(req => (
       <FriendCard
         key={req.requestId}
+        userId={req.receiverId}
         username={req.receiverUsername}
         avatarUrl={req.receiverAvatarUrl}
         variant="sent-request"

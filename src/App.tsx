@@ -7,6 +7,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/query-client';
 import { Toaster } from './components/ui/sonner';
 import GameDetail from './pages/GameDetail';
+import Profile from '@/pages/Profile.tsx';
 import LayoutContextProvider from '@/context/layout/layout-context-provider.tsx';
 
 function App() {
@@ -20,6 +21,7 @@ function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/games" element={<Games />} />
                 <Route path="/games/:id" element={<GameDetail />} />
+                <Route path="/profile/:id" element={<Profile />} />
               </Route>
             </Routes>
           </BrowserRouter>
