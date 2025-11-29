@@ -7,21 +7,26 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/query-client';
 import { Toaster } from './components/ui/sonner';
 import GameDetail from './pages/GameDetail';
+import LayoutContextProvider from '@/context/layout/layout-context-provider.tsx';
+import Profile from '@/pages/Profile.tsx';
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <SecurityContextProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route element={<Layout />}>
-              <Route path="/" element={<Home />} />
-              <Route path="/games" element={<Games />} />
-              <Route path="/games/:id" element={<GameDetail />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
-        <Toaster />
+        <LayoutContextProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route element={<Layout />}>
+                <Route path="/" element={<Home />} />
+                <Route path="/games" element={<Games />} />
+                <Route path="/games/:id" element={<GameDetail />} />
+                <Route path="/profile/:id" element={<Profile />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+          <Toaster />
+        </LayoutContextProvider>
       </SecurityContextProvider>
     </QueryClientProvider>
   );

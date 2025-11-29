@@ -3,8 +3,10 @@ import { AvatarImage } from '@radix-ui/react-avatar';
 import { CheckIcon, XIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button.tsx';
 import { Skeleton } from '@/components/ui/skeleton.tsx';
+import { Link } from 'react-router';
 
 interface FriendCardProps {
+  userId?: string;
   username?: string;
   avatarUrl?: string;
   variant?: 'default' | 'received-request' | 'sent-request';
@@ -17,6 +19,7 @@ interface FriendCardProps {
 }
 
 export function FriendCard({
+  userId,
   username,
   avatarUrl,
   variant = 'default',
@@ -51,14 +54,14 @@ export function FriendCard({
 
   return (
     <div className="flex justify-between items-center w-full">
-      <div className="flex items-center gap-4">
+      <Link to={`/profile/${userId}`} className="flex items-center gap-4 group">
         <Avatar className="w-10 h-10">
           <AvatarImage src={avatarUrl} alt={`${username} avatar`} />
           <AvatarFallback>{username?.[0]}</AvatarFallback>
         </Avatar>
 
         <h5 className="text-foreground font-medium text-sm">{username}</h5>
-      </div>
+      </Link>
 
       {/* Action buttons */}
       <div className="flex items-center gap-1.5">
