@@ -6,11 +6,13 @@ import { ProfileSection } from '@/components/layout/profile/profile-section.tsx'
 import { toast } from 'sonner';
 import { ProfileBanner } from '@/components/layout/profile/profile-banner.tsx';
 import { ProfileHeader } from '@/components/layout/profile/profile-header.tsx';
+import { useContext } from 'react';
+import SecurityContext from '@/context/security/security-context.ts';
 
 export default function Profile() {
   const { id } = useParams();
-
   const { data: user, isLoading, isError } = useQuery(userQueries.byId(id!));
+  const { loggedInUser } = useContext(SecurityContext);
 
   if (isError) {
     toast.error('Failed to load profile. Please try again later.');
@@ -18,9 +20,16 @@ export default function Profile() {
 
   return (
     <div className="px-6 mt-9 pb-24 flex flex-col gap-12 *:w-full">
-      <ProfileBanner bannerUrl={user?.profile?.bannerUrl} />
+      <ProfileBanner
+        bannerUrl={user?.profile?.bannerUrl}
+        shouldShowSkeleton={isLoading}
+      />
       <div className="mx-auto max-w-6xl -mb-3 relative flex flex-col gap-20 ">
-        <ProfileHeader user={user} />
+        <ProfileHeader
+          user={user}
+          loggedInUser={loggedInUser}
+          shouldShowSkeleton={isLoading}
+        />
         <ProfileSection title={'Favourite games'}></ProfileSection>
         <ProfileSection title={'Achievements'} />
       </div>
