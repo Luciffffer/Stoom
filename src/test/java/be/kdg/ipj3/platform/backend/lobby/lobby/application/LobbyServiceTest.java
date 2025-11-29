@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 
+import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,8 +14,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class LobbyServiceTest {
@@ -112,5 +112,104 @@ class LobbyServiceTest {
                 .hasMessage("Lobby is full");
 
         assertThat(lobby.getPlayers()).containsExactly(host);
+    }
+
+    @Test
+    void shouldReturnLobbyWhenPlayerExistsInLobby() {
+        // Arrange
+        var playerId = new PlayerId(UUID.randomUUID());
+        var gameId = new GameId("game-1");
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, playerId);
+
+        when(lobbyRepository.findLobbyByPlayerId(playerId))
+                .thenReturn(Optional.of(lobby));
+
+        // Act
+        Lobby fetchedLobby = sut.getLobbyByPlayerId(playerId);
+
+        // Assert
+        assertThat(fetchedLobby).isNotNull();
+        assertThat(fetchedLobby.getPlayers()).contains(playerId);
+        assertThat(fetchedLobby.getType()).isEqualTo(LobbyType.PUBLIC);
+    }
+
+    @Test
+    void shouldThrowNotFoundWhenPlayerHasNoLobby() {
+        // Arrange
+        var playerId = new PlayerId(UUID.randomUUID());
+
+        when(lobbyRepository.findLobbyByPlayerId(playerId))
+                .thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> sut.getLobbyByPlayerId(playerId))
+                .isInstanceOf(NotFoundException.class)
+                .hasMessage("Player is not in a lobby");
+    }
+
+    @Test
+    void shouldRemovePlayerFromLobbyWhenOthersRemain() {
+        // Arrange
+        var host = new PlayerId(UUID.randomUUID());
+        var otherPlayer = new PlayerId(UUID.randomUUID());
+        var lobby = Lobby.create(new GameId("game-1"), LobbyType.PUBLIC, 2, host);
+        lobby.addPlayer(otherPlayer);
+
+        when(lobbyRepository.findLobbyByPlayerId(host)).thenReturn(java.util.Optional.of(lobby));
+
+        // Act
+        sut.leaveLobby(host);
+
+        // Assert
+        assertThat(lobby.getPlayers()).containsExactly(otherPlayer);
+        verify(lobbyRepository).save(lobby);
+        verify(lobbyRepository, never()).delete(any());
+    }
+
+    @Test
+    void shouldDeleteLobbyWhenLastPlayerLeaves() {
+        // Arrange
+        var host = new PlayerId(UUID.randomUUID());
+        var lobby = Lobby.create(new GameId("game-1"), LobbyType.PUBLIC, 2, host);
+
+        when(lobbyRepository.findLobbyByPlayerId(host)).thenReturn(java.util.Optional.of(lobby));
+
+        // Act
+        sut.leaveLobby(host);
+
+        // Assert
+        assertThat(lobby.getPlayers()).isEmpty();
+        verify(lobbyRepository).delete(lobby);
+        verify(lobbyRepository, never()).save(lobby);
+    }
+
+    @Test
+    void shouldThrowIfPlayerNotInAnyLobby() {
+        // Arrange
+        var player = new PlayerId(UUID.randomUUID());
+        when(lobbyRepository.findLobbyByPlayerId(player)).thenReturn(java.util.Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> sut.leaveLobby(player))
+                .isInstanceOf(NotFoundException.class)
+                .hasMessage("Player is not in a lobby");
+    }
+
+    @Test
+    void shouldThrowIfLobbyAlreadyStarted() {
+        // Arrange
+        var host = new PlayerId(UUID.randomUUID());
+        var lobby = Lobby.create(new GameId("game-1"), LobbyType.PUBLIC, 2, host);
+
+        // Start the game
+        lobby.addPlayer(new PlayerId(UUID.randomUUID())); // fill lobby
+        lobby.startGame(host);
+
+        when(lobbyRepository.findLobbyByPlayerId(host)).thenReturn(java.util.Optional.of(lobby));
+
+        // Act & Assert
+        assertThatThrownBy(() -> sut.leaveLobby(host))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Cannot leave a lobby that has already started");
     }
 }
