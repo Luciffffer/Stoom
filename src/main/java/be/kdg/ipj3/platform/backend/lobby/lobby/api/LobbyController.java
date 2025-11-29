@@ -9,10 +9,7 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.PlayerId;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/lobbies")
@@ -35,4 +32,31 @@ public class LobbyController {
 
         return ResponseEntity.ok(LobbyDto.from(lobby));
     }
+
+    @GetMapping
+    public ResponseEntity<LobbyDto> getLobby() {
+        final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
+
+        final Lobby lobby = lobbyService.getLobbyByPlayerId(playerId);
+
+        return ResponseEntity.ok(LobbyDto.from(lobby));
+    }
+
+    @PatchMapping("/leave")
+    public ResponseEntity<Void> leaveLobby() {
+        final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
+
+        lobbyService.leaveLobby(playerId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/start")
+    public ResponseEntity<LobbyDto> startGame() {
+        final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
+
+        final Lobby lobby = lobbyService.startGame(playerId);
+
+        return ResponseEntity.ok(LobbyDto.from(lobby));
+    }
+
 }

@@ -53,7 +53,7 @@ class FriendshipServiceTest {
                 now
         );
 
-        User friend = User.create(friendId, new Email("friend@mail.com"), "friendUser");
+        User friend = User.create(friendId, new Email("friend@mail.com"), "friendUser", "Friend", "Foster");
 
         given(friendshipRepository.findAllByUserId(requesterId))
                 .willReturn(List.of(friendship));

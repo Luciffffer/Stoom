@@ -19,6 +19,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
     private GameInformation gameInformation;
     private List<Achievement> achievements;
 
+
     private LocalDateTime registeredAt;
     private LocalDateTime lastUpdatedAt;
     private boolean online;
