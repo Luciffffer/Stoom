@@ -10,7 +10,7 @@ import { ProfileHeader } from '@/components/layout/profile/profile-header.tsx';
 export default function Profile() {
   const { id } = useParams();
 
-  const { data: user, isLoading, isError } = useQuery(userQueries.byId(id!));
+  const { data: user, isError } = useQuery(userQueries.byId(id!));
 
   if (isError) {
     toast.error('Failed to load profile. Please try again later.');
