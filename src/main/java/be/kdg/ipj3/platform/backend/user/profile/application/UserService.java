@@ -29,8 +29,8 @@ public class UserService {
 
     private User updateExistingUser(final User user, final String email, final String username) {
         boolean changed = user.update(email, username);
+        save(user);
         if (changed) {
-            save(user);
             log.info("Updated user with id {} and email {}, username {}", user.getUserId().id(), email, username);
         }
         return user;
