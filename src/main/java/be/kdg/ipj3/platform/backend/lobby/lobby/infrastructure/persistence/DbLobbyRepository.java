@@ -41,8 +41,8 @@ public class DbLobbyRepository implements LobbyRepository {
     }
 
     @Override
-    public void delete(Lobby entity) {
-
+    public void delete(Lobby lobby) {
+        jpaLobbyRepository.deleteById(lobby.getId().id());
     }
 
     @Override

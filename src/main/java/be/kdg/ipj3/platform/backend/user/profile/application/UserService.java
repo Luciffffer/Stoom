@@ -10,6 +10,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 
+import java.util.Collection;
+import java.util.List;
+
 @Service
 @Transactional
 public class UserService {
@@ -58,5 +61,9 @@ public class UserService {
 
     public void save(final User user) {
         userRepository.save(user);
+    }
+
+    public List<User> getUsersByIds(List<UserId> userIds) {
+        return userRepository.findAllById(userIds);
     }
 }
