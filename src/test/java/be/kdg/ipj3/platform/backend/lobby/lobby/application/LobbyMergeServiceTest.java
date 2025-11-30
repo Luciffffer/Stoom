@@ -1,0 +1,75 @@
+package be.kdg.ipj3.platform.backend.lobby.lobby.application;
+
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class LobbyMergeServiceTest {
+
+    private LobbyRepository lobbyRepository;
+    private LobbyMergeService lobbyMergeService;
+
+    @BeforeEach
+    void setUp() {
+        lobbyRepository = mock(LobbyRepository.class);
+        lobbyMergeService = new LobbyMergeService(lobbyRepository);
+    }
+
+
+    @Test
+    void shouldMergeTwoCompatibleLobbiesAndRemoveEmptyLobby() {
+        // ARRANGE
+        GameId gameId = new GameId("g1");
+        PlayerId player1 = new PlayerId(UUID.randomUUID());
+        PlayerId player2 = new PlayerId(UUID.randomUUID());
+
+        Lobby lobbyA = Lobby.create(gameId, LobbyType.PUBLIC, 2, player1);
+        Lobby lobbyB = Lobby.create(gameId, LobbyType.PUBLIC, 2, player2);
+
+        when(lobbyRepository.findAllPublicLobbiesInPreGameStatus())
+                .thenReturn(List.of(lobbyA, lobbyB));
+
+        // ACT
+        lobbyMergeService.mergeLobbies();
+
+        // ASSERT
+        assertEquals(2, lobbyA.getPlayers().size());
+        assertTrue(lobbyA.getPlayers().contains(player1));
+        assertTrue(lobbyA.getPlayers().contains(player2));
+
+        verify(lobbyRepository).delete(lobbyB);
+        verify(lobbyRepository).save(lobbyA);
+    }
+
+    @Test
+    void shouldNotMergeIncompatibleLobbies() {
+        // ARRANGE
+        GameId gameId = new GameId("g1");
+        PlayerId player1 = new PlayerId(UUID.randomUUID());
+        PlayerId player2 = new PlayerId(UUID.randomUUID());
+
+        Lobby lobbyA = Lobby.create(gameId, LobbyType.PUBLIC, 1, player1); // full
+        Lobby lobbyB = Lobby.create(gameId, LobbyType.PUBLIC, 2, player2);
+
+        when(lobbyRepository.findAllPublicLobbiesInPreGameStatus())
+                .thenReturn(List.of(lobbyA, lobbyB));
+
+        // ACT
+        lobbyMergeService.mergeLobbies();
+
+        // ASSERT
+        assertEquals(1, lobbyA.getPlayers().size());
+        assertEquals(1, lobbyB.getPlayers().size());
+        assertTrue(lobbyA.getPlayers().contains(player1));
+        assertTrue(lobbyB.getPlayers().contains(player2));
+
+        verify(lobbyRepository, never()).delete(any());
+        verify(lobbyRepository, never()).save(any(Lobby.class));
+    }
+}
