@@ -27,12 +27,23 @@ public class DbLobbyRepository implements LobbyRepository {
 
     @Override
     public List<Lobby> findAll() {
-        return List.of();
+        return jpaLobbyRepository.findAll()
+                .stream()
+                .map(JpaLobbyEntity::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<Lobby> findAllPublicLobbiesInPreGameStatus() {
+        return jpaLobbyRepository.findAllPublicLobbiesInPreGameStatus()
+                .stream()
+                .map(JpaLobbyEntity::toDomain)
+                .toList();
     }
 
     @Override
     public long count() {
-        return 0;
+        return jpaLobbyRepository.count();
     }
 
     @Override
@@ -50,4 +61,5 @@ public class DbLobbyRepository implements LobbyRepository {
         return jpaLobbyRepository.findByPlayersIsContaining(playerId.id())
                 .map(JpaLobbyEntity::toDomain);
     }
+
 }
