@@ -1,10 +1,10 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.application.health;
 
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameRepository;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.health.GameHealthRepository;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.client.GameClient;
-import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.game.DbGameRepository;
-import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.health.Redis.RedisGameHealthCheckTask;
-import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.health.RedisHealthRepository;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.health.GameHealthCheckTask;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -14,14 +14,14 @@ import java.net.URI;
 @Service
 public class GameHealthCheckScheduleExecutorService {
 
-    private final RedisHealthRepository healthRepository;
-    private final DbGameRepository games;
+    private final GameHealthRepository healthRepository;
+    private final GameRepository games;
     private final GameClient gameClient;
     private static final Logger log = LoggerFactory.getLogger(GameHealthCheckScheduleExecutorService.class);
 
     public GameHealthCheckScheduleExecutorService(
-            RedisHealthRepository healthRepository,
-            DbGameRepository games,
+            GameHealthRepository healthRepository,
+            GameRepository games,
             GameClient gameClient
     ) {
         this.healthRepository = healthRepository;
@@ -30,7 +30,7 @@ public class GameHealthCheckScheduleExecutorService {
     }
 
     public void rebuildHealthCheckSchedule() {
-        log.info("Rebuliding health check schedule from database...");
+        log.info("Rebuilding health check schedule from database...");
         var allGames = games.findAll();
 
         allGames.forEach(game ->
@@ -41,10 +41,8 @@ public class GameHealthCheckScheduleExecutorService {
         log.info("Rebuilding health check schedule completed.");
     }
 
-    public void checkGameHealth(RedisGameHealthCheckTask task) {
+    public void checkGameHealth(GameHealthCheckTask task) {
         var gameId = new GameId(task.gameId());
-        boolean wasOnline = healthRepository.isOnline(gameId)
-                .orElse(true);
 
         boolean isOnline = checkHealth(task.healthCheckUrl());
 

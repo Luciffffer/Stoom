@@ -1,7 +1,8 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.health;
 
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
-import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.health.Redis.RedisGameHealthCheckTask;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.health.GameHealthCheckTask;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.health.GameHealthRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -11,7 +12,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 @Repository
-public class RedisHealthRepository {
+public class RedisHealthRepository implements GameHealthRepository {
 
     private static final String HEALTH_STATUS_KEY = "game:health:status";
     private static final String LAST_CHECK_KEY = "game:health:lastcheck";
@@ -60,7 +61,7 @@ public class RedisHealthRepository {
         redisTemplate.opsForHash().put(LAST_CHECK_KEY, gameKey, LocalDateTime.now().toString());
     }
 
-    public List<RedisGameHealthCheckTask> getGamesRequiringHealthCheck() {
+    public List<GameHealthCheckTask> getGamesRequiringHealthCheck() {
         long twoMinutesAgo = System.currentTimeMillis() - (2 * 60 * 1000);
 
         Set<String> tasks = redisTemplate.opsForZSet().rangeByScore(
@@ -76,7 +77,7 @@ public class RedisHealthRepository {
         return tasks.stream()
                 .map(task -> {
                     String[] parts = task.split(":", 2);
-                    return new RedisGameHealthCheckTask(parts[0], parts[1]);
+                    return new GameHealthCheckTask(parts[0], parts[1]);
                 })
                 .toList();
     }

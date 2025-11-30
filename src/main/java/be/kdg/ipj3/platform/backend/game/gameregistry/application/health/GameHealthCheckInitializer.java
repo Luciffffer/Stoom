@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.application.health;
 
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameRepository;
-import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.health.RedisHealthRepository;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.health.GameHealthRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -12,17 +12,21 @@ import org.springframework.stereotype.Component;
 public class GameHealthCheckInitializer {
 
     private final GameRepository gameRepository;
-    private final RedisHealthRepository healthRepository;
+    private final GameHealthRepository healthRepository;
     private static final Logger log = LoggerFactory.getLogger(GameHealthCheckInitializer.class);
 
     public GameHealthCheckInitializer(
             GameRepository gameRepository,
-            RedisHealthRepository healthRepository
+            GameHealthRepository healthRepository
     ) {
         this.gameRepository = gameRepository;
         this.healthRepository = healthRepository;
     }
 
+    /**
+     * Initializes health checks for all games upon application startup.
+     * If the health repository is already initialized, it skips the process.
+     */
     @EventListener(ApplicationReadyEvent.class)
     public void initializeHealthChecksOnStartup() {
         log.info("Initializing Game Health Checks on Startup");
