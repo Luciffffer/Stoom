@@ -8,6 +8,7 @@ import { queryClient } from './lib/query-client';
 import { Toaster } from './components/ui/sonner';
 import GameDetail from './pages/GameDetail';
 import LayoutContextProvider from '@/context/layout/layout-context-provider.tsx';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 
 function App() {
   return (
@@ -26,6 +27,7 @@ function App() {
           <Toaster />
         </LayoutContextProvider>
       </SecurityContextProvider>
+      <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   );
 }
