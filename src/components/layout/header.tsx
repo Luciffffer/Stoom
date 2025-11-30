@@ -15,6 +15,7 @@ import { LayoutContext } from '@/context/layout/layout-context.tsx';
 
 export default function Header() {
   const { isAuthenticated, login, isInitialised } = useContext(SecurityContext);
+  // return
 
   const { toggleSocialSidebar, isSocialSidebarOpen } =
     useContext(LayoutContext);
@@ -22,7 +23,7 @@ export default function Header() {
   // return
   return (
     <div className="px-6">
-      <header className="flex gap-6 h-16 mx-auto w-full max-w-7xl items-center">
+      <header className="flex gap-6 h-16 mx-auto w-full max-w-7xl items-center z-100">
         <div className="flex gap-4 items-center">
           <h2 className="font-bold pr-3">Stoom</h2>
           <NavigationMenu>

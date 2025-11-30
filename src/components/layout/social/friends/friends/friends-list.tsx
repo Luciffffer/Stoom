@@ -19,6 +19,7 @@ export function FriendsList() {
     friends?.map(f => (
       <FriendCard
         key={f.username}
+        userId={f.userId}
         username={f.username}
         avatarUrl={f.avatarUrl}
         shouldShowSkeleton={false}

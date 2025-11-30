@@ -1,10 +1,6 @@
 import axios from 'axios';
-
-export interface User {
-  id: string;
-  email: string;
-  username: string;
-}
+import api from '@/lib/api.ts';
+import type { User } from '@/model/user.ts';
 
 export async function syncUserWithBackend() {
   const { data } = await axios.post(`/api/users/sync`, {});
@@ -17,4 +13,10 @@ export async function getUsersByIds(userIds: string[]): Promise<User[]> {
     params: { ids: userIds },
   });
   return data;
+}
+
+
+export async function getUserById(id: string) {
+  const { data: user } = await api.get<User>(`/users/${id}`);
+  return user;
 }
