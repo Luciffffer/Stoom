@@ -8,6 +8,7 @@ import be.kdg.ipj3.tictactoe.backend.domain.match.events.AbandonedEvent;
 import be.kdg.ipj3.tictactoe.backend.domain.session.Session;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionRepository;
+import be.kdg.ipj3.tictactoe.backend.infrastructure.client.AiPlayerClient;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -25,8 +26,9 @@ class MatchServiceResignUnitTest {
         MatchRepository matchRepo = mock(MatchRepository.class);
         SessionRepository sessionRepo = mock(SessionRepository.class);
         ApplicationEventPublisher publisher = mock(ApplicationEventPublisher.class);
+        AiPlayerClient client = mock(AiPlayerClient.class);
 
-        MatchService service = new MatchService(matchRepo, sessionRepo, publisher);
+        MatchService service = new MatchService(matchRepo, sessionRepo, publisher, client);
 
         Match match = new Match();
         SessionId p1 = SessionId.create();
