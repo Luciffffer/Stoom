@@ -1,1 +1,67 @@
 GET http://localhost:8081/api/matches?sessionId=a1e5d091-e8f6-4b56-9c21-6b0ecd5c5ea1
+
+
+###
+
+### Create sessions for users
+POST http://localhost:8081/api/match/create
+Content-Type: application/json
+Accept: application/json
+
+{
+  "isAiGame": false,
+  "users": [
+    {
+      "userId": "11111111-1111-1111-1111-111111111111",
+      "username": "Alice"
+    },
+    {
+      "userId": "22222222-2222-2222-2222-222222222222",
+      "username": "Bob"
+    }
+  ]
+}
+
+### Create sessions for users
+POST http://localhost:8081/api/match/create
+Content-Type: application/json
+Accept: application/json
+
+{
+  "isAiGame": true,
+  "users": [
+    {
+      "userId": "8fa1b561-a30e-44e7-b64e-9badd431a856",
+      "username": "Alice"
+    }
+  ]
+}
+
+
+### Test ai
+
+POST localhost:8000/games/tic-tac-toe/best-move
+Content-Type: application/json
+
+{
+  "game_name": "tic_tac_toe",
+  "difficulty": "hard",
+  "current_player": "O",
+  "board": [
+    [
+      "X",
+      null,
+      null
+    ],
+    [
+      null,
+      null,
+      null
+    ],
+    [
+      null,
+      null,
+      null
+    ]
+  ]
+}

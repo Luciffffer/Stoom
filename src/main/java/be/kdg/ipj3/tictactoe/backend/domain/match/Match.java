@@ -29,8 +29,9 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     private LocalDateTime turnEndsAt;
     private SessionId winner;
     private boolean isOver = false;
+    private boolean isDraw = false;
 
-    public Match(MatchId id, Board board, MatchType matchType, Symbol aiSymbol, SessionId currentPlayer, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<SessionId> sessionIdList, boolean isOver) {
+    public Match(MatchId id, Board board, MatchType matchType, Symbol aiSymbol, SessionId currentPlayer, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<SessionId> sessionIdList, SessionId winner, boolean isOver, boolean isDraw) {
         this.board = board;
         this.id = id;
         this.matchType = matchType;
@@ -39,7 +40,9 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         this.turnEndsAt = turnEndsAt;
         this.turnStartedAt = turnStartedAt;
         this.sessionIds.addAll(sessionIdList);
+        this.winner = winner;
         this.isOver = isOver;
+        this.isDraw = isDraw;
     }
 
     public Match() {
@@ -56,11 +59,11 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
             throw new IllegalArgumentException("Cannot start a match without sessions");
         }
 
-        if(matchType == MatchType.AI && sessions.size() != 1) {
+        if (matchType == MatchType.AI && sessions.size() != 1) {
             throw new IllegalArgumentException("AI matches must have exactly one session");
         }
 
-        if(matchType == MatchType.PVP && sessions.size() != 2) {
+        if (matchType == MatchType.PVP && sessions.size() != 2) {
             throw new IllegalArgumentException("PVP matches must have exactly two sessions");
         }
 
@@ -141,57 +144,78 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     }
 
     public void makeMove(SessionId sessionId, Symbol symbol, int row, int col) {
+        doMove(sessionId, symbol, row, col, true);
+    }
+
+    public void makeAiMove(Symbol symbol, int row, int col) {
+        doMove(null, symbol, row, col, false);
+    }
+
+    private void doMove(SessionId sessionId, Symbol symbol, int row, int col, boolean enforceTurnForHuman) {
         if (isOver) {
             throw new MatchAlreadyFinishedException("Match already finished");
         }
 
-        // 1) FIRST: invalid move OR out of bounds
+        // 1) invalid move OR out of bounds
         if (!board.isValidMove(row, col)) {
             throw new InvalidMoveException("Invalid move - cell occupied or out of bounds");
         }
 
-        // 2) THEN: turn check
-        if (currentPlayer == null) {
-            throw new IllegalStateException("It's not a human player's turn (AI turn)");
+        // 2) Turn check: different for human vs AI
+        if (enforceTurnForHuman) {
+            // Human path
+            if (currentPlayer == null) {
+                throw new IllegalStateException("It's not a human player's turn (AI turn)");
+            }
+
+            if (!currentPlayer.equals(sessionId)) {
+                throw new NotYourTurnException("Not your turn: " + sessionId);
+            }
+        } else {
+            // AI path
+            // expected: AI match, currentPlayer == null
+            if (matchType != MatchType.AI) {
+                throw new IllegalStateException("AI move not allowed in non-AI match");
+            }
+            if (currentPlayer != null) {
+                throw new IllegalStateException("AI move not allowed when a human is expected to play");
+            }
         }
 
-        if (!currentPlayer.equals(sessionId)) {
-            throw new NotYourTurnException("Not your turn: " + sessionId);
-        }
+        // Who has played
+        SessionId playedBy = enforceTurnForHuman ? this.currentPlayer : null;
 
-
-        // Capture the player who played
-        SessionId playedBy = this.currentPlayer;
-
-        // Determine the 'next' player BEFORE mutating currentPlayer.
+        // determine next player before changing currentt
         SessionId nextPlayer = peekNextPlayer();
 
-        // Apply the move
+        // Apply move on board
         board.makeMove(row, col, symbol);
 
-        // If winner
+        // Winner?
         if (board.isWinner(symbol)) {
-            this.winner = playedBy;
+            this.winner = playedBy; // If its AI it stays null
             this.isOver = true;
 
-            // Move event: nextPlayerId is null because match is over
+            // nextPlayerId = null because game is done
             addDomainEvent(new MovePlayedEvent(this.id, playedBy, row, col, symbol, null));
             addDomainEvent(new WinnerDeclaredEvent(this.id, playedBy));
             return;
         }
 
-        // If draw (board full and no winner)
+        // Draw?
         if (board.isDraw()) {
             this.isOver = true;
+            this.isDraw = true;
+
             addDomainEvent(new MovePlayedEvent(this.id, playedBy, row, col, symbol, null));
             addDomainEvent(new DrawEvent(this.id));
             return;
         }
 
-        // Otherwise: publish move with nextPlayer information, THEN switch the current player
+        // Normal move
         addDomainEvent(new MovePlayedEvent(this.id, playedBy, row, col, symbol, nextPlayer));
 
-        // mutate currentPlayer to next and reset timers
+        //Switch player (if AI: null -> human, if PVP: p1 <-> p2)
         switchPlayer();
     }
 
@@ -287,6 +311,10 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
 
     public boolean getIsOver() {
         return isOver;
+    }
+
+    public boolean getIsDraw() {
+        return isDraw;
     }
 
     public LocalDateTime getTurnEndsAt() {

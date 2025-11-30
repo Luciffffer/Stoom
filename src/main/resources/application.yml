@@ -59,5 +59,8 @@ service:
     version: ${VERSION:1}
     url: ${PLATFORM_SERVICE_URL:http://localhost:8080}
 
+  ai:
+    url: ${AI_SERVICE_URL:http://localhost:8000}
+
 server:
   port: ${SERVER_PORT:8081}

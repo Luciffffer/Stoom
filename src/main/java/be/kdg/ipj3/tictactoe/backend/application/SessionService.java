@@ -1,5 +1,6 @@
 package be.kdg.ipj3.tictactoe.backend.application;
 
+import be.kdg.ipj3.tictactoe.backend.domain.User;
 import be.kdg.ipj3.tictactoe.backend.domain.UserId;
 import be.kdg.ipj3.tictactoe.backend.domain.match.events.SymbolAssignedEvent;
 import be.kdg.ipj3.tictactoe.backend.domain.session.Session;
@@ -12,6 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -33,11 +36,11 @@ public class SessionService {
      * @param users the users to create sessions for
      * @param isAiGame indicates if the game is against an AI because this influences match creation
      */
-    public List<Session> createSessions(List<UserId> users, Boolean isAiGame) {
+    public Map<UserId, SessionId> createSessions(List<User> users, Boolean isAiGame) {
 
         // Create sessions and collect their IDs
         List<Session> sessions = users.stream()
-                .map(userId -> new Session(SessionId.create(), userId, "Joske"))
+                .map(userId -> new Session(SessionId.create(), userId.getUserId(), userId.getUsername()))
                 .toList();
 
         // Save all sessions at once
@@ -56,7 +59,8 @@ public class SessionService {
         );
 
         // Return the created sessions
-        return sessions;
+        return sessions.stream()
+                .collect(Collectors.toMap(Session::getUserId, Session::getId));
     }
 
 
