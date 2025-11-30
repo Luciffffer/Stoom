@@ -1,7 +1,7 @@
 import { gameQueries } from '@/api/queries/game';
 import ImageSelect from '@/components/layout/image-select';
 import { toSentenceCase } from '@/lib/strings';
-import { Gamepad2, Play } from 'lucide-react';
+import { Gamepad2, Play, WifiOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
@@ -73,25 +73,39 @@ function GameDetail() {
                   ))}
               </ul>
             </div>
-            <Button
-              className="sm:w-52 h-12 text-base font-medium w-full transition-colors ml-auto"
-              size="lg"
-              onClick={() => setIsDialogOpen(true)}
-              disabled={!isAuthenticated()}
-            >
-              {lobby ? (
-                <Gamepad2 className="w-4! h-4!" />
-              ) : (
-                <Play className="w-4! h-4!" />
-              )}
-              {lobby ? 'Current lobby' : 'Play'}
-            </Button>
-            {game && (
-              <LobbyDialog
-                open={isDialogOpen}
-                onOpenChange={setIsDialogOpen}
-                game={game}
-              />
+            {game && game.online ? (
+              <>
+                <Button
+                  className="sm:w-52 h-12 text-base font-medium w-full transition-colors ml-auto"
+                  size="lg"
+                  onClick={() => setIsDialogOpen(true)}
+                  disabled={!isAuthenticated()}
+                >
+                  {lobby ? (
+                    <Gamepad2 className="w-4! h-4!" />
+                  ) : (
+                    <Play className="w-4! h-4!" />
+                  )}
+                  {lobby ? 'Current lobby' : 'Play'}
+                </Button>
+                {game && (
+                  <LobbyDialog
+                    open={isDialogOpen}
+                    onOpenChange={setIsDialogOpen}
+                    game={game}
+                  />
+                )}
+              </>
+            ) : (
+              <Button
+                className="sm:w-52 h-12 text-base font-medium w-full transition-colors ml-auto
+                  bg-muted"
+                size="lg"
+                disabled
+              >
+                <WifiOff />
+                Game is offline
+              </Button>
             )}
           </div>
           <p className="mt-12 md:mt-6 text-muted-foreground">

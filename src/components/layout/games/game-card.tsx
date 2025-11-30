@@ -1,4 +1,6 @@
+import { Badge } from '@/components/ui/badge';
 import type { Game } from '@/model/game';
+import { WifiOff } from 'lucide-react';
 import { Link } from 'react-router';
 
 interface GameCardProps {
@@ -15,8 +17,16 @@ function GameCard({ game, variant = 'default' }: GameCardProps) {
       <img
         src={game.gameSpecs.coverImageUrl}
         alt={game.gameSpecs.title}
-        className="bg-muted rounded-lg aspect-video"
+        className={`bg-muted rounded-lg aspect-video ${
+          !game.online ? 'grayscale' : ''
+        }`}
       />
+      {!game.online && (
+        <Badge className="absolute top-3 right-3" variant="destructive">
+          <WifiOff />
+          Offline
+        </Badge>
+      )}
       <div
         className="bg-background/70 absolute w-full h-full top-full left-0 transition-all
           group-hover:top-0 duration-300 delay-75 group-hover:delay-0 rounded-lg"

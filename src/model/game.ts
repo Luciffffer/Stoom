@@ -18,4 +18,5 @@ export interface Game {
   gameSpecs: GameSpecs;
   achievements: Achievement[];
   updatedAt: Date;
+  frontendPlayMountUrl: string;
 }

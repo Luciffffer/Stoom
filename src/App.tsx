@@ -9,6 +9,7 @@ import { Toaster } from './components/ui/sonner';
 import GameDetail from './pages/GameDetail';
 import Profile from '@/pages/Profile.tsx';
 import LayoutContextProvider from '@/context/layout/layout-context-provider.tsx';
+import Play from './pages/Play';
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
                 <Route path="/games" element={<Games />} />
                 <Route path="/games/:id" element={<GameDetail />} />
                 <Route path="/profile/:id" element={<Profile />} />
+                <Route path="/games/:id/play/:sessionId" element={<Play />} />
               </Route>
             </Routes>
           </BrowserRouter>
