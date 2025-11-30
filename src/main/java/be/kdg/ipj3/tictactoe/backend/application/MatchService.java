@@ -156,9 +156,13 @@ public class MatchService {
         Match match = matchRepository.findBySessionId(requestSessionId)
                 .orElseThrow(() -> new IllegalArgumentException("No match found for session ID: " + requestSessionId.id()));
 
-        // Convert Current Player SessionId to UserId
-        Session currentPlayerSession = fetchSession(match.getCurrentPlayer());
-        UserId currentPlayer = currentPlayerSession.getUserId();
+        UserId currentPlayer = null;
+
+        // Convert Current Player SessionId to UserId if not null (null when ai match)
+        if(match.getCurrentPlayer() != null){
+            Session currentPlayerSession = fetchSession(match.getCurrentPlayer());
+            currentPlayer = currentPlayerSession.getUserId();
+        }
 
         // Convert Winner SessionId to UserId (if any)
         UserId winnerUserId = determineWinnerUserId(match.getWinner());
@@ -172,6 +176,7 @@ public class MatchService {
                     .orElseThrow(() -> new IllegalArgumentException("No opponent session found for session ID: " + requestSessionId.id()));
 
             // Fetch opponent session
+            System.out.println("fetching opponent session for id in PVP: " + opponentSessionId.id());
             Session opponentSession = fetchSession(opponentSessionId);
 
             // Return DTO with opponent info
