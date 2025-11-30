@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { addLobby, getLobby, leaveLobby } from '@/services/lobbyService.ts';
+import {
+  addLobby,
+  getLobby,
+  leaveLobby,
+  startGame,
+} from '@/services/lobbyService.ts';
 import type { CreateLobbyPayload, Lobby } from '@/model/lobby.ts';
 import type { AxiosError } from 'axios';
 
@@ -7,7 +12,7 @@ interface BackendError {
   message: string;
 }
 
-export function useLobby() {
+export function useLobby(enabled = false) {
   const queryClient = useQueryClient();
   const {
     isLoading,
@@ -17,7 +22,8 @@ export function useLobby() {
   } = useQuery({
     queryKey: ['lobby'],
     queryFn: () => getLobby(),
-    refetchInterval: 10000,
+    refetchInterval: 1000,
+    enabled,
   });
   const {
     mutate: createLobbyMutation,
@@ -50,9 +56,22 @@ export function useLobby() {
     },
   });
 
+  const {
+    mutate: startGameMutation,
+    isPending: isStartingGame,
+    isError: isErrorStartingGame,
+    error: startGameError,
+  } = useMutation<Lobby, AxiosError<BackendError>>({
+    mutationFn: () => startGame(),
+    onSuccess: updatedLobby => {
+      // update the lobby in cache
+      queryClient.setQueryData<Lobby>(['lobby'], updatedLobby);
+    },
+  });
+
   return {
-    isLoadingLobby: isLoading,
-    hasLobbyError: isError,
+    isLoading,
+    isError,
     lobby,
     createLobbyMutation,
     isAddingLobby,
@@ -63,5 +82,9 @@ export function useLobby() {
     isLeavingLobby,
     isErrorLeavingLobby,
     leaveLobbyError,
+    startGameMutation,
+    isStartingGame,
+    isErrorStartingGame,
+    startGameError,
   };
 }
