@@ -29,6 +29,9 @@ public class JpaGameEntity {
     private String healthCheckUrl;
 
     @Column(nullable = false)
+    private String frontendPlayMountUrl;
+
+    @Column(nullable = false)
     private int version;
 
     @Column(nullable = false)
@@ -44,6 +47,7 @@ public class JpaGameEntity {
             JpaGameInformationEmbeddable information,
             String baseUrl,
             String healthCheckUrl,
+            String frontendPlayMountUrl,
             int version,
             LocalDateTime registeredAt,
             LocalDateTime lastUpdatedAt
@@ -52,6 +56,7 @@ public class JpaGameEntity {
         this.information = information;
         this.baseUrl = baseUrl;
         this.healthCheckUrl = healthCheckUrl;
+        this.frontendPlayMountUrl = frontendPlayMountUrl;
         this.version = version;
         this.registeredAt = registeredAt;
         this.lastUpdatedAt = lastUpdatedAt;
@@ -78,6 +83,7 @@ public class JpaGameEntity {
                 this.version,
                 this.baseUrl,
                 this.healthCheckUrl,
+                this.frontendPlayMountUrl,
                 this.information.toDomain(),
                 this.achievements.stream()
                         .map(JpaAchievementEntity::toDomain)
@@ -93,6 +99,7 @@ public class JpaGameEntity {
                 JpaGameInformationEmbeddable.fromDomain(game.getGameInformation()),
                 game.getBaseUrl(),
                 game.getHealthCheckUrl(),
+                game.getFrontendPlayMountUrl(),
                 game.getVersion(),
                 game.getRegisteredAt(),
                 game.getLastUpdatedAt()

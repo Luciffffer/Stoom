@@ -74,6 +74,7 @@ public class GameRegistryService {
                         gameRegistrationRequest.version(),
                         gameRegistrationRequest.baseUrl(),
                         gameRegistrationRequest.healthCheckUrl(),
+                        gameRegistrationRequest.frontendPlayMountUrl(),
                         new GameInformation(
                                 gameRegistrationRequest.gameSpecs().title(),
                                 gameRegistrationRequest.gameSpecs().description(),
@@ -106,6 +107,7 @@ public class GameRegistryService {
                 gameRegistrationRequest.version(),
                 gameRegistrationRequest.baseUrl(),
                 gameRegistrationRequest.healthCheckUrl(),
+                gameRegistrationRequest.frontendPlayMountUrl(),
                 new GameInformation(
                         gameRegistrationRequest.gameSpecs().title(),
                         gameRegistrationRequest.gameSpecs().description(),
