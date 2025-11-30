@@ -21,12 +21,6 @@ public class JpaProfileEntity {
     @Enumerated(EnumType.STRING)
     private Visibility favouritesVisibility;
 
-    @OneToOne(fetch = FetchType.LAZY)
-    @MapsId
-    private JpaUserEntity user;
-
-
-
     protected JpaProfileEntity() {}
 
     public JpaProfileEntity(UUID userId, String avatarUrl, String bio, String bannerUrl, Visibility achievementsVisibility, Visibility favouritesVisibility) {
@@ -38,6 +32,7 @@ public class JpaProfileEntity {
         this.favouritesVisibility = favouritesVisibility;
     }
 
+    // Setters
 
     public static JpaProfileEntity fromDomain(UUID userId, Profile profile) {
         return new JpaProfileEntity(userId,

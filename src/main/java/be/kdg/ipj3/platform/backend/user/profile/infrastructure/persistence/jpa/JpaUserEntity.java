@@ -21,7 +21,8 @@ public class JpaUserEntity {
     @Column(nullable = false)
     private String lastName;
 
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "id")
     private JpaProfileEntity profile;
 
     protected JpaUserEntity() {
@@ -37,8 +38,19 @@ public class JpaUserEntity {
 
 
     public static JpaUserEntity fromDomain(User user) {
-        JpaProfileEntity jpaProfileEntity = JpaProfileEntity.fromDomain(user.getUserId().id(), user.getProfile());
-        JpaUserEntity jpaUserEntity = new JpaUserEntity(user.getUserId().id(), user.getEmail().email(), user.getUsername(), user.getFirstName(), user.getLastName());
+        JpaUserEntity jpaUserEntity = new JpaUserEntity(
+                user.getUserId().id(),
+                user.getEmail().email(),
+                user.getUsername(),
+                user.getFirstName(),
+                user.getLastName()
+        );
+
+        JpaProfileEntity jpaProfileEntity = JpaProfileEntity.fromDomain(
+                user.getUserId().id(),
+                user.getProfile()
+        );
+
         jpaUserEntity.setProfile(jpaProfileEntity);
         return jpaUserEntity;
     }

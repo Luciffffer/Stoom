@@ -14,7 +14,6 @@ import java.util.Collection;
 import java.util.List;
 
 @Service
-@Transactional
 public class UserService {
     private final UserRepository userRepository;
     private static final Logger log = LoggerFactory.getLogger(UserService.class);
@@ -23,6 +22,7 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
+    @Transactional
     public User update(final UserId userId, final String email, final String username, final String firstName, final String lastName) {
         log.debug("Syncing user with id {} and email {}, username {}", userId.id(), email, username);
 
@@ -31,8 +31,16 @@ public class UserService {
                 .orElseGet(() -> create(userId, email, username, firstName, lastName));
     }
 
-    private User updateExistingUser(final User user, final String email, final String username, final String firstName, final String lastName) {
+    private User updateExistingUser(
+        final User user, 
+        final String email, 
+        final String username, 
+        final String firstName, 
+        final String lastName
+    ) {
+        log.debug("Updating existing user with id {} to email {}, username {} firstName {}, lastName {}", user.getUserId().id(), email, username, firstName, lastName);
         boolean changed = user.update(email, username, firstName, lastName);
+        
         if (changed) {
             save(user);
             log.info("Updated user with id {} to email {}, username {} firstName {}, lastName {}", user.getUserId().id(), email, username, firstName, lastName);
@@ -53,17 +61,19 @@ public class UserService {
 
     }
 
+    @Transactional(readOnly = true)
     public User getById(final UserId userId) {
         // Implementation to retrieve user by ID
         return userRepository.findById(userId)
                 .orElseThrow(userId::notFound);
     }
 
-    public void save(final User user) {
-        userRepository.save(user);
-    }
-
+    @Transactional(readOnly = true)
     public List<User> getUsersByIds(List<UserId> userIds) {
         return userRepository.findAllById(userIds);
+    }
+
+    private void save(final User user) {
+        userRepository.save(user);
     }
 }

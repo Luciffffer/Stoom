@@ -22,7 +22,13 @@ public class User {
         this.profile = profile;
     }
 
-    public static User create(UserId userId, Email email, String username, String firstName, String lastName) {
+    public static User create(
+            UserId userId,
+            Email email,
+            String username,
+            String firstName,
+            String lastName
+    ) {
         Profile profile = Profile.create();
         return new User(userId, email, username, firstName, lastName, profile);
     }
