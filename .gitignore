@@ -3,3 +3,4 @@ postresql/
 volumes/
 .env
 gcp-credentials.json
+gitlab_token.txt
