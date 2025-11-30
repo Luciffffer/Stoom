@@ -96,20 +96,12 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         if (matchType == MatchType.AI) {
             SessionId player = sessionIds.get(0);
 
-            boolean playerIsX = new Random().nextBoolean();
-            Symbol playerSymbol = playerIsX ? Symbol.X : Symbol.O;
-            Symbol aiSymbol = playerIsX ? Symbol.O : Symbol.X;
+            // Human is ALWAYS X, AI ALWAYS O
+            addDomainEvent(new SymbolAssignedEvent(player, Symbol.X));
+            this.aiSymbol = Symbol.O;
 
-            this.aiSymbol = aiSymbol;
-
-            addDomainEvent(new SymbolAssignedEvent(player, playerSymbol));
-
-            // current player = session that has X
-            if (playerSymbol == Symbol.X) {
-                this.currentPlayer = player; // human starts
-            } else {
-                this.currentPlayer = null; // AI starts — currentPlayer == null indicates AI turn
-            }
+            // human always starts
+            this.currentPlayer = player;
             resetTurnTimes();
         }
     }
