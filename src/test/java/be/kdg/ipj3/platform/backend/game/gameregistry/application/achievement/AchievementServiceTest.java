@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.application.achievement;
 
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegistryService;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.UserId;
+import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignment;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignmentRepository;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.exception.AchievementNotInGameException;
@@ -20,7 +20,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.BDDMockito.given;
