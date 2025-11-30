@@ -14,7 +14,7 @@ export interface Match {
     opponentUsername: string;
     opponentSymbol: SymbolType;
 
-    currentPlayer: string; // userId
+    currentPlayerUserId: string; // userId
     turnStartedAt: string; // ISO date string
     turnEndsAt: string; // ISO date string
 

@@ -56,34 +56,14 @@ export function MatchPage(){
        <LoadingMessage/>
     )
 
-    if (!match || isError || !sessionId || !session || isErrorSession) return (
-        <div>
-            <p>Something went wrong</p>
-        </div>
-    )
+    if (!match || isError || !sessionId || !session || isErrorSession){
+        toast.error("Failed to fetch match, please try again");
+        return(
+            <LoadingMessage/>
+        )
+    }
 
     const loggedInPlayer: Player = { ...session };
-
-
-    console.log(loggedInPlayer);
-
-
-    // TODO: remove after full backend implementation
-    // Simulate ai player won
-    // (match as any).isOver = true;
-    // (match as any).winner = "";
-
-    // Simulate loggedInPlayer win
-    // (match as any).isOver = true;
-    // (match as any).winner = session.userId;
-
-    // Simulate draw
-    // (match as any).isOver = true;
-    // (match as any).isDraw = true;
-
-
-
-
 
 
     const opponentPlayer: Player =
@@ -98,7 +78,7 @@ export function MatchPage(){
                 symbol: match.opponentSymbol,
             };
 
-    const myTurn = match.currentPlayer === session.userId;
+    const myTurn = match.currentPlayerUserId === session.userId;
 
 
     function handleClickCell(row: number, col: number) {
@@ -121,15 +101,12 @@ export function MatchPage(){
 
     }
 
-
-
-
     return (
         <>
             <PlayerList
                 leftPlayer={loggedInPlayer}
                 rightPlayer={opponentPlayer}
-                currentPlayer={match.currentPlayer}
+                currentPlayer={match.currentPlayerUserId}
             />
 
             {/* Shared UI position */}
