@@ -84,6 +84,7 @@ export default function SecurityContextProvider({
     const username = keycloak.idTokenParsed.preferred_username ?? '';
     const firstName = keycloak.idTokenParsed.given_name ?? '';
     const lastName = keycloak.idTokenParsed.family_name ?? '';
+    const email = keycloak.idTokenParsed.email ?? '';
     const realmRoles = keycloak.tokenParsed.realm_access?.roles ?? [];
 
     setLoggedInUser({
@@ -91,6 +92,7 @@ export default function SecurityContextProvider({
       username,
       firstName,
       lastName,
+      email,
       roles: realmRoles,
     });
 

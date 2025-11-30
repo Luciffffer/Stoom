@@ -1,7 +1,7 @@
 import {
   getAllReceivedFriendRequests,
   getAllSentFriendRequests,
-} from '@/services/friendRequestService.ts';
+} from '@/services/friend/friendRequestService.ts';
 import { friendRequestKeys } from '@/api/keys/friendRequest.ts';
 
 export const friendRequestQueries = {
