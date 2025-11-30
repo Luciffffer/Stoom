@@ -5,6 +5,8 @@ import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
 import be.kdg.ipj3.platform.backend.user.profile.infrastructure.persistence.jpa.JpaUserEntity;
 import be.kdg.ipj3.platform.backend.user.profile.infrastructure.persistence.jpa.JpaUserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -14,6 +16,7 @@ import java.util.Optional;
 public class DbUserRepository implements UserRepository {
 
     private final JpaUserRepository jpaUserRepository;
+    private final static Logger log = LoggerFactory.getLogger(DbUserRepository.class);
 
     public DbUserRepository(JpaUserRepository jpaUserRepository) {
         this.jpaUserRepository = jpaUserRepository;
@@ -21,8 +24,14 @@ public class DbUserRepository implements UserRepository {
 
     @Override
     public Optional<User> findById(UserId userId) {
-        return jpaUserRepository.findById(userId.id())
-                .map(JpaUserEntity::toDomain);
+        log.debug("Finding user with id {}" , userId.id());
+        try {
+            return jpaUserRepository.findById(userId.id())
+                    .map(JpaUserEntity::toDomain);
+        } catch (Exception e) {
+            log.error("Exception occurred while finding user by ID {}: {}", userId.id(), e.getMessage());
+            throw e;
+        }
     }
 
     @Override
@@ -38,7 +47,11 @@ public class DbUserRepository implements UserRepository {
 
     @Override
     public void save(User user) {
-        jpaUserRepository.save(JpaUserEntity.fromDomain(user));
+        log.debug("Saving user with id {}" , user.getUserId().id());
+        var entity = JpaUserEntity.fromDomain(user);
+        log.debug("Converted user to JPA entity: {}", entity);
+        jpaUserRepository.save(entity);
+        log.debug("User with id {} saved successfully" , user.getUserId().id());
     }
 
     @Override

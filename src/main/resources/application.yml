@@ -7,7 +7,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          jwk-set-uri: ${JWK_SET_URI:http://localhost:8180/realms/stoom/protocol/openid-connect/certs}
+          jwk-set-uri: ${JWK_SET_URI:http://localhost:8180/auth/realms/stoom/protocol/openid-connect/certs}
       client:
         registration:
           keycloak:
@@ -17,7 +17,7 @@ spring:
             scope: openid
         provider:
           keycloak:
-            token-uri: ${TOKEN_URI:http://localhost:8180/realms/stoom/protocol/openid-connect/token}
+            token-uri: ${TOKEN_URI:http://localhost:8180/auth/realms/stoom/protocol/openid-connect/token}
 
   data:
     redis:
@@ -31,14 +31,14 @@ spring:
 
   sql:
     init:
-      mode: always
-      data-locations: classpath:sql/user/friend.sql, classpath:sql/user/user.sql
+      mode: ${SQL_INIT_MODE:never}
+      data-locations: classpath:sql/user/friend.sql, classpath:sql/user/user.sql, classpath:sql/game/game.sql, classpath:sql/game/achievements.sql
 
   jpa:
     hibernate:
-      ddl-auto: create
+      ddl-auto: ${DDL_AUTO:validate}
     open-in-view: false
-    defer-datasource-initialization: true
+    defer-datasource-initialization: ${DEFER_DATASOURCE_INIT:false}
     properties:
       hibernate:
         default_schema: platform

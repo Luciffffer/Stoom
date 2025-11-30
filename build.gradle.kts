@@ -76,7 +76,8 @@ dependencies {
     testImplementation("com.redis:testcontainers-redis")
 
     // Custom integration events library
-    implementation("be.kdg.ipj3:integration-events:1.0-SNAPSHOT")
+//    implementation("be.kdg.ipj3:integration-events:1.0-SNAPSHOT")
+    implementation("be.kdg.ipj3:integration-events:feature-achievement-message-SNAPSHOT")
 }
 
 dependencyManagement {
