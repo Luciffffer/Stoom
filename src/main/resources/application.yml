@@ -7,7 +7,6 @@ spring:
       resourceserver:
         jwt:
           jwk-set-uri: ${JWK_SET_URI:http://localhost:8180/realms/stoom/protocol/openid-connect/certs}
-          issuer-uri: ${ISSUER_URI:http://localhost:8180/realms/stoom}
       client:
         registration:
           keycloak:
