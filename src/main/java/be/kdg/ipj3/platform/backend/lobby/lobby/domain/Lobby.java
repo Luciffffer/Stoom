@@ -72,7 +72,7 @@ public class Lobby {
 
     public void startGame(PlayerId playerId) {
         if (status != LobbyStatus.PREGAME) throw new IllegalStateException("Game has already started");
-        if (players.size() < maxPlayers) throw new IllegalStateException("Not enough players to start the game");
+        if (players.size() < maxPlayers && type != LobbyType.AI) throw new IllegalStateException("Not enough players to start the game");
 
         status = LobbyStatus.INGAME;
     }

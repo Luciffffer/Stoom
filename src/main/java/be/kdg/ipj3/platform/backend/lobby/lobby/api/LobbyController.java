@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.api;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
+import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.CreateLobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.LobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.application.LobbyService;
@@ -22,9 +23,8 @@ public class LobbyController {
         this.authenticatedUserProvider = authenticatedUserProvider;
     }
 
-    @PostMapping
+@PostMapping
     public ResponseEntity<LobbyDto> createLobby(@Valid @RequestBody final CreateLobbyDto dto) {
-
         final GameId gameId = new GameId(dto.gameId());
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
@@ -33,16 +33,21 @@ public class LobbyController {
         return ResponseEntity.ok(LobbyDto.from(lobby));
     }
 
-    @GetMapping
+    @GetMapping("/current")
     public ResponseEntity<LobbyDto> getLobby() {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
-        final Lobby lobby = lobbyService.getLobbyByPlayerId(playerId);
+        try {
+            Lobby lobby = lobbyService.getLobbyByPlayerId(playerId);
 
-        return ResponseEntity.ok(LobbyDto.from(lobby));
+            return ResponseEntity.ok(LobbyDto.from(lobby));
+
+        } catch (NotFoundException e) {
+            return ResponseEntity.ok(null);
+        }
     }
 
-    @PatchMapping("/leave")
+    @PatchMapping("/current/leave")
     public ResponseEntity<Void> leaveLobby() {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
@@ -50,7 +55,7 @@ public class LobbyController {
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/start")
+    @PatchMapping("/current/start")
     public ResponseEntity<LobbyDto> startGame() {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
@@ -58,5 +63,4 @@ public class LobbyController {
 
         return ResponseEntity.ok(LobbyDto.from(lobby));
     }
-
 }
