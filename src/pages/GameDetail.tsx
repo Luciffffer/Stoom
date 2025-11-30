@@ -71,15 +71,21 @@ function GameDetail() {
                   ))}
               </ul>
             </div>
-            <Button
-              className="sm:w-52 h-12 text-base font-medium w-full transition-colors ml-auto"
-              size="lg"
-              onClick={() => setIsDialogOpen(true)}
-              disabled={!isAuthenticated()}
-            >
-              <Play className="w-4! h-4!" />
-              Play
-            </Button>
+
+            {isLoading || isError ? (
+              <Skeleton className="h-12 w-52" />
+            ) : (
+              <Button
+                className="sm:w-52 h-12 text-base font-medium w-full transition-colors ml-auto"
+                size="lg"
+                onClick={() => setIsDialogOpen(true)}
+                disabled={!isAuthenticated()}
+              >
+                <Play className="w-4! h-4!" />
+                Play
+              </Button>
+            )}
+
             {game && (
               <LobbyDialog
                 open={isDialogOpen}
