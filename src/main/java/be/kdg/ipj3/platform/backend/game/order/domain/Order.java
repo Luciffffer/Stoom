@@ -34,6 +34,7 @@ public class Order {
     }
 
     public static Order place(final UserId userId, final GameId gameId, final Money priceAtPurchase ) {
+
         return new Order(OrderId.create(), userId, gameId, OrderStatus.PENDING, LocalDateTime.now(), priceAtPurchase, null, null);
     }
 

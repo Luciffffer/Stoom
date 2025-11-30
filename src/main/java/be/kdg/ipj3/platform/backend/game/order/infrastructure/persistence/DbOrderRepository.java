@@ -1,5 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.order.infrastructure.persistence;
 
+import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderId;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderRepository;
@@ -10,7 +12,6 @@ import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendReque
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestStatus;
 import be.kdg.ipj3.platform.backend.user.friend.infrastructure.persistence.friendrequest.jpa.JpaFriendRequestEntity;
 import be.kdg.ipj3.platform.backend.user.friend.infrastructure.persistence.friendrequest.jpa.JpaFriendRequestRepository;
-import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -43,4 +44,9 @@ public class DbOrderRepository implements OrderRepository {
                 .stream().map(JpaOrderEntity::toDomain).toList();
     }
 
+    @Override
+    public List<Order> findByUserIdAndGameId(UserId userId, GameId gameId) {
+        return this.jpaOrderRepository.findByUserIdAndGameId(userId.id(), gameId.value())
+                .stream().map(JpaOrderEntity::toDomain).toList();
+    }
 }

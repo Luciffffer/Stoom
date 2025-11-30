@@ -9,4 +9,5 @@ import java.util.UUID;
 
 public interface JpaOrderRepository extends JpaRepository<JpaOrderEntity, UUID> {
     List<JpaOrderEntity> findByUserId(UUID userId);
+    List<JpaOrderEntity> findByUserIdAndGameId(UUID userId, String gameId);
 }

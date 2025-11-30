@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.game.order.application;
 
+import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
 import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
@@ -9,6 +10,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderId;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderRepository;
+import be.kdg.ipj3.platform.backend.game.order.domain.exception.UserAlreadyOwnsGameException;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -26,9 +28,15 @@ public class OrderService {
         this.gameRegistryService = gameRegistryService;
     }
 
-    public Order findById(OrderId orderId) {
-        return orderRepository.findById(orderId)
+    public Order GetOrderOfUser(OrderId orderId, UserId authenticatedUserId) {
+       Order order =  orderRepository.findById(orderId)
                 .orElseThrow(() -> new NotFoundException("Order with id " + orderId + " not found"));
+
+        if(!order.getUserId().equals(authenticatedUserId)){
+            throw new ForbiddenException("You can only view your own orders");
+        }
+
+        return order;
     }
 
     public List<Order> findByUserId(UserId userId){
@@ -40,6 +48,12 @@ public class OrderService {
         final Game game = gameRegistryService.getById(gameId);
         final Money priceAtPurchase = game.getGameInformation().price();
 
+        // check if user already purchased the game
+        if (!orderRepository.findByUserIdAndGameId(userId, gameId).isEmpty()) {
+            throw new UserAlreadyOwnsGameException(userId, gameId);
+        }
+
+        // create order
         final Order order = Order.place(userId, gameId, priceAtPurchase);
         orderRepository.save(order);
         return order;
