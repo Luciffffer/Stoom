@@ -107,11 +107,6 @@ public class DbGameRepository implements GameRepository {
     }
 
     @Override
-    public List<GameId> findAllGameIds() {
-        return jpaGameRepository.findAllGameIds().stream().map(GameId::new).toList();
-    }
-
-    @Override
     public List<Category> findAllDistinctCategories() {
         log.debug("Finding all distinct game categories");
         try {
