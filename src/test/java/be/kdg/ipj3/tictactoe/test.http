@@ -31,8 +31,37 @@ Accept: application/json
   "isAiGame": true,
   "users": [
     {
-      "userId": "11111111-1111-1111-1111-111111111111",
+      "userId": "8fa1b561-a30e-44e7-b64e-9badd431a856",
       "username": "Alice"
     }
+  ]
+}
+
+
+### Test ai
+
+POST localhost:8000/games/tic-tac-toe/best-move
+Content-Type: application/json
+
+{
+  "game_name": "tic_tac_toe",
+  "difficulty": "hard",
+  "current_player": "O",
+  "board": [
+    [
+      "X",
+      null,
+      null
+    ],
+    [
+      null,
+      null,
+      null
+    ],
+    [
+      null,
+      null,
+      null
+    ]
   ]
 }

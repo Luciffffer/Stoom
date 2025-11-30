@@ -2,14 +2,14 @@ package be.kdg.ipj3.tictactoe.backend.application;
 
 import be.kdg.ipj3.tictactoe.backend.application.dtos.MatchDto;
 import be.kdg.ipj3.tictactoe.backend.domain.UserId;
-import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
-import be.kdg.ipj3.tictactoe.backend.domain.match.MatchId;
-import be.kdg.ipj3.tictactoe.backend.domain.match.MatchRepository;
-import be.kdg.ipj3.tictactoe.backend.domain.match.MatchType;
+import be.kdg.ipj3.tictactoe.backend.domain.match.*;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
 import be.kdg.ipj3.tictactoe.backend.domain.session.Session;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionRepository;
 import be.kdg.ipj3.tictactoe.backend.domain.session.events.SessionsCreatedEvent;
+import be.kdg.ipj3.tictactoe.backend.infrastructure.client.AiPlayerClient;
+import be.kdg.ipj3.tictactoe.backend.infrastructure.client.dto.AiMoveRequest;
+import be.kdg.ipj3.tictactoe.backend.infrastructure.client.dto.AiMoveResponse;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -23,11 +23,13 @@ public class MatchService {
     private final MatchRepository matchRepository;
     private final SessionRepository sessionRepository;
     private final ApplicationEventPublisher publisher;
+    private final AiPlayerClient aiPlayerClient;
 
-    public MatchService(MatchRepository matchRepository, SessionRepository sessionRepository, ApplicationEventPublisher publisher) {
+    public MatchService(MatchRepository matchRepository, SessionRepository sessionRepository, ApplicationEventPublisher publisher, AiPlayerClient aiPlayerClient) {
         this.matchRepository = matchRepository;
         this.sessionRepository = sessionRepository;
         this.publisher = publisher;
+        this.aiPlayerClient = aiPlayerClient;
     }
     /**
      * When all sessions are created for a match, we need to start the match.
@@ -75,11 +77,59 @@ public class MatchService {
                 && match.getCurrentPlayer() == null
                 && !match.getIsOver()) {
 
-            // in volgende user story implementeren we deze call echt
             playAiMove(match);
-
         }
     }
+
+    private void playAiMove(Match match) {
+        // Safety checks
+        if (match.getMatchType() != MatchType.AI) {
+            throw new IllegalStateException("playAiMove called for non-AI match");
+        }
+        if (match.getIsOver()) {
+            return;
+        }
+        if (match.getCurrentPlayer() != null) {
+            throw new IllegalStateException("AI move requested while it's not AI's turn");
+        }
+
+        Symbol aiSymbol = match.getAiSymbol();
+        if (aiSymbol == null) {
+            throw new IllegalStateException("AI symbol is not set for this match");
+        }
+
+        // Bord ophalen
+        String[][] grid = match.getBoard().getGrid();
+
+        // building a Request for AI-service
+        AiMoveRequest request = new AiMoveRequest(
+                "tic_tac_toe", // like in the doc
+                "hard",                 // TODO: configureerbaar maken in latere versie
+                aiSymbol.name(),        // "X" or "O"
+                grid
+        );
+
+        // Call to the AI-container
+        AiMoveResponse response = aiPlayerClient.getBestMove(request);
+
+        if (response == null || response.bestMove() == null || response.bestMove().length != 2) {
+            throw new IllegalStateException("AI service returned invalid best_move");
+        }
+
+        int row = response.bestMove()[0];
+        int col = response.bestMove()[1];
+
+        // doing the AI move in domain
+        match.makeAiMove(aiSymbol, row, col);
+
+        // events publishen
+        match.getDomainEvents().forEach(publisher::publishEvent);
+        match.clearDomainEvents();
+
+        // save new state
+        matchRepository.save(match);
+    }
+
 
     @Transactional
     public void resign(MatchId matchId, SessionId sessionId) {
@@ -97,11 +147,6 @@ public class MatchService {
         matchRepository.save(match);
     }
 
-    private void playAiMove(Match match) {
-        // TODO: implement AI client call in next user story
-
-        throw new UnsupportedOperationException("AI move not yet implemented");
-    }
 
     /* Fetches the MatchDto for the match associated with the given session ID.
      * Handles both PVP and AI match types, returning appropriate opponent info.
@@ -111,9 +156,13 @@ public class MatchService {
         Match match = matchRepository.findBySessionId(requestSessionId)
                 .orElseThrow(() -> new IllegalArgumentException("No match found for session ID: " + requestSessionId.id()));
 
-        // Convert Current Player SessionId to UserId
-        Session currentPlayerSession = fetchSession(match.getCurrentPlayer());
-        UserId currentPlayer = currentPlayerSession.getUserId();
+        UserId currentPlayer = null;
+
+        // Convert Current Player SessionId to UserId if not null (null when ai match)
+        if(match.getCurrentPlayer() != null){
+            Session currentPlayerSession = fetchSession(match.getCurrentPlayer());
+            currentPlayer = currentPlayerSession.getUserId();
+        }
 
         // Convert Winner SessionId to UserId (if any)
         UserId winnerUserId = determineWinnerUserId(match.getWinner());
@@ -127,6 +176,7 @@ public class MatchService {
                     .orElseThrow(() -> new IllegalArgumentException("No opponent session found for session ID: " + requestSessionId.id()));
 
             // Fetch opponent session
+            System.out.println("fetching opponent session for id in PVP: " + opponentSessionId.id());
             Session opponentSession = fetchSession(opponentSessionId);
 
             // Return DTO with opponent info
