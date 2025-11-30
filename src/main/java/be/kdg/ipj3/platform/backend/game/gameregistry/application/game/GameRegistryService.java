@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.application.game;
 
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
+import be.kdg.ipj3.platform.backend.game.common.domain.Money;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrationRequest;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.*;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
@@ -78,7 +79,8 @@ public class GameRegistryService {
                                 imageAssets,
                                 gameRegistrationRequest.gameSpecs().categories().stream()
                                         .map(Category::new)
-                                        .collect(Collectors.toSet())
+                                        .collect(Collectors.toSet()),
+                                new Money(gameRegistrationRequest.gameSpecs().price())
                         ),
                         achievements
                 );
@@ -108,7 +110,9 @@ public class GameRegistryService {
                         imageAssets,
                         gameRegistrationRequest.gameSpecs().categories().stream()
                                 .map(Category::new)
-                                .collect(Collectors.toSet())
+                                .collect(Collectors.toSet()),
+                        new Money(gameRegistrationRequest.gameSpecs().price())
+
                 ),
                 createAchievements(gameRegistrationRequest)
         );

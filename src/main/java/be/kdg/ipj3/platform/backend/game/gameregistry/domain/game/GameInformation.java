@@ -1,5 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.domain.game;
 
+import be.kdg.ipj3.platform.backend.game.common.domain.Money;
+
 import java.util.List;
 import java.util.Set;
 
@@ -9,7 +11,8 @@ public record GameInformation(
         String publisher,
         int playerCount,
         ImageAssets imageAssets,
-        Set<Category> categories
+        Set<Category> categories,
+        Money price
 ) {
     public static GameInformation create(
             String title,
@@ -17,7 +20,8 @@ public record GameInformation(
             String publisher,
             int playerCount,
             ImageAssets imageAssets,
-            Set<Category> categories
+            Set<Category> categories,
+            Money price
     ) {
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("Title cannot be null or blank");
@@ -37,6 +41,9 @@ public record GameInformation(
         if (categories == null || categories.isEmpty()) {
             throw new IllegalArgumentException("Categories cannot be null or empty");
         }
+        if(price == null || price.isNegative()) {
+            throw new IllegalArgumentException("Price cannot be null or negative");
+        }
 
         return new GameInformation(
                 title,
@@ -44,7 +51,8 @@ public record GameInformation(
                 publisher,
                 playerCount,
                 imageAssets,
-                categories
+                categories,
+                price
         );
     }
 

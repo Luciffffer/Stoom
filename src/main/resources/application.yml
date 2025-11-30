@@ -32,7 +32,7 @@ spring:
   sql:
     init:
       mode: ${SQL_INIT_MODE:never}
-      data-locations: classpath:sql/user/friend.sql, classpath:sql/user/user.sql, classpath:sql/game/game.sql, classpath:sql/game/achievements.sql
+      data-locations: classpath:sql/user/friend.sql, classpath:sql/user/user.sql
 
   jpa:
     hibernate:

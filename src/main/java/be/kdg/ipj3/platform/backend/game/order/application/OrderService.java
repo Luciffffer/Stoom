@@ -1,0 +1,47 @@
+package be.kdg.ipj3.platform.backend.game.order.application;
+
+import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
+import be.kdg.ipj3.platform.backend.game.common.domain.Money;
+import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
+import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegistryService;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.order.domain.Order;
+import be.kdg.ipj3.platform.backend.game.order.domain.OrderId;
+import be.kdg.ipj3.platform.backend.game.order.domain.OrderRepository;
+import jakarta.transaction.Transactional;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Transactional
+@Service
+public class OrderService {
+
+    private final OrderRepository orderRepository;
+    private final GameRegistryService gameRegistryService;
+
+    public OrderService(OrderRepository orderRepository, GameRegistryService gameRegistryService) {
+        this.orderRepository = orderRepository;
+        this.gameRegistryService = gameRegistryService;
+    }
+
+    public Order findById(OrderId orderId) {
+        return orderRepository.findById(orderId)
+                .orElseThrow(() -> new NotFoundException("Order with id " + orderId + " not found"));
+    }
+
+    public List<Order> findByUserId(UserId userId){
+        return orderRepository.findByUserId(userId);
+    }
+
+    public Order create(final UserId userId, final GameId gameId) {
+        // retrieve game
+        final Game game = gameRegistryService.getById(gameId);
+        final Money priceAtPurchase = game.getGameInformation().price();
+
+        final Order order = Order.place(userId, gameId, priceAtPurchase);
+        orderRepository.save(order);
+        return order;
+    }
+}
