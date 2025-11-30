@@ -6,8 +6,13 @@ export default defineConfig({
   plugins: [react()],
   base: '/play/tictactoe/',
   server: {
+    port: 5174,
     proxy: {
-      '/api/play/tictactoe': 'http://localhost:8081'
+      '/api/play/tictactoe': {
+        target: 'http://localhost:8081',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/play\/tictactoe/, 'api/')
+      }
     }
   }
 })
