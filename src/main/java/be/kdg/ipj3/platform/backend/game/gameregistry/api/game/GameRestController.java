@@ -4,6 +4,7 @@ import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManage
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrationRequest;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegistryService;
+import be.kdg.ipj3.platform.backend.game.gameregistry.application.health.GameHealthCheckService;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.common.infrastructure.idempotency.IdempotencyStore;
@@ -31,6 +32,7 @@ public class GameRestController {
     private final IdempotencyStore idempotencyStore;
     private final ObjectMapper objectMapper;
     private final PublicFileManager publicFileManager;
+    private final GameHealthCheckService healthChecks;
 
     private static final Logger log = LoggerFactory.getLogger(GameRestController.class);
 
@@ -38,12 +40,14 @@ public class GameRestController {
             GameRegistryService games,
             IdempotencyStore idempotencyStore,
             ObjectMapper objectMapper,
-            PublicFileManager publicFileManager
+            PublicFileManager publicFileManager,
+            GameHealthCheckService healthChecks
     ) {
         this.games = games;
         this.idempotencyStore = idempotencyStore;
         this.objectMapper = objectMapper;
         this.publicFileManager = publicFileManager;
+        this.healthChecks = healthChecks;
     }
 
     @PostMapping("/register")
@@ -63,7 +67,7 @@ public class GameRestController {
         }
 
         var game = games.register(gameRegistrationRequest);
-        String json = objectMapper.writeValueAsString(GameDto.fromDomain(game, publicFileManager));
+        String json = objectMapper.writeValueAsString(GameDto.fromDomain(game, true, publicFileManager));
 
         idempotencyStore.put(key, json);
 
@@ -77,7 +81,10 @@ public class GameRestController {
     public ResponseEntity<List<GameDto>> getAllGames() {
         return ResponseEntity.ok(games.getAll()
                 .stream()
-                .map(game -> GameDto.fromDomain(game, publicFileManager))
+                .map(game -> GameDto.fromDomain(
+                        game,
+                        healthChecks.isGameOnline(game.getGameId()),
+                        publicFileManager))
                 .toList());
     }
 
@@ -113,7 +120,10 @@ public class GameRestController {
         return ResponseEntity.ok(
                 games.searchGames(gameQuery)
                         .stream()
-                        .map(game -> GameDto.fromDomain(game, publicFileManager))
+                        .map(game -> GameDto.fromDomain(
+                                game,
+                                healthChecks.isGameOnline(game.getGameId()),
+                                publicFileManager))
                         .toList()
         );
     }
@@ -122,7 +132,11 @@ public class GameRestController {
     public ResponseEntity<GameDto> getGame(
             @PathVariable String gameId
     ) {
-        return ResponseEntity.ok(GameDto.fromDomain(games.getById(new GameId(gameId)), publicFileManager));
+        var id = new GameId(gameId);
+        return ResponseEntity.ok(GameDto.fromDomain(
+                games.getById(id),
+                healthChecks.isGameOnline(id),
+                publicFileManager));
     }
 
     @GetMapping("/categories")
