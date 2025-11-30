@@ -1,4 +1,98 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.health;
 
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.health.Redis.RedisGameHealthCheckTask;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDateTime;
+import java.util.*;
+
+@Repository
 public class RedisHealthRepository {
+
+    private static final String HEALTH_STATUS_KEY = "game:health:status";
+    private static final String LAST_CHECK_KEY = "game:health:lastcheck";
+    private static final String GAMES_TO_CHECK_KEY = "game:health:pending";
+    private static final String INITIALIZED_FLAG_KEY = "game:health:initialized";
+
+    private static final Logger log = LoggerFactory.getLogger(RedisHealthRepository.class);
+
+    private final StringRedisTemplate redisTemplate;
+
+    public RedisHealthRepository(StringRedisTemplate redisTemplate) {
+        this.redisTemplate = redisTemplate;
+    }
+
+    public boolean isInitialized() {
+        return redisTemplate.hasKey(INITIALIZED_FLAG_KEY);
+    }
+
+    public void markAsInitialized() {
+        redisTemplate.opsForValue().set(INITIALIZED_FLAG_KEY, "true");
+        log.debug("Marked health repository as initialized");
+    }
+
+    public void initializeGame(GameId gameId, String healthCheckUrl) {
+        String gameKey = gameId.value();
+
+        redisTemplate.opsForHash().put(HEALTH_STATUS_KEY, gameKey, "true");
+
+        redisTemplate.opsForZSet().add(
+                GAMES_TO_CHECK_KEY,
+                gameKey + ":" + healthCheckUrl,
+                System.currentTimeMillis()
+        );
+
+        log.debug("Initialized health tracking for game {}", gameId.value());
+    }
+
+    public Optional<Boolean> isOnline(GameId gameId) {
+        Object status = redisTemplate.opsForHash().get(HEALTH_STATUS_KEY, gameId.value());
+        return Optional.ofNullable(status).map(s -> Boolean.parseBoolean(s.toString()));
+    }
+
+    public void updateHealthStatus(GameId gameId, boolean online) {
+        String gameKey = gameId.value();
+        redisTemplate.opsForHash().put(HEALTH_STATUS_KEY, gameKey, String.valueOf(online));
+        redisTemplate.opsForHash().put(LAST_CHECK_KEY, gameKey, LocalDateTime.now().toString());
+    }
+
+    public List<RedisGameHealthCheckTask> getGamesRequiringHealthCheck() {
+        long twoMinutesAgo = System.currentTimeMillis() - (2 * 60 * 1000);
+
+        Set<String> tasks = redisTemplate.opsForZSet().rangeByScore(
+                GAMES_TO_CHECK_KEY,
+                0,
+                twoMinutesAgo
+        );
+
+        if (tasks == null || tasks.isEmpty()) {
+            return List.of();
+        }
+
+        return tasks.stream()
+                .map(task -> {
+                    String[] parts = task.split(":", 2);
+                    return new RedisGameHealthCheckTask(parts[0], parts[1]);
+                })
+                .toList();
+    }
+
+    public void scheduleNextCheck(GameId gameId, String healthCheckUrl) {
+        long nextCheckTime = System.currentTimeMillis() + (3 * 60 * 1000);
+        redisTemplate.opsForZSet().add(
+                GAMES_TO_CHECK_KEY,
+                gameId.value() + ":" + healthCheckUrl,
+                nextCheckTime
+        );
+    }
+
+    public long countGames() {
+        Long size = redisTemplate.opsForZSet().size(GAMES_TO_CHECK_KEY);
+        return size != null ? size : 0L;
+    }
+
 }

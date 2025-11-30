@@ -16,6 +16,7 @@ public record GameDto(
 ) {
     public static GameDto fromDomain(
             Game game,
+            boolean isOnline,
             PublicFileManager publicFileManager
     ) {
         return new GameDto(
@@ -25,7 +26,7 @@ public record GameDto(
                 game.getAchievements().stream()
                         .map(achievement -> AchievementDto.fromDomain(achievement, publicFileManager))
                         .toList(),
-                game.isOnline(),
+                isOnline,
                 game.getLastUpdatedAt()
         );
     }
