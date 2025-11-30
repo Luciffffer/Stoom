@@ -7,6 +7,7 @@ import { useLobby } from '@/hooks/use-lobby.ts';
 import { PrivateLobby } from './private/private-lobby';
 import { PublicLobby } from '@/components/layout/lobby/public/public-lobby.tsx';
 import { LobbySkeleton } from '@/components/layout/lobby/lobby-skeleton.tsx';
+import { toast } from 'sonner';
 
 interface DialogDemoProps {
   open: boolean;
@@ -19,6 +20,7 @@ export function LobbyDialog({ open, onOpenChange, game }: DialogDemoProps) {
     lobby,
     isLoading: isLobbyLoading,
     leaveLobbyMutation,
+    isError,
   } = useLobby(open);
 
   const handleClose = () => {
@@ -29,12 +31,13 @@ export function LobbyDialog({ open, onOpenChange, game }: DialogDemoProps) {
   };
 
   const renderLobby = () => {
+    if (isError) toast.error('Error loading lobby');
     if (isLobbyLoading) return <LobbySkeleton />;
     if (!lobby) return <ChooseLobby gameId={game.id} />;
 
     switch (lobby.type) {
       case 'AI':
-        return <AILobby game={game} onClose={handleClose} />;
+        return <AILobby game={game} />;
       case 'PRIVATE':
         return <PrivateLobby game={game} onClose={handleClose} />;
       case 'PUBLIC':

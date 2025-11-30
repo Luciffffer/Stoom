@@ -18,6 +18,6 @@ export async function leaveLobby() {
 }
 
 export async function startGame() {
-  const { data } = await axios.patch<Lobby>(`/api/lobbies/start`);
+  const { data } = await axios.patch<Lobby>(`/api/lobbies/current/start`);
   return data;
 }

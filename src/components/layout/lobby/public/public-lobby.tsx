@@ -19,14 +19,7 @@ interface PrivateLobbyProps {
 }
 
 export function PublicLobby({ game, onClose }: PrivateLobbyProps) {
-  const {
-    isErrorAddingLobby,
-    createLobbyError,
-    lobby,
-    isLoading: isLoadingLobby,
-    leaveLobbyMutation,
-    isError: hasLobbyError,
-  } = useLobby();
+  const { lobby, leaveLobbyMutation } = useLobby();
 
   const { players, isError: hasPlayersError } = usePlayers(
     lobby?.playerIds ?? []
@@ -36,40 +29,9 @@ export function PublicLobby({ game, onClose }: PrivateLobbyProps) {
   const player1 = players?.[0];
   const player2 = players?.[1];
 
-  if (!lobby || isLoadingLobby) {
-    return (
-      <>
-        <div className="">
-          <DialogHeader>
-            <DialogTitle>Public Lobby - {game.gameSpecs.title}</DialogTitle>
-            <DialogDescription>
-              Waiting for an opponent to join...
-            </DialogDescription>
-          </DialogHeader>
-        </div>
-      </>
-    );
-  }
-
-  if (isErrorAddingLobby) {
-    toast.error(`${createLobbyError?.response?.data.message}`);
-  }
-
-  // Handle lobby fetch errors
-  if (hasLobbyError) {
-    toast.error('Failed to load lobby');
-  }
-
   // Handle player fetch errors
   if (hasPlayersError) {
     toast.error('Failed to load players');
-  }
-
-  // Handle lobby creation errors
-  if (isErrorAddingLobby) {
-    toast.error(
-      createLobbyError?.response?.data.message || 'Failed to create lobby'
-    );
   }
 
   return (
