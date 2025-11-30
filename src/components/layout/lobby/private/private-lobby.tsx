@@ -14,7 +14,7 @@ import { LoadingLobbyPlayerCard } from '@/components/layout/lobby/lobby-player-l
 
 interface PrivateLobbyProps {
   game: Game;
-  onClose: () => void; // pass dialog close handler
+  onClose: () => void;
 }
 
 export function PrivateLobby({ game, onClose }: PrivateLobbyProps) {

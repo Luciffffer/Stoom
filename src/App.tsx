@@ -10,6 +10,7 @@ import GameDetail from './pages/GameDetail';
 import Profile from '@/pages/Profile.tsx';
 import LayoutContextProvider from '@/context/layout/layout-context-provider.tsx';
 import Play from './pages/Play';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
           <Toaster />
         </LayoutContextProvider>
       </SecurityContextProvider>
+      <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   );
 }
