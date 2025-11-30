@@ -12,6 +12,6 @@ export async function getMatchOfSession(sessionId: string) {
 
 export async function placeMove(payload: PlaceMovePayload) {
     const { matchId, sessionId, row, col } = payload;
-    const { data } = await axios.post(`/api/match/${matchId}/move`, { sessionId, row, col });
+    const { data } = await axios.post(`/match/${matchId}/move`, { sessionId, row, col });
     return data;
 }
