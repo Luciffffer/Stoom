@@ -11,12 +11,15 @@ import java.util.UUID;
  * for representing a friend in the context of a friendship.
  */
 public record FriendDto(
+        UUID friendshipId,
+
         UUID userId,
         String username,
         LocalDateTime since
 ) {
     public static FriendDto from(Friendship fs, User friend) {
         return new FriendDto(
+                fs.getId().id(),
                 friend.getUserId().id(),
                 friend.getUsername(),
                 fs.getEstablishedAt()

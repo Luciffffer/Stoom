@@ -9,4 +9,6 @@ public interface FriendshipRepository {
     void save(Friendship friendship);
     List<Friendship> findAllByUserId(UserId userId);
     Optional<Friendship> findByUserIds(UserId userId1, UserId userId2);
+    Optional<Friendship> findById(FriendshipId id);
+    void delete(Friendship friendship);
 }
