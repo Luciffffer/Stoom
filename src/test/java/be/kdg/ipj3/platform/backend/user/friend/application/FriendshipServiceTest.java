@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.*;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 
@@ -127,6 +128,76 @@ class FriendshipServiceTest {
 
         // Assert
         verify(friendshipRepository).save(friendship);
+    }
+
+    // endregion
+
+    // region deleteFriendship
+
+    @Test
+    void deleteFriendshipShouldDeleteWhenActingUserIsMember() {
+        // Arrange
+        FriendshipId friendshipId = FriendshipId.create();
+        UserId userA = requesterId;
+        UserId userB = friendId;
+
+        Friendship friendship = new Friendship(
+                friendshipId,
+                userA,
+                userB,
+                LocalDateTime.now()
+        );
+
+        given(friendshipRepository.findById(friendshipId))
+                .willReturn(java.util.Optional.of(friendship));
+
+        // Act
+        sut.deleteFriendship(friendshipId, userA);
+
+        // Assert
+        verify(friendshipRepository).delete(friendship);
+    }
+
+    @Test
+    void deleteFriendshipShouldThrowForbiddenWhenActingUserIsNotMember() {
+        // Arrange
+        FriendshipId friendshipId = FriendshipId.create();
+        UserId userA = requesterId;
+        UserId userB = friendId;
+        UserId intruder = new UserId(UUID.randomUUID());
+
+        Friendship friendship = new Friendship(
+                friendshipId,
+                userA,
+                userB,
+                LocalDateTime.now()
+        );
+
+        given(friendshipRepository.findById(friendshipId))
+                .willReturn(java.util.Optional.of(friendship));
+
+        // Act + Assert
+        assertThatThrownBy(() -> sut.deleteFriendship(friendshipId, intruder))
+                .isInstanceOf(be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException.class)
+                .hasMessageContaining("not allowed");
+
+        verify(friendshipRepository, never()).delete(any());
+    }
+
+    @Test
+    void deleteFriendshipShouldThrowWhenNotFound() {
+        // Arrange
+        FriendshipId friendshipId = FriendshipId.create();
+
+        given(friendshipRepository.findById(friendshipId))
+                .willReturn(java.util.Optional.empty());
+
+        // Act + Assert
+        assertThatThrownBy(() -> sut.deleteFriendship(friendshipId, requesterId))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("not found");
+
+        verify(friendshipRepository, never()).delete(any());
     }
 
     // endregion
