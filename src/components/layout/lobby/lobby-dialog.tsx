@@ -3,7 +3,7 @@ import { Dialog } from '@radix-ui/react-dialog';
 import { ChooseLobby } from '@/components/layout/lobby/choose-lobby.tsx';
 import { AILobby } from '@/components/layout/lobby/ai/ai-lobby.tsx';
 import type { Game } from '@/model/game.ts';
-import { useLobby } from '@/hooks/use-lobby.ts';
+import { useLeaveLobby, useLobby } from '@/hooks/use-lobby.ts';
 import { PrivateLobby } from './private/private-lobby';
 import { PublicLobby } from '@/components/layout/lobby/public/public-lobby.tsx';
 import { LobbySkeleton } from '@/components/layout/lobby/lobby-skeleton.tsx';
@@ -17,12 +17,9 @@ interface DialogDemoProps {
 }
 
 export function LobbyDialog({ open, onOpenChange, game }: DialogDemoProps) {
-  const {
-    lobby,
-    isLoading: isLobbyLoading,
-    leaveLobbyMutation,
-    isError,
-  } = useLobby(open);
+  const { lobby, isLoading: isLobbyLoading, isError } = useLobby(open);
+
+  const { leaveLobbyMutation } = useLeaveLobby();
 
   const handleClose = () => {
     if (lobby?.type === 'AI' && lobby?.status === 'PREGAME') {

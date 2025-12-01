@@ -4,7 +4,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog.tsx';
-import { useLobby } from '@/hooks/use-lobby.ts';
+import { useLeaveLobby, useLobby } from '@/hooks/use-lobby.ts';
 import { toast } from 'sonner';
 import type { Game } from '@/model/game.ts';
 import { LobbyPlayerCard } from '@/components/layout/lobby/lobby-player-card.tsx';
@@ -19,7 +19,8 @@ interface PrivateLobbyProps {
 }
 
 export function PublicLobby({ game, onClose }: PrivateLobbyProps) {
-  const { lobby, leaveLobbyMutation } = useLobby();
+  const { lobby } = useLobby();
+  const { leaveLobbyMutation } = useLeaveLobby();
 
   const { players, isError: hasPlayersError } = usePlayers(
     lobby?.playerIds ?? []

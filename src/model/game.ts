@@ -1,4 +1,4 @@
-import type { Achievement } from "./achievement";
+import type { Achievement } from './achievement';
 
 export interface GameSpecs {
   title: string;
@@ -9,6 +9,7 @@ export interface GameSpecs {
   screenshotUrls: string[];
   categories: string[];
   playerCount: number;
+  price: number;
 }
 
 export interface Game {

@@ -5,7 +5,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog.tsx';
 import { Bot, DoorOpen, LockIcon } from 'lucide-react';
-import { useLobby } from '@/hooks/use-lobby.ts';
+import { useCreateLobby } from '@/hooks/use-lobby.ts';
 import { toast } from 'sonner';
 
 interface ChooseLobbyProps {
@@ -18,7 +18,7 @@ export function ChooseLobby({ gameId }: ChooseLobbyProps) {
     isAddingLobby,
     isErrorAddingLobby,
     createLobbyError,
-  } = useLobby();
+  } = useCreateLobby();
 
   if (isErrorAddingLobby) {
     toast.error(`${createLobbyError?.response?.data.message}`);

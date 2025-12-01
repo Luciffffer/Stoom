@@ -4,7 +4,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog.tsx';
-import { useLobby } from '@/hooks/use-lobby.ts';
+import { useAddAiPlayer, useLobby, useStartGame } from '@/hooks/use-lobby.ts';
 import type { Game } from '@/model/game.ts';
 import { LobbyPlayerCard } from '@/components/layout/lobby/lobby-player-card.tsx';
 import { useState } from 'react';
@@ -18,7 +18,9 @@ interface AILobbyProps {
 }
 
 export function AILobby({ game }: AILobbyProps) {
-  const { lobby, startGameMutation, addAiPlayerMutation } = useLobby();
+  const { lobby } = useLobby();
+  const { startGameMutation } = useStartGame();
+  const { addAiPlayerMutation } = useAddAiPlayer();
 
   const { players, isError: hasPlayersError } = usePlayers(
     lobby?.playerIds ?? []
