@@ -1,7 +1,9 @@
 package be.kdg.ipj3.platform.backend.user.friend.application;
 
+import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.user.friend.application.dtos.FriendDto;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
+import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipId;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipRepository;
 import be.kdg.ipj3.platform.backend.user.profile.api.UserController;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
@@ -76,6 +78,24 @@ public class FriendshipService {
                 })
                 .filter(Objects::nonNull)
                 .toList();
+    }
+
+    @Transactional
+    public void deleteFriendship(FriendshipId friendshipId, UserId actingUserId) {
+        // Get freiendship
+        Friendship friendship = friendshipRepository.findById(friendshipId)
+                .orElseThrow(() -> new IllegalArgumentException("Friendship not found"));
+
+        // Check if user is part of teh friendship
+        boolean isMember = friendship.getUserAId().equals(actingUserId)
+                || friendship.getUserBId().equals(actingUserId);
+
+        if (!isMember) {
+            throw new ForbiddenException("You are not allowed to delete this friendship");
+        }
+
+        // Delete friendship
+        friendshipRepository.delete(friendship);
     }
 
     public void save(final Friendship friendship) {

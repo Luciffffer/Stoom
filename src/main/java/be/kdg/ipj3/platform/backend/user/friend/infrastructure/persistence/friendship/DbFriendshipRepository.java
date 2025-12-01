@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.user.friend.infrastructure.persistence.friendship;
 
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
+import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipId;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipRepository;
 import be.kdg.ipj3.platform.backend.user.friend.infrastructure.persistence.friendship.jpa.JpaFriendshipEntity;
 import be.kdg.ipj3.platform.backend.user.friend.infrastructure.persistence.friendship.jpa.JpaFriendshipRepository;
@@ -41,5 +42,16 @@ public class DbFriendshipRepository implements FriendshipRepository {
 
         return this.jpaFriendshipRepository.findByUserAIdAndUserBId(first.id(),second.id())
                 .map(JpaFriendshipEntity::toDomain);
+    }
+
+    @Override
+    public Optional<Friendship> findById(FriendshipId id) {
+        return jpaFriendshipRepository.findById(id.id())
+                .map(JpaFriendshipEntity::toDomain);
+    }
+
+    @Override
+    public void delete(Friendship friendship) {
+        jpaFriendshipRepository.deleteById(friendship.getId().id());
     }
 }
