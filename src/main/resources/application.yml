@@ -57,6 +57,7 @@ service:
     baseUrl: ${BASE_URL:http://localhost:8081}
     healthCheckUrl: ${HEALTH_CHECK_URL:http://localhost:8081/actuator/health}
     version: ${VERSION:1}
+    frontendMountUrl: ${FRONTEND_MOUNT_URL:http://localhost:5174/play/tictactoe/match}
     url: ${PLATFORM_SERVICE_URL:http://localhost:8080}
 
   ai:

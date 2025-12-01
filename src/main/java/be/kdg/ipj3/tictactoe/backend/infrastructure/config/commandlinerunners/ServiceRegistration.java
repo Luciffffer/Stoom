@@ -37,6 +37,9 @@ public class ServiceRegistration implements CommandLineRunner {
     @Value("${service.registration.required}")
     private boolean registrationRequired;
 
+    @Value("${service.registration.frontendMountUrl}")
+    private String frontendMountUrl;
+
     private static final GameSpecsDto INITIAL_GAME_SPECS = new GameSpecsDto(
             "Tic Tac Teen",
             "This classic two-player strategy game challenges opponents to outsmart each other on a simple 3×3 grid. " +
@@ -109,7 +112,8 @@ public class ServiceRegistration implements CommandLineRunner {
                                     )
                             )
                     ),
-                    achievements
+                    achievements,
+                    frontendMountUrl
             );
             registrationClient.registerService(request);
         } catch (Exception e) {

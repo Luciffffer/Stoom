@@ -10,5 +10,6 @@ public record RegistrationRequest(
         String healthCheckUrl,
         int version,
         GameSpecsDto gameSpecs,
-        List<Achievement> achievements
+        List<Achievement> achievements,
+        String frontendPlayMountUrl
 ) { }
