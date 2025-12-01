@@ -1,36 +1,54 @@
-import {
-    DialogContent,
-
-} from "@/components/ui/dialog.tsx"
-import {Dialog} from "@radix-ui/react-dialog";
-import {ChooseLobby} from "@/components/layout/lobby/choose-lobby.tsx";
-import {AILobby} from "@/components/layout/lobby/ai/ai-lobby.tsx";
-import type {Game} from "@/model/game.ts";
-import {useLobby} from "@/hooks/use-lobby.ts";
-import {PrivateLobby} from "./private/private-lobby";
+import { DialogContent } from '@/components/ui/dialog.tsx';
+import { Dialog } from '@radix-ui/react-dialog';
+import { ChooseLobby } from '@/components/layout/lobby/choose-lobby.tsx';
+import { AILobby } from '@/components/layout/lobby/ai/ai-lobby.tsx';
+import type { Game } from '@/model/game.ts';
+import { useLeaveLobby, useLobby } from '@/hooks/use-lobby.ts';
+import { PrivateLobby } from './private/private-lobby';
+import { PublicLobby } from '@/components/layout/lobby/public/public-lobby.tsx';
+import { LobbySkeleton } from '@/components/layout/lobby/lobby-skeleton.tsx';
+import { toast } from 'sonner';
 
 interface DialogDemoProps {
-    open: boolean
-    onOpenChange: (open: boolean) => void
-    game: Game
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  game: Game;
 }
 
-export function LobbyDialog({open, onOpenChange, game}: DialogDemoProps) {
-    const {lobby} = useLobby();
+export function LobbyDialog({ open, onOpenChange, game }: DialogDemoProps) {
+  const { lobby, isLoading: isLobbyLoading, isError } = useLobby(open);
 
-    return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <form>
-                <DialogContent>
-                    {!lobby && <ChooseLobby gameId={game.id}/>}
-                    {lobby && lobby.type === "AI" && <AILobby game={game} onClose={() => onOpenChange(false)}/>}
-                    {lobby && lobby.type === "PRIVATE" && <PrivateLobby game={game} onClose={() => onOpenChange(false)} />
+  const { leaveLobbyMutation } = useLeaveLobby();
 
-                    }
-                </DialogContent>
+  const handleClose = () => {
+    if (lobby?.type === 'AI' && lobby?.status === 'PREGAME') {
+      leaveLobbyMutation();
+    }
+    onOpenChange(false);
+  };
 
+  const renderLobby = () => {
+    if (isError) toast.error('Error loading lobby');
+    if (isLobbyLoading) return <LobbySkeleton />;
+    if (!lobby) return <ChooseLobby gameId={game.id} />;
 
-            </form>
-        </Dialog>
-    )
+    switch (lobby.type) {
+      case 'AI':
+        return <AILobby game={game} />;
+      case 'PRIVATE':
+        return <PrivateLobby game={game} onClose={handleClose} />;
+      case 'PUBLIC':
+        return <PublicLobby game={game} onClose={handleClose} />;
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={isOpen => !isOpen && handleClose()}>
+      <form>
+        <DialogContent>{renderLobby()}</DialogContent>
+      </form>
+    </Dialog>
+  );
 }

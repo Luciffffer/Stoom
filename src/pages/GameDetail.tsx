@@ -5,17 +5,19 @@ import { Play, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
+import { useParams, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { LobbyDialog } from '@/components/layout/lobby/lobby-dialog.tsx';
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
 import AchievementsList from '@/components/layout/game/achievements-list';
+import { useJoinLobby } from '@/hooks/use-lobby.ts';
 import { OrderConfirmationDialog } from '@/components/layout/order/OrderConfirmationDialog.tsx';
-import { useParams, useSearchParams } from 'react-router';
 
 function GameDetail() {
   const { id } = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams] = useSearchParams(); // Get URL search params
+  const lobbyCode = searchParams.get('lobby'); // Check for ?lobby=CODE
   const orderId = searchParams.get('orderId');
 
   const [isLobbyDialogOpen, setIsLobbyDialogOpen] = useState(false);
@@ -30,6 +32,9 @@ function GameDetail() {
 
   const { isAuthenticated, loggedInUser } = useContext(SecurityContext);
 
+  const { joinLobbyMutation, isErrorJoiningLobby, joinLobbyError } =
+    useJoinLobby();
+
   const { data: ownership } = useQuery({
     ...gameQueries.ownership(id!),
     enabled: isAuthenticated(),
@@ -38,6 +43,25 @@ function GameDetail() {
   if (isError) {
     toast.error('Failed to load game details. Please try again later.');
   }
+
+  if (isErrorJoiningLobby) {
+    toast.error(`${joinLobbyError?.response?.data.message}`);
+  }
+
+  useEffect(
+    () => {
+      if (lobbyCode && isAuthenticated()) {
+        console.log('Joining lobby with code:', lobbyCode);
+
+        // Open the lobby dialog on the next tick to ensure proper rendering
+        setTimeout(() => {
+          joinLobbyMutation(lobbyCode);
+          setIsLobbyDialogOpen(true);
+        }, 0);
+      }
+    },
+    [lobbyCode, isAuthenticated, joinLobbyMutation] // run effect if lobbyCode changes or auth status changes
+  );
 
   const allImages = game
     ? [game.gameSpecs.coverImageUrl, ...game.gameSpecs.screenshotUrls]
