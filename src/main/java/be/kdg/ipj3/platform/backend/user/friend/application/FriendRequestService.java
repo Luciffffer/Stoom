@@ -4,6 +4,7 @@ import be.kdg.ipj3.platform.backend.user.friend.application.dtos.FriendRequestDt
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequest;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestRepository;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestStatus;
+import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipRepository;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
@@ -25,12 +26,16 @@ public class FriendRequestService {
 
     private final FriendRequestRepository friendRequestRepository;
     private final UserRepository userRepository;
+    private final FriendshipRepository friendshipRepository;
 
     private static final Logger log = LoggerFactory.getLogger(FriendRequestService.class);
 
-    public FriendRequestService(FriendRequestRepository friendRequestRepository, UserRepository userRepository) {
+    public FriendRequestService(FriendRequestRepository friendRequestRepository,
+                                UserRepository userRepository,
+                                FriendshipRepository friendshipRepository) {
         this.friendRequestRepository = friendRequestRepository;
         this.userRepository = userRepository;
+        this.friendshipRepository = friendshipRepository;
     }
 
     /**
@@ -98,6 +103,42 @@ public class FriendRequestService {
                 })
                 .filter(Objects::nonNull)
                 .toList();
+    }
+    /**
+     * Sends a friend request from sender to receiver.
+     * Validates that:
+     * - The two users are not already friends
+     * - There is no friend request between them (in either direction)
+     *
+     * @param senderId The ID of the user sending the friend request
+     * @param receiverId The ID of the user receiving the friend request
+     * @throws IllegalStateException if the users are already friends or a friend request already exists
+     */
+    public FriendRequestDto sendFriendRequest(UserId senderId, UserId receiverId){
+
+        // Fetch sender + receiver
+        User sender = userRepository.findById(new UserId(senderId.id()))
+                .orElseThrow(() -> new IllegalStateException("Sender not found"));
+
+        User receiver = userRepository.findById(new UserId(receiverId.id()))
+                .orElseThrow(() -> new IllegalStateException("Receiver not found"));
+
+        if (friendshipRepository.findByUserIds(receiverId,senderId).isPresent()){
+            throw new IllegalStateException("These users are already friends");
+        }
+
+        if (friendRequestRepository.findByReceiverIdAndSenderId(receiverId,senderId).isPresent()){
+            throw new IllegalStateException("There is already a friend request between these players ");
+        }
+
+        FriendRequest friendRequest = FriendRequest.send(senderId,receiverId);
+        friendRequestRepository.save(friendRequest);
+
+        log.info("Friend request sent between user {} and {}",senderId.id(),receiverId.id());
+
+        // Return the DTO
+        return FriendRequestDto.from(friendRequest, sender, receiver);
+
     }
 
     public void save(final FriendRequest friendRequest) {
