@@ -12,4 +12,6 @@ public interface JpaLobbyRepository extends JpaRepository<JpaLobbyEntity, UUID> 
 
     @Query("SELECT l FROM JpaLobbyEntity l WHERE l.lobbyType = 'PUBLIC' AND l.lobbyStatus = 'PREGAME'")
     List<JpaLobbyEntity> findAllPublicLobbiesInPreGameStatus();
+
+    Optional<JpaLobbyEntity> findByInviteCode(String inviteCode);
 }

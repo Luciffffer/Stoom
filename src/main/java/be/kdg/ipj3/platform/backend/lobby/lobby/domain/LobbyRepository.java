@@ -10,4 +10,6 @@ public interface LobbyRepository extends EntityRepository<Lobby, LobbyId> {
     Optional<Lobby> findLobbyByPlayerId(PlayerId playerId);
 
     List<Lobby> findAllPublicLobbiesInPreGameStatus();
+
+    Optional<Lobby> findLobbyByInviteCode(String inviteCode);
 }
