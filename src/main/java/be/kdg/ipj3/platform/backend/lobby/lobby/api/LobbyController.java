@@ -63,4 +63,13 @@ public class LobbyController {
 
         return ResponseEntity.ok(LobbyDto.from(lobby));
     }
+
+    @PostMapping("/join-by-code")
+    public ResponseEntity<LobbyDto> joinLobby(@RequestParam String inviteCode) {
+        final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
+
+        final Lobby lobby = lobbyService.joinLobbyByInviteCode(inviteCode, playerId);
+
+        return ResponseEntity.ok(LobbyDto.from(lobby));
+    }
 }

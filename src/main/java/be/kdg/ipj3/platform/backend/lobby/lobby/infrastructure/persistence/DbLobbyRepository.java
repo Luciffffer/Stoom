@@ -42,6 +42,12 @@ public class DbLobbyRepository implements LobbyRepository {
     }
 
     @Override
+    public Optional<Lobby> findLobbyByInviteCode(String inviteCode) {
+        return jpaLobbyRepository.findByInviteCode(inviteCode)
+                .map(JpaLobbyEntity::toDomain);
+    }
+
+    @Override
     public long count() {
         return jpaLobbyRepository.count();
     }

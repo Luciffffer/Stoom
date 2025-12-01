@@ -253,4 +253,115 @@ class LobbyServiceTest {
         verify(lobbyRepository).findLobbyByPlayerId(host);
         verify(lobbyRepository, never()).save(any());
     }
+
+    @Test
+    void shouldJoinPrivateLobbyWithInviteCode() {
+        // Arrange
+        var player = new PlayerId(UUID.randomUUID());
+        var host = new PlayerId(UUID.randomUUID());
+        var gameId = new GameId("g1");
+
+        Lobby lobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, host);
+
+        when(lobbyRepository.findLobbyByInviteCode("ABCD1234"))
+                .thenReturn(Optional.of(lobby));
+
+        when(lobbyRepository.findLobbyByPlayerId(player))
+                .thenReturn(Optional.empty());
+
+        // Act
+        Lobby result = sut.joinLobbyByInviteCode("ABCD1234", player);
+
+        // Assert
+        assertThat(result).isNotNull();
+        assertThat(result.getPlayers()).containsExactlyInAnyOrder(host, player);
+        verify(lobbyRepository).save(lobby);
+    }
+
+
+    @Test
+    void shouldFailToJoinFullLobbyWithInviteCode() {
+        // Arrange
+        var host = new PlayerId(UUID.randomUUID());
+        var player = new PlayerId(UUID.randomUUID());
+        var gameId = new GameId("g1");
+
+        Lobby fullLobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, host);
+        fullLobby.addPlayer(new PlayerId(UUID.randomUUID())); // lobby now at max capacity
+
+        when(lobbyRepository.findLobbyByInviteCode("WXYZ5678"))
+                .thenReturn(Optional.of(fullLobby));
+
+        when(lobbyRepository.findLobbyByPlayerId(player))
+                .thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> sut.joinLobbyByInviteCode("WXYZ5678", player))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Lobby is full");
+
+        verify(lobbyRepository, never()).save(fullLobby);
+    }
+
+    @Test
+    void shouldFailToJoinLobbyThatDoesNotExist() {
+        // Arrange
+        var player = new PlayerId(UUID.randomUUID());
+
+        when(lobbyRepository.findLobbyByInviteCode("INVALIDCODE"))
+                .thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> sut.joinLobbyByInviteCode("INVALIDCODE", player))
+                .isInstanceOf(NotFoundException.class)
+                .hasMessage("No lobby found with the provided invite code");
+    }
+
+    @Test
+    void shouldFailToJoinLobbyWhenAlreadyInLobby() {
+        // Arrange
+        var host = new PlayerId(UUID.randomUUID());
+        var player = new PlayerId(UUID.randomUUID());
+        var gameId = new GameId("g1");
+
+        Lobby existingLobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, player);
+        Lobby privateLobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, host);
+
+        when(lobbyRepository.findLobbyByInviteCode("ABCD1234"))
+                .thenReturn(Optional.of(privateLobby));
+
+        when(lobbyRepository.findLobbyByPlayerId(player))
+                .thenReturn(Optional.of(existingLobby));
+
+        // Act & Assert
+        assertThatThrownBy(() -> sut.joinLobbyByInviteCode("ABCD1234", player))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Player is already in a lobby");
+
+        verify(lobbyRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldFailToJoinLobbyThatHasAlreadyStarted() {
+        // Arrange
+        var host = new PlayerId(UUID.randomUUID());
+        var player = new PlayerId(UUID.randomUUID());
+        var lobby = Lobby.create(new GameId("game-1"), LobbyType.PRIVATE, 2, host);
+
+        lobby.addPlayer(new PlayerId(UUID.randomUUID()));
+        lobby.startGame(host);
+
+        when(lobbyRepository.findLobbyByInviteCode("ABCD1234"))
+                .thenReturn(Optional.of(lobby));
+
+        when(lobbyRepository.findLobbyByPlayerId(player))
+                .thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> sut.joinLobbyByInviteCode("ABCD1234", player))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Cannot join a lobby that has already started");
+
+        verify(lobbyRepository, never()).save(any());
+    }
 }

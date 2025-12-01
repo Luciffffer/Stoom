@@ -59,9 +59,9 @@ public class Lobby {
     public void addPlayer(PlayerId playerId) {
         if (status != LobbyStatus.PREGAME)
             throw new IllegalStateException("Cannot join a lobby that has already started");
+        if (players.contains(playerId)) throw new IllegalStateException("Player is already in the lobby");
         if (players.size() >= maxPlayers) throw new IllegalStateException("Lobby is full");
         if (type == LobbyType.AI) throw new IllegalStateException("Cannot add players to an AI lobby");
-
         players.add(playerId);
     }
 
@@ -73,7 +73,8 @@ public class Lobby {
 
     public void startGame(PlayerId playerId) {
         if (status != LobbyStatus.PREGAME) throw new IllegalStateException("Game has already started");
-        if (players.size() < maxPlayers && type != LobbyType.AI) throw new IllegalStateException("Not enough players to start the game");
+        if (players.size() < maxPlayers && type != LobbyType.AI)
+            throw new IllegalStateException("Not enough players to start the game");
 
         status = LobbyStatus.INGAME;
     }
