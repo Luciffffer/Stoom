@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.application.achievement;
 
 import be.kdg.ipj3.messages.AchievementUnlockedMessage;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.UserId;
+import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
 import org.junit.jupiter.api.BeforeEach;

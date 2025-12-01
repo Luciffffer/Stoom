@@ -1,6 +1,6 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.achievement;
 
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.UserId;
+import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignment;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignmentRepository;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
@@ -9,7 +9,6 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.achievement.jpa.JpaAchievementAssignmentRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
 import java.util.Optional;
 
 @Repository
