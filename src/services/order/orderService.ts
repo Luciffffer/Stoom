@@ -13,3 +13,8 @@ export async function getOrderById(orderId: string) {
   const { data: order } = await api.get<Order>(`/orders/${orderId}`);
   return order;
 }
+
+export async function createOrder(gameId: string) {
+  const { data: newOrder } = await api.post<Order>('/orders', { gameId });
+  return newOrder;
+}

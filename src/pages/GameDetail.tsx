@@ -1,18 +1,17 @@
 import { gameQueries } from '@/api/queries/game';
 import ImageSelect from '@/components/layout/image-select';
 import { toSentenceCase } from '@/lib/strings';
-import { Gamepad2, Play, ShoppingCart } from 'lucide-react';
+import { Play, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { LobbyDialog } from '@/components/layout/lobby/lobby-dialog.tsx';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useState } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
 import AchievementsList from '@/components/layout/game/achievements-list';
 import { OrderConfirmationDialog } from '@/components/layout/order/OrderConfirmationDialog.tsx';
 import { useParams, useSearchParams } from 'react-router';
-import { orderQueries } from '@/api/queries/order.ts';
 
 function GameDetail() {
   const { id } = useParams();
@@ -20,7 +19,7 @@ function GameDetail() {
   const orderId = searchParams.get('orderId');
 
   const [isLobbyDialogOpen, setIsLobbyDialogOpen] = useState(false);
-  const [isOrderDialogOpen, setIsOrderDialogOpen] = useState(false);
+  const [isOrderDialogOpen, setIsOrderDialogOpen] = useState(orderId != null);
 
   const {
     data: game,
@@ -31,48 +30,23 @@ function GameDetail() {
 
   const { isAuthenticated, loggedInUser } = useContext(SecurityContext);
 
-  const {
-    data: ownership,
-    isLoading: isLoadingOwnership,
-    isError: isErrorOwnership,
-  } = useQuery(gameQueries.ownership(id!));
-
-  const {
-    data: order,
-    isLoading: isLoadingOrder,
-    isError: isErrorOrder,
-  } = useQuery(orderQueries.byId(orderId!));
+  const { data: ownership } = useQuery(gameQueries.ownership(id!));
 
   if (isError) {
     toast.error('Failed to load game details. Please try again later.');
   }
-
-  if (isErrorOrder) {
-    toast.error('Failed to fetch order');
-  }
-
-  useEffect(() => {
-    if (!isLoadingOrder && order) {
-      // TODO: search for better fix
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setIsOrderDialogOpen(true);
-    }
-  }, [isLoadingOrder, order]);
 
   const allImages = game
     ? [game.gameSpecs.coverImageUrl, ...game.gameSpecs.screenshotUrls]
     : [];
 
   function handlePlayButtonClicked() {
-    console.log('Play button clicked');
     setIsLobbyDialogOpen(true);
   }
 
   function handleBuyButtonClicked() {
-    console.log('Buy button clicked');
-    // refetchGame information to display newest data
+    // refetch Game information to display newest data
     refetchGame();
-
     setIsOrderDialogOpen(true);
   }
 
@@ -178,7 +152,7 @@ function GameDetail() {
         </section>
       </div>
 
-      {game && (
+      {game && isAuthenticated() && (
         <>
           <LobbyDialog
             open={isLobbyDialogOpen}
@@ -191,7 +165,7 @@ function GameDetail() {
             setIsOpen={setIsOrderDialogOpen}
             loggedInUser={loggedInUser!}
             game={game}
-            order={order}
+            orderId={orderId ?? undefined}
             shouldShowSkeleton={isLoading}
           />
         </>

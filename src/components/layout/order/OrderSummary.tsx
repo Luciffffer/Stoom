@@ -12,7 +12,7 @@ export default function OrderSummary({ game, order }: OrderSummaryProps) {
   const formattedDate = orderDate
     ? new Intl.DateTimeFormat('en-US', {
         year: 'numeric',
-        month: 'long',
+        month: 'short',
         day: 'numeric',
       }).format(orderDate)
     : null;
@@ -22,7 +22,7 @@ export default function OrderSummary({ game, order }: OrderSummaryProps) {
       <div className="flex flex-col gap-2 text-center sm:text-left">
         <h2 className="text-2xl font-semibold">Order summary</h2>
       </div>
-      <div className="flex gap-6 rounded-md border p-6 max-lg:flex-col lg:items-center">
+      <div className="flex gap-6 rounded-md border p-6 max-lg:flex-col lg:items-start">
         {order && order.status !== 'PENDING' && (
           <>
             <div className="flex grow flex-col gap-2 font-medium lg:border-r lg:pr-6">
@@ -32,7 +32,7 @@ export default function OrderSummary({ game, order }: OrderSummaryProps) {
 
             <div className="flex grow flex-col gap-2 font-medium lg:border-r lg:pr-6">
               <p className="text-muted-foreground">Order ID</p>
-              <p className="text-lg">{order.orderId}</p>
+              <p className="text-xs">{order.orderId}</p>
             </div>
           </>
         )}
@@ -63,9 +63,11 @@ export default function OrderSummary({ game, order }: OrderSummaryProps) {
               </span>
             </div>
           </div>
-          <span className="text-lg font-semibold">
-            € {game.gameSpecs.price}
-          </span>
+          <div className="flex items-center">
+            <span className="text-lg font-semibold">
+              € {game.gameSpecs.price}
+            </span>
+          </div>
         </div>
       </div>
     </>

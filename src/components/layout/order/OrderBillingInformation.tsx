@@ -1,5 +1,6 @@
 import type { User } from '@/model/user.ts';
 import { Button } from '@/components/ui/button.tsx';
+import { Spinner } from '@/components/ui/spinner.tsx';
 
 interface OrderBillingInformationProps {
   user: User;
@@ -9,6 +10,7 @@ interface OrderBillingInformationProps {
   disableCheckout: boolean;
   onCheckout: () => void;
   onCancel: () => void;
+  isLoadingCreateOrder: boolean;
 }
 
 export default function OrderBillingInformation({
@@ -19,6 +21,7 @@ export default function OrderBillingInformation({
   disableCheckout,
   onCheckout,
   onCancel,
+  isLoadingCreateOrder,
 }: OrderBillingInformationProps) {
   return (
     <>
@@ -64,13 +67,22 @@ export default function OrderBillingInformation({
             <Button
               className="mt-3 mb-2 w-full h-10 text-base"
               onClick={onCheckout}
+              disabled={isLoadingCreateOrder}
             >
-              Checkout
+              {isLoadingCreateOrder ? (
+                <>
+                  <Spinner className="mr-2" />
+                  Checking out...
+                </>
+              ) : (
+                'Checkout'
+              )}
             </Button>
             <Button
               variant="outline"
               className=" w-full h-10 text-base"
               onClick={onCancel}
+              disabled={isLoadingCreateOrder}
             >
               Cancel
             </Button>
