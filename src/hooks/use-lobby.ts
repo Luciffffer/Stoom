@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   addLobby,
   getLobby,
+  joinLobby,
   leaveLobby,
   startGame,
 } from '@/services/lobbyService.ts';
@@ -105,5 +106,28 @@ export function useStartGame() {
     isStartingGame,
     isErrorStartingGame,
     startGameError,
+  };
+}
+
+export function useJoinLobby() {
+  const queryClient = useQueryClient();
+  const {
+    mutate: joinLobbyMutation,
+    isPending: isJoiningLobby,
+    isError: isErrorJoiningLobby,
+    error: joinLobbyError,
+  } = useMutation<Lobby, AxiosError<BackendError>, string>({
+    mutationFn: (inviteCode: string) => joinLobby(inviteCode),
+    onSuccess: updatedLobby => {
+      // Update the cache with the new lobby
+      queryClient.setQueryData<Lobby>(['lobby'], updatedLobby);
+    },
+  });
+
+  return {
+    joinLobbyMutation,
+    isJoiningLobby,
+    isErrorJoiningLobby,
+    joinLobbyError,
   };
 }
