@@ -50,6 +50,42 @@ public class FriendRequest {
         );
     }
 
+    public FriendRequest accept(UserId actingUser) {
+        if (!receiverPlayerId.equals(actingUser)) {
+            throw new IllegalArgumentException("Only the receiver can accept a request");
+        }
+        if (status != FriendRequestStatus.PENDING) {
+            throw new IllegalStateException("Friend request is not pending");
+        }
+
+        return new FriendRequest(
+                id,
+                senderPlayerId,
+                receiverPlayerId,
+                FriendRequestStatus.ACCEPTED,
+                sentAt,
+                LocalDateTime.now()
+        );
+    }
+
+    public FriendRequest reject(UserId actingUser) {
+        if (!receiverPlayerId.equals(actingUser)) {
+            throw new IllegalArgumentException("Only the receiver can reject a request");
+        }
+        if (status != FriendRequestStatus.PENDING) {
+            throw new IllegalStateException("Friend request is not pending");
+        }
+
+        return new FriendRequest(
+                id,
+                senderPlayerId,
+                receiverPlayerId,
+                FriendRequestStatus.REJECTED,
+                sentAt,
+                LocalDateTime.now()
+        );
+    }
+
     public FriendRequestId getId() { return id; }
 
     public UserId getReceiverPlayerId() { return receiverPlayerId; }
