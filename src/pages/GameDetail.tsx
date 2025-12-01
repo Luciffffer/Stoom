@@ -5,23 +5,47 @@ import { Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { LobbyDialog } from '@/components/layout/lobby/lobby-dialog.tsx';
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
 import AchievementsList from '@/components/layout/game/achievements-list';
+import { useJoinLobby } from '@/hooks/use-lobby.ts';
 
 function GameDetail() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams(); // Get URL search params
+  const lobbyCode = searchParams.get('lobby'); // Check for ?lobby=CODE
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { data: game, isLoading, isError } = useQuery(gameQueries.byId(id!));
   const { isAuthenticated } = useContext(SecurityContext);
+  const { joinLobbyMutation, isErrorJoiningLobby, joinLobbyError } =
+    useJoinLobby();
 
   if (isError) {
     toast.error('Failed to load game details. Please try again later.');
   }
+
+  if (isErrorJoiningLobby) {
+    toast.error(`${joinLobbyError?.response?.data.message}`);
+  }
+
+  useEffect(
+    () => {
+      if (lobbyCode && isAuthenticated()) {
+        console.log('Joining lobby with code:', lobbyCode);
+
+        // Open the lobby dialog on the next tick to ensure proper rendering
+        setTimeout(() => {
+          joinLobbyMutation(lobbyCode);
+          setIsDialogOpen(true);
+        }, 0);
+      }
+    },
+    [lobbyCode, isAuthenticated, joinLobbyMutation] // run effect if lobbyCode changes or auth status changes
+  );
 
   const allImages = game
     ? [game.gameSpecs.coverImageUrl, ...game.gameSpecs.screenshotUrls]
