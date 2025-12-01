@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public record GameSpecsDto(
@@ -33,7 +34,11 @@ public record GameSpecsDto(
         String bannerImageUrl,
 
         @NotNull(message = "Screenshot URLs must not be null")
-        List<String> screenshotUrls
+        List<String> screenshotUrls,
+
+        @NotNull(message = "Price must not be null")
+        BigDecimal price
+
 ) {
     public static GameSpecsDto fromDomain(
             GameInformation gameInformation,
@@ -53,7 +58,8 @@ public record GameSpecsDto(
                 gameInformation.playerCount(),
                 coverImageUrl,
                 bannerImageUrl,
-                screenshotUrls
+                screenshotUrls,
+                gameInformation.price().amount()
         );
     }
 }

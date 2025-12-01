@@ -13,6 +13,7 @@ import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class DbFriendRequestRepository implements FriendRequestRepository {
@@ -40,4 +41,11 @@ public class DbFriendRequestRepository implements FriendRequestRepository {
         return this.jpaFriendRequestRepository.findBySenderUserIdAndStatus(senderId.id(), status)
                 .stream().map(JpaFriendRequestEntity::toDomain).toList();
     }
+
+    @Override
+    public Optional<FriendRequest> findByReceiverIdAndSenderId (UserId senderId, UserId receiverId) {
+        return this.jpaFriendRequestRepository.findByReceiverUserIdAndSenderUserId( receiverId.id(),senderId.id())
+                .map(JpaFriendRequestEntity::toDomain);
+    }
+
 }

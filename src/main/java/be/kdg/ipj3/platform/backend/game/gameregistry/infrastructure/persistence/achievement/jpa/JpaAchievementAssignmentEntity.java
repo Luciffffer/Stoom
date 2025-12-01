@@ -1,12 +1,9 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.achievement.jpa;
 
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.UserId;
+import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignment;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
-import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.game.jpa.JpaAchievementEntityId;
-import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.game.jpa.JpaGameEntity;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;

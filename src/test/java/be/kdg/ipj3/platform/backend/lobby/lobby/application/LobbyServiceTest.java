@@ -216,4 +216,45 @@ class LobbyServiceTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Cannot leave a lobby that has already started");
     }
+
+    @Test
+    void shouldCreatePrivateLobbyIfUserHasNoLobby() {
+        // Arrange
+        var gameId = new GameId("g1");
+        var host = new PlayerId(UUID.randomUUID());
+
+        when(lobbyRepository.findLobbyByPlayerId(host))
+                .thenReturn(Optional.empty());
+
+        // Act
+        Lobby createdLobby = sut.createLobby(gameId, LobbyType.PRIVATE, host);
+
+        // Assert
+        assertThat(createdLobby).isNotNull();
+        assertThat(createdLobby.getType()).isEqualTo(LobbyType.PRIVATE);
+        assertThat(createdLobby.getPlayers()).containsExactly(host);
+        assertThat(createdLobby.getInviteCode()).isNotNull();
+
+        verify(lobbyRepository).findLobbyByPlayerId(host);
+        verify(lobbyRepository).save(any(Lobby.class));
+    }
+
+    @Test
+    void shouldNotCreatePrivateLobbyIfPlayerAlreadyInLobby() {
+        // Arrange
+        var gameId = new GameId("g1");
+        var host = new PlayerId(UUID.randomUUID());
+        var existingLobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, host);
+
+        when(lobbyRepository.findLobbyByPlayerId(host))
+                .thenReturn(Optional.of(existingLobby));
+
+        // Act & Assert
+        assertThatThrownBy(() -> sut.createLobby(gameId, LobbyType.PRIVATE, host))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Player is already in a lobby");
+
+        verify(lobbyRepository).findLobbyByPlayerId(host);
+        verify(lobbyRepository, never()).save(any());
+    }
 }
