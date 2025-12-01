@@ -14,3 +14,13 @@ export async function getAllSentFriendRequests(userId: string) {
   );
   return friendsRequests;
 }
+
+export async function respondToFriendRequest(
+  requestId: string,
+  status: 'ACCEPTED' | 'REJECTED'
+) {
+  const { data } = await api.patch(`/friendrequests/${requestId}`, {
+    status,
+  });
+  return data;
+}

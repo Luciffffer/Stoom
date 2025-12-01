@@ -23,6 +23,7 @@ export function FriendsList() {
         username={f.username}
         avatarUrl={f.avatarUrl}
         shouldShowSkeleton={false}
+        onRemoveFriend={() => {console.log("remove friend" + f.userId)}}
       />
     )) ?? [];
 

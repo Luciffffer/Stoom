@@ -2,7 +2,7 @@ import { SocialPanelSection } from '@/components/layout/social/social-panel-sect
 import { FriendCard } from '@/components/layout/social/friends/friend-card.tsx';
 import { toast } from 'sonner';
 import {
-  useReceivedFriendRequests,
+  useReceivedFriendRequests, useRespondFriendRequest,
   useSentFriendRequests,
 } from '@/hooks/friends/useFriendRequests.ts';
 
@@ -30,6 +30,8 @@ export function FriendRequestList() {
     <FriendCard key={index} variant="sent-request" shouldShowSkeleton />
   ));
 
+  const respondMutation = useRespondFriendRequest();
+
   const received =
     receivedRequests?.map(req => (
       <FriendCard
@@ -39,8 +41,30 @@ export function FriendRequestList() {
         avatarUrl={req.senderAvatarUrl}
         variant="received-request"
         shouldShowSkeleton={false}
-        onAccept={() => console.log('Accept', req.senderUsername)}
-        onDecline={() => console.log('Decline', req.senderUsername)}
+        onAccept={() =>
+          respondMutation.mutate(
+            {
+              requestId: req.requestId,
+              status: 'ACCEPTED' as const,
+            },
+            {
+              onSuccess: () => toast.success(`Accepted request from ${req.senderUsername}`),
+              onError: () => toast.error('Failed to accept request'),
+            }
+          )
+        }
+        onDecline={() =>
+          respondMutation.mutate(
+            {
+              requestId: req.requestId,
+              status: 'REJECTED' as const,
+            },
+            {
+              onSuccess: () => toast.success(`Declined request from ${req.senderUsername}`),
+              onError: () => toast.error('Failed to decline request'),
+            }
+          )
+        }
       />
     )) ?? [];
 
@@ -53,8 +77,6 @@ export function FriendRequestList() {
         avatarUrl={req.receiverAvatarUrl}
         variant="sent-request"
         shouldShowSkeleton={false}
-        onAccept={() => console.log('Accept', req.senderUsername)}
-        onDecline={() => console.log('Decline', req.senderUsername)}
         onCancel={() => console.log('Cancel', req.receiverUsername)}
       />
     )) ?? [];
