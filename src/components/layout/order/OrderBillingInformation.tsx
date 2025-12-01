@@ -6,6 +6,7 @@ interface OrderBillingInformationProps {
   subTotal: number;
   discount: number;
   total: number;
+  disableCheckout: boolean;
   onCheckout: () => void;
   onCancel: () => void;
 }
@@ -15,6 +16,7 @@ export default function OrderBillingInformation({
   subTotal,
   discount,
   total,
+  disableCheckout,
   onCheckout,
   onCancel,
 }: OrderBillingInformationProps) {
@@ -57,20 +59,23 @@ export default function OrderBillingInformation({
           <span className="text-lg font-semibold">€{total}</span>
         </div>
 
-        <Button
-          className="mt-3 mb-2 w-full h-10 text-base"
-          onClick={onCheckout}
-        >
-          Checkout
-        </Button>
-
-        <Button
-          variant="outline"
-          className=" w-full h-10 text-base"
-          onClick={onCancel}
-        >
-          Cancel
-        </Button>
+        {!disableCheckout && (
+          <>
+            <Button
+              className="mt-3 mb-2 w-full h-10 text-base"
+              onClick={onCheckout}
+            >
+              Checkout
+            </Button>
+            <Button
+              variant="outline"
+              className=" w-full h-10 text-base"
+              onClick={onCancel}
+            >
+              Cancel
+            </Button>
+          </>
+        )}
       </div>
     </>
   );
