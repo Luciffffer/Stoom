@@ -94,6 +94,9 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
         if (status != LobbyStatus.PREGAME)
             throw new IllegalStateException("Cannot join a lobby that has already started");
 
+        if (humanPlayers.stream().anyMatch(p -> p.getPlayerId().equals(playerId)))
+            throw new IllegalStateException("Player is already in the lobby");
+
         if (humanPlayers.size() + aiPlayers.size() >= maxPlayers) throw new IllegalStateException("Lobby is full");
 
         if (type == LobbyType.AI) throw new IllegalStateException("Cannot add players to an AI lobby");

@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.user.friend.infrastructure.persistence.friendrequest;
 
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequest;
+import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestId;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestRepository;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestStatus;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
@@ -40,6 +41,12 @@ public class DbFriendRequestRepository implements FriendRequestRepository {
     public List<FriendRequest> findAllBySenderIdAndStatus(UserId senderId, FriendRequestStatus status) {
         return this.jpaFriendRequestRepository.findBySenderUserIdAndStatus(senderId.id(), status)
                 .stream().map(JpaFriendRequestEntity::toDomain).toList();
+    }
+
+    @Override
+    public Optional<FriendRequest> findById(FriendRequestId id) {
+        return jpaFriendRequestRepository.findById(id.id())
+                .map(JpaFriendRequestEntity::toDomain);
     }
 
     @Override

@@ -92,4 +92,24 @@ public class LobbyService {
 
         return lobby;
     }
+
+    public Lobby joinLobbyByInviteCode(String inviteCode, PlayerId playerId) {
+        log.debug("Player {} is attempting to join lobby with invite code {}", playerId, inviteCode);
+        Lobby lobby = lobbyRepository.findLobbyByInviteCode(inviteCode)
+                .orElseThrow(() -> {
+                    log.warn("No lobby found with invite code: {}", inviteCode);
+                    return new NotFoundException("No lobby found with the provided invite code");
+                });
+
+        if (lobbyRepository.findLobbyByPlayerId(playerId).isPresent()) {
+            log.warn("Player {} is already in a lobby", playerId);
+            throw new IllegalStateException("Player is already in a lobby");
+        }
+
+        lobby.addPlayer(playerId);
+        lobbyRepository.save(lobby);
+        log.info("Player {} has joined lobby {}", playerId, lobby.getId());
+
+        return lobby;
+    }
 }

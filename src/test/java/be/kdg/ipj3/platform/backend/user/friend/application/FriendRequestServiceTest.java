@@ -375,6 +375,136 @@ class FriendRequestServiceTest {
         assertThat(ex.getMessage()).contains("already a friend request");
     }
 
+    @Test
+    void acceptRequestShouldAcceptPendingRequestAndCreateFriendship() {
+        // Arrange
+        FriendRequestId requestId = FriendRequestId.create();
+
+        FriendRequest pending = mock(FriendRequest.class);
+
+        given(friendRequestRepository.findById(requestId))
+                .willReturn(Optional.of(pending));
+
+        // After calling domain logic (request.accept), a NEW updated instance must be returned
+        FriendRequest updated = mock(FriendRequest.class);
+        given(pending.accept(bobId)).willReturn(updated);
+
+        // Sender / receiver for friendship
+        given(updated.getSenderPlayerId()).willReturn(aliceId);
+        given(updated.getReceiverPlayerId()).willReturn(bobId);
+
+        // Act
+        sut.acceptRequest(requestId, bobId);
+
+        // Assert
+        verify(friendRequestRepository).save(updated);
+
+        // Friendship created
+        verify(friendshipRepository).save(any(Friendship.class));
+    }
+
+    @Test
+    void acceptRequestShouldThrowWhenRequestNotFound() {
+        // Arrange
+        FriendRequestId requestId = FriendRequestId.create();
+        given(friendRequestRepository.findById(requestId)).willReturn(Optional.empty());
+
+        // Act + Assert
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> sut.acceptRequest(requestId, bobId)
+        );
+
+        assertThat(ex.getMessage()).contains("not found");
+    }
+
+    @Test
+    void acceptRequestShouldThrowWhenDomainRejectsActingUser() {
+        // Arrange
+        FriendRequestId requestId = FriendRequestId.create();
+        FriendRequest pending = mock(FriendRequest.class);
+
+        given(friendRequestRepository.findById(requestId))
+                .willReturn(Optional.of(pending));
+
+        // Domain model enforces "only receiver may accept", so simulate that
+        given(pending.accept(aliceId))
+                .willThrow(new IllegalArgumentException("Only the receiver can accept"));
+
+        // Act + Assert
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> sut.acceptRequest(requestId, aliceId)
+        );
+
+        assertThat(ex.getMessage()).contains("Only the receiver");
+        verify(friendshipRepository, never()).save(any());
+        verify(friendRequestRepository, never()).save(any());
+    }
+
+    @Test
+    void rejectRequestShouldRejectPendingRequest() {
+        // Arrange
+        FriendRequestId requestId = FriendRequestId.create();
+
+        FriendRequest pending = mock(FriendRequest.class);
+        FriendRequest updated = mock(FriendRequest.class);
+
+        given(friendRequestRepository.findById(requestId))
+                .willReturn(Optional.of(pending));
+
+        given(pending.reject(bobId)).willReturn(updated);
+
+        // Act
+        sut.rejectRequest(requestId, bobId);
+
+        // Assert
+        verify(friendRequestRepository).save(updated);
+
+        // No friendship should be created
+        verify(friendshipRepository, never()).save(any());
+    }
+
+    @Test
+    void rejectRequestShouldThrowWhenRequestNotFound() {
+        // Arrange
+        FriendRequestId requestId = FriendRequestId.create();
+
+        given(friendRequestRepository.findById(requestId))
+                .willReturn(Optional.empty());
+
+        // Act + Assert
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> sut.rejectRequest(requestId, bobId)
+        );
+
+        assertThat(ex.getMessage()).contains("not found");
+    }
+
+    @Test
+    void rejectRequestShouldThrowWhenDomainRejectsActingUser() {
+        // Arrange
+        FriendRequestId requestId = FriendRequestId.create();
+        FriendRequest pending = mock(FriendRequest.class);
+
+        given(friendRequestRepository.findById(requestId))
+                .willReturn(Optional.of(pending));
+
+        // Domain logic says: only receiver can reject
+        given(pending.reject(aliceId))
+                .willThrow(new IllegalArgumentException("Only the receiver can reject"));
+
+        // Act + Assert
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> sut.rejectRequest(requestId, aliceId)
+        );
+
+        assertThat(ex.getMessage()).contains("Only the receiver");
+        verify(friendRequestRepository, never()).save(any());
+    }
+
 // endregion
 
 
