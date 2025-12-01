@@ -2,8 +2,10 @@ package be.kdg.ipj3.platform.backend.user.friend.application;
 
 import be.kdg.ipj3.platform.backend.user.friend.application.dtos.FriendRequestDto;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequest;
+import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestId;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestRepository;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestStatus;
+import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipRepository;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
@@ -17,7 +19,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,9 +31,7 @@ public class FriendRequestService {
 
     private static final Logger log = LoggerFactory.getLogger(FriendRequestService.class);
 
-    public FriendRequestService(FriendRequestRepository friendRequestRepository,
-                                UserRepository userRepository,
-                                FriendshipRepository friendshipRepository) {
+    public FriendRequestService(FriendRequestRepository friendRequestRepository, UserRepository userRepository, FriendshipRepository friendshipRepository) {
         this.friendRequestRepository = friendRequestRepository;
         this.userRepository = userRepository;
         this.friendshipRepository = friendshipRepository;
@@ -139,6 +138,35 @@ public class FriendRequestService {
         // Return the DTO
         return FriendRequestDto.from(friendRequest, sender, receiver);
 
+    }
+
+    @Transactional
+    public void acceptRequest(FriendRequestId requestId, UserId actingUserId) {
+        FriendRequest request = friendRequestRepository.findById(requestId)
+                .orElseThrow(() -> new IllegalArgumentException("Friend request not found"));
+
+        // domain logic
+        FriendRequest updated = request.accept(actingUserId);
+
+        // store updated
+        friendRequestRepository.save(updated);
+
+        // create friendship
+        Friendship friendship = Friendship.establish(
+                updated.getSenderPlayerId(),
+                updated.getReceiverPlayerId()
+        );
+        friendshipRepository.save(friendship);
+    }
+
+    @Transactional
+    public void rejectRequest(FriendRequestId requestId, UserId actingUserId) {
+        FriendRequest request = friendRequestRepository.findById(requestId)
+                .orElseThrow(() -> new IllegalArgumentException("Friend request not found"));
+
+        FriendRequest updated = request.reject(actingUserId);
+
+        friendRequestRepository.save(updated);
     }
 
     public void save(final FriendRequest friendRequest) {

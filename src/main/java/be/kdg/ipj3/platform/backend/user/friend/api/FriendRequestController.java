@@ -1,15 +1,15 @@
 package be.kdg.ipj3.platform.backend.user.friend.api;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
-import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.user.friend.api.dtos.NewFriendRequestDto;
+import be.kdg.ipj3.platform.backend.user.friend.api.dtos.UpdateFriendRequestStatusDto;
 import be.kdg.ipj3.platform.backend.user.friend.application.FriendRequestService;
 import be.kdg.ipj3.platform.backend.user.friend.application.dtos.FriendRequestDto;
+import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -36,4 +36,21 @@ public class FriendRequestController {
 
         return ResponseEntity.ok(dto);
     }
+
+    @PatchMapping("/{requestId}")
+    public ResponseEntity<Void> updateStatus(
+            @PathVariable UUID requestId,
+            @RequestBody UpdateFriendRequestStatusDto dto
+    ) {
+        UserId actingUser = new UserId(authenticatedUserProvider.getUserId());
+
+        switch (dto.status()) {
+            case ACCEPTED -> friendRequestService.acceptRequest(new FriendRequestId(requestId), actingUser);
+            case REJECTED -> friendRequestService.rejectRequest(new FriendRequestId(requestId), actingUser);
+            default -> throw new IllegalArgumentException("Unsupported status update");
+        }
+
+        return ResponseEntity.noContent().build();
+    }
+
 }
