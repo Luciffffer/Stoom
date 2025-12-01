@@ -1,9 +1,11 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.game.jpa;
 
+import be.kdg.ipj3.platform.backend.game.common.domain.Money;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -25,6 +27,9 @@ public class JpaGameInformationEmbeddable {
     @Embedded
     private JpaGameImageAssetsEmbeddable imageAssets;
 
+    @Column(nullable = false)
+    private BigDecimal price;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
             name = "game_categories",
@@ -41,7 +46,8 @@ public class JpaGameInformationEmbeddable {
             final String publisher,
             final int playerCount,
             final JpaGameImageAssetsEmbeddable imageAssets,
-            final Set<String> categories
+            final Set<String> categories,
+            final BigDecimal price
     ) {
         this.title = title;
         this.description = description;
@@ -49,6 +55,7 @@ public class JpaGameInformationEmbeddable {
         this.playerCount = playerCount;
         this.imageAssets = imageAssets;
         this.categories = categories;
+        this.price = price;
     }
 
     public GameInformation toDomain() {
@@ -60,7 +67,8 @@ public class JpaGameInformationEmbeddable {
                 this.imageAssets.toDomain(),
                 this.categories.stream()
                         .map(Category::new)
-                        .collect(Collectors.toSet())
+                        .collect(Collectors.toSet()),
+                new Money(this.price)
         );
     }
 
@@ -73,7 +81,8 @@ public class JpaGameInformationEmbeddable {
                 JpaGameImageAssetsEmbeddable.fromDomain(information.imageAssets()),
                 information.categories().stream()
                         .map(Category::name)
-                        .collect(Collectors.toSet())
+                        .collect(Collectors.toSet()),
+                information.price().amount()
         );
     }
 

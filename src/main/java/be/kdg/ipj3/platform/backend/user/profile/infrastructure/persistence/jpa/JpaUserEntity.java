@@ -20,8 +20,6 @@ public class JpaUserEntity {
     private String firstName;
     @Column(nullable = false)
     private String lastName;
-    @Version
-    private Long version;  // <-- add this
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "id")

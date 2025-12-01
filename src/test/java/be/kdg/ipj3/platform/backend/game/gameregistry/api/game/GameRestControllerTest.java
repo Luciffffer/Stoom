@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.api.game;
 
+import be.kdg.ipj3.platform.backend.game.common.domain.Money;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.AchievementDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrationRequest;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameSpecsDto;
@@ -34,6 +35,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.wiremock.spring.ConfigureWireMock;
 import org.wiremock.spring.EnableWireMock;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -183,7 +185,8 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/screenshot.png",
                                         wiremockBaseUrl + "/game-images/screenshot2.png"
                                 )
-                        )
+                        ),
+                        BigDecimal.valueOf(3.99)
                 ),
                 new ArrayList<>(
                         List.of(
@@ -257,7 +260,8 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/screenshot.png",
                                         wiremockBaseUrl + "/game-images/screenshot2.png"
                                 )
-                        )
+                        ),
+                        BigDecimal.valueOf(3.99)
                 ),
                 new ArrayList<>() // No achievements
         );
@@ -312,7 +316,8 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/screenshot.png",
                                         wiremockBaseUrl + "/game-images/screenshot2.png"
                                 )
-                        )
+                        ),
+                        BigDecimal.valueOf(3.99)
                 ),
                 new ArrayList<>(
                         List.of(
@@ -386,7 +391,8 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/screenshot.png",
                                         wiremockBaseUrl + "/game-images/screenshot2.png"
                                 )
-                        )
+                        ),
+                        BigDecimal.valueOf(3.99)
                 ),
                 new ArrayList<>(
                         List.of(
@@ -435,7 +441,8 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/screenshot.png",
                                         wiremockBaseUrl + "/game-images/screenshot2.png"
                                 )
-                        )
+                        ),
+                        BigDecimal.valueOf(3.99)
                 ),
                 new ArrayList<>(
                         List.of(
@@ -485,7 +492,8 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/screenshot.png",
                                         wiremockBaseUrl + "/game-images/screenshot2.png"
                                 )
-                        )
+                        ),
+                        BigDecimal.valueOf(3.99)
                 ),
                 new ArrayList<>(
                         List.of(
@@ -535,7 +543,8 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/screenshot.png",
                                         wiremockBaseUrl + "/game-images/screenshot2.png"
                                 )
-                        )
+                        ),
+                        BigDecimal.valueOf(3.99)
                 ),
                 new ArrayList<>(
                         List.of(
@@ -581,7 +590,8 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/screenshot.png",
                                         wiremockBaseUrl + "/game-images/screenshot2.png"
                                 )
-                        )
+                        ),
+                        BigDecimal.valueOf(3.99)
                 ),
                 new ArrayList<>(
                         List.of(
@@ -647,7 +657,8 @@ class GameRestControllerTest {
                                 "path/to/banner1.png",
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
-                        new HashSet<>(Set.of(new Category("test")))
+                        new HashSet<>(Set.of(new Category("test"))),
+                        new Money(BigDecimal.valueOf(3.99))
                 ),
                 new ArrayList<>(
                         List.of(
@@ -684,7 +695,8 @@ class GameRestControllerTest {
                                 "path/to/banner1.png",
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
-                        new HashSet<>(Set.of(new Category("test")))
+                        new HashSet<>(Set.of(new Category("test"))),
+                        new Money(BigDecimal.valueOf(3.99))
                 ),
                 new ArrayList<>(
                         List.of(
@@ -748,7 +760,8 @@ class GameRestControllerTest {
                                 "path/to/banner1.png",
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
-                        new HashSet<>(Set.of(new Category("test")))
+                        new HashSet<>(Set.of(new Category("test"))),
+                        new Money(BigDecimal.valueOf(3.99))
                 ),
                 new ArrayList<>(
                         List.of(
@@ -785,7 +798,8 @@ class GameRestControllerTest {
                                 "path/to/banner1.png",
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
-                        new HashSet<>(Set.of(new Category("test")))
+                        new HashSet<>(Set.of(new Category("test"))),
+                        new Money(BigDecimal.valueOf(3.99))
                 ),
                 new ArrayList<>(
                         List.of(
@@ -834,7 +848,8 @@ class GameRestControllerTest {
                                 "path/to/banner1.png",
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
-                        new HashSet<>(Set.of(new Category("test")))
+                        new HashSet<>(Set.of(new Category("test"))),
+                        new Money(BigDecimal.valueOf(3.99))
                 ),
                 new ArrayList<>(
                         List.of(
@@ -871,7 +886,8 @@ class GameRestControllerTest {
                                 "path/to/banner1.png",
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
-                        new HashSet<>(Set.of(new Category("test")))
+                        new HashSet<>(Set.of(new Category("test"))),
+                        new Money(BigDecimal.valueOf(3.99))
                 ),
                 new ArrayList<>(
                         List.of(
@@ -919,7 +935,8 @@ class GameRestControllerTest {
                                 "path/to/banner1.png",
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
-                        new HashSet<>(Set.of(new Category("strategy")))
+                        new HashSet<>(Set.of(new Category("strategy"))),
+                        new Money(BigDecimal.valueOf(3.99))
                 ),
                 new ArrayList<>(
                         List.of(
@@ -956,7 +973,8 @@ class GameRestControllerTest {
                                 "path/to/banner1.png",
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
-                        new HashSet<>(Set.of(new Category("strategy")))
+                        new HashSet<>(Set.of(new Category("strategy"))),
+                        new Money(BigDecimal.valueOf(3.99))
                 ),
                 new ArrayList<>(
                         List.of(
@@ -993,7 +1011,8 @@ class GameRestControllerTest {
                                 "path/to/banner1.png",
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
-                        new HashSet<>(Set.of(new Category("puzzle")))
+                        new HashSet<>(Set.of(new Category("puzzle"))),
+                        new Money(BigDecimal.valueOf(3.99))
                 ),
                 new ArrayList<>(
                         List.of(
@@ -1042,7 +1061,8 @@ class GameRestControllerTest {
                                 "path/to/banner1.png",
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
-                        new HashSet<>(Set.of(new Category("strategy")))
+                        new HashSet<>(Set.of(new Category("strategy"))),
+                        new Money(BigDecimal.valueOf(3.99))
                 ),
                 new ArrayList<>(
                         List.of(
@@ -1079,7 +1099,8 @@ class GameRestControllerTest {
                                 "path/to/banner1.png",
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
-                        new HashSet<>(Set.of(new Category("strategy")))
+                        new HashSet<>(Set.of(new Category("strategy"))),
+                        new Money(BigDecimal.valueOf(3.99))
                 ),
                 new ArrayList<>(
                         List.of(

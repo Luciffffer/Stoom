@@ -19,6 +19,7 @@ public class JpaGameEntity {
     @Embedded
     private JpaGameInformationEmbeddable information;
 
+
     @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<JpaAchievementEntity> achievements;
 
