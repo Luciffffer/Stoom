@@ -1,5 +1,5 @@
 import { friendKeys } from '@/api/keys/friend.ts';
-import { getAllFriends } from '@/services/friendService.ts';
+import { getAllFriends } from '@/services/friend/friendService.ts';
 
 export const friendQueries = {
   all: (userId: string | null) =>
