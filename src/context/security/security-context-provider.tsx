@@ -1,4 +1,4 @@
-import { type PropsWithChildren, useEffect, useState } from 'react';
+import { type PropsWithChildren, useEffect, useState, useRef } from 'react';
 import SecurityContext from './security-context';
 import {
   addAccessTokenToAuthHeader,
@@ -26,6 +26,7 @@ const keycloakConfig = {
     window._env_?.VITE_KC_CLIENT_ID || import.meta.env.VITE_KC_CLIENT_ID,
 };
 
+// Single Keycloak instance
 const keycloak: Keycloak = new Keycloak(keycloakConfig);
 
 export default function SecurityContextProvider({
@@ -34,33 +35,59 @@ export default function SecurityContextProvider({
   const [loggedInUser, setLoggedInUser] = useState<User | undefined>(undefined);
   const [isInitialised, setIsInitialised] = useState(false);
 
+  // Guard to prevent multiple listener setups on hot reload
+  const listenersSet = useRef(false);
+
   useEffect(() => {
-    keycloak.init({ onLoad: 'check-sso' });
+    let mounted = true;
+
+    // Initialize Keycloak only once
+    keycloak
+      .init({ onLoad: 'check-sso' })
+      .then(authenticated => {
+        if (!mounted) return;
+        setIsInitialised(true);
+
+        if (authenticated) {
+          addAccessTokenToAuthHeader(keycloak.token);
+          updateUserFromToken();
+        }
+      })
+      .catch(() => {
+        if (!mounted) return;
+        setIsInitialised(true);
+      });
+
+    // Setup event listeners only once
+    if (!listenersSet.current) {
+      listenersSet.current = true;
+
+      keycloak.onAuthSuccess = () => {
+        addAccessTokenToAuthHeader(keycloak.token);
+        updateUserFromToken();
+      };
+
+      keycloak.onAuthLogout = () => {
+        removeAccessTokenFromAuthHeader();
+        setLoggedInUser(undefined);
+      };
+
+      keycloak.onAuthError = () => {
+        removeAccessTokenFromAuthHeader();
+      };
+
+      keycloak.onTokenExpired = () => {
+        keycloak.updateToken(-1).then(() => {
+          addAccessTokenToAuthHeader(keycloak.token);
+          updateUserFromToken();
+        });
+      };
+    }
+
+    return () => {
+      mounted = false; // avoid updating state after unmount
+    };
   }, []);
-
-  keycloak.onReady = () => {
-    setIsInitialised(true);
-  };
-
-  keycloak.onAuthSuccess = () => {
-    addAccessTokenToAuthHeader(keycloak.token);
-    updateUserFromToken();
-  };
-
-  keycloak.onAuthLogout = () => {
-    removeAccessTokenFromAuthHeader();
-  };
-
-  keycloak.onAuthError = () => {
-    removeAccessTokenFromAuthHeader();
-  };
-
-  keycloak.onTokenExpired = () => {
-    keycloak.updateToken(-1).then(function () {
-      addAccessTokenToAuthHeader(keycloak.token);
-      updateUserFromToken();
-    });
-  };
 
   function login() {
     keycloak.login();
@@ -73,8 +100,7 @@ export default function SecurityContextProvider({
   }
 
   function isAuthenticated() {
-    if (keycloak.token) return !isExpired(keycloak.token);
-    else return false;
+    return !!keycloak.token && !isExpired(keycloak.token);
   }
 
   function updateUserFromToken() {
@@ -86,13 +112,7 @@ export default function SecurityContextProvider({
     const lastName = keycloak.idTokenParsed.family_name ?? '';
     const realmRoles = keycloak.tokenParsed.realm_access?.roles ?? [];
 
-    setLoggedInUser({
-      id,
-      username,
-      firstName,
-      lastName,
-      roles: realmRoles,
-    });
+    setLoggedInUser({ id, username, firstName, lastName, roles: realmRoles });
 
     if (keycloak.token) {
       syncUserWithBackend();
