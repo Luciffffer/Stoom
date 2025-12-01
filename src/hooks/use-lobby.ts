@@ -13,7 +13,6 @@ interface BackendError {
 }
 
 export function useLobby(enabled = false) {
-  const queryClient = useQueryClient();
   const {
     isLoading,
     isError,
@@ -25,6 +24,17 @@ export function useLobby(enabled = false) {
     refetchInterval: 1000,
     enabled,
   });
+
+  return {
+    isLoading,
+    isError,
+    lobby,
+    lobbyError,
+  };
+}
+
+export function useCreateLobby() {
+  const queryClient = useQueryClient();
   const {
     mutate: createLobbyMutation,
     isPending: isAddingLobby,
@@ -35,6 +45,17 @@ export function useLobby(enabled = false) {
       addLobby(lobby.gameId, lobby.type),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lobby'] }),
   });
+
+  return {
+    createLobbyMutation,
+    isAddingLobby,
+    isErrorAddingLobby,
+    createLobbyError,
+  };
+}
+
+export function useLeaveLobby() {
+  const queryClient = useQueryClient();
   const {
     mutate: leaveLobbyMutation,
     isPending: isLeavingLobby,
@@ -56,6 +77,16 @@ export function useLobby(enabled = false) {
     },
   });
 
+  return {
+    leaveLobbyMutation,
+    isLeavingLobby,
+    isErrorLeavingLobby,
+    leaveLobbyError,
+  };
+}
+
+export function useStartGame() {
+  const queryClient = useQueryClient();
   const {
     mutate: startGameMutation,
     isPending: isStartingGame,
@@ -70,18 +101,6 @@ export function useLobby(enabled = false) {
   });
 
   return {
-    isLoading,
-    isError,
-    lobby,
-    createLobbyMutation,
-    isAddingLobby,
-    isErrorAddingLobby,
-    lobbyError,
-    createLobbyError,
-    leaveLobbyMutation,
-    isLeavingLobby,
-    isErrorLeavingLobby,
-    leaveLobbyError,
     startGameMutation,
     isStartingGame,
     isErrorStartingGame,
