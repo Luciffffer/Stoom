@@ -41,3 +41,18 @@ GET http://localhost:8080/api/users/82145678-82c2-46af-8c04-ff13185b32b2
 Authorization: Bearer {{access_token}}
 Accept: application/json
 
+
+### Send friend request from Jiri to Tim
+POST http://localhost:8080/api/users/82145678-82c2-46af-8c04-ff13185b32b2/friendrequests/add/c9b44fcb-47c6-4fc3-8bd2-445701d232c7
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+### Send friend request from Tim to Jiri (should fail if already exists or if Tim->Jiri already sent)
+POST http://localhost:8080/api/users/c9b44fcb-47c6-4fc3-8bd2-445701d232c7/friendrequests/add/82145678-82c2-46af-8c04-ff13185b32b2
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+### Try to send friend request to yourself (should fail with 400)
+POST http://localhost:8080/api/users/82145678-82c2-46af-8c04-ff13185b32b2/friendrequests/add/82145678-82c2-46af-8c04-ff13185b32b2
+Authorization: Bearer {{access_token}}
+Content-Type: application/json

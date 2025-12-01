@@ -5,6 +5,9 @@ import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendReque
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestId;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestRepository;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestStatus;
+import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
+import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipId;
+import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipRepository;
 import be.kdg.ipj3.platform.backend.user.profile.domain.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
@@ -12,6 +15,7 @@ import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -19,6 +23,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,26 +38,40 @@ class FriendRequestServiceTest {
 
     @Mock private FriendRequestRepository friendRequestRepository;
     @Mock private UserRepository userRepository;
+    @Mock private FriendshipRepository friendshipRepository;
 
     @InjectMocks private FriendRequestService sut;
 
     private UserId aliceId; // The current requester (Receiver for incoming, Sender for outgoing)
     private UserId bobId;
     private UserId charlieId;
+    private UserId kwikId;
+    private UserId kwakId;
+    private UserId kwekId;
 
     private User alice;
     private User bob;
     private User charlie;
+    private User kwik;
+    private User kwak;
+    private User kwek;
 
     @BeforeEach
     void setup() {
         aliceId = new UserId(UUID.randomUUID());
         bobId = new UserId(UUID.randomUUID());
         charlieId = new UserId(UUID.randomUUID());
+        kwikId = new UserId(UUID.randomUUID());
+        kwakId = new UserId(UUID.randomUUID());
+        kwekId = new UserId(UUID.randomUUID());
+
 
         alice = User.create(aliceId, new Email("alice@mail.com"), "AliceUser", "Alice", "Anderson");
         bob = User.create(bobId, new Email("bob@mail.com"), "BobUser", "Bob", "Brown");
         charlie = User.create(charlieId, new Email("charlie@mail.com"), "CharlieUser", "Charlie", "Clark");
+        kwik = User.create(kwikId, new Email("kwik@gmail.com"), "Kwik", "KwikUser", "duck");
+        kwak = User.create(kwakId, new Email("kwak@gmail.com"), "Kwak", "KwakUser", "duck");
+        kwek = User.create(kwekId, new Email("kwek@gmail.com"), "Kwek", "KwekUser", "duck");
     }
 
     // region getReceivedFriendRequests
@@ -257,4 +276,66 @@ class FriendRequestServiceTest {
     }
 
     // endregion
+
+    @Test
+    void sendFriendRequestShouldCreateAndSaveFriendRequestWhenValid() {
+        // Arrange
+        given(friendshipRepository.findByUserIds(kwekId, kwikId))
+                .willReturn(Optional.empty());
+        given(friendRequestRepository.findByReceiverIdAndSenderId(kwekId, kwikId))
+                .willReturn(Optional.empty());
+
+        // Act
+        sut.sendFriendRequest(kwekId, kwikId);
+
+        // Assert
+        verify(friendRequestRepository).save(argThat(request ->
+                request.getSenderPlayerId().equals(kwekId) &&
+                        request.getReceiverPlayerId().equals(kwikId) &&
+                        request.getStatus() == FriendRequestStatus.PENDING
+        ));
+    }
+
+    @Test
+    void sendFriendRequestShouldThrowWhenUsersAreAlreadyFriends() {
+        // Arrange
+        Friendship existingFriendship = new Friendship(
+                FriendshipId.create(),
+                kwikId,
+                kwakId,
+                LocalDateTime.now()
+        );
+
+        given(friendshipRepository.findByUserIds(kwikId, kwakId))
+                .willReturn(Optional.of(existingFriendship));
+        given(friendRequestRepository.findByReceiverIdAndSenderId(kwikId, kwakId))
+                .willReturn(Optional.empty());
+
+        // Act
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> sut.sendFriendRequest(kwikId, kwakId));
+
+        //Assert
+        assertThat(exception.getMessage()).isEqualTo("These users are already friends");
+        verify(friendRequestRepository, never()).save(any());
+    }
+
+    @Test
+    void sendFriendRequestShouldThrowWhenFriendRequestExistsFromSenderToReceiver() {
+        // Arrange
+        FriendRequest existingRequest = FriendRequest.send(kwakId, kwekId);
+
+        given(friendshipRepository.findByUserIds(kwakId, kwekId))
+                .willReturn(Optional.empty());
+        given(friendRequestRepository.findByReceiverIdAndSenderId(kwakId, kwekId))
+                .willReturn(Optional.of(existingRequest));
+
+        // Act + Assert
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> sut.sendFriendRequest(kwakId, kwekId));
+
+        assertThat(exception.getMessage()).isEqualTo("A friend request already exists between these users");
+        verify(friendRequestRepository, never()).save(any());
+    }
+
 }
