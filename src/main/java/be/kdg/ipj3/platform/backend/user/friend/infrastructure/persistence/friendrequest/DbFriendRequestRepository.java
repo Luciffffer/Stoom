@@ -48,4 +48,11 @@ public class DbFriendRequestRepository implements FriendRequestRepository {
         return jpaFriendRequestRepository.findById(id.id())
                 .map(JpaFriendRequestEntity::toDomain);
     }
+
+    @Override
+    public Optional<FriendRequest> findByReceiverIdAndSenderId (UserId senderId, UserId receiverId) {
+        return this.jpaFriendRequestRepository.findByReceiverUserIdAndSenderUserId( receiverId.id(),senderId.id())
+                .map(JpaFriendRequestEntity::toDomain);
+    }
+
 }

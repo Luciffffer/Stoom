@@ -1,9 +1,12 @@
 package be.kdg.ipj3.platform.backend.user.friend.domain.friendship;
 
+import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
 import java.util.List;
+import java.util.Optional;
 
 public interface FriendshipRepository {
     void save(Friendship friendship);
     List<Friendship> findAllByUserId(UserId userId);
+    Optional<Friendship> findByUserIds(UserId userId1, UserId userId2);
 }

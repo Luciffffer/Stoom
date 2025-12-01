@@ -103,6 +103,42 @@ public class FriendRequestService {
                 .filter(Objects::nonNull)
                 .toList();
     }
+    /**
+     * Sends a friend request from sender to receiver.
+     * Validates that:
+     * - The two users are not already friends
+     * - There is no friend request between them (in either direction)
+     *
+     * @param senderId The ID of the user sending the friend request
+     * @param receiverId The ID of the user receiving the friend request
+     * @throws IllegalStateException if the users are already friends or a friend request already exists
+     */
+    public FriendRequestDto sendFriendRequest(UserId senderId, UserId receiverId){
+
+        // Fetch sender + receiver
+        User sender = userRepository.findById(new UserId(senderId.id()))
+                .orElseThrow(() -> new IllegalStateException("Sender not found"));
+
+        User receiver = userRepository.findById(new UserId(receiverId.id()))
+                .orElseThrow(() -> new IllegalStateException("Receiver not found"));
+
+        if (friendshipRepository.findByUserIds(receiverId,senderId).isPresent()){
+            throw new IllegalStateException("These users are already friends");
+        }
+
+        if (friendRequestRepository.findByReceiverIdAndSenderId(receiverId,senderId).isPresent()){
+            throw new IllegalStateException("There is already a friend request between these players ");
+        }
+
+        FriendRequest friendRequest = FriendRequest.send(senderId,receiverId);
+        friendRequestRepository.save(friendRequest);
+
+        log.info("Friend request sent between user {} and {}",senderId.id(),receiverId.id());
+
+        // Return the DTO
+        return FriendRequestDto.from(friendRequest, sender, receiver);
+
+    }
 
     @Transactional
     public void acceptRequest(FriendRequestId requestId, UserId actingUserId) {
