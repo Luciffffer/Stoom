@@ -5,10 +5,8 @@ import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.user.friend.application.FriendRequestService;
 import be.kdg.ipj3.platform.backend.user.friend.application.dtos.FriendRequestDto;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
@@ -48,5 +46,15 @@ public class FriendRequestController {
 
         return friendRequestService.getSentFriendRequests(new UserId(userId));
     }
+
+   @PostMapping("add/{receiverId}")
+    public ResponseEntity<Void> sendFriendRequest(@PathVariable UUID userId, @PathVariable UUID receiverId){
+       final UserId authenticatedUserId = new UserId(authenticatedUserProvider.getUserId());
+
+       friendRequestService.sendFriendRequest(authenticatedUserId, new UserId(receiverId));
+
+       return ResponseEntity.ok().build();
+   }
+
 
 }
