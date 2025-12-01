@@ -5,6 +5,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderId;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderRepository;
+import be.kdg.ipj3.platform.backend.game.order.domain.OrderStatus;
 import be.kdg.ipj3.platform.backend.game.order.infrastructure.persistence.jpa.JpaOrderEntity;
 import be.kdg.ipj3.platform.backend.game.order.infrastructure.persistence.jpa.JpaOrderRepository;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequest;
@@ -47,6 +48,12 @@ public class DbOrderRepository implements OrderRepository {
     @Override
     public List<Order> findByUserIdAndGameId(UserId userId, GameId gameId) {
         return this.jpaOrderRepository.findByUserIdAndGameId(userId.id(), gameId.value())
+                .stream().map(JpaOrderEntity::toDomain).toList();
+    }
+
+    @Override
+    public List<Order> findByUserIdAndGameIdAndOrderStatus(UserId userId, GameId gameId, OrderStatus orderStatus) {
+        return this.jpaOrderRepository.findByUserIdAndGameIdAndStatus(userId.id(), gameId.value(), orderStatus)
                 .stream().map(JpaOrderEntity::toDomain).toList();
     }
 }

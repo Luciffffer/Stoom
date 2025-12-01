@@ -13,4 +13,5 @@ public interface OrderRepository {
     Optional<Order> findById(OrderId orderId);
     List<Order> findByUserId(UserId userId);
     List<Order> findByUserIdAndGameId(UserId userId, GameId gameId);
+    List<Order> findByUserIdAndGameIdAndOrderStatus(UserId userId, GameId gameId, OrderStatus orderStatus);
 }

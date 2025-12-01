@@ -34,8 +34,9 @@ public class Order {
     }
 
     public static Order place(final UserId userId, final GameId gameId, final Money priceAtPurchase ) {
-
-        return new Order(OrderId.create(), userId, gameId, OrderStatus.PENDING, LocalDateTime.now(), priceAtPurchase, null, null);
+        // return new Order(OrderId.create(), userId, gameId, OrderStatus.PENDING, LocalDateTime.now(), priceAtPurchase, null, null);
+        // TODO: when implementing payment provider, use the above line instead
+        return new Order(OrderId.create(), userId, gameId, OrderStatus.PAID, LocalDateTime.now(), priceAtPurchase, LocalDateTime.now(), priceAtPurchase);
     }
 
     public void markAsPaid(final Money amountPaid) {

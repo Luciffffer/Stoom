@@ -19,6 +19,8 @@ import java.util.UUID;
 @Table(name = "orders")
 public class JpaOrderEntity {
 
+
+
     @Id
     private UUID id;
 

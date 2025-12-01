@@ -22,6 +22,7 @@ public class OrderRestController {
     private final OrderService orderService;
     private final AuthenticatedUserProvider authenticatedUserProvider;
 
+
     public OrderRestController(OrderService orderService, AuthenticatedUserProvider authenticatedUserProvider) {
         this.orderService = orderService;
         this.authenticatedUserProvider = authenticatedUserProvider;
@@ -46,6 +47,7 @@ public class OrderRestController {
 
         return OrderDto.from(order);
     }
+
 
     @PostMapping
     public OrderDto createOrder(@RequestBody CreateOrderDto request) {

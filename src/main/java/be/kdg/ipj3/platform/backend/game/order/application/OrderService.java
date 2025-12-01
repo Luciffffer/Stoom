@@ -10,6 +10,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderId;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderRepository;
+import be.kdg.ipj3.platform.backend.game.order.domain.OrderStatus;
 import be.kdg.ipj3.platform.backend.game.order.domain.exception.UserAlreadyOwnsGameException;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
@@ -43,13 +44,17 @@ public class OrderService {
         return orderRepository.findByUserId(userId);
     }
 
+    public boolean doesUserOwnGame(UserId userId, GameId gameId) {
+        return !orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID).isEmpty();
+    }
+
     public Order create(final UserId userId, final GameId gameId) {
         // retrieve game
         final Game game = gameRegistryService.getById(gameId);
         final Money priceAtPurchase = game.getGameInformation().price();
 
         // check if user already purchased the game
-        if (!orderRepository.findByUserIdAndGameId(userId, gameId).isEmpty()) {
+        if (!orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID).isEmpty()) {
             throw new UserAlreadyOwnsGameException(userId, gameId);
         }
 
