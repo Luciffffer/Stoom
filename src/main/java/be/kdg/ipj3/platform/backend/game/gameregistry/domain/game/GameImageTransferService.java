@@ -2,7 +2,7 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.domain.game;
 
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.exception.ImageTransferException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
-import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.client.ImageDownloaderClient;
+import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.client.GameClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -13,20 +13,20 @@ import java.net.URI;
 public class GameImageTransferService {
     private static final Logger log = LoggerFactory.getLogger(GameImageTransferService.class);
 
-    private final ImageDownloaderClient imageDownloaderClient;
+    private final GameClient gameClient;
     private final PublicFileManager publicFileManager;
 
     public GameImageTransferService(
-            ImageDownloaderClient imageDownloaderClient,
+            GameClient gameClient,
             PublicFileManager publicFileManager
     ) {
-        this.imageDownloaderClient = imageDownloaderClient;
+        this.gameClient = gameClient;
         this.publicFileManager = publicFileManager;
     }
 
     public String downloadAndTransfer(String imageUrl, GameId gameId, ImageType imageType) {
         try {
-            byte[] imageBytes = imageDownloaderClient.downloadImage(URI.create(imageUrl));
+            byte[] imageBytes = gameClient.downloadImage(URI.create(imageUrl));
             String objectPath = buildObjectPath(gameId, imageType, imageUrl);
             String contentType = determineContentType(imageUrl);
 

@@ -6,6 +6,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrat
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.*;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.health.GameHealthRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -21,12 +22,15 @@ public class GameRegistryService {
     private final GameRepository games;
     private static final Logger log = LoggerFactory.getLogger(GameRegistryService.class);
     private final GameImageTransferService gameImageTransferService;
+    private final GameHealthRepository healthRepository;
 
     public GameRegistryService(
             GameRepository games,
-            GameImageTransferService gameImageTransferService) {
+            GameImageTransferService gameImageTransferService,
+            GameHealthRepository healthRepository) {
         this.games = games;
         this.gameImageTransferService = gameImageTransferService;
+        this.healthRepository = healthRepository;
     }
 
     // Get
@@ -91,6 +95,8 @@ public class GameRegistryService {
         }
 
         games.save(game);
+        healthRepository.initializeGame(game.getGameId(), game.getHealthCheckUrl());
+
         return game;
     }
 

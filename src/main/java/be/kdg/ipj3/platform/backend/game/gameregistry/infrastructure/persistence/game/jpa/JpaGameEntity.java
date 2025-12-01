@@ -38,9 +38,6 @@ public class JpaGameEntity {
     @Column(nullable = false)
     private LocalDateTime lastUpdatedAt;
 
-    @Column(nullable = false)
-    private boolean online;
-
     protected JpaGameEntity() { } // For JPA
 
     public JpaGameEntity(
@@ -50,8 +47,7 @@ public class JpaGameEntity {
             String healthCheckUrl,
             int version,
             LocalDateTime registeredAt,
-            LocalDateTime lastUpdatedAt,
-            boolean online
+            LocalDateTime lastUpdatedAt
     ) {
         this.id = id;
         this.information = information;
@@ -60,7 +56,6 @@ public class JpaGameEntity {
         this.version = version;
         this.registeredAt = registeredAt;
         this.lastUpdatedAt = lastUpdatedAt;
-        this.online = online;
     }
 
     // Getters
@@ -89,8 +84,7 @@ public class JpaGameEntity {
                         .map(JpaAchievementEntity::toDomain)
                         .toList(),
                 this.registeredAt,
-                this.lastUpdatedAt,
-                this.online
+                this.lastUpdatedAt
         );
     }
 
@@ -102,8 +96,7 @@ public class JpaGameEntity {
                 game.getHealthCheckUrl(),
                 game.getVersion(),
                 game.getRegisteredAt(),
-                game.getLastUpdatedAt(),
-                game.isOnline()
+                game.getLastUpdatedAt()
         );
 
         var achievementEntities = game.getAchievements().stream()

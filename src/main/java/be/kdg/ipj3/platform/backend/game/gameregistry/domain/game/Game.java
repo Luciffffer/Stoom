@@ -22,7 +22,6 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
 
     private LocalDateTime registeredAt;
     private LocalDateTime lastUpdatedAt;
-    private boolean online;
 
     public Game(
             final GameId gameId,
@@ -40,7 +39,6 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         this.achievements = new ArrayList<>(achievements);
         this.registeredAt = LocalDateTime.now();
         this.lastUpdatedAt = LocalDateTime.now();
-        this.online = true;
     }
 
     public Game(
@@ -51,8 +49,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
             final GameInformation gameInformation,
             final List<Achievement> achievements,
             final LocalDateTime registeredAt,
-            final LocalDateTime lastUpdatedAt,
-            final boolean online
+            final LocalDateTime lastUpdatedAt
     ) {
         this.gameId = gameId;
         this.version = version;
@@ -62,7 +59,6 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         this.achievements = new ArrayList<>(achievements);
         this.registeredAt = registeredAt;
         this.lastUpdatedAt = lastUpdatedAt;
-        this.online = online;
     }
 
     // Setters / Updaters
@@ -117,10 +113,6 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
 
     public LocalDateTime getLastUpdatedAt() {
         return lastUpdatedAt;
-    }
-
-    public boolean isOnline() {
-        return online;
     }
 
     public boolean shouldUpdateVersion(int newVersion) {

@@ -37,6 +37,7 @@ public class Lobby {
 
     }
 
+
     public static Lobby create(final GameId gameId, final LobbyType type, final int maxPlayers, final PlayerId firstPlayer) {
 
         List<PlayerId> initialPlayers = new ArrayList<>();
@@ -72,7 +73,7 @@ public class Lobby {
 
     public void startGame(PlayerId playerId) {
         if (status != LobbyStatus.PREGAME) throw new IllegalStateException("Game has already started");
-        if (players.size() < maxPlayers) throw new IllegalStateException("Not enough players to start the game");
+        if (players.size() < maxPlayers && type != LobbyType.AI) throw new IllegalStateException("Not enough players to start the game");
 
         status = LobbyStatus.INGAME;
     }

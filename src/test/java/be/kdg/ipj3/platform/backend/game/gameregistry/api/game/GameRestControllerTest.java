@@ -677,8 +677,7 @@ class GameRestControllerTest {
                         )
                 ),
                 LocalDateTime.now(),
-                LocalDateTime.now(),
-                true
+                LocalDateTime.now()
         ));
 
         gameRepository.save(new Game(
@@ -716,8 +715,7 @@ class GameRestControllerTest {
                         )
                 ),
                 LocalDateTime.now(),
-                LocalDateTime.now(),
-                true
+                LocalDateTime.now()
         ));
 
         // When & Then
@@ -782,8 +780,7 @@ class GameRestControllerTest {
                         )
                 ),
                 LocalDateTime.now(),
-                LocalDateTime.now(),
-                true
+                LocalDateTime.now()
         ));
 
         gameRepository.save(new Game(
@@ -821,8 +818,7 @@ class GameRestControllerTest {
                         )
                 ),
                 LocalDateTime.now(),
-                LocalDateTime.now(),
-                true
+                LocalDateTime.now()
         ));
 
         // When & Then
@@ -872,8 +868,7 @@ class GameRestControllerTest {
                         )
                 ),
                 LocalDateTime.now(),
-                LocalDateTime.now(),
-                true
+                LocalDateTime.now()
         ));
 
         gameRepository.save(new Game(
@@ -911,8 +906,7 @@ class GameRestControllerTest {
                         )
                 ),
                 LocalDateTime.now(),
-                LocalDateTime.now(),
-                true
+                LocalDateTime.now()
         ));
 
         // When & Then
@@ -961,8 +955,7 @@ class GameRestControllerTest {
                         )
                 ),
                 LocalDateTime.now(),
-                LocalDateTime.now(),
-                true
+                LocalDateTime.now()
         ));
 
         gameRepository.save(new Game(
@@ -1000,8 +993,7 @@ class GameRestControllerTest {
                         )
                 ),
                 LocalDateTime.now(),
-                LocalDateTime.now(),
-                true
+                LocalDateTime.now()
         ));
 
         gameRepository.save(new Game(
@@ -1039,8 +1031,7 @@ class GameRestControllerTest {
                         )
                 ),
                 LocalDateTime.now(),
-                LocalDateTime.now(),
-                true
+                LocalDateTime.now()
         ));
 
         // When & Then
@@ -1090,8 +1081,7 @@ class GameRestControllerTest {
                         )
                 ),
                 LocalDateTime.now(),
-                LocalDateTime.now(),
-                true
+                LocalDateTime.now()
         ));
 
         gameRepository.save(new Game(
@@ -1129,8 +1119,7 @@ class GameRestControllerTest {
                         )
                 ),
                 LocalDateTime.now(),
-                LocalDateTime.now(),
-                true
+                LocalDateTime.now()
         ));
 
         // When & Then

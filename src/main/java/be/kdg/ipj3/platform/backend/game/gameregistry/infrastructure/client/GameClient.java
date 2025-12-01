@@ -1,17 +1,20 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.client;
 
-import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.config.ImageDownloaderConfig;
+import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.config.GameClientConfig;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import java.net.URI;
 
 @FeignClient(
-        name = "image-downloader",
+        name = "game-clients",
         url = "http://placeholder.com", // URI parameter will override this
-        configuration = ImageDownloaderConfig.class
+        configuration = GameClientConfig.class
 )
-public interface ImageDownloaderClient {
+public interface GameClient {
     @GetMapping
     byte[] downloadImage(URI imageUrl);
+
+    @GetMapping
+    String performHealthCheck(URI healthCheckUrl);
 }
