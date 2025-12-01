@@ -1,7 +1,10 @@
 import { useContext } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { friendRequestQueries } from '@/api/queries/friendRequest.ts';
+import { respondToFriendRequest } from '@/services/friendRequestService.ts';
+import { friendRequestKeys } from '@/api/keys/friendRequest.ts';
+import { friendKeys } from '@/api/keys/friend.ts';
 
 export function useReceivedFriendRequests() {
   const { loggedInUser } = useContext(SecurityContext);
@@ -29,4 +32,22 @@ export function useSentFriendRequests() {
     ...restQuery,
     requests,
   };
+}
+
+export function useRespondFriendRequest() {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    void,
+    unknown,
+    { requestId: string; status: 'ACCEPTED' | 'REJECTED' }
+  >({
+    mutationFn: ({ requestId, status }) =>
+      respondToFriendRequest(requestId, status),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: friendRequestKeys.all });
+      queryClient.invalidateQueries({ queryKey: friendKeys.all });
+    },
+  });
 }

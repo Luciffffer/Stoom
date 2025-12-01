@@ -1,9 +1,15 @@
 import { Avatar, AvatarFallback } from '@/components/ui/avatar.tsx';
 import { AvatarImage } from '@radix-ui/react-avatar';
-import { CheckIcon, XIcon } from 'lucide-react';
+import { CheckIcon, XIcon, EllipsisVerticalIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button.tsx';
 import { Skeleton } from '@/components/ui/skeleton.tsx';
 import { Link } from 'react-router';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu.tsx';
 
 interface FriendCardProps {
   userId?: string;
@@ -16,7 +22,7 @@ interface FriendCardProps {
   onAccept?: () => void;
   onDecline?: () => void;
   onCancel?: () => void;
-}
+  onRemoveFriend?: () => void};
 
 export function FriendCard({
   userId,
@@ -27,6 +33,7 @@ export function FriendCard({
   onAccept,
   onDecline,
   onCancel,
+  onRemoveFriend,
 }: FriendCardProps) {
   if (shouldShowSkeleton) {
     return (
@@ -96,6 +103,27 @@ export function FriendCard({
           >
             <XIcon className="h-3 w-3" />
           </Button>
+        )}
+
+        {variant === 'default' && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="w-7 h-7"
+                onClick={onCancel}
+              >
+                <EllipsisVerticalIcon className="h-3 w-3" />
+              </Button>
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent className="w-40" align="start">
+              <DropdownMenuItem onClick={onRemoveFriend}>
+                Remove friend
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
     </div>

@@ -4,6 +4,7 @@ import {
 } from '@/services/friendRequestService.ts';
 import { friendRequestKeys } from '@/api/keys/friendRequest.ts';
 
+
 export const friendRequestQueries = {
   received: (userId: string | null) =>
     ({
