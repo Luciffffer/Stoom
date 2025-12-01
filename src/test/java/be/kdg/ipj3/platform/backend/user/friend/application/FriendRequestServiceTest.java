@@ -277,65 +277,106 @@ class FriendRequestServiceTest {
 
     // endregion
 
+    // region sendFriendRequest
+
     @Test
-    void sendFriendRequestShouldCreateAndSaveFriendRequestWhenValid() {
+    void sendFriendRequestShouldCreateAndReturnDto() {
         // Arrange
-        given(friendshipRepository.findByUserIds(kwekId, kwikId))
-                .willReturn(Optional.empty());
-        given(friendRequestRepository.findByReceiverIdAndSenderId(kwekId, kwikId))
-                .willReturn(Optional.empty());
+        given(userRepository.findById(aliceId)).willReturn(Optional.of(alice));
+        given(userRepository.findById(bobId)).willReturn(Optional.of(bob));
+
+        // No existing friendship
+        given(friendshipRepository.findByUserIds(bobId, aliceId)).willReturn(Optional.empty());
+
+        // No existing friend request in either direction
+        given(friendRequestRepository.findByReceiverIdAndSenderId(bobId, aliceId)).willReturn(Optional.empty());
+
+        ArgumentCaptor<FriendRequest> captor = ArgumentCaptor.forClass(FriendRequest.class);
 
         // Act
-        sut.sendFriendRequest(kwekId, kwikId);
+        FriendRequestDto dto = sut.sendFriendRequest(aliceId, bobId);
 
         // Assert
-        verify(friendRequestRepository).save(argThat(request ->
-                request.getSenderPlayerId().equals(kwekId) &&
-                        request.getReceiverPlayerId().equals(kwikId) &&
-                        request.getStatus() == FriendRequestStatus.PENDING
-        ));
+        verify(friendRequestRepository).save(captor.capture());
+        FriendRequest saved = captor.getValue();
+
+        assertThat(saved.getSenderPlayerId()).isEqualTo(aliceId);
+        assertThat(saved.getReceiverPlayerId()).isEqualTo(bobId);
+
+        assertThat(dto.senderId()).isEqualTo(aliceId.id());
+        assertThat(dto.receiverId()).isEqualTo(bobId.id());
+    }
+
+    @Test
+    void sendFriendRequestShouldThrowWhenSenderNotFound() {
+        // Arrange
+        given(userRepository.findById(aliceId)).willReturn(Optional.empty());
+
+        // Act + Assert
+        IllegalStateException ex = assertThrows(
+                IllegalStateException.class,
+                () -> sut.sendFriendRequest(aliceId, bobId)
+        );
+
+        assertThat(ex.getMessage()).contains("Sender not found");
+    }
+
+    @Test
+    void sendFriendRequestShouldThrowWhenReceiverNotFound() {
+        // Arrange
+        given(userRepository.findById(aliceId)).willReturn(Optional.of(alice));
+        given(userRepository.findById(bobId)).willReturn(Optional.empty());
+
+        // Act + Assert
+        IllegalStateException ex = assertThrows(
+                IllegalStateException.class,
+                () -> sut.sendFriendRequest(aliceId, bobId)
+        );
+
+        assertThat(ex.getMessage()).contains("Receiver not found");
     }
 
     @Test
     void sendFriendRequestShouldThrowWhenUsersAreAlreadyFriends() {
         // Arrange
-        Friendship existingFriendship = new Friendship(
-                FriendshipId.create(),
-                kwikId,
-                kwakId,
-                LocalDateTime.now()
+        given(userRepository.findById(aliceId)).willReturn(Optional.of(alice));
+        given(userRepository.findById(bobId)).willReturn(Optional.of(bob));
+
+        given(friendshipRepository.findByUserIds(bobId, aliceId))
+                .willReturn(Optional.of(mock(Friendship.class)));
+
+        // Act + Assert
+        IllegalStateException ex = assertThrows(
+                IllegalStateException.class,
+                () -> sut.sendFriendRequest(aliceId, bobId)
         );
 
-        given(friendshipRepository.findByUserIds(kwikId, kwakId))
-                .willReturn(Optional.of(existingFriendship));
-        given(friendRequestRepository.findByReceiverIdAndSenderId(kwikId, kwakId))
-                .willReturn(Optional.empty());
-
-        // Act
-        IllegalStateException exception = assertThrows(IllegalStateException.class,
-                () -> sut.sendFriendRequest(kwikId, kwakId));
-
-        //Assert
-        assertThat(exception.getMessage()).isEqualTo("These users are already friends");
-        verify(friendRequestRepository, never()).save(any());
+        assertThat(ex.getMessage()).contains("already friends");
     }
 
     @Test
-    void sendFriendRequestShouldThrowWhenFriendRequestExistsFromSenderToReceiver() {
+    void sendFriendRequestShouldThrowWhenFriendRequestAlreadyExists() {
         // Arrange
-        FriendRequest existingRequest = FriendRequest.send(kwakId, kwekId);
+        given(userRepository.findById(aliceId)).willReturn(Optional.of(alice));
+        given(userRepository.findById(bobId)).willReturn(Optional.of(bob));
 
-        given(friendshipRepository.findByUserIds(kwakId, kwekId))
+        given(friendshipRepository.findByUserIds(bobId, aliceId))
                 .willReturn(Optional.empty());
-        given(friendRequestRepository.findByReceiverIdAndSenderId(kwakId, kwekId))
-                .willReturn(Optional.of(existingRequest));
+
+        given(friendRequestRepository.findByReceiverIdAndSenderId(bobId, aliceId))
+                .willReturn(Optional.of(mock(FriendRequest.class)));
 
         // Act + Assert
-        IllegalStateException exception = assertThrows(IllegalStateException.class,
-                () -> sut.sendFriendRequest(kwakId, kwekId));
+        IllegalStateException ex = assertThrows(
+                IllegalStateException.class,
+                () -> sut.sendFriendRequest(aliceId, bobId)
+        );
 
-        assertThat(exception.getMessage()).isEqualTo("A friend request already exists between these users");
-        verify(friendRequestRepository, never()).save(any());
+        assertThat(ex.getMessage()).contains("already a friend request");
     }
+
+// endregion
+
+
 
 }

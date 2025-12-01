@@ -114,7 +114,14 @@ public class FriendRequestService {
      * @param receiverId The ID of the user receiving the friend request
      * @throws IllegalStateException if the users are already friends or a friend request already exists
      */
-    public void sendFriendRequest(UserId senderId, UserId receiverId){
+    public FriendRequestDto sendFriendRequest(UserId senderId, UserId receiverId){
+
+        // Fetch sender + receiver
+        User sender = userRepository.findById(new UserId(senderId.id()))
+                .orElseThrow(() -> new IllegalStateException("Sender not found"));
+
+        User receiver = userRepository.findById(new UserId(receiverId.id()))
+                .orElseThrow(() -> new IllegalStateException("Receiver not found"));
 
         if (friendshipRepository.findByUserIds(receiverId,senderId).isPresent()){
             throw new IllegalStateException("These users are already friends");
@@ -128,6 +135,9 @@ public class FriendRequestService {
         friendRequestRepository.save(friendRequest);
 
         log.info("Friend request sent between user {} and {}",senderId.id(),receiverId.id());
+
+        // Return the DTO
+        return FriendRequestDto.from(friendRequest, sender, receiver);
 
     }
 
