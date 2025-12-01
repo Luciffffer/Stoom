@@ -2,7 +2,7 @@ import { useContext } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { friendRequestQueries } from '@/api/queries/friendRequest.ts';
-import { respondToFriendRequest } from '@/services/friendRequestService.ts';
+import { respondToFriendRequest } from '@/services/friend/friendRequestService.ts';
 import { friendRequestKeys } from '@/api/keys/friendRequest.ts';
 import { friendKeys } from '@/api/keys/friend.ts';
 
