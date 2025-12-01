@@ -3,9 +3,12 @@ import { FriendCard } from '@/components/layout/social/friends/friend-card.tsx';
 import { toast } from 'sonner';
 import { useFriends } from '@/hooks/friends/useFriends.ts';
 import type { JSX } from 'react';
+import { useUnfriend } from '@/hooks/friends/useUnfriend.ts';
 
 export function FriendsList() {
   const { friends, isLoading, isError } = useFriends();
+  const unfriendMutation = useUnfriend();
+
 
   if (isError) {
     toast.error('Failed to load friends. Please try again later.');
@@ -23,7 +26,7 @@ export function FriendsList() {
         username={f.username}
         avatarUrl={f.avatarUrl}
         shouldShowSkeleton={false}
-        onRemoveFriend={() => {console.log("remove friend" + f.userId)}}
+        onRemoveFriend={() => unfriendMutation.mutate({ friendshipId: f.friendshipId })}
       />
     )) ?? [];
 
