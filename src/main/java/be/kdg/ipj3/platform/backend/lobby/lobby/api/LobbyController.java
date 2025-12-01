@@ -5,9 +5,9 @@ import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.CreateLobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.LobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.application.LobbyService;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.GameId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.Lobby;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.PlayerId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,7 +30,7 @@ public class LobbyController {
 
         final Lobby lobby = lobbyService.createLobby(gameId, dto.type(), playerId);
 
-        return ResponseEntity.ok(LobbyDto.from(lobby));
+        return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
     }
 
     @GetMapping("/current")
@@ -40,7 +40,7 @@ public class LobbyController {
         try {
             Lobby lobby = lobbyService.getLobbyByPlayerId(playerId);
 
-            return ResponseEntity.ok(LobbyDto.from(lobby));
+            return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
 
         } catch (NotFoundException e) {
             return ResponseEntity.ok(null);
@@ -56,11 +56,20 @@ public class LobbyController {
     }
 
     @PatchMapping("/current/start")
-    public ResponseEntity<LobbyDto> startGame() {
+    public ResponseEntity<LobbyDto> requestStart() {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
-        final Lobby lobby = lobbyService.startGame(playerId);
+        final Lobby lobby = lobbyService.requestStart(playerId);
 
-        return ResponseEntity.ok(LobbyDto.from(lobby));
+        return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
+    }
+
+    @PostMapping("/current/ai-player")
+    public ResponseEntity<LobbyDto> addAiPlayer() {
+        final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
+
+        final Lobby lobby = lobbyService.addAiPlayer(playerId);
+
+        return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
     }
 }

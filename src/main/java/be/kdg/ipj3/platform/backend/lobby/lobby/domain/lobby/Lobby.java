@@ -1,0 +1,210 @@
+package be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby;
+
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.GameStartedEvent;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.AiPlayer;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.HumanPlayer;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.session.SessionId;
+import org.jmolecules.ddd.annotation.AggregateRoot;
+import org.jmolecules.ddd.annotation.Identity;
+import org.springframework.util.Assert;
+
+import java.util.*;
+
+@AggregateRoot
+public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateRoot {
+    @Identity
+    private final LobbyId id;
+    private final GameId gameId;
+    private final LobbyType type;
+    private final int maxPlayers;
+
+    private final List<HumanPlayer> humanPlayers;
+    private final List<AiPlayer> aiPlayers;
+
+    private final String inviteCode;
+    private LobbyStatus status;
+    private PlayerId host;
+
+    public Lobby(
+            LobbyId id,
+            GameId gameId,
+            LobbyType type,
+            int maxPlayers,
+            List<HumanPlayer> players,
+            List<AiPlayer> aiPlayers,
+            String inviteCode,
+            LobbyStatus status,
+            PlayerId host
+    ) {
+        Assert.notNull(id, "id must not be null");
+        Assert.notNull(gameId, "gameId must not be null");
+        Assert.notNull(type, "type must not be null");
+        Assert.isTrue(maxPlayers > 0, "maxPlayers must be greater than 0");
+        Assert.notNull(players, "players must not be null");
+        Assert.notNull(status, "status must not be null");
+
+        this.id = id;
+        this.gameId = gameId;
+        this.type = type;
+        this.maxPlayers = maxPlayers;
+        this.humanPlayers = new ArrayList<>(players);
+        this.aiPlayers = new ArrayList<>(aiPlayers);
+        this.inviteCode = inviteCode;
+        this.status = status;
+        this.host = host;
+    }
+
+    public static Lobby create(
+            final GameId gameId,
+            final LobbyType type,
+            final int maxPlayers,
+            final PlayerId firstPlayer
+    ) {
+        List<HumanPlayer> initialPlayers = new ArrayList<>();
+        initialPlayers.add(new HumanPlayer(firstPlayer));
+
+        String inviteCode = null;
+
+        if (type == LobbyType.PRIVATE) {
+            inviteCode = generateInviteCode();
+        }
+
+        return new Lobby(
+                LobbyId.create(),
+                gameId,
+                type,
+                maxPlayers,
+                initialPlayers,
+                new ArrayList<>(),
+                inviteCode,
+                LobbyStatus.PREGAME,
+                type == LobbyType.PUBLIC ? null : firstPlayer
+        );
+    }
+
+    // Setters & Updaters
+
+    private static String generateInviteCode() {
+        return UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+    }
+
+    public void addPlayer(PlayerId playerId) {
+        if (status != LobbyStatus.PREGAME)
+            throw new IllegalStateException("Cannot join a lobby that has already started");
+
+        if (humanPlayers.size() + aiPlayers.size() >= maxPlayers) throw new IllegalStateException("Lobby is full");
+
+        if (type == LobbyType.AI) throw new IllegalStateException("Cannot add players to an AI lobby");
+
+        humanPlayers.add(new HumanPlayer(playerId));
+    }
+
+    public void removePlayer(PlayerId playerId) {
+        if (status != LobbyStatus.PREGAME)
+            throw new IllegalStateException("Cannot leave a lobby that has already started");
+
+        humanPlayers.removeIf(p -> p.getPlayerId().equals(playerId));
+        aiPlayers.removeIf(p -> p.playerId().equals(playerId));
+    }
+
+    public void addAiPlayer(AiPlayer.AiDifficulty difficulty) {
+        if (status != LobbyStatus.PREGAME)
+            throw new IllegalStateException("Cannot add AI players to a lobby that has already started");
+
+        if (type != LobbyType.AI)
+            throw new IllegalStateException("Can only add AI players to AI lobbies");
+
+        if (humanPlayers.size() + aiPlayers.size() >= maxPlayers)
+            throw new IllegalStateException("Lobby is full");
+
+        aiPlayers.add(new AiPlayer(PlayerId.create(), difficulty));
+    }
+
+    public void requestStart(PlayerId initiator) {
+        if (status != LobbyStatus.PREGAME)
+            throw new IllegalStateException("Game has already started");
+
+        // Different rules for different lobby types
+        if ((type == LobbyType.PRIVATE ||  type == LobbyType.AI)
+            && !host.equals(initiator)) {
+            throw new IllegalStateException("Only the host can start the game");
+        }
+
+        if (humanPlayers.size() + aiPlayers.size() < maxPlayers)
+            throw new IllegalStateException("Not enough players to start the game");
+
+        status = LobbyStatus.START_REQUESTED;
+        addDomainEvent(new GameStartedEvent(
+                this.id,
+                this.gameId,
+                this.humanPlayers.stream().map(HumanPlayer::getPlayerId).toList(),
+                this.aiPlayers.stream().map(AiPlayer::difficulty).toList()
+        ));
+    }
+
+    public void start(Map<PlayerId, SessionId> playerSessions) {
+        if (status != LobbyStatus.START_REQUESTED)
+            throw new IllegalStateException("Game has not been started yet");
+
+        // Assign sessions to human players
+        for (HumanPlayer player : humanPlayers) {
+            SessionId sessionId = playerSessions.get(player.getPlayerId());
+            if (sessionId == null) {
+                throw new IllegalStateException("No session found for player " + player.getPlayerId());
+            }
+            player.assignSession(sessionId);
+        }
+
+        status = LobbyStatus.INGAME;
+    }
+
+    // Getters
+
+    // Immutable getter!
+    public List<HumanPlayer> getHumanPlayers() {
+        return List.copyOf(humanPlayers);
+    }
+
+    public List<AiPlayer> getAiPlayers() {
+        return List.copyOf(aiPlayers);
+    }
+
+    public LobbyId getId() {
+        return id;
+    }
+
+    public GameId getGameId() {
+        return gameId;
+    }
+
+    public LobbyType getType() {
+        return type;
+    }
+
+    public int getMaxPlayers() {
+        return maxPlayers;
+    }
+
+    public String getInviteCode() {
+        return inviteCode;
+    }
+
+    public LobbyStatus getStatus() {
+        return status;
+    }
+
+    public PlayerId getHost() {
+        return host;
+    }
+
+    public Optional<SessionId> getSessionIdForPlayer(PlayerId playerId) {
+        for (HumanPlayer player : humanPlayers) {
+            if (player.getPlayerId().equals(playerId)) {
+                return Optional.ofNullable(player.getSessionId());
+            }
+        }
+        throw new IllegalArgumentException("Player not found in lobby: " + playerId);
+    }
+}

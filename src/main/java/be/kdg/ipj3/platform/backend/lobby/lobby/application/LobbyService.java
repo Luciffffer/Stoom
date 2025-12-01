@@ -1,7 +1,13 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 
+import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.*;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.AiPlayer;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -12,9 +18,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class LobbyService {
     private static final Logger log = LoggerFactory.getLogger(LobbyService.class);
     private final LobbyRepository lobbyRepository;
+    private final DomainEventPublisher domainEventPublisher;
 
-    public LobbyService(LobbyRepository lobbyRepository) {
+    public LobbyService(LobbyRepository lobbyRepository, DomainEventPublisher domainEventPublisher) {
         this.lobbyRepository = lobbyRepository;
+        this.domainEventPublisher = domainEventPublisher;
     }
 
 
@@ -50,7 +58,7 @@ public class LobbyService {
         lobby.removePlayer(playerId);
 
 
-        if (lobby.getPlayers().isEmpty()) {
+        if (lobby.getHumanPlayers().isEmpty()) {
             lobbyRepository.delete(lobby);
             log.info("Lobby {} has been deleted as it has no more players", lobby.getId());
             return;
@@ -61,12 +69,27 @@ public class LobbyService {
     }
 
 
-    public Lobby startGame(PlayerId playerId) {
+    public Lobby requestStart(PlayerId playerId) {
         log.debug("Player {} is starting the game in their lobby", playerId);
         Lobby lobby = getLobbyByPlayerId(playerId);
-        lobby.startGame(playerId);
+        lobby.requestStart(playerId);
         lobbyRepository.save(lobby);
+        domainEventPublisher.publishEvents(lobby);
         log.info("Game started in lobby {}", lobby.getId());
+        return lobby;
+    }
+
+    public Lobby addAiPlayer(PlayerId playerId) {
+        log.debug("Player {} is adding an AI player to their lobby", playerId);
+
+        Lobby lobby = getLobbyByPlayerId(playerId);
+        lobby.addAiPlayer( // Hardcoded until better implementation
+                AiPlayer.AiDifficulty.MEDIUM
+        );
+
+        lobbyRepository.save(lobby);
+        log.info("AI player added to lobby {}", lobby.getId());
+
         return lobby;
     }
 }

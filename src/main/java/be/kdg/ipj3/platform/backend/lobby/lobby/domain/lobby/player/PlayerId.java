@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.lobby.lobby.domain;
+package be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player;
 
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import org.jmolecules.ddd.annotation.ValueObject;
