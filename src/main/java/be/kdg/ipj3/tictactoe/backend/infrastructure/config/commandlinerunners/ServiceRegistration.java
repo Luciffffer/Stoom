@@ -12,6 +12,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -53,7 +54,8 @@ public class ServiceRegistration implements CommandLineRunner {
             2,
             null,
             null,
-            null
+            null,
+            BigDecimal.valueOf(3.99)
     );
 
     public ServiceRegistration(RegistrationClient registrationClient,
@@ -110,7 +112,8 @@ public class ServiceRegistration implements CommandLineRunner {
                                             this.baseUrl + "/tictactoe_screenshot_1.png",
                                             this.baseUrl + "/tictactoe_screenshot_2.png"
                                     )
-                            )
+                            ),
+                            INITIAL_GAME_SPECS.price()
                     ),
                     achievements,
                     frontendMountUrl

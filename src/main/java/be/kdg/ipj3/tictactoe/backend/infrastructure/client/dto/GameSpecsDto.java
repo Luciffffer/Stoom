@@ -1,5 +1,6 @@
 package be.kdg.ipj3.tictactoe.backend.infrastructure.client.dto;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public record GameSpecsDto (
@@ -10,5 +11,6 @@ public record GameSpecsDto (
         int playerCount,
         String coverImageUrl,
         String bannerImageUrl,
-        List<String> screenshotUrls
+        List<String> screenshotUrls,
+        BigDecimal price
 ) { }
