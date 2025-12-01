@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   addLobby,
-  getLobby,
   joinLobby,
   leaveLobby,
   startGame,
 } from '@/services/lobbyService.ts';
 import type { CreateLobbyPayload, Lobby } from '@/model/lobby.ts';
 import type { AxiosError } from 'axios';
+import { lobbyKeys } from '@/api/keys/lobby.ts';
+import { lobbyQueries } from '@/api/queries/lobby.ts';
 
 interface BackendError {
   message: string;
@@ -20,8 +21,7 @@ export function useLobby(enabled = false) {
     data: lobby,
     error: lobbyError,
   } = useQuery({
-    queryKey: ['lobby'],
-    queryFn: () => getLobby(),
+    ...lobbyQueries.current(),
     refetchInterval: 1000,
     enabled,
   });
@@ -44,7 +44,8 @@ export function useCreateLobby() {
   } = useMutation<unknown, AxiosError<BackendError>, CreateLobbyPayload>({
     mutationFn: (lobby: CreateLobbyPayload) =>
       addLobby(lobby.gameId, lobby.type),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lobby'] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: lobbyKeys.current() }),
   });
 
   return {
@@ -69,12 +70,12 @@ export function useLeaveLobby() {
       // We do this because after the mutation succeeds, the lobby will be gone
       // and the backend will return a 404 if we try to refetch it
       // meaning the cache would be stuck with the old lobby data
-      await queryClient.cancelQueries({ queryKey: ['lobby'] });
-      queryClient.setQueryData<Lobby | null>(['lobby'], null);
+      await queryClient.cancelQueries({ queryKey: lobbyKeys.current() });
+      queryClient.setQueryData<Lobby | null>(lobbyKeys.current(), null);
     },
     onSuccess: () => {
       // Ensure cache stays null after successful leave
-      queryClient.setQueryData<Lobby | null>(['lobby'], null);
+      queryClient.setQueryData<Lobby | null>(lobbyKeys.current(), null);
     },
   });
 
@@ -97,7 +98,7 @@ export function useStartGame() {
     mutationFn: () => startGame(),
     onSuccess: updatedLobby => {
       // update the lobby in cache
-      queryClient.setQueryData<Lobby>(['lobby'], updatedLobby);
+      queryClient.setQueryData<Lobby>(lobbyKeys.current(), updatedLobby);
     },
   });
 
@@ -120,7 +121,7 @@ export function useJoinLobby() {
     mutationFn: (inviteCode: string) => joinLobby(inviteCode),
     onSuccess: updatedLobby => {
       // Update the cache with the new lobby
-      queryClient.setQueryData<Lobby>(['lobby'], updatedLobby);
+      queryClient.setQueryData<Lobby>(lobbyKeys.current(), updatedLobby);
     },
   });
 

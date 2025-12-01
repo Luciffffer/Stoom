@@ -38,7 +38,7 @@ export function PrivateLobby({ game, onClose }: PrivateLobbyProps) {
 
     try {
       const url = new URL(window.location.href);
-      url.searchParams.set('lobby', lobby.inviteCode); // automatically adds or replaces the lobby param
+      url.searchParams.set('lobby', lobby.inviteCode);
 
       await navigator.clipboard.writeText(url.toString());
       toast.success('Invite copied to clipboard');
