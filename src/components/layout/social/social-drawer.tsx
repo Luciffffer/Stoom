@@ -5,9 +5,13 @@ import {
   DrawerContent,
   DrawerFooter,
   DrawerClose,
+  DrawerHeader,
+  DrawerTitle,
 } from '@/components/ui/drawer';
 import { SocialPanel } from '@/components/layout/social/social-panel.tsx';
 import { LayoutContext } from '@/context/layout/layout-context.tsx';
+import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
+import { DialogDescription } from '@radix-ui/react-dialog';
 
 export function SocialDrawer() {
   const { isSocialSidebarOpen, setSocialSidebarOpen } =
@@ -15,6 +19,16 @@ export function SocialDrawer() {
 
   return (
     <Drawer open={isSocialSidebarOpen} onOpenChange={setSocialSidebarOpen}>
+      {/* VisuallyHidden to prevent error for screenreader accessibility*/}
+      <VisuallyHidden>
+        <DrawerHeader>
+          <DrawerTitle>Friends & Messages</DrawerTitle>
+        </DrawerHeader>
+        <DialogDescription>
+          This drawer displays friends, messages, and social interactions.
+        </DialogDescription>
+      </VisuallyHidden>
+
       <DrawerContent className={`h-full !max-h-[92%]`}>
         <div className="pt-7 px-10">
           <SocialPanel />

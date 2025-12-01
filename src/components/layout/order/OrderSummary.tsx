@@ -27,7 +27,7 @@ export default function OrderSummary({ game, order }: OrderSummaryProps) {
           <>
             <div className="flex grow flex-col gap-2 font-medium lg:border-r lg:pr-6">
               <p className="text-muted-foreground">Order Date</p>
-              <p className="text-lg">{formattedDate}</p>
+              <p className="text-xs">{formattedDate}</p>
             </div>
 
             <div className="flex grow flex-col gap-2 font-medium lg:border-r lg:pr-6">

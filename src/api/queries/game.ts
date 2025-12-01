@@ -1,7 +1,6 @@
 import api from '@/lib/api';
 import type { Game } from '@/model/game';
 import { gameKeys } from '../keys/game';
-import axios from 'axios';
 import { doesUserOwnGame } from '@/services/order/orderService.ts';
 
 export const gameQueries = {

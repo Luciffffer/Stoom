@@ -30,7 +30,10 @@ function GameDetail() {
 
   const { isAuthenticated, loggedInUser } = useContext(SecurityContext);
 
-  const { data: ownership } = useQuery(gameQueries.ownership(id!));
+  const { data: ownership } = useQuery({
+    ...gameQueries.ownership(id!),
+    enabled: isAuthenticated(),
+  });
 
   if (isError) {
     toast.error('Failed to load game details. Please try again later.');
@@ -45,7 +48,7 @@ function GameDetail() {
   }
 
   function handleBuyButtonClicked() {
-    // refetch Game information to display newest data
+    // Refetch Game information to display newest data
     refetchGame();
     setIsOrderDialogOpen(true);
   }
