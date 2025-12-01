@@ -37,6 +37,7 @@ public class Lobby {
 
     }
 
+
     public static Lobby create(final GameId gameId, final LobbyType type, final int maxPlayers, final PlayerId firstPlayer) {
 
         List<PlayerId> initialPlayers = new ArrayList<>();
