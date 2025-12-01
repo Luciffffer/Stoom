@@ -8,6 +8,7 @@ import { PrivateLobby } from './private/private-lobby';
 import { PublicLobby } from '@/components/layout/lobby/public/public-lobby.tsx';
 import { LobbySkeleton } from '@/components/layout/lobby/lobby-skeleton.tsx';
 import { toast } from 'sonner';
+import { Navigate } from 'react-router';
 
 interface DialogDemoProps {
   open: boolean;
@@ -29,6 +30,11 @@ export function LobbyDialog({ open, onOpenChange, game }: DialogDemoProps) {
     }
     onOpenChange(false);
   };
+
+  if (lobby?.status === 'INGAME' && lobby?.sessionId != null) {
+    // redirect to play session
+    return <Navigate to={`/games/${game.id}/play/${lobby.sessionId}`} />;
+  }
 
   const renderLobby = () => {
     if (isError) toast.error('Error loading lobby');

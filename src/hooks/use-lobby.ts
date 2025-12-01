@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  addAiPlayer,
   addLobby,
   getLobby,
   leaveLobby,
@@ -14,6 +15,7 @@ interface BackendError {
 
 export function useLobby(enabled = false) {
   const queryClient = useQueryClient();
+
   const {
     isLoading,
     isError,
@@ -25,6 +27,7 @@ export function useLobby(enabled = false) {
     refetchInterval: 1000,
     enabled,
   });
+
   const {
     mutate: createLobbyMutation,
     isPending: isAddingLobby,
@@ -35,6 +38,7 @@ export function useLobby(enabled = false) {
       addLobby(lobby.gameId, lobby.type),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lobby'] }),
   });
+  
   const {
     mutate: leaveLobbyMutation,
     isPending: isLeavingLobby,
@@ -69,6 +73,18 @@ export function useLobby(enabled = false) {
     },
   });
 
+  const {
+    mutate: addAiPlayerMutation,
+    isPending: isAddingAiPlayer,
+    isError: isErrorAddingAiPlayer,
+    error: addAiPlayerError,
+  } = useMutation<Lobby, AxiosError<BackendError>>({
+    mutationFn: () => addAiPlayer(),
+    onSuccess: updatedLobby => {
+      queryClient.setQueryData<Lobby>(['lobby'], updatedLobby);
+    },
+  });
+
   return {
     isLoading,
     isError,
@@ -86,5 +102,9 @@ export function useLobby(enabled = false) {
     isStartingGame,
     isErrorStartingGame,
     startGameError,
+    addAiPlayerMutation,
+    isAddingAiPlayer,
+    isErrorAddingAiPlayer,
+    addAiPlayerError,
   };
 }

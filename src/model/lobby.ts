@@ -8,6 +8,7 @@ export interface Lobby {
   status: LobbyStatus;
   inviteCode: string;
   playerIds: string[];
+  sessionId?: string;
 }
 
 export interface CreateLobbyPayload {

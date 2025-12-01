@@ -21,3 +21,8 @@ export async function startGame() {
   const { data } = await axios.patch<Lobby>(`/api/lobbies/current/start`);
   return data;
 }
+
+export async function addAiPlayer() {
+  const { data } = await axios.post<Lobby>(`/api/lobbies/current/ai-player`);
+  return data;
+}

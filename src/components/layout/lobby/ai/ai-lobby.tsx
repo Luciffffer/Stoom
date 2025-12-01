@@ -18,7 +18,7 @@ interface AILobbyProps {
 }
 
 export function AILobby({ game }: AILobbyProps) {
-  const { lobby, startGameMutation } = useLobby();
+  const { lobby, startGameMutation, addAiPlayerMutation } = useLobby();
 
   const { players, isError: hasPlayersError } = usePlayers(
     lobby?.playerIds ?? []
@@ -60,7 +60,10 @@ export function AILobby({ game }: AILobbyProps) {
           <DialogFooter>
             <Button
               className="w-full"
-              onClick={() => setLobbyState('lobbyScreen')}
+              onClick={() => {
+                addAiPlayerMutation();
+                setLobbyState('lobbyScreen');
+              }}
             >
               Confirm difficulty
             </Button>
