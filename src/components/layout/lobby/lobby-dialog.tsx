@@ -17,9 +17,9 @@ interface DialogDemoProps {
 }
 
 export function LobbyDialog({ open, onOpenChange, game }: DialogDemoProps) {
-  const { lobby, isLoading: isLobbyLoading, isError } = useLobby(open);
+  const { lobby, isLoading: isLobbyLoading, isError } = useLobby(game.id, open);
 
-  const { leaveLobbyMutation } = useLeaveLobby();
+  const { leaveLobbyMutation } = useLeaveLobby(game.id);
 
   const handleClose = () => {
     if (lobby?.type === 'AI' && lobby?.status === 'PREGAME') {
@@ -30,7 +30,7 @@ export function LobbyDialog({ open, onOpenChange, game }: DialogDemoProps) {
 
   if (lobby?.status === 'INGAME' && lobby?.sessionId != null) {
     // redirect to play session
-    return <Navigate to={`/games/${game.id}/play/${lobby.sessionId}`} />;
+    return <Navigate to={`/games/${game.id}/play`} />;
   }
 
   const renderLobby = () => {

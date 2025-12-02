@@ -15,16 +15,18 @@ interface BackendError {
   message: string;
 }
 
-export function useLobby(enabled = false) {
+export function useLobby(gameId?: string, enabled = false) {
   const {
     isLoading,
     isError,
     data: lobby,
     error: lobbyError,
   } = useQuery({
-    ...lobbyQueries.current(),
+    ...lobbyQueries.current(gameId),
     refetchInterval: 1000,
     enabled,
+    gcTime: 0,
+    staleTime: 0
   });
 
   return {
@@ -35,7 +37,26 @@ export function useLobby(enabled = false) {
   };
 }
 
-export function useCreateLobby() {
+export function useLastLobby(gameId?: string) {
+  const {
+    data: lastLobby,
+    isLoading,
+    isError,
+    error: lastLobbyError,
+  } = useQuery({
+    ...lobbyQueries.last(gameId),
+    refetchInterval: 1000,
+  });
+
+  return {
+    lastLobby,
+    isLoading,
+    isError,
+    lastLobbyError,
+  };
+}
+
+export function useCreateLobby(gameId: string) {
   const queryClient = useQueryClient();
   const {
     mutate: createLobbyMutation,
@@ -46,7 +67,7 @@ export function useCreateLobby() {
     mutationFn: (lobby: CreateLobbyPayload) =>
       addLobby(lobby.gameId, lobby.type),
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: lobbyKeys.current() }),
+      queryClient.invalidateQueries({ queryKey: lobbyKeys.current(gameId) }),
   });
 
   return {
@@ -57,7 +78,7 @@ export function useCreateLobby() {
   };
 }
 
-export function useLeaveLobby() {
+export function useLeaveLobby(gameId: string) {
   const queryClient = useQueryClient();
   const {
     mutate: leaveLobbyMutation,
@@ -71,12 +92,12 @@ export function useLeaveLobby() {
       // We do this because after the mutation succeeds, the lobby will be gone
       // and the backend will return a 404 if we try to refetch it
       // meaning the cache would be stuck with the old lobby data
-      await queryClient.cancelQueries({ queryKey: lobbyKeys.current() });
-      queryClient.setQueryData<Lobby | null>(lobbyKeys.current(), null);
+      await queryClient.cancelQueries({ queryKey: lobbyKeys.current(gameId) });
+      queryClient.setQueryData<Lobby | null>(lobbyKeys.current(gameId), null);
     },
     onSuccess: () => {
       // Ensure cache stays null after successful leave
-      queryClient.setQueryData<Lobby | null>(lobbyKeys.current(), null);
+      queryClient.setQueryData<Lobby | null>(lobbyKeys.current(gameId), null);
     },
   });
 
@@ -88,7 +109,7 @@ export function useLeaveLobby() {
   };
 }
 
-export function useStartGame() {
+export function useStartGame(gameId: string) {
   const queryClient = useQueryClient();
   const {
     mutate: startGameMutation,
@@ -99,7 +120,7 @@ export function useStartGame() {
     mutationFn: () => startGame(),
     onSuccess: updatedLobby => {
       // update the lobby in cache
-      queryClient.setQueryData<Lobby>(lobbyKeys.current(), updatedLobby);
+      queryClient.setQueryData<Lobby>(lobbyKeys.current(gameId), updatedLobby);
     },
   });
 
@@ -111,7 +132,7 @@ export function useStartGame() {
   };
 }
 
-export function useAddAiPlayer() {
+export function useAddAiPlayer(gameId: string) {
   const queryClient = useQueryClient();
   const {
     mutate: addAiPlayerMutation,
@@ -121,7 +142,7 @@ export function useAddAiPlayer() {
   } = useMutation<Lobby, AxiosError<BackendError>>({
     mutationFn: () => addAiPlayer(),
     onSuccess: updatedLobby => {
-      queryClient.setQueryData<Lobby>(lobbyKeys.current(), updatedLobby);
+      queryClient.setQueryData<Lobby>(lobbyKeys.current(gameId), updatedLobby);
     },
   });
 
@@ -133,7 +154,7 @@ export function useAddAiPlayer() {
   };
 }
 
-export function useJoinLobby() {
+export function useJoinLobby(gameId: string) {
   const queryClient = useQueryClient();
   const {
     mutate: joinLobbyMutation,
@@ -144,7 +165,7 @@ export function useJoinLobby() {
     mutationFn: (inviteCode: string) => joinLobby(inviteCode),
     onSuccess: updatedLobby => {
       // Update the cache with the new lobby
-      queryClient.setQueryData<Lobby>(lobbyKeys.current(), updatedLobby);
+      queryClient.setQueryData<Lobby>(lobbyKeys.current(gameId), updatedLobby);
     },
   });
 

@@ -17,7 +17,7 @@ function PlayButton({ game }: PlayButtonProps) {
   const { isAuthenticated } = useContext(securityContext);
 
   const { joinLobbyMutation, isErrorJoiningLobby, joinLobbyError } =
-    useJoinLobby();
+    useJoinLobby(game ? game.id : '');
 
   const lobbyCode = searchParams.get('lobby'); // Check for ?lobby=CODE
   const [isLobbyDialogOpen, setIsLobbyDialogOpen] = useState(false);

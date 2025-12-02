@@ -8,8 +8,13 @@ export const addLobby = (gameId: string, lobbyType: LobbyType) => {
   });
 };
 
-export async function getLobby() {
-  const { data } = await api.get<Lobby>(`/lobbies/current`);
+export async function getLobby(gameId: string) {
+  const { data } = await api.get<Lobby>(`/lobbies/current/game/${gameId}`);
+  return data;
+}
+
+export async function getLastLobby(gameId: string) {
+  const { data } = await api.get<Lobby>(`/lobbies/last/game/${gameId}`);
   return data;
 }
 

@@ -24,7 +24,7 @@ function App() {
                 <Route path="/games" element={<Games />} />
                 <Route path="/games/:id" element={<GameDetail />} />
                 <Route path="/profile/:id" element={<Profile />} />
-                <Route path="/games/:id/play/:sessionId" element={<Play />} />
+                <Route path="/games/:id/play" element={<Play />} />
               </Route>
             </Routes>
           </BrowserRouter>

@@ -12,15 +12,16 @@ import { Button } from '@/components/ui/button.tsx';
 import { DifficultyPicker } from '@/components/layout/lobby/ai/difficulty-picker.tsx';
 import { usePlayers } from '@/hooks/use-players.ts';
 import { toast } from 'sonner';
+import { Spinner } from '@/components/ui/spinner';
 
 interface AILobbyProps {
   game: Game;
 }
 
 export function AILobby({ game }: AILobbyProps) {
-  const { lobby } = useLobby();
-  const { startGameMutation } = useStartGame();
-  const { addAiPlayerMutation } = useAddAiPlayer();
+  const { lobby } = useLobby(game.id);
+  const { startGameMutation } = useStartGame(game.id);
+  const { addAiPlayerMutation } = useAddAiPlayer(game.id);
 
   const { players, isError: hasPlayersError } = usePlayers(
     lobby?.playerIds ?? []
@@ -101,6 +102,14 @@ export function AILobby({ game }: AILobbyProps) {
                 Play game
               </Button>
             )}
+
+            {lobby?.status === 'START_REQUESTED' && (
+              <Button className="flex-1" disabled>
+                <Spinner />
+                Starting game...
+              </Button>
+            )}
+
             {lobby?.status === 'INGAME' && (
               <Button className="flex-1" onClick={() => alert('giga pudi')}>
                 Join game

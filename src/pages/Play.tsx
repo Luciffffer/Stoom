@@ -2,28 +2,46 @@ import { gameQueries } from '@/api/queries/game';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import securityContext from '@/context/security/security-context';
+import { useLastLobby } from '@/hooks/use-lobby';
 import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { useContext, useEffect, useState } from 'react';
-import { Navigate, useParams } from 'react-router';
+import { Link, Navigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 
 function Play() {
   const { isAuthenticated, isInitialised } = useContext(securityContext);
-  const { id, sessionId } = useParams();
+  const { id } = useParams();
 
   // state to track iframe health
   const [iframeError, setIframeError] = useState(false);
   const [iframeKey, setIframeKey] = useState(0);
 
   // Fetch game to verify online status and get details
-  const { data: game, isLoading, isError } = useQuery(gameQueries.byId(id!));
+  const {
+    data: game,
+    isLoading: isLoadingGame,
+    isError: isErrorGame,
+  } = useQuery(gameQueries.byId(id!));
+
+  // Get last lobby for the game
+  const {
+    lastLobby,
+    isLoading: isLoadingLastLobby,
+    isError: isErrorLastLobby,
+  } = useLastLobby(id);
+
+  const isLoading = isLoadingGame || isLoadingLastLobby;
+  const isError = isErrorGame || isErrorLastLobby;
 
   if (isError) {
     toast.error('Failed to load game details. Please try again later.');
   }
 
-  const gameUrl = game ? `${game.frontendPlayMountUrl}/${sessionId}` : null;
+  const gameUrl =
+    game && lastLobby
+      ? `${game.frontendPlayMountUrl}/${lastLobby?.sessionId || ''}`
+      : null;
 
   // Check if the server is reachable
   useEffect(() => {
@@ -81,7 +99,19 @@ function Play() {
             />
           )}
         </section>
-        <aside className="h-full">
+        <aside className="h-full flex flex-col gap-6">
+          {lastLobby?.status === 'ENDED' && (
+            <div className="p-6 bg-muted rounded-md">
+              <h2 className="text-2xl font-bold text-center">Game Over</h2>
+              <p className="text-muted-foreground mt-3 text-sm">
+                Your last game has ended. You can start a new game from the game
+                page.
+              </p>
+              <Button className="mt-6 w-full">
+                <Link to={`/games/${id}`}>Go to Game Page</Link>
+              </Button>
+            </div>
+          )}
           <Skeleton className="w-full h-full"></Skeleton>
         </aside>
       </div>

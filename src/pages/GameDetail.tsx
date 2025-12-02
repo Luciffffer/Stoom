@@ -55,9 +55,7 @@ function GameDetail() {
                   {isLoading || isError ? (
                     <Skeleton className="h-6 w-32 mt-2" />
                   ) : (
-                    <p aria-label="publisher">
-                      by ${game?.gameSpecs.publisher}
-                    </p>
+                    <p aria-label="publisher">by {game?.gameSpecs.publisher}</p>
                   )}
                 </div>
                 <ul className="flex flex-wrap gap-2 mt-6">
