@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.user.friend.application;
 
+import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.user.friend.application.dtos.FriendRequestDto;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequest;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestId;
@@ -172,4 +173,19 @@ public class FriendRequestService {
     public void save(final FriendRequest friendRequest) {
         friendRequestRepository.save(friendRequest);
     }
+
+    @Transactional
+    public void cancelRequest(FriendRequestId requestId, UserId actingUserId) {
+        FriendRequest request = friendRequestRepository.findById(requestId)
+                .orElseThrow(() -> new IllegalArgumentException("Friend request not found"));
+
+        if (!request.getSenderPlayerId().equals(actingUserId)) {
+            throw new ForbiddenException("You can only cancel friend requests that you sent");
+        }
+
+        FriendRequest updated = request.cancel();
+
+        friendRequestRepository.save(updated);
+    }
+
 }

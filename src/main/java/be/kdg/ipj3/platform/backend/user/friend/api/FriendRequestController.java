@@ -53,4 +53,15 @@ public class FriendRequestController {
         return ResponseEntity.noContent().build();
     }
 
+    @DeleteMapping("/{friendRequestId}")
+    public ResponseEntity<Void> cancelFriendRequest(@PathVariable UUID friendRequestId) {
+        UserId actingUserId = new UserId(authenticatedUserProvider.getUserId());
+
+        friendRequestService.cancelRequest(
+                new FriendRequestId(friendRequestId),
+                actingUserId
+        );
+
+        return ResponseEntity.noContent().build();
+    }
 }
