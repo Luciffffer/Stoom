@@ -35,9 +35,9 @@ function Layout() {
       open={isSocialSidebarOpen}
       onOpenChange={setSocialSidebarOpen}
     >
-      <div className="w-full">
+      <div className="w-full h-full">
         <Header />
-        <main>
+        <main className="h-full">
           <Outlet />
         </main>
       </div>

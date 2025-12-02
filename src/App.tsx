@@ -9,6 +9,7 @@ import { Toaster } from './components/ui/sonner';
 import GameDetail from './pages/GameDetail';
 import Profile from '@/pages/Profile.tsx';
 import LayoutContextProvider from '@/context/layout/layout-context-provider.tsx';
+import Play from './pages/Play';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 
 function App() {
@@ -23,6 +24,7 @@ function App() {
                 <Route path="/games" element={<Games />} />
                 <Route path="/games/:id" element={<GameDetail />} />
                 <Route path="/profile/:id" element={<Profile />} />
+                <Route path="/games/:id/play" element={<Play />} />
               </Route>
             </Routes>
           </BrowserRouter>

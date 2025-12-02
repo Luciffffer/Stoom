@@ -8,8 +8,13 @@ export const addLobby = (gameId: string, lobbyType: LobbyType) => {
   });
 };
 
-export async function getLobby() {
-  const { data } = await api.get<Lobby>(`/lobbies/current`);
+export async function getLobby(gameId: string) {
+  const { data } = await api.get<Lobby>(`/lobbies/current/game/${gameId}`);
+  return data;
+}
+
+export async function getLastLobby(gameId: string) {
+  const { data } = await api.get<Lobby>(`/lobbies/last/game/${gameId}`);
   return data;
 }
 
@@ -26,5 +31,10 @@ export async function joinLobby(inviteCode: string) {
   const { data } = await api.post<Lobby>(
     `/lobbies/join-by-code?inviteCode=${inviteCode}`
   );
+  return data;
+}
+
+export async function addAiPlayer() {
+  const { data } = await api.post<Lobby>(`/lobbies/current/ai-player`);
   return data;
 }

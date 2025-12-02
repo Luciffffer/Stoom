@@ -1,5 +1,5 @@
 export type LobbyType = 'PUBLIC' | 'PRIVATE' | 'AI';
-export type LobbyStatus = 'PREGAME' | 'INGAME' | 'ENDED';
+export type LobbyStatus = 'PREGAME' | 'INGAME' | 'ENDED' | 'START_REQUESTED';
 
 export interface Lobby {
   id: string;
@@ -8,6 +8,7 @@ export interface Lobby {
   status: LobbyStatus;
   inviteCode: string;
   playerIds: string[];
+  sessionId?: string;
 }
 
 export interface CreateLobbyPayload {

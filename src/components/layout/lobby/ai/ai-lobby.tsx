@@ -4,7 +4,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog.tsx';
-import { useLobby, useStartGame } from '@/hooks/use-lobby.ts';
+import { useAddAiPlayer, useLobby, useStartGame } from '@/hooks/use-lobby.ts';
 import type { Game } from '@/model/game.ts';
 import { LobbyPlayerCard } from '@/components/layout/lobby/lobby-player-card.tsx';
 import { useState } from 'react';
@@ -12,14 +12,16 @@ import { Button } from '@/components/ui/button.tsx';
 import { DifficultyPicker } from '@/components/layout/lobby/ai/difficulty-picker.tsx';
 import { usePlayers } from '@/hooks/use-players.ts';
 import { toast } from 'sonner';
+import { Spinner } from '@/components/ui/spinner';
 
 interface AILobbyProps {
   game: Game;
 }
 
 export function AILobby({ game }: AILobbyProps) {
-  const { lobby } = useLobby();
-  const { startGameMutation } = useStartGame();
+  const { lobby } = useLobby(game.id);
+  const { startGameMutation } = useStartGame(game.id);
+  const { addAiPlayerMutation } = useAddAiPlayer(game.id);
 
   const { players, isError: hasPlayersError } = usePlayers(
     lobby?.playerIds ?? []
@@ -61,7 +63,10 @@ export function AILobby({ game }: AILobbyProps) {
           <DialogFooter>
             <Button
               className="w-full"
-              onClick={() => setLobbyState('lobbyScreen')}
+              onClick={() => {
+                addAiPlayerMutation();
+                setLobbyState('lobbyScreen');
+              }}
             >
               Confirm difficulty
             </Button>
@@ -97,6 +102,14 @@ export function AILobby({ game }: AILobbyProps) {
                 Play game
               </Button>
             )}
+
+            {lobby?.status === 'START_REQUESTED' && (
+              <Button className="flex-1" disabled>
+                <Spinner />
+                Starting game...
+              </Button>
+            )}
+
             {lobby?.status === 'INGAME' && (
               <Button className="flex-1" onClick={() => alert('giga pudi')}>
                 Join game
