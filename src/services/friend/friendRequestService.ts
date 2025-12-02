@@ -24,3 +24,7 @@ export async function respondToFriendRequest(
   });
   return data;
 }
+
+export async function cancelFriendRequest(requestId: string): Promise<void> {
+  await api.delete(`/friendrequests/${requestId}`);
+}
