@@ -6,6 +6,7 @@ import java.util.UUID;
 
 public record GameFinishedMessage(
         String eventType,
+        UUID matchId,
         LocalDateTime timestamp,
         Game game,
         List<UserResult> userResultList,
@@ -16,7 +17,7 @@ public record GameFinishedMessage(
     public record Game(
             String id,
             String gameName,
-            String genre
+            List<String> genre
     ) {}
 
     public record UserResult(
@@ -26,6 +27,6 @@ public record GameFinishedMessage(
     ) {}
 
     public record User(
-            String id
+            UUID id
     ) {}
 }
