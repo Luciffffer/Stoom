@@ -2,6 +2,7 @@ import { SocialPanelSection } from '@/components/layout/social/social-panel-sect
 import { FriendCard } from '@/components/layout/social/friends/friend-card.tsx';
 import { toast } from 'sonner';
 import {
+  useCancelFriendRequest,
   useReceivedFriendRequests, useRespondFriendRequest,
   useSentFriendRequests,
 } from '@/hooks/friends/useFriendRequests.ts';
@@ -31,6 +32,7 @@ export function FriendRequestList() {
   ));
 
   const respondMutation = useRespondFriendRequest();
+  const cancelMutation = useCancelFriendRequest()
 
   const received =
     receivedRequests?.map(req => (
@@ -77,7 +79,11 @@ export function FriendRequestList() {
         avatarUrl={req.receiverAvatarUrl}
         variant="sent-request"
         shouldShowSkeleton={false}
-        onCancel={() => console.log('Cancel', req.receiverUsername)}
+        onCancel={() =>
+          cancelMutation.mutate({
+            requestId: req.requestId,
+          })
+        }
       />
     )) ?? [];
 
