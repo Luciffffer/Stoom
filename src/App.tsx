@@ -8,7 +8,7 @@ import {Toaster} from "react-hot-toast";
 
 
 
-axios.defaults.baseURL = 'http://localhost:8081/api'
+axios.defaults.baseURL = '/api/play/tictactoe';
 const queryClient = new QueryClient()
 
 
@@ -31,7 +31,7 @@ function App() {
             />
 
 
-            <BrowserRouter>
+            <BrowserRouter basename='/play/tictactoe'>
                 <Routes>
                     <Route path="/match/:sessionId" element={<MainLayout><MatchPage/></MainLayout>}/>
                 </Routes>

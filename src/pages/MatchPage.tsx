@@ -102,7 +102,11 @@ export function MatchPage(){
     }
 
     return (
-        <>
+        <div style={{
+            display: "flex",
+            flexDirection: "column",
+            height: "100svh",
+        }}>
             <PlayerList
                 leftPlayer={loggedInPlayer}
                 rightPlayer={opponentPlayer}
@@ -140,7 +144,7 @@ export function MatchPage(){
                 disabled={match.isOver}
                 onClickCell={handleClickCell}
             />
-        </>
+        </div>
     );
 
 
