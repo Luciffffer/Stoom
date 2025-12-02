@@ -5,7 +5,11 @@ import java.util.UUID;
 
 public record LobbyStartRequestMessage(
         UUID lobbyId,
-        List<UUID> playersIds,
+        List<UserDto> playersIds,
         boolean isAiGame
 ) {
+    public record UserDto(
+            UUID userId,
+            String username
+    ) { }
 }
