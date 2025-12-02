@@ -1,0 +1,84 @@
+name: stoom-tictactoe
+
+services:
+  tictactoe-backend:
+    container_name: tictactoe-backend
+    image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/tic-tac-toe/backend:latest
+
+    # For local builds uncomment the following lines
+    # build:
+    #   context: ../tictactoe/backend
+    #   dockerfile: Dockerfile
+    #   secrets:
+    #   - gitlab_maven_read_token
+
+    environment:
+        # Keycloak
+      - JWK_SET_URI=${JWK_SET_URI}
+      - TOKEN_URI=${TOKEN_URI}
+      - CLIENT_SECRET=${TICTACTOE_CLIENT_SECRET}
+
+        # Redis
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+
+        # Postgres
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_USER=${DB_USER}
+      - DB_PASS=${DB_PASS}
+      - SQL_INIT_MODE=always
+      - DDL_AUTO=create
+      - DEFER_DATASOURCE_INIT=true
+
+        # RabbitMQ
+      - RABBIT_HOST=${RABBIT_HOST}
+      - RABBIT_PORT=${RABBIT_PORT}
+      - RABBIT_USER=${RABBIT_USER}
+      - RABBIT_PASS=${RABBIT_PASS}
+
+        # Registration
+      - BASE_URL=http://tictactoe-backend:8081
+      - HEALTH_CHECK_URL=http://tictactoe-backend:8081/actuator/health
+      - PLATFORM_SERVICE_URL=http://platform-backend:8080
+      - FRONTEND_MOUNT_URL=http://localhost:80/play/tictactoe/match
+      - VERSION=2
+
+        # AI Service
+      - AI_SERVICE_URL=http://ai-service:8000
+    env_file:
+      - .env
+    networks:
+      - backend
+
+  ai-service:
+    container_name: tictactoe-ai-service
+    image: matthiastruyzelaerekdg/integratieproject:ai-player
+    platform: linux/amd64
+    ports:
+      - "8000:8000"
+    networks:
+      - backend
+
+  tictactoe_frontend:
+    container_name: tictactoe-frontend
+    image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/tic-tac-toe/frontend:latest
+    # build:
+    #   context: ../tictactoe/frontend
+    #   dockerfile: Dockerfile
+    env_file:
+      - .env
+    depends_on:
+      - tictactoe-backend
+    networks:
+      - backend
+
+# For Local Builds uncomment the following lines
+# secrets:
+#   gitlab_maven_read_token:
+#     file: ./gitlab_token.txt
+
+networks:
+  backend:
+    external: true
+    name: stoom_network

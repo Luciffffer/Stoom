@@ -1,0 +1,59 @@
+name: stoom-platform
+
+services:
+  platform-backend:
+    container_name: platform-backend
+    image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/platform/backend:latest
+    environment:
+        # Keycloak
+      - JWK_SET_URI=${JWK_SET_URI}
+      - TOKEN_URI=${TOKEN_URI}
+      - CLIENT_SECRET=${PLATFORM_CLIENT_SECRET}
+
+        # Redis
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+      
+        # Postgres
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_USER=${DB_USER}
+      - DB_PASS=${DB_PASS}
+      - SQL_INIT_MODE=always
+      - DDL_AUTO=create
+      - DEFER_DATASOURCE_INIT=true
+      
+        # RabbitMQ
+      - RABBIT_HOST=${RABBIT_HOST}
+      - RABBIT_PORT=${RABBIT_PORT}
+      - RABBIT_USER=${RABBIT_USER}
+      - RABBIT_PASS=${RABBIT_PASS}
+      
+        # Google Cloud Storage
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/gcp-credentials.json
+      - GCP_CREDENTIALS_LOCATION= # MAKE SURE THIS IS SET TO AN EMPTY STRING!!!
+    env_file:
+      - .env
+    volumes:
+      - ./gcp-credentials.json:/app/gcp-credentials.json:ro
+    networks:
+      - backend
+
+  platform-frontend:
+    container_name: platform-frontend
+    image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/platform/frontend:latest
+    environment:
+      - VITE_KC_URL=http://localhost:80/auth
+      - VITE_KC_REALM=stoom
+      - VITE_KC_CLIENT_ID=stoom-frontend
+    env_file:
+      - .env
+    depends_on:
+      - platform-backend
+    networks:
+      - backend
+
+networks:
+  backend:
+    external: true
+    name: stoom_network
