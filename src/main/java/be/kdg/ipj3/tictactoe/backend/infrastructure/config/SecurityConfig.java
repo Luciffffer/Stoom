@@ -37,6 +37,7 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/match/**").permitAll()
+                        .requestMatchers("/api/match/*/move").permitAll()
                         .requestMatchers("/api/sessions/**").permitAll()
                         .requestMatchers("/api/matches/**").permitAll()
                         .anyRequest().authenticated()
