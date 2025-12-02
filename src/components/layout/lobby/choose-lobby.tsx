@@ -18,7 +18,7 @@ export function ChooseLobby({ gameId }: ChooseLobbyProps) {
     isAddingLobby,
     isErrorAddingLobby,
     createLobbyError,
-  } = useCreateLobby();
+  } = useCreateLobby(gameId);
 
   if (isErrorAddingLobby) {
     toast.error(`${createLobbyError?.response?.data.message}`);

@@ -20,7 +20,7 @@ interface PrivateLobbyProps {
 
 export function PublicLobby({ game, onClose }: PrivateLobbyProps) {
   const { lobby } = useLobby();
-  const { leaveLobbyMutation } = useLeaveLobby();
+  const { leaveLobbyMutation } = useLeaveLobby(game.id);
 
   const { players, isError: hasPlayersError } = usePlayers(
     lobby?.playerIds ?? []
