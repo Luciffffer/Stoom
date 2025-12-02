@@ -1,14 +1,18 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.*;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 class LobbyMergeServiceTest {
 
@@ -39,9 +43,9 @@ class LobbyMergeServiceTest {
         lobbyMergeService.mergeLobbies();
 
         // ASSERT
-        assertEquals(2, lobbyA.getPlayers().size());
-        assertTrue(lobbyA.getPlayers().contains(player1));
-        assertTrue(lobbyA.getPlayers().contains(player2));
+        assertEquals(2, lobbyA.getHumanPlayers().size());
+        assertTrue(lobbyA.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(player1)));
+        assertTrue(lobbyA.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(player2)));
 
         verify(lobbyRepository).delete(lobbyB);
         verify(lobbyRepository).save(lobbyA);
@@ -64,10 +68,10 @@ class LobbyMergeServiceTest {
         lobbyMergeService.mergeLobbies();
 
         // ASSERT
-        assertEquals(1, lobbyA.getPlayers().size());
-        assertEquals(1, lobbyB.getPlayers().size());
-        assertTrue(lobbyA.getPlayers().contains(player1));
-        assertTrue(lobbyB.getPlayers().contains(player2));
+        assertEquals(1, lobbyA.getHumanPlayers().size());
+        assertEquals(1, lobbyB.getHumanPlayers().size());
+        assertTrue(lobbyA.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(player1)));
+        assertTrue(lobbyB.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(player2)));
 
         verify(lobbyRepository, never()).delete(any());
         verify(lobbyRepository, never()).save(any(Lobby.class));

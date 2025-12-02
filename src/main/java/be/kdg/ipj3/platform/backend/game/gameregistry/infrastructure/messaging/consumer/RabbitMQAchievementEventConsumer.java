@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.consumer;
+package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.messaging.consumer;
 
 import be.kdg.ipj3.messages.AchievementUnlockedMessage;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.achievement.AchievementEventHandler;
@@ -11,9 +11,6 @@ import org.springframework.amqp.rabbit.annotation.QueueBinding;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Component;
-
-import java.util.Map;
-import java.util.function.Consumer;
 
 @Component
 public class RabbitMQAchievementEventConsumer {

@@ -1,7 +1,12 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.*;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.HumanPlayer;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -13,6 +18,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -30,16 +36,18 @@ class LobbyServiceTest {
         var gameId = new GameId("g1");
         var host = new PlayerId(UUID.randomUUID());
 
-        when(lobbyRepository.findLobbyByPlayerId(host))
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId))
                 .thenReturn(Optional.empty());
 
         Lobby createdLobby = sut.createLobby(gameId, LobbyType.PUBLIC, host);
 
         assertThat(createdLobby).isNotNull();
         assertThat(createdLobby.getType()).isEqualTo(LobbyType.PUBLIC);
-        assertThat(createdLobby.getPlayers()).containsExactly(host);
+        assertThat(createdLobby.getHumanPlayers())
+                .extracting(HumanPlayer::getPlayerId)
+                .containsExactly(host);
 
-        verify(lobbyRepository).findLobbyByPlayerId(host);
+        verify(lobbyRepository).findActiveLobbyByHumanPlayersIdAndGameId(host, gameId);
         verify(lobbyRepository).save(any(Lobby.class));
     }
 
@@ -53,7 +61,9 @@ class LobbyServiceTest {
         assertThat(privateLobby).isNotNull();
         assertThat(privateLobby.getType()).isEqualTo(LobbyType.PRIVATE);
         assertThat(privateLobby.getInviteCode()).isNotNull();
-        assertThat(privateLobby.getPlayers()).containsExactly(host);
+        assertThat(privateLobby.getHumanPlayers())
+                .extracting(player -> player.getPlayerId())
+                .containsExactly(host);
     }
 
     @Test
@@ -65,7 +75,9 @@ class LobbyServiceTest {
 
         assertThat(aiLobby).isNotNull();
         assertThat(aiLobby.getType()).isEqualTo(LobbyType.AI);
-        assertThat(aiLobby.getPlayers()).containsExactly(host);
+        assertThat(aiLobby.getHumanPlayers())
+                .extracting(player -> player.getPlayerId())
+                .containsExactly(host);
     }
 
     @Test
@@ -74,14 +86,14 @@ class LobbyServiceTest {
         var host = new PlayerId(UUID.randomUUID());
         var existingLobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, host);
 
-        when(lobbyRepository.findLobbyByPlayerId(host))
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId))
                 .thenReturn(Optional.of(existingLobby));
 
         assertThatThrownBy(() -> sut.createLobby(gameId, LobbyType.PUBLIC, host))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Player is already in a lobby");
 
-        verify(lobbyRepository).findLobbyByPlayerId(host);
+        verify(lobbyRepository).findActiveLobbyByHumanPlayersIdAndGameId(host, gameId);
     }
 
     @Test
@@ -96,7 +108,9 @@ class LobbyServiceTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Cannot add players to an AI lobby");
 
-        assertThat(aiLobby.getPlayers()).containsExactly(host);
+        assertThat(aiLobby.getHumanPlayers())
+                .extracting(HumanPlayer::getPlayerId)
+                .containsExactly(host);
     }
 
     @Test
@@ -111,7 +125,9 @@ class LobbyServiceTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Lobby is full");
 
-        assertThat(lobby.getPlayers()).containsExactly(host);
+        assertThat(lobby.getHumanPlayers())
+                .extracting(player -> player.getPlayerId())
+                .containsExactly(host);
     }
 
     @Test
@@ -129,7 +145,7 @@ class LobbyServiceTest {
 
         // Assert
         assertThat(fetchedLobby).isNotNull();
-        assertThat(fetchedLobby.getPlayers()).contains(playerId);
+        assertTrue(fetchedLobby.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(playerId)));
         assertThat(fetchedLobby.getType()).isEqualTo(LobbyType.PUBLIC);
     }
 
@@ -161,7 +177,9 @@ class LobbyServiceTest {
         sut.leaveLobby(host);
 
         // Assert
-        assertThat(lobby.getPlayers()).containsExactly(otherPlayer);
+        assertThat(lobby.getHumanPlayers())
+                .extracting(HumanPlayer::getPlayerId)
+                .containsExactly(otherPlayer);
         verify(lobbyRepository).save(lobby);
         verify(lobbyRepository, never()).delete(any());
     }
@@ -178,7 +196,7 @@ class LobbyServiceTest {
         sut.leaveLobby(host);
 
         // Assert
-        assertThat(lobby.getPlayers()).isEmpty();
+        assertThat(lobby.getHumanPlayers()).isEmpty();
         verify(lobbyRepository).delete(lobby);
         verify(lobbyRepository, never()).save(lobby);
     }
@@ -203,7 +221,7 @@ class LobbyServiceTest {
 
         // Start the game
         lobby.addPlayer(new PlayerId(UUID.randomUUID())); // fill lobby
-        lobby.startGame(host);
+        lobby.requestStart(host);
 
         when(lobbyRepository.findLobbyByPlayerId(host)).thenReturn(java.util.Optional.of(lobby));
 
@@ -219,7 +237,7 @@ class LobbyServiceTest {
         var gameId = new GameId("g1");
         var host = new PlayerId(UUID.randomUUID());
 
-        when(lobbyRepository.findLobbyByPlayerId(host))
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId))
                 .thenReturn(Optional.empty());
 
         // Act
@@ -228,10 +246,12 @@ class LobbyServiceTest {
         // Assert
         assertThat(createdLobby).isNotNull();
         assertThat(createdLobby.getType()).isEqualTo(LobbyType.PRIVATE);
-        assertThat(createdLobby.getPlayers()).containsExactly(host);
+        assertThat(createdLobby.getHumanPlayers())
+                .extracting(player -> player.getPlayerId())
+                .containsExactly(host);
         assertThat(createdLobby.getInviteCode()).isNotNull();
 
-        verify(lobbyRepository).findLobbyByPlayerId(host);
+        verify(lobbyRepository).findActiveLobbyByHumanPlayersIdAndGameId(host, gameId);
         verify(lobbyRepository).save(any(Lobby.class));
     }
 
@@ -242,7 +262,7 @@ class LobbyServiceTest {
         var host = new PlayerId(UUID.randomUUID());
         var existingLobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, host);
 
-        when(lobbyRepository.findLobbyByPlayerId(host))
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId))
                 .thenReturn(Optional.of(existingLobby));
 
         // Act & Assert
@@ -250,7 +270,7 @@ class LobbyServiceTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Player is already in a lobby");
 
-        verify(lobbyRepository).findLobbyByPlayerId(host);
+        verify(lobbyRepository).findActiveLobbyByHumanPlayersIdAndGameId(host, gameId);
         verify(lobbyRepository, never()).save(any());
     }
 
@@ -274,7 +294,9 @@ class LobbyServiceTest {
 
         // Assert
         assertThat(result).isNotNull();
-        assertThat(result.getPlayers()).containsExactlyInAnyOrder(host, player);
+        assertThat(result.getHumanPlayers())
+                .extracting(HumanPlayer::getPlayerId)
+                .containsExactlyInAnyOrder(host, player);
         verify(lobbyRepository).save(lobby);
     }
 
@@ -349,7 +371,7 @@ class LobbyServiceTest {
         var lobby = Lobby.create(new GameId("game-1"), LobbyType.PRIVATE, 2, host);
 
         lobby.addPlayer(new PlayerId(UUID.randomUUID()));
-        lobby.startGame(host);
+        lobby.requestStart(host);
 
         when(lobbyRepository.findLobbyByInviteCode("ABCD1234"))
                 .thenReturn(Optional.of(lobby));

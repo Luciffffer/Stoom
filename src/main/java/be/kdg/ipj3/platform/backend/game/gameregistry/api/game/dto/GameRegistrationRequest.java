@@ -20,6 +20,10 @@ public record GameRegistrationRequest(
         @Pattern(regexp = "^(http|https)://.*$", message = "Game health check url must be a valid URL starting with http:// or https://")
         String healthCheckUrl,
 
+        @NotBlank(message = "Game frontend play mount URL must not be blank")
+        @Pattern(regexp = "^(http|https)://.*$", message = "Game frontend play mount url must be a valid URL starting with http:// or https://")
+        String frontendPlayMountUrl,
+
         @NotNull(message = "Version must not be null")
         @Min(value = 1, message = "Version must be at least 1")
         int version,

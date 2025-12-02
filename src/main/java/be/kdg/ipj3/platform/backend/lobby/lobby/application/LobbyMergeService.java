@@ -1,9 +1,9 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.GameId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.Lobby;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.LobbyRepository;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.LobbyStatus;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Transactional
@@ -58,7 +57,7 @@ public class LobbyMergeService {
     private void mergeLobbiesForGame(List<Lobby> lobbiesForGame) {
         // Make a mutable list of eligible lobbies
         List<Lobby> remaining = lobbiesForGame.stream()
-                .filter(l -> l.getStatus() == LobbyStatus.PREGAME && l.getPlayers().size() < l.getMaxPlayers())
+                .filter(l -> l.getStatus() == LobbyStatus.PREGAME && l.getHumanPlayers().size() < l.getMaxPlayers())
                 .collect(Collectors.toCollection(ArrayList::new));
 
         if (remaining.isEmpty()) {
@@ -73,20 +72,20 @@ public class LobbyMergeService {
             for (int j = i + 1; j < remaining.size(); j++) {
                 Lobby next = remaining.get(j);
 
-                while (!next.getPlayers().isEmpty() && base.getPlayers().size() < base.getMaxPlayers()) {
-                    base.addPlayer(next.getPlayers().getFirst());
-                    next.removePlayer(next.getPlayers().getFirst());
+                while (!next.getHumanPlayers().isEmpty() && base.getHumanPlayers().size() < base.getMaxPlayers()) {
+                    base.addPlayer(next.getHumanPlayers().getFirst().getPlayerId());
+                    next.removePlayer(next.getHumanPlayers().getFirst().getPlayerId());
                     modified = true;
                 }
 
-                if (next.getPlayers().isEmpty()) {
+                if (next.getHumanPlayers().isEmpty()) {
                     lobbyRepository.delete(next);
                     remaining.remove(j);
                     j--;
                     modified = true;
                 }
 
-                if (base.getPlayers().size() >= base.getMaxPlayers()) {
+                if (base.getHumanPlayers().size() >= base.getMaxPlayers()) {
                     break;
                 }
             }

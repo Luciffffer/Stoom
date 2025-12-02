@@ -1,29 +1,44 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.api.dto;
 
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.Lobby;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.LobbyStatus;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.LobbyType;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.PlayerId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyStatus;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.session.SessionId;
 
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-public record LobbyDto(UUID lobbyId, String gameId, LobbyType type, int maxPlayers, LobbyStatus status,
-                       String inviteCode, List<UUID> playerIds
+public record LobbyDto(
+        UUID lobbyId,
+        String gameId,
+        LobbyType type,
+        String errorMessage,
+        int maxPlayers,
+        LobbyStatus status,
+        String inviteCode,
+        List<UUID> playerIds,
+        UUID sessionId
 ) {
-    public static LobbyDto from(final Lobby lobby) {
+    public static LobbyDto from(final Lobby lobby, PlayerId currentPlayer) {
+        var sessionId = lobby.getSessionIdForPlayer(currentPlayer)
+                .map(SessionId::value)
+                .orElse(null);
+
         return new LobbyDto(
                 lobby.getId().id(),
                 lobby.getGameId().id(),
                 lobby.getType(),
+                lobby.getErrorMessage(),
                 lobby.getMaxPlayers(),
                 lobby.getStatus(),
                 lobby.getInviteCode(),
-                lobby.getPlayers()
+                lobby.getHumanPlayers()
                         .stream()
-                        .map(PlayerId::id)
-                        .collect(Collectors.toList())
+                        .map(player -> player.getPlayerId().id())
+                        .collect(Collectors.toList()),
+                sessionId
         );
     }
 }

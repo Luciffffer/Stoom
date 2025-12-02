@@ -8,6 +8,10 @@ group = "be.kdg.ipj3.platform"
 version = "0.0.1-SNAPSHOT"
 description = "backend"
 
+configurations.all {
+    resolutionStrategy.cacheChangingModulesFor(0, "seconds")
+}
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
@@ -76,8 +80,9 @@ dependencies {
     testImplementation("com.redis:testcontainers-redis")
 
     // Custom integration events library
-//    implementation("be.kdg.ipj3:integration-events:1.0-SNAPSHOT")
-    implementation("be.kdg.ipj3:integration-events:feature-achievement-message-SNAPSHOT")
+    implementation("be.kdg.ipj3:integration-events:1.0-SNAPSHOT") {
+        isChanging = true
+    }
 }
 
 dependencyManagement {

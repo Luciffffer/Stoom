@@ -12,7 +12,8 @@ public record GameDto(
         GameSpecsDto gameSpecs,
         List<AchievementDto> achievements,
         boolean online,
-        LocalDateTime updatedAt
+        LocalDateTime updatedAt,
+        String frontendPlayMountUrl
 ) {
     public static GameDto fromDomain(
             Game game,
@@ -27,7 +28,8 @@ public record GameDto(
                         .map(achievement -> AchievementDto.fromDomain(achievement, publicFileManager))
                         .toList(),
                 isOnline,
-                game.getLastUpdatedAt()
+                game.getLastUpdatedAt(),
+                game.getFrontendPlayMountUrl()
         );
     }
 }

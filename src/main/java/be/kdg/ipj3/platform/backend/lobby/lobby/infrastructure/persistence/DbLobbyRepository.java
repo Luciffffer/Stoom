@@ -1,9 +1,11 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.persistence;
 
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.Lobby;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.LobbyId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.LobbyRepository;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.PlayerId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.match.MatchId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.persistence.jpa.JpaLobbyEntity;
 import be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.persistence.jpa.JpaLobbyRepository;
 import org.springframework.stereotype.Repository;
@@ -22,6 +24,18 @@ public class DbLobbyRepository implements LobbyRepository {
     @Override
     public Optional<Lobby> findById(LobbyId lobbyId) {
         return jpaLobbyRepository.findById(lobbyId.id())
+                .map(JpaLobbyEntity::toDomain);
+    }
+
+    @Override
+    public Optional<Lobby> findActiveLobbyByHumanPlayersIdAndGameId(
+            PlayerId playerId,
+            GameId gameId
+    ) {
+        return jpaLobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(
+                        playerId.id(),
+                        gameId.id()
+                )
                 .map(JpaLobbyEntity::toDomain);
     }
 
@@ -48,6 +62,12 @@ public class DbLobbyRepository implements LobbyRepository {
     }
 
     @Override
+    public Optional<Lobby> findByMatchId(MatchId matchId) {
+        return jpaLobbyRepository.findByMatchId(matchId.value())
+                .map(JpaLobbyEntity::toDomain);
+    }
+
+    @Override
     public long count() {
         return jpaLobbyRepository.count();
     }
@@ -64,7 +84,13 @@ public class DbLobbyRepository implements LobbyRepository {
 
     @Override
     public Optional<Lobby> findLobbyByPlayerId(PlayerId playerId) {
-        return jpaLobbyRepository.findByPlayersIsContaining(playerId.id())
+        return jpaLobbyRepository.findByHumanPlayerId(playerId.id())
+                .map(JpaLobbyEntity::toDomain);
+    }
+
+    @Override
+    public Optional<Lobby> findLastByPlayerIdAndGameId(PlayerId playerId, GameId gameId) {
+        return jpaLobbyRepository.findLastByHumanPlayerIdAndGameId(playerId.id(), gameId.id())
                 .map(JpaLobbyEntity::toDomain);
     }
 

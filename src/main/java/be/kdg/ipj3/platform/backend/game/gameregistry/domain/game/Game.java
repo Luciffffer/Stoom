@@ -16,9 +16,9 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
     private int version;
     private String baseUrl;
     private String healthCheckUrl;
+    private String frontendPlayMountUrl;
     private GameInformation gameInformation;
     private List<Achievement> achievements;
-
 
     private LocalDateTime registeredAt;
     private LocalDateTime lastUpdatedAt;
@@ -28,6 +28,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
             final int version,
             final String baseUrl,
             final String healthCheckUrl,
+            final String frontendPlayMountUrl,
             final GameInformation gameInformation,
             final List<Achievement> achievements
     ) {
@@ -35,6 +36,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         this.version = version;
         this.baseUrl = baseUrl;
         this.healthCheckUrl = healthCheckUrl;
+        this.frontendPlayMountUrl = frontendPlayMountUrl;
         this.gameInformation = gameInformation;
         this.achievements = new ArrayList<>(achievements);
         this.registeredAt = LocalDateTime.now();
@@ -46,6 +48,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
             final int version,
             final String baseUrl,
             final String healthCheckUrl,
+            final String frontendPlayMountUrl,
             final GameInformation gameInformation,
             final List<Achievement> achievements,
             final LocalDateTime registeredAt,
@@ -55,6 +58,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         this.version = version;
         this.baseUrl = baseUrl;
         this.healthCheckUrl = healthCheckUrl;
+        this.frontendPlayMountUrl = frontendPlayMountUrl;
         this.gameInformation = gameInformation;
         this.achievements = new ArrayList<>(achievements);
         this.registeredAt = registeredAt;
@@ -67,6 +71,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
             final int newVersion,
             final String newBaseUrl,
             final String newHealthCheckUrl,
+            final String frontendPlayMountUrl,
             final GameInformation newGameInformation,
             final List<Achievement> newAchievements
     ) {
@@ -76,6 +81,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         this.version = newVersion;
         this.baseUrl = newBaseUrl;
         this.healthCheckUrl = newHealthCheckUrl;
+        this.frontendPlayMountUrl = frontendPlayMountUrl;
         this.gameInformation = newGameInformation;
         this.achievements = new ArrayList<>(newAchievements);
         this.lastUpdatedAt = LocalDateTime.now();
@@ -97,6 +103,10 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
 
     public String getHealthCheckUrl() {
         return healthCheckUrl;
+    }
+
+    public String getFrontendPlayMountUrl() {
+        return frontendPlayMountUrl;
     }
 
     public GameInformation getGameInformation() {
