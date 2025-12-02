@@ -86,6 +86,21 @@ public class FriendRequest {
         );
     }
 
+    public FriendRequest cancel() {
+        if (this.status != FriendRequestStatus.PENDING) {
+            throw new IllegalStateException("Only pending friend requests can be cancelled");
+        }
+
+        return new FriendRequest(
+                this.id,
+                this.senderPlayerId,
+                this.receiverPlayerId,
+                FriendRequestStatus.REVOKED,
+                this.sentAt,
+                LocalDateTime.now()
+        );
+    }
+
     public FriendRequestId getId() { return id; }
 
     public UserId getReceiverPlayerId() { return receiverPlayerId; }

@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.user.friend.application;
 
+import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.user.friend.application.dtos.FriendRequestDto;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequest;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestId;
@@ -27,6 +28,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
@@ -506,6 +508,81 @@ class FriendRequestServiceTest {
     }
 
 // endregion
+
+
+    // region cancelRequest
+
+    @Test
+    void cancelRequestShouldSetStatusToRevokedWhenSenderCancels() {
+        // Arrange
+        UserId sender = aliceId;
+        UserId receiver = bobId;
+
+        FriendRequest original = FriendRequest.send(sender, receiver);
+
+        given(friendRequestRepository.findById(original.getId()))
+                .willReturn(Optional.of(original));
+
+        // capture save()
+        ArgumentCaptor<FriendRequest> captor = ArgumentCaptor.forClass(FriendRequest.class);
+
+        // Act
+        sut.cancelRequest(original.getId(), sender);
+
+        // Assert
+        verify(friendRequestRepository).save(captor.capture());
+
+        FriendRequest saved = captor.getValue();
+
+        assertThat(saved.getStatus()).isEqualTo(FriendRequestStatus.REVOKED);
+        assertThat(saved.getRespondedAt()).isNotNull();
+    }
+
+    @Test
+    void cancelRequestShouldThrowWhenActingUserIsNotSender() {
+        // Arrange
+        UserId sender = aliceId;
+        UserId receiver = bobId;
+
+        FriendRequest original = FriendRequest.send(sender, receiver);
+
+        given(friendRequestRepository.findById(original.getId()))
+                .willReturn(Optional.of(original));
+
+        // Act + Assert
+        assertThatThrownBy(() ->
+                sut.cancelRequest(original.getId(), receiver) // receiver tries to cancel
+        )
+                .isInstanceOf(ForbiddenException.class)
+                .hasMessageContaining("only cancel friend requests that you sent");
+
+        verify(friendRequestRepository, never()).save(any());
+    }
+
+    @Test
+    void cancelRequestShouldThrowWhenNotPending() {
+        // Arrange
+        UserId sender = aliceId;
+        UserId receiver = bobId;
+
+        FriendRequest request = FriendRequest.send(sender, receiver);
+        request = request.accept(receiver); // NOT pending
+
+        given(friendRequestRepository.findById(request.getId()))
+                .willReturn(Optional.of(request));
+
+        // Act + Assert
+        FriendRequest finalRequest = request;
+        assertThatThrownBy(() ->
+                sut.cancelRequest(finalRequest.getId(), sender)
+        )
+                .isInstanceOf(IllegalStateException.class);
+
+        verify(friendRequestRepository, never()).save(any());
+    }
+
+// endregion
+
 
 
 
