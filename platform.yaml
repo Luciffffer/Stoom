@@ -19,6 +19,9 @@ services:
       - DB_PORT=${DB_PORT}
       - DB_USER=${DB_USER}
       - DB_PASS=${DB_PASS}
+      - SQL_INIT_MODE=always
+      - DDL_AUTO=create
+      - DEFER_DATASOURCE_INIT=true
       
         # RabbitMQ
       - RABBIT_HOST=${RABBIT_HOST}
