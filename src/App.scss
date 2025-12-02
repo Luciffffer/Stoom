@@ -12,7 +12,8 @@
   text-align: center;
 }
 body {
-  min-height: 100vh;
+  max-height: 100svh;
+  height: 100svh;
   margin: 0;
   background-image: url('assets/background/tictactoe_background_layer0.jpg');
   background-size: cover;

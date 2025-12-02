@@ -11,7 +11,10 @@ export default defineConfig({
       '/api/play/tictactoe': {
         target: 'http://localhost:8081',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api\/play\/tictactoe/, 'api/')
+        rewrite: (path) => {
+          const newPath = path.replace(/^\/api\/play\/tictactoe/, 'api')
+          return newPath
+        }
       }
     }
   }
