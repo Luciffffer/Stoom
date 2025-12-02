@@ -171,6 +171,7 @@ class GameRestControllerTest {
                 "chess",
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
                 1,
                 new GameSpecsDto(
                         "Chess",
@@ -246,6 +247,7 @@ class GameRestControllerTest {
                 "puzzle",
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
                 1,
                 new GameSpecsDto(
                         "Puzzle Game",
@@ -302,6 +304,7 @@ class GameRestControllerTest {
                 "chess2",
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
                 1,
                 new GameSpecsDto(
                         "Chess",
@@ -377,6 +380,7 @@ class GameRestControllerTest {
                 "chess",
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
                 1,
                 new GameSpecsDto(
                         "Chess",
@@ -427,6 +431,7 @@ class GameRestControllerTest {
                 null,
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
                 1,
                 new GameSpecsDto(
                         "Chess",
@@ -478,6 +483,7 @@ class GameRestControllerTest {
                 "chess3",
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
                 1,
                 new GameSpecsDto(
                         "Chess",
@@ -529,6 +535,7 @@ class GameRestControllerTest {
                 "checkers",
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
                 1,
                 new GameSpecsDto(
                         "Checkers",
@@ -576,6 +583,7 @@ class GameRestControllerTest {
                 "checkers",
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
                 2,
                 new GameSpecsDto(
                         "Checkers Deluxe",
@@ -647,6 +655,7 @@ class GameRestControllerTest {
                 1,
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
                 new GameInformation(
                         "Game One",
                         "First Game",
@@ -685,6 +694,7 @@ class GameRestControllerTest {
                 1,
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
                 new GameInformation(
                         "Game Two",
                         "Second Game",
@@ -750,6 +760,7 @@ class GameRestControllerTest {
                 1,
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
                 new GameInformation(
                         "Checkers",
                         "First Game",
@@ -788,6 +799,7 @@ class GameRestControllerTest {
                 1,
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
                 new GameInformation(
                         "Chess",
                         "Second Game",
@@ -838,6 +850,7 @@ class GameRestControllerTest {
                 1,
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
                 new GameInformation(
                         "Checkers",
                         "First Game",
@@ -876,6 +889,7 @@ class GameRestControllerTest {
                 1,
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
                 new GameInformation(
                         "Chess",
                         "Second Game",
@@ -925,6 +939,7 @@ class GameRestControllerTest {
                 1,
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
                 new GameInformation(
                         "Game One",
                         "First Game",
@@ -963,6 +978,7 @@ class GameRestControllerTest {
                 1,
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
                 new GameInformation(
                         "Game Two",
                         "Second Game",
@@ -1001,6 +1017,7 @@ class GameRestControllerTest {
                 1,
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
                 new GameInformation(
                         "Game Three",
                         "Third Game",
@@ -1051,6 +1068,7 @@ class GameRestControllerTest {
                 1,
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
                 new GameInformation(
                         "Game One",
                         "First Game",
@@ -1089,6 +1107,7 @@ class GameRestControllerTest {
                 1,
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
                 new GameInformation(
                         "Game Two",
                         "Second Game",

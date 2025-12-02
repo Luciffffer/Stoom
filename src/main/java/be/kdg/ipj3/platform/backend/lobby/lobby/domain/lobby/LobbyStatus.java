@@ -4,5 +4,6 @@ public enum LobbyStatus {
     PREGAME,
     START_REQUESTED,
     INGAME,
-    ENDED
+    ENDED,
+    ERROR
 }

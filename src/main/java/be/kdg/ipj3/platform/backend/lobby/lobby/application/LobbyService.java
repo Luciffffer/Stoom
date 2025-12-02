@@ -29,7 +29,7 @@ public class LobbyService {
     public Lobby createLobby(GameId gameId, LobbyType type, PlayerId hostPlayerId) {
         log.debug("Creating lobby for gameId: {}, type: {}, hostPlayerId: {}", gameId, type, hostPlayerId);
 
-        var existingLobby = lobbyRepository.findLobbyByPlayerId(hostPlayerId);
+        var existingLobby = lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(hostPlayerId, gameId);
         if (existingLobby.isPresent()) {
             log.warn("Player {} is already in a lobby: {}", hostPlayerId, existingLobby.get().getId());
             throw new IllegalStateException("Player is already in a lobby");
@@ -48,6 +48,24 @@ public class LobbyService {
                 .orElseThrow(() -> {
                     log.warn("No lobby found for playerId: {}", playerId);
                     return new NotFoundException("Player is not in a lobby");
+                });
+    }
+
+    public Lobby getLastLobbyByPlayerIdAndGameId(PlayerId playerId, GameId gameId) {
+        log.debug("Retrieving last lobby for playerId: {}", playerId);
+        return lobbyRepository.findLastByPlayerIdAndGameId(playerId, gameId)
+                .orElseThrow(() -> {
+                    log.warn("No last lobby found for playerId: {}", playerId);
+                    return new NotFoundException("Player has no previous lobbies");
+                });
+    }
+
+    public Lobby getActiveLobby(PlayerId playerId, GameId gameId) {
+        log.debug("Retrieving active lobby for playerId: {}", playerId);
+        return lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(playerId, gameId)
+                .orElseThrow(() -> {
+                    log.warn("No active lobby found for playerId: {}", playerId);
+                    return new NotFoundException("Player is not in an active lobby for the specified game");
                 });
     }
 

@@ -6,8 +6,10 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyStatus;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.match.MatchId;
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -16,13 +18,22 @@ import java.util.UUID;
 public class JpaLobbyEntity {
     @Id
     private UUID id;
+
     @Column(nullable = false)
     private String gameId;
+
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private LobbyType lobbyType;
+
+    @Column(nullable = true)
+    private String errorMessage;
+
     @Column(nullable = false)
     private int maxPlayers;
+
+    @Column(nullable = true)
+    private UUID matchId;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
@@ -47,6 +58,8 @@ public class JpaLobbyEntity {
     @Column(nullable = true)
     private UUID hostPlayerId;
 
+    @Column(nullable = false)
+    private LocalDateTime lastUpdatedAt;
 
     protected JpaLobbyEntity() {
     } // For JPA
@@ -55,30 +68,40 @@ public class JpaLobbyEntity {
             UUID id,
             String gameId,
             LobbyType lobbyType,
+            String errorMessage,
             int maxPlayers,
+            UUID matchId,
             List<JpaHumanPlayerEmbeddable> humanPlayers,
             List<JpaAiPlayerEmbeddable> aiPlayers,
             String inviteCode,
             LobbyStatus lobbyStatus,
-            UUID hostPlayerId
+            UUID hostPlayerId,
+            LocalDateTime lastUpdatedAt
     ) {
         this.id = id;
         this.gameId = gameId;
         this.lobbyType = lobbyType;
+        this.errorMessage = errorMessage;
         this.maxPlayers = maxPlayers;
+        this.matchId = matchId;
         this.humanPlayers = humanPlayers;
         this.aiPlayers = aiPlayers;
         this.inviteCode = inviteCode;
         this.lobbyStatus = lobbyStatus;
         this.hostPlayerId = hostPlayerId;
+        this.lastUpdatedAt = lastUpdatedAt;
     }
 
     public static JpaLobbyEntity fromDomain(Lobby lobby) {
+        var matchId = lobby.getMatchId() != null ? lobby.getMatchId().value() : null;
+
         return new JpaLobbyEntity(
                 lobby.getId().id(),
                 lobby.getGameId().id(),
                 lobby.getType(),
+                lobby.getErrorMessage(),
                 lobby.getMaxPlayers(),
+                matchId,
                 lobby.getHumanPlayers().stream()
                         .map(JpaHumanPlayerEmbeddable::fromDomain)
                         .toList(),
@@ -87,7 +110,8 @@ public class JpaLobbyEntity {
                         .toList(),
                 lobby.getInviteCode(),
                 lobby.getStatus(),
-                lobby.getHost().id()
+                lobby.getHost().id(),
+                lobby.getLastUpdatedAt()
         );
     }
 
@@ -96,7 +120,9 @@ public class JpaLobbyEntity {
                 new LobbyId(id),
                 new GameId(gameId),
                 lobbyType,
+                errorMessage,
                 maxPlayers,
+                new MatchId(matchId),
                 humanPlayers.stream()
                         .map(JpaHumanPlayerEmbeddable::toDomain)
                         .toList(),
@@ -105,7 +131,8 @@ public class JpaLobbyEntity {
                         .toList(),
                 inviteCode,
                 lobbyStatus,
-                new PlayerId(hostPlayerId)
+                new PlayerId(hostPlayerId),
+                lastUpdatedAt
         );
     }
 }

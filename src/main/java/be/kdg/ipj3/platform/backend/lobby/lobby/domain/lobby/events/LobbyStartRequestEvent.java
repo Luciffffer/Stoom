@@ -8,13 +8,14 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
 
 import java.util.List;
 
-public class GameStartedEvent extends DomainEvent {
+public class LobbyStartRequestEvent extends DomainEvent {
+
     private final LobbyId lobbyId;
     private final GameId gameId;
     private final List<PlayerId> playerIds;
-    private final List<AiPlayer.AiDifficulty> aiDifficulty;
+    private final List<AiPlayer.AiDifficulty> aiDifficulties;
 
-    public GameStartedEvent(
+    public LobbyStartRequestEvent(
             final LobbyId lobbyId,
             final GameId gameId,
             final List<PlayerId> playerIds,
@@ -24,7 +25,7 @@ public class GameStartedEvent extends DomainEvent {
         this.lobbyId = lobbyId;
         this.gameId = gameId;
         this.playerIds = playerIds;
-        this.aiDifficulty = aiDifficulties;
+        this.aiDifficulties = aiDifficulties;
     }
 
     public LobbyId getLobbyId() {
@@ -39,7 +40,7 @@ public class GameStartedEvent extends DomainEvent {
         return playerIds;
     }
 
-    public List<AiPlayer.AiDifficulty> getAiDifficulty() {
-        return aiDifficulty;
+    public List<AiPlayer.AiDifficulty> getAiDifficulties() {
+        return aiDifficulties;
     }
 }

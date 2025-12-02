@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.messaging.config;
+package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.messaging;
 
 import org.springframework.amqp.core.*;
 import org.springframework.context.annotation.Bean;
@@ -8,7 +8,7 @@ import static be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.mess
 
 
 @Configuration
-public class RabbitMQTopology {
+public class RegistryRabbitMQTopology {
 
     @Bean
     TopicExchange achievementExchange() {

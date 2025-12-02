@@ -8,6 +8,7 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.application.LobbyService;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
+import feign.Response;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,12 +34,14 @@ public class LobbyController {
         return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
     }
 
-    @GetMapping("/current")
-    public ResponseEntity<LobbyDto> getLobby() {
+    @GetMapping("/current/game/{gameId}")
+    public ResponseEntity<LobbyDto> getLobby(
+            @PathVariable final String gameId
+    ) {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
         try {
-            Lobby lobby = lobbyService.getLobbyByPlayerId(playerId);
+            Lobby lobby = lobbyService.getActiveLobby(playerId, new GameId(gameId));
 
             return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
 
@@ -46,6 +49,18 @@ public class LobbyController {
             return ResponseEntity.ok(null);
         }
     }
+
+    @GetMapping("/last/game/{gameId}")
+    public ResponseEntity<LobbyDto> getLastLobby(
+        @PathVariable final String gameId
+    ) {
+        final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
+
+        Lobby lobby = lobbyService.getLastLobbyByPlayerIdAndGameId(playerId, new GameId(gameId));
+
+        return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
+    }
+
 
     @PatchMapping("/current/leave")
     public ResponseEntity<Void> leaveLobby() {

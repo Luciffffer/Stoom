@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 class LobbyMergeServiceTest {
 
@@ -42,9 +43,9 @@ class LobbyMergeServiceTest {
         lobbyMergeService.mergeLobbies();
 
         // ASSERT
-        assertEquals(2, lobbyA.getPlayers().size());
-        assertTrue(lobbyA.getPlayers().contains(player1));
-        assertTrue(lobbyA.getPlayers().contains(player2));
+        assertEquals(2, lobbyA.getHumanPlayers().size());
+        assertTrue(lobbyA.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(player1)));
+        assertTrue(lobbyA.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(player2)));
 
         verify(lobbyRepository).delete(lobbyB);
         verify(lobbyRepository).save(lobbyA);
@@ -67,10 +68,10 @@ class LobbyMergeServiceTest {
         lobbyMergeService.mergeLobbies();
 
         // ASSERT
-        assertEquals(1, lobbyA.getPlayers().size());
-        assertEquals(1, lobbyB.getPlayers().size());
-        assertTrue(lobbyA.getPlayers().contains(player1));
-        assertTrue(lobbyB.getPlayers().contains(player2));
+        assertEquals(1, lobbyA.getHumanPlayers().size());
+        assertEquals(1, lobbyB.getHumanPlayers().size());
+        assertTrue(lobbyA.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(player1)));
+        assertTrue(lobbyB.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(player2)));
 
         verify(lobbyRepository, never()).delete(any());
         verify(lobbyRepository, never()).save(any(Lobby.class));
