@@ -1,0 +1,136 @@
+package be.kdg.ipj3.tictactoe.backend.application.eventlistener;
+
+import be.kdg.ipj3.messages.GameFinishedMessage;
+import be.kdg.ipj3.tictactoe.backend.application.SessionService;
+import be.kdg.ipj3.tictactoe.backend.domain.UserId;
+import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
+import be.kdg.ipj3.tictactoe.backend.domain.match.MatchType;
+import be.kdg.ipj3.tictactoe.backend.domain.match.events.AbandonedEvent;
+import be.kdg.ipj3.tictactoe.backend.domain.match.events.DrawEvent;
+import be.kdg.ipj3.tictactoe.backend.domain.match.events.WinnerDeclaredEvent;
+import be.kdg.ipj3.tictactoe.backend.domain.session.Session;
+import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
+import be.kdg.ipj3.tictactoe.backend.domain.session.SessionRepository;
+import be.kdg.ipj3.tictactoe.backend.domain.session.events.SessionsCreatedEvent;
+import be.kdg.ipj3.tictactoe.backend.infrastructure.config.commandlinerunners.ServiceRegistration;
+import be.kdg.ipj3.tictactoe.backend.infrastructure.messaging.publisher.GameEventPublisher;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+@Component
+public class MatchEventListener {
+
+    private final GameEventPublisher gameEventPublisher;
+    private final SessionService sessionService;
+    private static final Logger log = LoggerFactory.getLogger(MatchEventListener.class);
+
+    public MatchEventListener(GameEventPublisher gameEventPublisher, SessionService sessionService) {
+        this.gameEventPublisher = gameEventPublisher;
+        this.sessionService = sessionService;
+    }
+
+
+    // region EventListeners
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void handleGameDraw(DrawEvent event) {
+        log.info("DrawEvent received for Match ID: {}", event.getMatchId());
+
+        List<UUID> userIds = event.getSessionIds()
+                .stream()
+                .map(id -> sessionService.getSessionById(id).getUserId().id())
+                .toList();
+
+        List<GameFinishedMessage.UserResult> results =
+                userIds.stream()
+                        .map(uid -> buildUserResult(uid, "draw"))
+                        .toList();
+
+        publishFinishedGame(event.getMatchId().id(), "game.draw", results);
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void handleGameWin(WinnerDeclaredEvent event) {
+        log.info("WinnerDeclaredEvent received for Match ID: {}", event.getMatchId());
+
+        UUID winner = getUserId(event.getWinnerSessionId());
+        UUID loser = getUserId(event.getLoserSessionId());
+
+        List<GameFinishedMessage.UserResult> results = List.of(
+                buildUserResult(winner, "win"),
+                buildUserResult(loser, "lose")
+        );
+
+        publishFinishedGame(event.getMatchId().id(), "game.finished", results);
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void handleGameAbandoned(AbandonedEvent event) {
+        log.info("AbandonedEvent received for Match ID: {}", event.getMatchId());
+
+        UUID winner = getUserId(event.getWinner());
+        UUID abandoned = getUserId(event.getLoser());
+
+        List<GameFinishedMessage.UserResult> results = List.of(
+                buildUserResult(winner, "win"),
+                buildUserResult(abandoned, "abandoned")
+        );
+
+        publishFinishedGame(event.getMatchId().id(), "game.finished", results);
+    }
+
+    // endregion
+
+    // region Helpers
+
+    private UUID getUserId(SessionId sessionId) {
+        return sessionService.getSessionById(sessionId).getUserId().id();
+    }
+
+    private GameFinishedMessage.UserResult buildUserResult(UUID userId, String result) {
+        return new GameFinishedMessage.UserResult(
+                new GameFinishedMessage.User(userId),
+                result
+        );
+    }
+
+    private void publishFinishedGame(UUID matchId, String routingKey,
+                                     List<GameFinishedMessage.UserResult> results) {
+
+        GameFinishedMessage message = new GameFinishedMessage(
+                routingKey,
+                matchId,
+                LocalDateTime.now(),
+                buildGameInfo(),
+                results,
+                LocalDateTime.now().minusMinutes(5), // TODO fix: save start time in match!
+                LocalDateTime.now()
+        );
+
+        gameEventPublisher.publishGameFinished(message);
+    }
+
+    private GameFinishedMessage.Game buildGameInfo() {
+        var specs = ServiceRegistration.getInitialGameSpecs();
+        return new GameFinishedMessage.Game(
+                ServiceRegistration.getGameId(),
+                specs.title(),
+                specs.categories()
+        );
+    }
+
+    // endregion
+}
