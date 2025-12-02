@@ -8,12 +8,15 @@ import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
 public class WinnerDeclaredEvent extends DomainEvent {
     private final MatchId matchId;
     private final SessionId winnerSessionId;
+    private final SessionId loserSessionId;
 
-    public WinnerDeclaredEvent(MatchId matchId, SessionId winnerSessionId) {
+    public WinnerDeclaredEvent(MatchId matchId, SessionId winnerSessionId, SessionId loserSessionId) {
         this.matchId = matchId;
+        this.loserSessionId = loserSessionId;
         this.winnerSessionId = winnerSessionId;
     }
 
     public MatchId getMatchId() { return matchId; }
     public SessionId getWinnerSessionId() { return winnerSessionId; }
+    public SessionId getLoserSessionId() { return loserSessionId; }
 }

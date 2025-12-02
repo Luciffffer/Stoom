@@ -185,14 +185,36 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
 
         // Winner?
         if (board.isWinner(symbol)) {
-            this.winner = playedBy; // If its AI it stays null
+            this.winner = playedBy; // If it's AI it stays null
             this.isOver = true;
 
             // nextPlayerId = null because game is done
-            addDomainEvent(new MovePlayedEvent(this.id, playedBy, row, col, symbol, null));
-            addDomainEvent(new WinnerDeclaredEvent(this.id, playedBy));
+            addDomainEvent(new MovePlayedEvent(
+                    this.id,
+                    playedBy,
+                    row,
+                    col,
+                    symbol,
+                    null
+            ));
+
+            SessionId winnerSessionId = playedBy; // playedBy *is* SessionId
+            SessionId loserSessionId = this.sessionIds.stream()
+                    .filter(id -> !id.equals(winnerSessionId))
+                    .findFirst()
+                    .orElse(null);
+
+            addDomainEvent(new WinnerDeclaredEvent(
+                    this.id,
+                    winnerSessionId,
+                    loserSessionId
+            ));
+
             return;
         }
+
+
+
 
         // Draw?
         if (board.isDraw()) {
@@ -200,7 +222,7 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
             this.isDraw = true;
 
             addDomainEvent(new MovePlayedEvent(this.id, playedBy, row, col, symbol, null));
-            addDomainEvent(new DrawEvent(this.id));
+            addDomainEvent(new DrawEvent(this.id, this.sessionIds));
             return;
         }
 

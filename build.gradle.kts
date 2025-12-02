@@ -62,7 +62,7 @@ dependencies {
     testImplementation("org.testcontainers:postgresql")
 
     // Custom integration events library
-    implementation("be.kdg.ipj3:integration-events:1.0-SNAPSHOT")
+    implementation("be.kdg.ipj3:integration-events:gamefinishedmessage2-SNAPSHOT")
 }
 
 dependencyManagement {
