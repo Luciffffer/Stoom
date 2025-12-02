@@ -10,7 +10,7 @@ public class WinnerDeclaredEvent extends DomainEvent {
     private final SessionId winnerSessionId;
     private final SessionId loserSessionId;
 
-    public WinnerDeclaredEvent(MatchId matchId, SessionId loserSessionId, SessionId winnerSessionId) {
+    public WinnerDeclaredEvent(MatchId matchId, SessionId winnerSessionId, SessionId loserSessionId) {
         this.matchId = matchId;
         this.loserSessionId = loserSessionId;
         this.winnerSessionId = winnerSessionId;
