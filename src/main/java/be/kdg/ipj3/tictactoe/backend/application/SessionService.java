@@ -63,7 +63,18 @@ public class SessionService {
                 .collect(Collectors.toMap(Session::getUserId, Session::getId));
     }
 
+    public Map<UserId, SessionId> createSessionsWithoutEvent(List<User> users, boolean isAiGame) {
+        // Create sessions and collect their IDs
+        List<Session> sessions = users.stream()
+                .map(userId -> new Session(SessionId.create(), userId.getUserId(), userId.getUsername()))
+                .toList();
 
+        // Save all sessions at once
+        sessionRepository.saveAll(sessions);
+
+        return sessions.stream()
+                .collect(Collectors.toMap(Session::getUserId, Session::getId));
+    }
 
     /**
      * Handle the SymbolAssignedEvent to update the session with the assigned symbol.

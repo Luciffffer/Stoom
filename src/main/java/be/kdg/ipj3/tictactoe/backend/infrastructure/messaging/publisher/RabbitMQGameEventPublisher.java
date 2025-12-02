@@ -1,6 +1,8 @@
 package be.kdg.ipj3.tictactoe.backend.infrastructure.messaging.publisher;
 
 import be.kdg.ipj3.messages.GameFinishedMessage;
+import be.kdg.ipj3.messages.GameMatchCreatedMessage;
+import be.kdg.ipj3.messages.GameMatchCreationErrorMessage;
 import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
 import be.kdg.ipj3.tictactoe.backend.infrastructure.messaging.RabbitMQConstants;
 import org.slf4j.Logger;
@@ -27,5 +29,27 @@ public class RabbitMQGameEventPublisher implements GameEventPublisher {
         );
 
         log.info("Published GameFinished event to RabbitMQ: {}", message);
+    }
+
+    @Override
+    public void publishMatchCreationError(GameMatchCreationErrorMessage message) {
+        rabbitTemplate.convertAndSend(
+            RabbitMQConstants.GAME_EVENTS_EXCHANGE_NAME, // exchange
+            "match.creation.error",
+            message
+        );
+
+        log.info("Published GameMatchCreationError event to RabbitMQ: {}", message);
+    }
+
+    @Override
+    public void publishMatchCreated(GameMatchCreatedMessage message) {
+        rabbitTemplate.convertAndSend(
+            RabbitMQConstants.GAME_EVENTS_EXCHANGE_NAME, // exchange
+            "match.created",
+            message
+        );
+
+        log.info("Published GameMatchCreated event to RabbitMQ: {}", message);
     }
 }

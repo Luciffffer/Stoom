@@ -17,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import java.util.List;
+
 @Service
 @Transactional
 public class MatchService {
@@ -50,6 +52,18 @@ public class MatchService {
         match.clearDomainEvents();
 
         matchRepository.save(match);
+    }
+
+    public Match createMatch(List<SessionId> sessionIds, MatchType matchType) {
+        Match match = new Match();
+        match.startGame(sessionIds, matchType);
+
+        // publish domain events produced by match
+        match.getDomainEvents().forEach(publisher::publishEvent);
+        match.clearDomainEvents();
+
+        matchRepository.save(match);
+        return match;
     }
 
     public void playMove(MatchId matchId, SessionId sessionId, int row, int col) {
