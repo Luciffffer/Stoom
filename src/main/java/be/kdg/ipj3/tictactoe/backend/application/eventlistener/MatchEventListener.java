@@ -65,8 +65,8 @@ public class MatchEventListener {
     public void handleGameWin(WinnerDeclaredEvent event) {
         log.info("WinnerDeclaredEvent received for Match ID: {}", event.getMatchId());
 
-        UUID winner = getUserId(event.getWinnerSessionId());
-        UUID loser = getUserId(event.getLoserSessionId());
+        UUID winner = event.getWinnerSessionId() != null ? getUserId(event.getWinnerSessionId()) : null;
+        UUID loser = event.getLoserSessionId() != null ? getUserId(event.getLoserSessionId()) : null;
 
         List<GameFinishedMessage.UserResult> results = List.of(
                 buildUserResult(winner, "win"),
@@ -81,8 +81,8 @@ public class MatchEventListener {
     public void handleGameAbandoned(AbandonedEvent event) {
         log.info("AbandonedEvent received for Match ID: {}", event.getMatchId());
 
-        UUID winner = getUserId(event.getWinner());
-        UUID abandoned = getUserId(event.getLoser());
+        UUID winner = event.getWinner() != null ? getUserId(event.getWinner()) : null;
+        UUID abandoned = event.getLoser() != null ? getUserId(event.getLoser()) : null;
 
         List<GameFinishedMessage.UserResult> results = List.of(
                 buildUserResult(winner, "win"),
@@ -97,7 +97,9 @@ public class MatchEventListener {
     // region Helpers
 
     private UUID getUserId(SessionId sessionId) {
-        return sessionService.getSessionById(sessionId).getUserId().id();
+        var session = sessionService.getSessionById(sessionId);
+
+        return session != null ? session.getUserId().id() : null;
     }
 
     private GameFinishedMessage.UserResult buildUserResult(UUID userId, String result) {

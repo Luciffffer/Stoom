@@ -8,6 +8,10 @@ group = "be.kdg.ipj3.tictactoe"
 version = "0.0.1-SNAPSHOT"
 description = "backend"
 
+configurations.all {
+    resolutionStrategy.cacheChangingModulesFor(0, "seconds")
+}
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
@@ -62,7 +66,9 @@ dependencies {
     testImplementation("org.testcontainers:postgresql")
 
     // Custom integration events library
-    implementation("be.kdg.ipj3:integration-events:gamefinishedmessage2-SNAPSHOT")
+    implementation("be.kdg.ipj3:integration-events:play-game-SNAPSHOT") {
+        isChanging = true
+    }
 }
 
 dependencyManagement {

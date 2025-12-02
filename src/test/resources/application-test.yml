@@ -3,6 +3,11 @@ spring:
     init:
       mode: never
 
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+
 service:
   registration:
     required: false
