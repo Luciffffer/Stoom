@@ -51,6 +51,7 @@ public class Conversation {
      * Creates a new direct message conversation between two users.
      */
     public static Conversation createDirectMessage(UserId userA, UserId userB) {
+
         if (userA == null || userB == null) {
             throw new IllegalArgumentException("UserIds must not be null.");
         }
@@ -74,6 +75,9 @@ public class Conversation {
         );
     }
 
+    public boolean isParticipant(UserId userId) {
+        return participants.contains(userId);
+    }
 
     public LocalDateTime getCreated() {
         return created;

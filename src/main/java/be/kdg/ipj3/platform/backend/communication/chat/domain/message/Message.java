@@ -17,6 +17,8 @@ public class Message {
     private final String content;
     private final LocalDateTime sentAt;
 
+
+
     /**
      * Do not use directly in domain logic — use {@link #create(String, UserId, ConversationId)} instead.
      */
