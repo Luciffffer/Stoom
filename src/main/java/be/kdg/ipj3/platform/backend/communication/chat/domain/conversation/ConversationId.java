@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.communication.chat.domain;
+package be.kdg.ipj3.platform.backend.communication.chat.domain.conversation;
 
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import org.jmolecules.ddd.annotation.ValueObject;

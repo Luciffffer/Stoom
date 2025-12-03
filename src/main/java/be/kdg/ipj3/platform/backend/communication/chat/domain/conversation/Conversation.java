@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.communication.chat.domain;
+package be.kdg.ipj3.platform.backend.communication.chat.domain.conversation;
 
 import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
 import org.jmolecules.ddd.annotation.AggregateRoot;
@@ -72,5 +72,22 @@ public class Conversation {
                 ChatType.GROUP,
                 LocalDateTime.now()
         );
+    }
+
+
+    public LocalDateTime getCreated() {
+        return created;
+    }
+
+    public ConversationId getId() {
+        return id;
+    }
+
+    public List<UserId> getParticipants() {
+        return participants;
+    }
+
+    public ChatType getType() {
+        return type;
     }
 }
