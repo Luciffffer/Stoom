@@ -20,7 +20,6 @@ services:
       - backend
     depends_on:
       - elasticsearch
-      - app_rabbitmq
     restart: unless-stopped
 
   elasticsearch:
