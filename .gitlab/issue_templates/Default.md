@@ -6,8 +6,8 @@
 * [ ] Describe
 * [ ] Tasks
 * [ ] With 
-	* Checkboxes 
-	* Duh
+	* [ ] Checkboxes 
+	* [ ] Duh
 
 ## Relevant wireframes
 
@@ -50,4 +50,4 @@
 
 ## Definition of Ready checklist 
 
-- [ ] All conditions in the Definition of Ready checklist are met. This user story is refined.
+* [ ] All conditions in the Definition of Ready checklist are met. This user story is refined.
