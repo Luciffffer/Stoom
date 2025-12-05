@@ -1,6 +1,11 @@
 export type LobbyType = 'PUBLIC' | 'PRIVATE' | 'AI';
 export type LobbyStatus = 'PREGAME' | 'INGAME' | 'ENDED' | 'START_REQUESTED';
 
+export interface AiPlayer {
+  playerId: string;
+  difficulty: 'EASY' | 'MEDIUM' | 'HARD';
+}
+
 export interface Lobby {
   id: string;
   gameId: string;
@@ -8,6 +13,7 @@ export interface Lobby {
   status: LobbyStatus;
   inviteCode: string;
   playerIds: string[];
+  aiPlayers: AiPlayer[];
   sessionId?: string;
   maxPlayers: number;
 }

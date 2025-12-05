@@ -26,7 +26,7 @@ export function useLobby(gameId?: string, enabled = false) {
     refetchInterval: 1000,
     enabled,
     gcTime: 0,
-    staleTime: 0
+    staleTime: 0,
   });
 
   return {
@@ -88,15 +88,9 @@ export function useLeaveLobby(gameId: string) {
   } = useMutation({
     mutationFn: () => leaveLobby(),
     onMutate: async () => {
-      // Optimistically set lobby to null
-      // We do this because after the mutation succeeds, the lobby will be gone
-      // and the backend will return a 404 if we try to refetch it
-      // meaning the cache would be stuck with the old lobby data
       await queryClient.cancelQueries({ queryKey: lobbyKeys.current(gameId) });
-      queryClient.setQueryData<Lobby | null>(lobbyKeys.current(gameId), null);
     },
     onSuccess: () => {
-      // Ensure cache stays null after successful leave
       queryClient.setQueryData<Lobby | null>(lobbyKeys.current(gameId), null);
     },
   });
@@ -128,7 +122,7 @@ export function useStartGame(gameId: string) {
     startGameMutation,
     isStartingGame,
     isErrorStartingGame,
-    startGameError
+    startGameError,
   };
 }
 

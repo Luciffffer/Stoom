@@ -4,8 +4,6 @@ import { ChooseLobby } from '@/components/layout/lobby/choose-lobby.tsx';
 import { AILobby } from '@/components/layout/lobby/ai/ai-lobby.tsx';
 import type { Game } from '@/model/game.ts';
 import { useLeaveLobby, useLobby } from '@/hooks/use-lobby.ts';
-import { PrivateLobby } from './private/private-lobby';
-import { PublicLobby } from '@/components/layout/lobby/public/public-lobby.tsx';
 import { LobbySkeleton } from '@/components/layout/lobby/lobby-skeleton.tsx';
 import { toast } from 'sonner';
 import { Navigate } from 'react-router';
@@ -28,9 +26,14 @@ export function LobbyDialog({ open, onOpenChange, game }: DialogDemoProps) {
     onOpenChange(false);
   };
 
-  if (lobby?.status === 'INGAME' && lobby?.sessionId != null) {
+  if (open && lobby?.status === 'INGAME' && lobby?.sessionId != null) {
     // redirect to play session
     return <Navigate to={`/games/${game.id}/play`} />;
+  }
+
+  // Only redirect to lobby page if not an AI lobby in PREGAME (still selecting difficulty)
+  if (open && lobby && !(lobby.type === 'AI' && lobby.status === 'PREGAME')) {
+    return <Navigate to={`/games/${game.id}/lobby`} />;
   }
 
   const renderLobby = () => {
@@ -38,15 +41,8 @@ export function LobbyDialog({ open, onOpenChange, game }: DialogDemoProps) {
     if (isLobbyLoading) return <LobbySkeleton />;
     if (!lobby) return <ChooseLobby gameId={game.id} />;
 
-    switch (lobby.type) {
-      case 'AI':
-        return <AILobby game={game} />;
-      case 'PRIVATE':
-        return <PrivateLobby game={game} onClose={handleClose} />;
-      case 'PUBLIC':
-        return <PublicLobby game={game} onClose={handleClose} />;
-      default:
-        return null;
+    if (lobby.type === 'AI') {
+      return <AILobby game={game} />;
     }
   };
 

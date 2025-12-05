@@ -50,7 +50,10 @@ export function ChooseLobby({ gameId }: ChooseLobbyProps) {
         <Button
           className="flex-1 min-w-0 min-h-44"
           variant="outline"
-          onClick={() => createLobbyMutation({ gameId, type: 'PRIVATE' })}
+          onClick={() => {
+            createLobbyMutation({ gameId, type: 'PRIVATE' });
+            navigate(`/games/${gameId}/lobby`);
+          }}
           disabled={isAddingLobby}
         >
           <LockIcon />
