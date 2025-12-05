@@ -9,6 +9,7 @@ export interface Lobby {
   inviteCode: string;
   playerIds: string[];
   sessionId?: string;
+  maxPlayers: number;
 }
 
 export interface CreateLobbyPayload {
