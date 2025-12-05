@@ -30,7 +30,8 @@ function GameDetail() {
 
   const { lobby, isError, isLoading } = useLobby(id!, true);
 
-  const { startGameMutation } = useStartGame(id!);
+  const { startGameMutation, isErrorStartingGame, startGameError } =
+    useStartGame(id!);
 
   const { leaveLobbyMutation } = useLeaveLobby(id!);
 
@@ -38,7 +39,8 @@ function GameDetail() {
 
   const { isAuthenticated } = useContext(securityContext);
 
-  const { joinLobbyMutation } = useJoinLobby(game ? game.id : '');
+  const { joinLobbyMutation, isErrorJoiningLobby, joinLobbyError } =
+    useJoinLobby(game ? game.id : '');
 
   const {
     players,
@@ -80,6 +82,20 @@ function GameDetail() {
 
   if (isError) {
     toast.error('Failed to load game details. Please try again later.');
+  }
+
+  if (isErrorStartingGame) {
+    toast.error(
+      startGameError?.response?.data.message ||
+        'Failed to start game. Please try again later.'
+    );
+  }
+
+  if (isErrorJoiningLobby) {
+    toast.error(
+      joinLobbyError?.response?.data.message ||
+        'Failed to join lobby. Please try again later.'
+    );
   }
 
   if (hasPlayersError) {

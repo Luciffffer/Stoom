@@ -26,33 +26,29 @@ export function AILobby({ game }: AILobbyProps) {
 
   return (
     <>
-      <>
-        <DialogHeader>
-          <DialogTitle>Choose AI difficulty</DialogTitle>
-          <DialogDescription className="pb-6">
-            Select the difficulty level for your AI opponent
-          </DialogDescription>
-        </DialogHeader>
-
-        <DialogDescription>
-          <DifficultyPicker
-            difficulty={difficulty}
-            onDifficultyChange={value => setDifficulty(value)}
-          />
+      <DialogHeader>
+        <DialogTitle>Choose AI difficulty</DialogTitle>
+        <DialogDescription className="pb-6">
+          Select the difficulty level for your AI opponent
         </DialogDescription>
-
-        <DialogFooter>
-          <Button
-            className="w-full"
-            onClick={() => {
-              addAiPlayerMutation();
-              navigate(`/games/${game.id}/lobby`);
-            }}
-          >
-            Confirm difficulty
-          </Button>
-        </DialogFooter>
-      </>
+      </DialogHeader>
+      <DialogDescription>
+        <DifficultyPicker
+          difficulty={difficulty}
+          onDifficultyChange={value => setDifficulty(value)}
+        />
+      </DialogDescription>
+      <DialogFooter>
+        <Button
+          className="w-full"
+          onClick={() => {
+            addAiPlayerMutation();
+            navigate(`/games/${game.id}/lobby`);
+          }}
+        >
+          Confirm difficulty
+        </Button>
+      </DialogFooter>
     </>
   );
 }
