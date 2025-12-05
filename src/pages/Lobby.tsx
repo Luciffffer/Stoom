@@ -1,0 +1,221 @@
+import { toast } from 'sonner';
+import {
+  Navigate,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router';
+import { LobbyPlayerCard } from '@/components/layout/lobby/lobby-player-card.tsx';
+import { Button } from '@/components/ui/button.tsx';
+import { Link2 } from 'lucide-react';
+import {
+  useJoinLobby,
+  useLeaveLobby,
+  useLobby,
+  useStartGame,
+} from '@/hooks/use-lobby.ts';
+import { usePlayers } from '@/hooks/use-players.ts';
+import { LoadingLobbyPlayerCard } from '@/components/layout/lobby/lobby-player-card-loading.tsx';
+import { toSentenceCase } from '@/lib/strings.ts';
+import { useQuery } from '@tanstack/react-query';
+import { gameQueries } from '@/api/queries/game.ts';
+import { useContext, useEffect } from 'react';
+import securityContext from '@/context/security/security-context.ts';
+import { Skeleton } from '@/components/ui/skeleton.tsx';
+
+function GameDetail() {
+  const { id } = useParams();
+
+  const { data: game } = useQuery(gameQueries.byId(id!));
+
+  const { lobby, isError, isLoading } = useLobby(id!, true);
+
+  const { startGameMutation, isErrorStartingGame, startGameError } =
+    useStartGame(id!);
+
+  const { leaveLobbyMutation } = useLeaveLobby(id!);
+
+  const [searchParams] = useSearchParams();
+
+  const { isAuthenticated } = useContext(securityContext);
+
+  const { joinLobbyMutation, isErrorJoiningLobby, joinLobbyError } =
+    useJoinLobby(game ? game.id : '');
+
+  const {
+    players,
+    isError: hasPlayersError,
+    isLoading: isLoadingPlayers,
+  } = usePlayers(lobby?.playerIds ?? []);
+
+  const lobbyCode = searchParams.get('lobby'); // Check for ?lobby=CODE
+
+  useEffect(
+    () => {
+      if (lobbyCode && isAuthenticated()) {
+        console.log('Joining lobby with code:', lobbyCode);
+
+        // Open the lobby dialog on the next tick to ensure proper rendering
+        setTimeout(() => {
+          joinLobbyMutation(lobbyCode);
+        }, 0);
+      }
+    },
+    [lobbyCode, isAuthenticated, joinLobbyMutation] // run effect if lobbyCode changes or auth status changes
+  );
+
+  const handleCopyInvite = async () => {
+    if (!lobby?.inviteCode) return;
+
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('lobby', lobby.inviteCode);
+
+      await navigator.clipboard.writeText(url.toString());
+      toast.success('Invite copied to clipboard');
+    } catch {
+      toast.error('Failed to copy invite');
+    }
+  };
+
+  const navigate = useNavigate();
+
+  if (isError) {
+    toast.error('Failed to load game details. Please try again later.');
+  }
+
+  if (isErrorStartingGame) {
+    toast.error(
+      startGameError?.response?.data.message ||
+        'Failed to start game. Please try again later.'
+    );
+  }
+
+  if (isErrorJoiningLobby) {
+    toast.error(
+      joinLobbyError?.response?.data.message ||
+        'Failed to join lobby. Please try again later.'
+    );
+  }
+
+  if (hasPlayersError) {
+    toast.error('Failed to load players. Please try again later.');
+  }
+
+  if (lobby?.status === 'INGAME' && lobby?.sessionId != null) {
+    // redirect to play session
+    return <Navigate to={`/games/${id}/play`} />;
+  }
+
+  const maxPlayers = lobby?.maxPlayers ?? 0;
+  const filledCount = (players?.length || 0) + (lobby?.aiPlayers?.length || 0);
+  const emptySlots = Math.max(0, maxPlayers - filledCount);
+  const aiPlayers = lobby?.aiPlayers ?? [];
+
+  return (
+    <>
+      <div className="px-6 mt-9 pb-24">
+        <section className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-7 gap-12 lg:gap-6 ">
+          <div className="lg:col-span-7">
+            <div className="flex items justify-between gap-6">
+              {isLoading || isError || !lobby ? (
+                <>
+                  <Skeleton className="h-10 w-52" />
+                  <Skeleton className="h-10 w-40" />
+                </>
+              ) : (
+                <>
+                  <h1 className="text-3xl font-bold">
+                    {toSentenceCase(lobby?.type || '')} lobby
+                  </h1>
+                  <h1 className="text-3xl font-bold">
+                    {toSentenceCase(game?.id || '')}
+                  </h1>
+                </>
+              )}
+
+              <div className="flex justify-end gap-6">
+                {isLoading || isError ? (
+                  <Skeleton className="h-9 w-28" />
+                ) : (
+                  <Button
+                    variant="destructive"
+                    onClick={() => {
+                      leaveLobbyMutation();
+                      navigate(`/games/${id}`);
+                    }}
+                  >
+                    {' '}
+                    Leave lobby
+                  </Button>
+                )}
+
+                {lobby?.type === 'PRIVATE' && (
+                  <Button variant="secondary" onClick={handleCopyInvite}>
+                    <Link2 />
+                    Copy invite link
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {/*Players section*/}
+
+            <div className="flex flex-wrap items-center justify-center gap-8 py-8 mt-6">
+              {isLoadingPlayers || hasPlayersError || isLoading || !lobby ? (
+                <>
+                  <Skeleton className="h-68 w-44" />
+                  <Skeleton className="h-68 w-44" />
+                </>
+              ) : (
+                <>
+                  {players?.map(player => (
+                    <LobbyPlayerCard
+                      key={player.id}
+                      imageUrl="https://c.files.bbci.co.uk/017d/live/8703abf0-2180-11ef-9628-ff2abcc9602e.jpg"
+                      name={player.username}
+                      ready={true}
+                    />
+                  ))}
+
+                  {Array.from({ length: emptySlots }, (_, i) => (
+                    <LoadingLobbyPlayerCard key={`empty-${i}`} />
+                  ))}
+
+                  {aiPlayers?.map(player => (
+                    <LobbyPlayerCard
+                      key={player.playerId}
+                      imageUrl="/img/robot.jpg"
+                      name="AI"
+                      ready={true}
+                    />
+                  ))}
+                </>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-8 py-8">
+              {isLoading || isError || !lobby ? (
+                <>
+                  <Skeleton className="h-10 w-28" />
+                  <Skeleton className="h-10 w-28" />
+                </>
+              ) : (
+                <>
+                  {lobby?.status === 'PREGAME' && (
+                    <Button onClick={() => startGameMutation()}>
+                      Play game
+                    </Button>
+                  )}
+                  <Button variant="secondary">Ready up</Button>
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}
+
+export default GameDetail;

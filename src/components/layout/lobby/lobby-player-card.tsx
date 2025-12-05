@@ -1,28 +1,34 @@
-import { Card, CardContent, CardFooter } from '@/components/ui/card.tsx';
 import { Avatar, AvatarFallback, AvatarImage } from '@radix-ui/react-avatar';
+import { Badge } from '@/components/ui/badge';
+import { Check, X } from 'lucide-react';
 
 interface LobbyPlayerCardProps {
   imageUrl: string;
   name: string;
+  ready: boolean;
 }
 
-export function LobbyPlayerCard({ imageUrl, name }: LobbyPlayerCardProps) {
+export function LobbyPlayerCard({
+  imageUrl,
+  name,
+  ready,
+}: LobbyPlayerCardProps) {
   return (
-    <Card className="w-40 flex flex-col items-center justify-center h-55">
-      <CardContent className="pt-6">
-        <div className="h-24 w-24 rounded-2xl overflow-hidden">
-          <Avatar className="h-full w-full">
-            <AvatarImage
-              src={imageUrl}
-              className="w-full h-full object-cover"
-            />
-            <AvatarFallback>{name.at(0)}</AvatarFallback>
-          </Avatar>
-        </div>
-      </CardContent>
-      <CardFooter>
-        <p className="text-primary-foreground text-xl">{name}</p>
-      </CardFooter>
-    </Card>
+    <div className="flex flex-col items-center justify-center rounded-md bg-black/30 p-9 gap-6 h-68 w-44">
+      <Avatar className=" rounded-md overflow-hidden">
+        <AvatarImage
+          src={imageUrl}
+          className="aspect-square max-w-24 object-cover"
+        />
+        <AvatarFallback>{name.at(0)}</AvatarFallback>
+      </Avatar>
+      <p className="text-primary-foreground text-2xl max-w-[120px] text-center break-words">
+        {name}
+      </p>
+      <Badge variant={ready ? 'default' : 'secondary'}>
+        {ready ? <Check /> : <X />}
+        {ready ? 'Ready' : 'Not ready'}
+      </Badge>
+    </div>
   );
 }

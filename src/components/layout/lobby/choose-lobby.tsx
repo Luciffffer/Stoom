@@ -7,6 +7,7 @@ import {
 import { Bot, DoorOpen, LockIcon } from 'lucide-react';
 import { useCreateLobby } from '@/hooks/use-lobby.ts';
 import { toast } from 'sonner';
+import { useNavigate } from 'react-router';
 
 interface ChooseLobbyProps {
   gameId: string;
@@ -19,6 +20,8 @@ export function ChooseLobby({ gameId }: ChooseLobbyProps) {
     isErrorAddingLobby,
     createLobbyError,
   } = useCreateLobby(gameId);
+
+  const navigate = useNavigate();
 
   if (isErrorAddingLobby) {
     toast.error(`${createLobbyError?.response?.data.message}`);
@@ -35,7 +38,10 @@ export function ChooseLobby({ gameId }: ChooseLobbyProps) {
       <div className="flex gap-4 items-end justify-between w-full p-5">
         <Button
           className="flex-1 min-w-0 min-h-44"
-          onClick={() => createLobbyMutation({ gameId, type: 'PUBLIC' })}
+          onClick={() => {
+            createLobbyMutation({ gameId, type: 'PUBLIC' });
+            navigate(`/games/${gameId}/lobby`);
+          }}
           disabled={isAddingLobby}
         >
           <DoorOpen />
@@ -44,7 +50,10 @@ export function ChooseLobby({ gameId }: ChooseLobbyProps) {
         <Button
           className="flex-1 min-w-0 min-h-44"
           variant="outline"
-          onClick={() => createLobbyMutation({ gameId, type: 'PRIVATE' })}
+          onClick={() => {
+            createLobbyMutation({ gameId, type: 'PRIVATE' });
+            navigate(`/games/${gameId}/lobby`);
+          }}
           disabled={isAddingLobby}
         >
           <LockIcon />
