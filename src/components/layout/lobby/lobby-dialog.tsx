@@ -4,7 +4,6 @@ import { ChooseLobby } from '@/components/layout/lobby/choose-lobby.tsx';
 import { AILobby } from '@/components/layout/lobby/ai/ai-lobby.tsx';
 import type { Game } from '@/model/game.ts';
 import { useLeaveLobby, useLobby } from '@/hooks/use-lobby.ts';
-import { LobbySkeleton } from '@/components/layout/lobby/lobby-skeleton.tsx';
 import { toast } from 'sonner';
 import { Navigate } from 'react-router';
 
@@ -15,7 +14,7 @@ interface DialogDemoProps {
 }
 
 export function LobbyDialog({ open, onOpenChange, game }: DialogDemoProps) {
-  const { lobby, isLoading: isLobbyLoading, isError } = useLobby(game.id, open);
+  const { lobby, isError } = useLobby(game.id, open);
 
   const { leaveLobbyMutation } = useLeaveLobby(game.id);
 
@@ -38,7 +37,6 @@ export function LobbyDialog({ open, onOpenChange, game }: DialogDemoProps) {
 
   const renderLobby = () => {
     if (isError) toast.error('Error loading lobby');
-    if (isLobbyLoading) return <LobbySkeleton />;
     if (!lobby) return <ChooseLobby gameId={game.id} />;
 
     if (lobby.type === 'AI') {
