@@ -3,11 +3,7 @@ import { FriendsList } from '@/components/layout/social/friends/friends/friends-
 import { useState } from 'react';
 import { FriendRequestList } from '@/components/layout/social/friends/requests/friend-request-list.tsx';
 
-interface FriendsProps {
-  onOpenNewConversation: (conversationId: string) => void;
-}
-
-export function Friends({ onOpenNewConversation }: FriendsProps) {
+export function Friends() {
   const [activeTab, setActiveTab] = useState<'friends' | 'requests' | 'add'>(
     'friends'
   );
@@ -19,9 +15,7 @@ export function Friends({ onOpenNewConversation }: FriendsProps) {
         setActiveTab={setActiveTab}
         friendRequestCount={2}
       />
-      {activeTab === 'friends' && (
-        <FriendsList onOpenNewConversation={onOpenNewConversation} />
-      )}
+      {activeTab === 'friends' && <FriendsList />}
       {activeTab === 'requests' && <FriendRequestList />}
       {activeTab === 'add' && <div>TODO: Add friends UI</div>}
     </>

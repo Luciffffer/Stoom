@@ -1,27 +1,23 @@
 import { ChatOverview } from '@/components/layout/social/messages/overview/chat-overview.tsx';
 import { Chat } from '@/components/layout/social/messages/chat/chat.tsx';
+import { useContext } from 'react';
+import { LayoutContext } from '@/context/layout/layout-context.tsx';
 
-interface MessagesProps {
-  activeConversationId: string | null;
-  setActiveConversationId: (id: string | null) => void;
-}
-
-export function Messages({
-  activeConversationId,
-  setActiveConversationId,
-}: MessagesProps) {
+export function Messages() {
+  const { activeConversation, openConversation, closeConversation } =
+    useContext(LayoutContext);
   function openChat(id: string) {
     console.log('openChat', id);
-    setActiveConversationId(id);
+    openConversation(id);
   }
 
-  if (activeConversationId) {
-    console.log('render chat with ID:', activeConversationId);
+  if (activeConversation) {
+    console.log('render chat with ID:', activeConversation);
     return (
       <Chat
-        conversationId={activeConversationId}
+        conversationId={activeConversation}
         onNavigateBack={() => {
-          setActiveConversationId(null);
+          closeConversation();
         }}
       />
     );

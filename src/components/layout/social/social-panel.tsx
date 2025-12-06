@@ -1,4 +1,10 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   Tabs,
   TabsContent,
@@ -8,6 +14,7 @@ import {
 import { motion } from 'motion/react';
 import { Friends } from '@/components/layout/social/friends/friends.tsx';
 import { Messages } from '@/components/layout/social/messages/messages.tsx';
+import { LayoutContext } from '@/context/layout/layout-context.tsx';
 
 const tabs = [
   {
@@ -23,19 +30,18 @@ const tabs = [
 ];
 
 export function SocialPanel() {
+  const { activeConversation } = useContext(LayoutContext);
   const [activeTab, setActiveTab] = useState('friends');
-  const [activeConversationId, setActiveConversationId] = useState<
-    string | null
-  >(null);
-
-  // Function to handle opening a conversation (from FriendsList)
-  function handleOpenNewConversation(conversationId: string) {
-    setActiveConversationId(conversationId);
-    setActiveTab('messages'); // Switch the tab
-  }
 
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [underlineStyle, setUnderlineStyle] = useState({ left: 0, width: 0 });
+
+  useEffect(() => {
+    if (activeConversation) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setActiveTab('messages');
+    }
+  }, [activeConversation]);
 
   useLayoutEffect(() => {
     const activeIndex = tabs.findIndex(tab => tab.value === activeTab);
@@ -95,19 +101,7 @@ export function SocialPanel() {
               value={tab.value}
               className="flex-1 h-full max-h-[94%]"
             >
-              {ContentComponent &&
-                (tab.value === 'friends' ? (
-                  // Pass the handler to Friends
-                  <ContentComponent
-                    onOpenNewConversation={handleOpenNewConversation}
-                  />
-                ) : (
-                  // Pass the state and setter to Messages
-                  <ContentComponent
-                    activeConversationId={activeConversationId}
-                    setActiveConversationId={setActiveConversationId}
-                  />
-                ))}
+              {ContentComponent && <ContentComponent />}
             </TabsContent>
           );
         })}

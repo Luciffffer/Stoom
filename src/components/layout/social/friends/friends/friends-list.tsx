@@ -6,11 +6,7 @@ import { type JSX } from 'react';
 import { useUnfriend } from '@/hooks/friends/use-unfriend.ts';
 import { useSendMessage } from '@/hooks/chat/use-send-message.ts';
 
-interface FriendsListProps {
-  onOpenNewConversation: (conversationId: string) => void;
-}
-
-export function FriendsList({ onOpenNewConversation }: FriendsListProps) {
+export function FriendsList() {
   const { friends, isLoading, isError } = useFriends();
   const unfriendMutation = useUnfriend();
 
@@ -24,9 +20,7 @@ export function FriendsList({ onOpenNewConversation }: FriendsListProps) {
     <FriendCard key={index} variant="default" shouldShowSkeleton />
   ));
 
-  const { handleSendMessage, isPending } = useSendMessage({
-    onOpenNewConversation: onOpenNewConversation,
-  });
+  const { handleSendMessage, isPending } = useSendMessage();
 
   const offlineFriends =
     friends?.map(f => (

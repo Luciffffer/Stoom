@@ -3,13 +3,11 @@ import SecurityContext from '@/context/security/security-context.ts';
 import { useCreateConversation } from '@/hooks/chat/use-conversations.ts';
 import type { NewConversationDto } from '@/model/chat/conversation.ts';
 import { toast } from 'sonner';
+import { LayoutContext } from '@/context/layout/layout-context.tsx';
 
-interface UseSendMessageProps {
-  onOpenNewConversation: (conversationId: string) => void;
-}
-
-export function useSendMessage({ onOpenNewConversation }: UseSendMessageProps) {
+export function useSendMessage() {
   const { loggedInUser } = useContext(SecurityContext);
+  const { openConversation } = useContext(LayoutContext);
 
   const { mutate: createConversation, isPending } = useCreateConversation();
 
@@ -26,7 +24,7 @@ export function useSendMessage({ onOpenNewConversation }: UseSendMessageProps) {
 
     createConversation(newConversationData, {
       onSuccess: newConversation => {
-        onOpenNewConversation(newConversation.id);
+        openConversation(newConversation.id);
       },
       onError: error => {
         toast.error('Failed to start conversation. Please try again.');

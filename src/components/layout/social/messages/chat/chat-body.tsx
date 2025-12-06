@@ -52,9 +52,6 @@ export function ChatBody({
             // Access avatar from the nested profile, provide fallback if undefined
             avatarUrl: loggedInUser.profile?.avatarUrl || '',
           };
-          console.log('mapped sender for loggedInUser:', sender);
-          console.log('loggedInUser object:', loggedInUser);
-          console.log("logged in profile's avatarUrl:", loggedInUser.profile);
         } else {
           // Find the participant or use a fallback
           sender = conversation.participants?.find(

@@ -5,16 +5,10 @@ import { useSendMessage } from '@/hooks/chat/use-send-message.ts';
 
 interface ChatNewListProps {
   friends?: Friend[];
-  onOpenNewConversation: (conversationId: string) => void;
 }
 
-export function ChatNewList({
-  friends,
-  onOpenNewConversation,
-}: ChatNewListProps) {
-  const { handleSendMessage, isPending } = useSendMessage({
-    onOpenNewConversation: onOpenNewConversation,
-  });
+export function ChatNewList({ friends }: ChatNewListProps) {
+  const { handleSendMessage, isPending } = useSendMessage();
   return (
     <div className="flex flex-col gap-1">
       {friends && friends.length > 0 ? (

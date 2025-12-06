@@ -9,6 +9,10 @@ export default function LayoutContextProvider({ children }: PropsWithChildren) {
   const [isSocialSidebarOpen, setIsSocialSidebarOpen] =
     useState<boolean>(initialValue);
 
+  const [activeConversation, setActiveConversation] = useState<string | null>(
+    null
+  );
+
   useEffect(() => {
     localStorage.setItem(SIDEBAR_STORAGE_KEY, String(isSocialSidebarOpen));
   }, [isSocialSidebarOpen]);
@@ -17,12 +21,24 @@ export default function LayoutContextProvider({ children }: PropsWithChildren) {
     setIsSocialSidebarOpen(prev => !prev);
   };
 
+  const openConversation = (conversationId: string) => {
+    setActiveConversation(conversationId);
+    setIsSocialSidebarOpen(true);
+  };
+
+  const closeConversation = () => {
+    setActiveConversation(null);
+  };
+
   return (
     <LayoutContext.Provider
       value={{
         isSocialSidebarOpen,
         toggleSocialSidebar,
         setSocialSidebarOpen: setIsSocialSidebarOpen,
+        activeConversation,
+        openConversation,
+        closeConversation,
       }}
     >
       {children}
