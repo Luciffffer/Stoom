@@ -8,6 +8,7 @@ import { isExpired } from 'react-jwt';
 import Keycloak from 'keycloak-js';
 import type { User } from '@/model/user.ts';
 import { syncUserWithBackend } from '@/services/userService.ts';
+import { useUser } from '@/hooks/use-user.ts';
 
 declare global {
   interface Window {
@@ -26,7 +27,6 @@ const keycloakConfig = {
     window._env_?.VITE_KC_CLIENT_ID || import.meta.env.VITE_KC_CLIENT_ID,
 };
 
-// Single Keycloak instance
 const keycloak: Keycloak = new Keycloak(keycloakConfig);
 
 export default function SecurityContextProvider({
@@ -35,59 +35,96 @@ export default function SecurityContextProvider({
   const [loggedInUser, setLoggedInUser] = useState<User | undefined>(undefined);
   const [isInitialised, setIsInitialised] = useState(false);
 
-  // Guard to prevent multiple listener setups on hot reload
+  // Local state to trigger the query
+  const [tokenUserId, setTokenUserId] = useState<string | undefined>(undefined);
+  const [tokenRoles, setTokenRoles] = useState<string[]>([]);
+
   const listenersSet = useRef(false);
+
+  // Fetch user from backend whenever tokenUserId is set
+  const { data: backendUser } = useUser(tokenUserId);
+
+  // Merge backend data with token roles
+  useEffect(() => {
+    if (backendUser && tokenUserId) {
+      setLoggedInUser({
+        ...backendUser,
+        roles: tokenRoles,
+      });
+    }
+  }, [backendUser, tokenUserId, tokenRoles]);
 
   useEffect(() => {
     let mounted = true;
 
-    // Initialize Keycloak only once
-    keycloak
-      .init({ onLoad: 'check-sso' })
-      .then(authenticated => {
+    const initKeycloak = async () => {
+      try {
+        const authenticated = await keycloak.init({ onLoad: 'check-sso' });
+
         if (!mounted) return;
         setIsInitialised(true);
 
         if (authenticated) {
           addAccessTokenToAuthHeader(keycloak.token);
-          updateUserFromToken();
+          handleTokenUpdate();
         }
-      })
-      .catch(() => {
+      } catch (error) {
         if (!mounted) return;
         setIsInitialised(true);
-      });
+      }
+    };
 
-    // Setup event listeners only once
+    initKeycloak();
+
     if (!listenersSet.current) {
       listenersSet.current = true;
 
       keycloak.onAuthSuccess = () => {
         addAccessTokenToAuthHeader(keycloak.token);
-        updateUserFromToken();
+        handleTokenUpdate();
       };
 
       keycloak.onAuthLogout = () => {
-        removeAccessTokenFromAuthHeader();
-        setLoggedInUser(undefined);
+        handleLogout();
       };
 
       keycloak.onAuthError = () => {
-        removeAccessTokenFromAuthHeader();
+        handleLogout();
       };
 
       keycloak.onTokenExpired = () => {
         keycloak.updateToken(-1).then(() => {
           addAccessTokenToAuthHeader(keycloak.token);
-          updateUserFromToken();
+          handleTokenUpdate();
         });
       };
     }
 
     return () => {
-      mounted = false; // avoid updating state after unmount
+      mounted = false;
     };
   }, []);
+
+  const handleTokenUpdate = () => {
+    if (!keycloak.idTokenParsed || !keycloak.tokenParsed) return;
+
+    const id = keycloak.idTokenParsed.sub;
+    const roles = keycloak.tokenParsed.realm_access?.roles ?? [];
+
+    if (keycloak.token) {
+      syncUserWithBackend().catch(console.error);
+    }
+
+    setTokenUserId(id);
+    setTokenRoles(roles);
+  };
+
+  const handleLogout = () => {
+    removeAccessTokenFromAuthHeader();
+    setLoggedInUser(undefined);
+    setTokenUserId(undefined);
+    setTokenRoles([]);
+  };
 
   function login() {
     keycloak.login();
@@ -95,36 +132,11 @@ export default function SecurityContextProvider({
 
   function logout() {
     keycloak.logout();
-    removeAccessTokenFromAuthHeader();
-    setLoggedInUser(undefined);
+    handleLogout();
   }
 
   function isAuthenticated() {
     return !!keycloak.token && !isExpired(keycloak.token);
-  }
-
-  function updateUserFromToken() {
-    if (!keycloak.idTokenParsed || !keycloak.tokenParsed) return;
-
-    const id = keycloak.idTokenParsed.sub ?? '';
-    const username = keycloak.idTokenParsed.preferred_username ?? '';
-    const firstName = keycloak.idTokenParsed.given_name ?? '';
-    const lastName = keycloak.idTokenParsed.family_name ?? '';
-    const email = keycloak.idTokenParsed.email ?? '';
-    const realmRoles = keycloak.tokenParsed.realm_access?.roles ?? [];
-
-    setLoggedInUser({
-      id,
-      username,
-      firstName,
-      lastName,
-      email,
-      roles: realmRoles,
-    });
-
-    if (keycloak.token) {
-      syncUserWithBackend();
-    }
   }
 
   return (

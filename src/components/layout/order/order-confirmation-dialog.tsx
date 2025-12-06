@@ -4,17 +4,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog.tsx';
-import OrderSummary from '@/components/layout/order/OrderSummary.tsx';
-import OrderBillingInformation from '@/components/layout/order/OrderBillingInformation.tsx';
+import OrderSummary from '@/components/layout/order/order-summary.tsx';
+import OrderBillingInformation from '@/components/layout/order/order-billing-information.tsx';
 import type { Game } from '@/model/game.ts';
 import type { User } from '@/model/user.ts';
 import { Skeleton } from '@/components/ui/skeleton.tsx';
-import OrderConfirmationMessage from '@/components/layout/order/OrderConfirmationMessage.tsx';
+import OrderConfirmationMessage from '@/components/layout/order/order-confirmation-message.tsx';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
 import { useQuery } from '@tanstack/react-query';
 import { orderQueries } from '@/api/queries/order.ts';
 import { toast } from 'sonner';
-import { useCreateOrder } from '@/hooks/order/useCreateOrder.ts';
+import { useCreateOrder } from '@/hooks/order/use-create-order.ts';
 import { useSearchParams } from 'react-router';
 
 interface OrderConfirmationDialogProps {

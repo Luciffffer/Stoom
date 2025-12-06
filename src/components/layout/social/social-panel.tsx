@@ -42,8 +42,12 @@ export function SocialPanel() {
   }, [activeTab]);
 
   return (
-    <div className="w-full">
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-4">
+    <div className="w-full h-full flex flex-col">
+      <Tabs
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="gap-4 flex flex-col h-full"
+      >
         <TabsList className="bg-transparent relative rounded-none border-b p-0 w-full mb-2">
           {tabs.map((tab, index) => (
             <TabsTrigger
@@ -76,7 +80,11 @@ export function SocialPanel() {
         {tabs.map(tab => {
           const ContentComponent = tab.content;
           return (
-            <TabsContent key={tab.value} value={tab.value}>
+            <TabsContent
+              key={tab.value}
+              value={tab.value}
+              className="flex-1 h-full max-h-[94%]"
+            >
               {ContentComponent && <ContentComponent />}
             </TabsContent>
           );

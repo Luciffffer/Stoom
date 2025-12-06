@@ -1,10 +1,7 @@
 import { useContext } from 'react';
-import { Button } from '@/components/ui/button';
 import {
   Drawer,
   DrawerContent,
-  DrawerFooter,
-  DrawerClose,
   DrawerHeader,
   DrawerTitle,
 } from '@/components/ui/drawer';
@@ -30,15 +27,15 @@ export function SocialDrawer() {
       </VisuallyHidden>
 
       <DrawerContent className={`h-full !max-h-[92%]`}>
-        <div className="pt-7 px-10">
+        <div className="pt-7 px-10 h-full overflow-hidden">
           <SocialPanel />
         </div>
 
-        <DrawerFooter className="pt-2">
-          <DrawerClose asChild>
-            <Button variant="outline">Close</Button>
-          </DrawerClose>
-        </DrawerFooter>
+        {/*<DrawerFooter className="pt-2">*/}
+        {/*  <DrawerClose asChild>*/}
+        {/*    <Button variant="outline">Close</Button>*/}
+        {/*  </DrawerClose>*/}
+        {/*</DrawerFooter>*/}
       </DrawerContent>
     </Drawer>
   );
