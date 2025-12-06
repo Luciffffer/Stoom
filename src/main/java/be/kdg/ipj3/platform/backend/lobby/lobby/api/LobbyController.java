@@ -2,6 +2,7 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.api;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
+import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.AddAiPlayerRequest;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.CreateLobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.LobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.application.LobbyService;
@@ -24,7 +25,7 @@ public class LobbyController {
         this.authenticatedUserProvider = authenticatedUserProvider;
     }
 
-@PostMapping
+    @PostMapping
     public ResponseEntity<LobbyDto> createLobby(@Valid @RequestBody final CreateLobbyDto dto) {
         final GameId gameId = new GameId(dto.gameId());
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
@@ -36,8 +37,7 @@ public class LobbyController {
 
     @GetMapping("/current/game/{gameId}")
     public ResponseEntity<LobbyDto> getLobby(
-            @PathVariable final String gameId
-    ) {
+            @PathVariable final String gameId) {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
         try {
@@ -52,15 +52,13 @@ public class LobbyController {
 
     @GetMapping("/last/game/{gameId}")
     public ResponseEntity<LobbyDto> getLastLobby(
-        @PathVariable final String gameId
-    ) {
+            @PathVariable final String gameId) {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
         Lobby lobby = lobbyService.getLastLobbyByPlayerIdAndGameId(playerId, new GameId(gameId));
 
         return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
     }
-
 
     @PatchMapping("/current/leave")
     public ResponseEntity<Void> leaveLobby() {
@@ -80,10 +78,10 @@ public class LobbyController {
     }
 
     @PostMapping("/current/ai-player")
-    public ResponseEntity<LobbyDto> addAiPlayer() {
+    public ResponseEntity<LobbyDto> addAiPlayer(@Valid @RequestBody AddAiPlayerRequest request) {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
-        final Lobby lobby = lobbyService.addAiPlayer(playerId);
+        final Lobby lobby = lobbyService.addAiPlayer(playerId, request.difficulty());
 
         return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
     }
