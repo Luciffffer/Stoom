@@ -2,11 +2,9 @@ import { SocialPanelSection } from '@/components/layout/social/social-panel-sect
 import { FriendCard } from '@/components/layout/social/friends/friend-card.tsx';
 import { toast } from 'sonner';
 import { useFriends } from '@/hooks/friends/use-friends.ts';
-import { type JSX, useContext } from 'react';
+import { type JSX } from 'react';
 import { useUnfriend } from '@/hooks/friends/use-unfriend.ts';
-import { useCreateConversation } from '@/hooks/chat/use-conversations.ts';
-import SecurityContext from '@/context/security/security-context.ts';
-import type { NewConversationDto } from '@/model/chat/conversation.ts';
+import { useSendMessage } from '@/hooks/chat/use-send-message.ts';
 
 interface FriendsListProps {
   onOpenNewConversation: (conversationId: string) => void;
@@ -15,7 +13,6 @@ interface FriendsListProps {
 export function FriendsList({ onOpenNewConversation }: FriendsListProps) {
   const { friends, isLoading, isError } = useFriends();
   const unfriendMutation = useUnfriend();
-  const { loggedInUser } = useContext(SecurityContext);
 
   console.log('fetched friends:', friends);
 
@@ -27,32 +24,9 @@ export function FriendsList({ onOpenNewConversation }: FriendsListProps) {
     <FriendCard key={index} variant="default" shouldShowSkeleton />
   ));
 
-  const { mutate: createConversation, isPending } = useCreateConversation();
-
-  function handleSendMessage(otherUserId: string) {
-    console.log('Attempting to create conversation with:', otherUserId);
-
-    const currentUserId = loggedInUser?.id;
-    if (!currentUserId) {
-      return;
-    }
-
-    const newConversationData: NewConversationDto = {
-      type: 'DIRECT',
-      participantIds: [currentUserId, otherUserId],
-    };
-
-    // Call the mutation function
-    createConversation(newConversationData, {
-      onSuccess: newConversation => {
-        onOpenNewConversation(newConversation.id);
-      },
-      onError: error => {
-        toast.error('Failed to start conversation. Please try again.');
-        console.error('Error creating conversation:', error);
-      },
-    });
-  }
+  const { handleSendMessage, isPending } = useSendMessage({
+    onOpenNewConversation: onOpenNewConversation,
+  });
 
   const offlineFriends =
     friends?.map(f => (
