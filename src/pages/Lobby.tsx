@@ -14,7 +14,6 @@ import {
   useJoinLobby,
   useLeaveLobby,
   useLobby,
-  useStartGame,
   useUpdatePlayerReadyStatus,
 } from '@/hooks/use-lobby.ts';
 import { usePlayers } from '@/hooks/use-players.ts';
@@ -31,11 +30,9 @@ function Lobby() {
 
   const [searchParams] = useSearchParams();
 
-  // special tim stuff
+  // data retrieval
 
   const { data: game } = useQuery(gameQueries.byId(id!));
-
-  // data retrieval hooks
 
   const { lobby, isError, isLoading } = useLobby(id!, true);
 
@@ -45,10 +42,7 @@ function Lobby() {
     isLoading: isLoadingPlayers,
   } = usePlayers(lobby?.humanPlayers?.map(p => p.playerId) ?? []); // Because the playerIds are inside of a humanPlayers array we first need to map them out
 
-  // mutation hooks
-
-  const { startGameMutation, isErrorStartingGame, startGameError } =
-    useStartGame(id!);
+  // mutation
 
   const { leaveLobbyMutation } = useLeaveLobby(id!);
 
@@ -107,13 +101,6 @@ function Lobby() {
 
   if (isError) {
     toast.error('Failed to load game details. Please try again later.');
-  }
-
-  if (isErrorStartingGame) {
-    toast.error(
-      startGameError?.response?.data.message ||
-        'Failed to start game. Please try again later.'
-    );
   }
 
   if (isErrorJoiningLobby) {
@@ -235,25 +222,26 @@ function Lobby() {
               ) : (
                 <>
                   {lobby?.status === 'PREGAME' && (
-                    <RippleButton onClick={() => startGameMutation()}>
-                      Play game
+                    <RippleButton
+                      variant={
+                        playerReadyStatusMap.get(loggedInUser?.id ?? '')
+                          ? 'secondary'
+                          : 'default'
+                      }
+                      onClick={() => {
+                        const readyStatus = playerReadyStatusMap.get(
+                          loggedInUser?.id ?? ''
+                        );
+                        if (readyStatus !== undefined) {
+                          updateReadyStatusMutation(!readyStatus);
+                        }
+                      }}
+                    >
+                      {playerReadyStatusMap.get(loggedInUser?.id ?? '')
+                        ? 'Not ready'
+                        : 'Ready up'}
                     </RippleButton>
                   )}
-                  <RippleButton
-                    variant="secondary"
-                    onClick={() => {
-                      const readyStatus = playerReadyStatusMap.get(
-                        loggedInUser?.id ?? ''
-                      );
-                      if (readyStatus !== undefined) {
-                        updateReadyStatusMutation(!readyStatus);
-                      }
-                    }}
-                  >
-                    {playerReadyStatusMap.get(loggedInUser?.id ?? '')
-                      ? 'Not ready'
-                      : 'Ready up'}
-                  </RippleButton>
                 </>
               )}
             </div>
