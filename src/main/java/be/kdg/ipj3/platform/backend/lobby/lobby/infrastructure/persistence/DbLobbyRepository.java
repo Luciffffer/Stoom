@@ -90,8 +90,7 @@ public class DbLobbyRepository implements LobbyRepository {
 
     @Override
     public Optional<Lobby> findLastByPlayerIdAndGameId(PlayerId playerId, GameId gameId) {
-        return jpaLobbyRepository.findLastByHumanPlayerIdAndGameId(playerId.id(), gameId.id())
+        return jpaLobbyRepository.findFirstByHumanPlayers_IdAndGameIdOrderByLastUpdatedAtDesc(playerId.id(), gameId.id())
                 .map(JpaLobbyEntity::toDomain);
     }
-
 }

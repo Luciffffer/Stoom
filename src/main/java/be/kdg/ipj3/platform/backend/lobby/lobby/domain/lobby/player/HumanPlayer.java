@@ -8,6 +8,7 @@ public class HumanPlayer {
 
     private final PlayerId playerId;
     private SessionId sessionId;
+    private boolean isReady = false;
 
     public HumanPlayer(PlayerId playerId) {
         this.playerId = playerId;
@@ -19,6 +20,10 @@ public class HumanPlayer {
     }
 
     // Setters & Updaters
+
+    public void setReady(boolean ready) {
+        isReady = ready;
+    }
 
     public void assignSession(SessionId SessionId) {
         this.sessionId = SessionId;
@@ -34,4 +39,7 @@ public class HumanPlayer {
         return sessionId;
     }
 
+    public boolean getIsReady() {
+        return isReady;
+    }
 }

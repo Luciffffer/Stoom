@@ -4,11 +4,11 @@ import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvide
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.CreateLobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.LobbyDto;
+import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.ReadyStatusRequestDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.application.LobbyService;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
-import feign.Response;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,7 +24,7 @@ public class LobbyController {
         this.authenticatedUserProvider = authenticatedUserProvider;
     }
 
-@PostMapping
+    @PostMapping
     public ResponseEntity<LobbyDto> createLobby(@Valid @RequestBody final CreateLobbyDto dto) {
         final GameId gameId = new GameId(dto.gameId());
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
@@ -52,7 +52,7 @@ public class LobbyController {
 
     @GetMapping("/last/game/{gameId}")
     public ResponseEntity<LobbyDto> getLastLobby(
-        @PathVariable final String gameId
+            @PathVariable final String gameId
     ) {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
@@ -93,6 +93,15 @@ public class LobbyController {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
         final Lobby lobby = lobbyService.joinLobbyByInviteCode(inviteCode, playerId);
+
+        return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
+    }
+
+    @PatchMapping("/current/ready")
+    public ResponseEntity<LobbyDto> updatePlayerReadyStatus(@RequestBody ReadyStatusRequestDto request) {
+        final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
+
+        final Lobby lobby = lobbyService.updatePlayerReadyStatus(playerId, request.isReady());
 
         return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
     }

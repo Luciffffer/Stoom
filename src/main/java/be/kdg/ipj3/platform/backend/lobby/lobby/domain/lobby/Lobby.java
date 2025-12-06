@@ -198,6 +198,17 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
         this.lastUpdatedAt = LocalDateTime.now();
     }
 
+    public void updatePlayerReadyStatus(PlayerId playerId, boolean isReady) {
+        for (HumanPlayer player : humanPlayers) {
+            if (player.getPlayerId().equals(playerId)) {
+                player.setReady(isReady);
+                this.lastUpdatedAt = LocalDateTime.now();
+                return;
+            }
+        }
+        throw new IllegalArgumentException("Player not found in lobby: " + playerId);
+    }
+
     // Getters
 
     // Immutable getter!
