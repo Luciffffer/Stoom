@@ -12,10 +12,6 @@ build:
   script:
     - npm ci
     - npm run build
-  artifacts:
-    paths:
-      - build/
-    expire_in: 1 week
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH
