@@ -6,13 +6,18 @@ export interface AiPlayer {
   difficulty: 'EASY' | 'MEDIUM' | 'HARD';
 }
 
+export interface HumanPlayer {
+  playerId: string;
+  isReady: boolean;
+}
+
 export interface Lobby {
   id: string;
   gameId: string;
   type: LobbyType;
   status: LobbyStatus;
   inviteCode: string;
-  playerIds: string[];
+  humanPlayers: HumanPlayer[];
   aiPlayers: AiPlayer[];
   sessionId?: string;
   maxPlayers: number;

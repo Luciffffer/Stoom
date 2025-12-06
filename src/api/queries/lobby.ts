@@ -1,6 +1,6 @@
 import { lobbyKeys } from '@/api/keys/lobby.ts';
 import type { Lobby } from '@/model/lobby.ts';
-import { getLastLobby, getLobby } from '@/services/lobbyService.ts';
+import { getLastLobby, getLobby } from '@/services/lobby/lobbyService.ts';
 
 export const lobbyQueries = {
   current: (gameId?: string) => ({
@@ -12,5 +12,5 @@ export const lobbyQueries = {
     queryKey: lobbyKeys.last(gameId!),
     queryFn: (): Promise<Lobby> => getLastLobby(gameId!),
     enabled: Boolean(gameId),
-  })
-}
+  }),
+};

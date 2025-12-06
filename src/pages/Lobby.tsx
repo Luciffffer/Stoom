@@ -1,4 +1,6 @@
 import { toast } from 'sonner';
+import { RippleButton } from '@/components/ui/ripple-button';
+
 import {
   Navigate,
   useNavigate,
@@ -13,6 +15,7 @@ import {
   useLeaveLobby,
   useLobby,
   useStartGame,
+  useUpdatePlayerReadyStatus,
 } from '@/hooks/use-lobby.ts';
 import { usePlayers } from '@/hooks/use-players.ts';
 import { LoadingLobbyPlayerCard } from '@/components/layout/lobby/lobby-player-card-loading.tsx';
@@ -23,30 +26,52 @@ import { useContext, useEffect } from 'react';
 import securityContext from '@/context/security/security-context.ts';
 import { Skeleton } from '@/components/ui/skeleton.tsx';
 
-function GameDetail() {
+function Lobby() {
   const { id } = useParams();
+
+  const [searchParams] = useSearchParams();
+
+  // special tim stuff
 
   const { data: game } = useQuery(gameQueries.byId(id!));
 
+  // data retrieval hooks
+
   const { lobby, isError, isLoading } = useLobby(id!, true);
+
+  const {
+    players,
+    isError: hasPlayersError,
+    isLoading: isLoadingPlayers,
+  } = usePlayers(lobby?.humanPlayers?.map(p => p.playerId) ?? []); // Because the playerIds are inside of a humanPlayers array we first need to map them out
+
+  // mutation hooks
 
   const { startGameMutation, isErrorStartingGame, startGameError } =
     useStartGame(id!);
 
   const { leaveLobbyMutation } = useLeaveLobby(id!);
 
-  const [searchParams] = useSearchParams();
-
-  const { isAuthenticated } = useContext(securityContext);
-
   const { joinLobbyMutation, isErrorJoiningLobby, joinLobbyError } =
     useJoinLobby(game ? game.id : '');
 
   const {
-    players,
-    isError: hasPlayersError,
-    isLoading: isLoadingPlayers,
-  } = usePlayers(lobby?.playerIds ?? []);
+    updateReadyStatusMutation,
+    isError: isErrorUpdatingReadyStatus,
+    error: updatingReadyStatusError,
+  } = useUpdatePlayerReadyStatus(game ? game.id : '');
+
+  // security
+
+  const { isAuthenticated, loggedInUser } = useContext(securityContext);
+
+  // Map of playerId to isReady status for quick lookup
+  const playerReadyStatusMap = new Map(
+    lobby?.humanPlayers?.map(humanPlayer => [
+      humanPlayer.playerId,
+      humanPlayer.isReady,
+    ]) ?? []
+  );
 
   const lobbyCode = searchParams.get('lobby'); // Check for ?lobby=CODE
 
@@ -98,6 +123,13 @@ function GameDetail() {
     );
   }
 
+  if (isErrorUpdatingReadyStatus) {
+    toast.error(
+      updatingReadyStatusError?.response?.data.message ||
+        'Failed to update ready status. Please try again later.'
+    );
+  }
+
   if (hasPlayersError) {
     toast.error('Failed to load players. Please try again later.');
   }
@@ -138,7 +170,7 @@ function GameDetail() {
                 {isLoading || isError ? (
                   <Skeleton className="h-9 w-28" />
                 ) : (
-                  <Button
+                  <RippleButton
                     variant="destructive"
                     onClick={() => {
                       leaveLobbyMutation();
@@ -147,7 +179,7 @@ function GameDetail() {
                   >
                     {' '}
                     Leave lobby
-                  </Button>
+                  </RippleButton>
                 )}
 
                 {lobby?.type === 'PRIVATE' && (
@@ -174,7 +206,7 @@ function GameDetail() {
                       key={player.id}
                       imageUrl="https://c.files.bbci.co.uk/017d/live/8703abf0-2180-11ef-9628-ff2abcc9602e.jpg"
                       name={player.username}
-                      ready={true}
+                      ready={playerReadyStatusMap.get(player.id) ?? false}
                     />
                   ))}
 
@@ -203,11 +235,25 @@ function GameDetail() {
               ) : (
                 <>
                   {lobby?.status === 'PREGAME' && (
-                    <Button onClick={() => startGameMutation()}>
+                    <RippleButton onClick={() => startGameMutation()}>
                       Play game
-                    </Button>
+                    </RippleButton>
                   )}
-                  <Button variant="secondary">Ready up</Button>
+                  <RippleButton
+                    variant="secondary"
+                    onClick={() => {
+                      const readyStatus = playerReadyStatusMap.get(
+                        loggedInUser?.id ?? ''
+                      );
+                      if (readyStatus !== undefined) {
+                        updateReadyStatusMutation(!readyStatus);
+                      }
+                    }}
+                  >
+                    {playerReadyStatusMap.get(loggedInUser?.id ?? '')
+                      ? 'Not ready'
+                      : 'Ready up'}
+                  </RippleButton>
                 </>
               )}
             </div>
@@ -218,4 +264,4 @@ function GameDetail() {
   );
 }
 
-export default GameDetail;
+export default Lobby;
