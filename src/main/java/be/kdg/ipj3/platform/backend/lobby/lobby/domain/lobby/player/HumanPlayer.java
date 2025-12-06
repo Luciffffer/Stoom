@@ -10,22 +10,28 @@ public class HumanPlayer {
     private SessionId sessionId;
     private boolean isReady = false;
 
-    public HumanPlayer(PlayerId playerId) {
+    public HumanPlayer(final PlayerId playerId) {
         this.playerId = playerId;
     }
 
-    public HumanPlayer(PlayerId playerId, SessionId sessionId) {
+    public HumanPlayer(final PlayerId playerId, final SessionId sessionId) {
         this.playerId = playerId;
         this.sessionId = sessionId;
     }
 
+    public HumanPlayer(final PlayerId playerId, final SessionId sessionId, final boolean isReady) {
+        this.playerId = playerId;
+        this.sessionId = sessionId;
+        this.isReady = isReady;
+    }
+
     // Setters & Updaters
 
-    public void setReady(boolean ready) {
+    public void setReady(final boolean ready) {
         isReady = ready;
     }
 
-    public void assignSession(SessionId SessionId) {
+    public void assignSession(final SessionId SessionId) {
         this.sessionId = SessionId;
     }
 

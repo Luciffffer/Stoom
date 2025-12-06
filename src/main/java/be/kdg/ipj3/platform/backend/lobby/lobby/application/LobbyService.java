@@ -136,6 +136,7 @@ public class LobbyService {
         Lobby lobby = getLobbyByPlayerId(playerId);
         lobby.updatePlayerReadyStatus(playerId, ready);
         lobbyRepository.save(lobby);
+        domainEventPublisher.publishEvents(lobby);
         log.info("Player {} updated their ready status in lobby {}", playerId, lobby.getId());
         return lobby;
     }

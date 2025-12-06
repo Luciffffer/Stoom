@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby;
 
+import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartRequestEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.AiPlayer;
@@ -31,7 +32,6 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
 
     private final String inviteCode;
     private LobbyStatus status;
-//    private PlayerId host;
 
     private LocalDateTime lastUpdatedAt;
 
@@ -46,7 +46,6 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
             List<AiPlayer> aiPlayers,
             String inviteCode,
             LobbyStatus status,
-//            PlayerId host,
             LocalDateTime lastUpdatedAt
     ) {
         Assert.notNull(id, "id must not be null");
@@ -66,7 +65,6 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
         this.aiPlayers = new ArrayList<>(aiPlayers);
         this.inviteCode = inviteCode;
         this.status = status;
-//        this.host = host;
         this.lastUpdatedAt = lastUpdatedAt;
     }
 
@@ -96,7 +94,6 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
                 new ArrayList<>(),
                 inviteCode,
                 LobbyStatus.PREGAME,
-//                type == LobbyType.PUBLIC ? null : firstPlayer,
                 LocalDateTime.now()
         );
     }
@@ -146,12 +143,6 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
         if (status != LobbyStatus.PREGAME)
             throw new IllegalStateException("Game has already started");
 
-        // Different rules for different lobby types
-//        if ((type == LobbyType.PRIVATE ||  type == LobbyType.AI)
-//            && !host.equals(initiator)) {
-//            throw new IllegalStateException("Only the host can start the game");
-//        }
-
         if (humanPlayers.size() + aiPlayers.size() < maxPlayers)
             throw new IllegalStateException("Not enough players to start the game");
 
@@ -199,14 +190,24 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
     }
 
     public void updatePlayerReadyStatus(PlayerId playerId, boolean isReady) {
-        for (HumanPlayer player : humanPlayers) {
-            if (player.getPlayerId().equals(playerId)) {
-                player.setReady(isReady);
-                this.lastUpdatedAt = LocalDateTime.now();
-                return;
-            }
+
+        HumanPlayer human = humanPlayers.stream()
+                .filter(p -> p.getPlayerId().equals(playerId))
+                .findFirst()
+                .orElseThrow(playerId::notFound);
+
+        human.setReady(isReady);
+        this.lastUpdatedAt = LocalDateTime.now();
+
+        startGameIfAllPlayersReady(playerId);
+    }
+
+    private void startGameIfAllPlayersReady(PlayerId playerId) {
+        boolean allReady = humanPlayers.stream().allMatch(HumanPlayer::getIsReady);
+
+        if (allReady && humanPlayers.size() + aiPlayers.size() == maxPlayers) {
+            requestStart(playerId);
         }
-        throw new IllegalArgumentException("Player not found in lobby: " + playerId);
     }
 
     // Getters
@@ -251,10 +252,6 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
     public LobbyStatus getStatus() {
         return status;
     }
-
-//    public PlayerId getHost() {
-//        return host;
-//    }
 
     public LocalDateTime getLastUpdatedAt() {
         return lastUpdatedAt;
