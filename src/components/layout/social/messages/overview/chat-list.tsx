@@ -6,13 +6,27 @@ interface ChatListProps {
   conversations?: Conversation[];
   loggedInUserId?: string;
   onChatClick?: (conversationId: string) => void;
+  shouldShowSkeleton?: boolean;
 }
 
 export function ChatList({
   conversations,
   loggedInUserId,
   onChatClick,
+  shouldShowSkeleton,
 }: ChatListProps) {
+  const skeletons = Array.from({ length: 8 }).map((_, index) => (
+    <ChatCard
+      key={index}
+      shouldShowSkeleton={true}
+      user={[]}
+      onClick={() => {}}
+    />
+  ));
+  if (shouldShowSkeleton) {
+    return <div className="flex flex-col gap-1">{skeletons}</div>;
+  }
+
   return (
     <div className="flex flex-col gap-1">
       {conversations && conversations.length > 0 ? (

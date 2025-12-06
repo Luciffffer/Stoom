@@ -9,7 +9,11 @@ import {
 } from 'react';
 import { Textarea } from '@/components/ui/textarea.tsx';
 
-export function ChatFooter() {
+interface ChatFooterProps {
+  isLoading?: boolean;
+}
+
+export function ChatFooter({ isLoading }: ChatFooterProps) {
   const id = useId();
   const [message, setMessage] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -27,7 +31,9 @@ export function ChatFooter() {
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
-      sendMessage();
+      if (!isLoading) {
+        sendMessage();
+      }
     }
   };
 
@@ -48,7 +54,7 @@ export function ChatFooter() {
           variant="ghost"
           size="icon"
           onClick={sendMessage}
-          disabled={message.trim() === ''}
+          disabled={message.trim() === '' || isLoading}
           className="text-muted-foreground focus-visible:ring-ring/50 absolute top-0.5 right-0 m-2 mt-0 rounded-full hover:bg-transparent hover:text-primary transition-all duration-300 ease-in-out"
         >
           <SendHorizonalIcon />

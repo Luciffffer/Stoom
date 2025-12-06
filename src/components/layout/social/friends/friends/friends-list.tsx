@@ -20,7 +20,7 @@ export function FriendsList() {
     <FriendCard key={index} variant="default" shouldShowSkeleton />
   ));
 
-  const { handleSendMessage, isPending } = useSendMessage();
+  const { handleSendMessage } = useSendMessage();
 
   const offlineFriends =
     friends?.map(f => (

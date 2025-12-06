@@ -22,6 +22,10 @@ export function ChatOverview({ onOpenChat }: ChatOverviewProps) {
     isError: isErrorFriends,
   } = useFriends();
 
+  if (isError) {
+    toast.error('Failed to load conversations. Please try again later.');
+  }
+
   if (isErrorFriends) {
     toast.error('Failed to load friends. Please try again later.');
   }
@@ -38,6 +42,7 @@ export function ChatOverview({ onOpenChat }: ChatOverviewProps) {
         <SocialPanelSection title="Messages">
           <ChatList
             conversations={conversations}
+            shouldShowSkeleton={isLoading}
             loggedInUserId={loggedInUser?.id}
             onChatClick={onOpenChat}
           />
@@ -45,7 +50,10 @@ export function ChatOverview({ onOpenChat }: ChatOverviewProps) {
       )}
       {activeTab === 'new' && (
         <SocialPanelSection title="New message">
-          <ChatNewList friends={friends} onOpenNewConversation={onOpenChat} />
+          <ChatNewList
+            friends={friends}
+            shouldShowSkeleton={isLoadingFriends}
+          />
         </SocialPanelSection>
       )}
     </>

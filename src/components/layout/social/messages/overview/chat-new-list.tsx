@@ -5,10 +5,23 @@ import { useSendMessage } from '@/hooks/chat/use-send-message.ts';
 
 interface ChatNewListProps {
   friends?: Friend[];
+  shouldShowSkeleton?: boolean;
 }
 
-export function ChatNewList({ friends }: ChatNewListProps) {
-  const { handleSendMessage, isPending } = useSendMessage();
+export function ChatNewList({ friends, shouldShowSkeleton }: ChatNewListProps) {
+  const { handleSendMessage } = useSendMessage();
+  const skeletons = Array.from({ length: 8 }).map((_, index) => (
+    <ChatCard
+      key={index}
+      shouldShowSkeleton={true}
+      user={[]}
+      onClick={() => {}}
+    />
+  ));
+  if (shouldShowSkeleton) {
+    return <div className="flex flex-col gap-1">{skeletons}</div>;
+  }
+
   return (
     <div className="flex flex-col gap-1">
       {friends && friends.length > 0 ? (

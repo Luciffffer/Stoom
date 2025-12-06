@@ -8,8 +8,6 @@ import { Button } from '@/components/ui/button.tsx';
 import FriendButton from '@/components/layout/profile/friend-button.tsx';
 import { Skeleton } from '@/components/ui/skeleton.tsx';
 import { Edit2Icon } from 'lucide-react';
-import { useContext } from 'react';
-import { LayoutContext } from '@/context/layout/layout-context.tsx';
 import { useSendMessage } from '@/hooks/chat/use-send-message.ts';
 
 interface ProfileHeaderProps {
