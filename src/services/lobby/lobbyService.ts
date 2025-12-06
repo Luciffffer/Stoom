@@ -38,3 +38,10 @@ export async function addAiPlayer() {
   const { data } = await api.post<Lobby>(`/lobbies/current/ai-player`);
   return data;
 }
+
+export async function updatePlayerReadyStatus(isReady: boolean) {
+  const { data } = await api.patch<Lobby>(`/lobbies/current/ready`, {
+    isReady,
+  });
+  return data;
+}
