@@ -24,6 +24,16 @@ const tabs = [
 
 export function SocialPanel() {
   const [activeTab, setActiveTab] = useState('friends');
+  const [activeConversationId, setActiveConversationId] = useState<
+    string | null
+  >(null);
+
+  // Function to handle opening a conversation (from FriendsList)
+  function handleOpenNewConversation(conversationId: string) {
+    setActiveConversationId(conversationId);
+    setActiveTab('messages'); // Switch the tab
+  }
+
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [underlineStyle, setUnderlineStyle] = useState({ left: 0, width: 0 });
 
@@ -85,7 +95,19 @@ export function SocialPanel() {
               value={tab.value}
               className="flex-1 h-full max-h-[94%]"
             >
-              {ContentComponent && <ContentComponent />}
+              {ContentComponent &&
+                (tab.value === 'friends' ? (
+                  // Pass the handler to Friends
+                  <ContentComponent
+                    onOpenNewConversation={handleOpenNewConversation}
+                  />
+                ) : (
+                  // Pass the state and setter to Messages
+                  <ContentComponent
+                    activeConversationId={activeConversationId}
+                    setActiveConversationId={setActiveConversationId}
+                  />
+                ))}
             </TabsContent>
           );
         })}

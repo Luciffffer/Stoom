@@ -1,22 +1,27 @@
-import { useState } from 'react';
 import { ChatOverview } from '@/components/layout/social/messages/overview/chat-overview.tsx';
 import { Chat } from '@/components/layout/social/messages/chat/chat.tsx';
 
-export function Messages() {
-  const [conversationId, setConversationId] = useState<string | null>(null);
+interface MessagesProps {
+  activeConversationId: string | null;
+  setActiveConversationId: (id: string | null) => void;
+}
 
+export function Messages({
+  activeConversationId,
+  setActiveConversationId,
+}: MessagesProps) {
   function openChat(id: string) {
     console.log('openChat', id);
-    setConversationId(id);
+    setActiveConversationId(id);
   }
 
-  if (conversationId) {
-    console.log('render chat with ID:', conversationId);
+  if (activeConversationId) {
+    console.log('render chat with ID:', activeConversationId);
     return (
       <Chat
-        conversationId={conversationId}
+        conversationId={activeConversationId}
         onNavigateBack={() => {
-          setConversationId(null);
+          setActiveConversationId(null);
         }}
       />
     );
