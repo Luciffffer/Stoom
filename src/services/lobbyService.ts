@@ -34,7 +34,17 @@ export async function joinLobby(inviteCode: string) {
   return data;
 }
 
-export async function addAiPlayer() {
-  const { data } = await api.post<Lobby>(`/lobbies/current/ai-player`);
+export async function addAiPlayer(difficulty: string) {
+  // Map frontend difficulty values to backend format
+  const difficultyMap: Record<string, string> = {
+    easy: 'EASY',
+    normal: 'MEDIUM',
+    hard: 'HARD',
+  };
+  const backendDifficulty = difficultyMap[difficulty] || difficulty.toUpperCase();
+
+  const { data } = await api.post<Lobby>(`/lobbies/current/ai-player`, {
+    difficulty: backendDifficulty,
+  });
   return data;
 }

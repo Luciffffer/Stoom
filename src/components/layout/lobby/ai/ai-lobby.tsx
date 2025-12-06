@@ -42,7 +42,7 @@ export function AILobby({ game }: AILobbyProps) {
         <Button
           className="w-full"
           onClick={() => {
-            addAiPlayerMutation();
+            addAiPlayerMutation(difficulty);
             navigate(`/games/${game.id}/lobby`);
           }}
         >

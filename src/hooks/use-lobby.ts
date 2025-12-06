@@ -133,8 +133,8 @@ export function useAddAiPlayer(gameId: string) {
     isPending: isAddingAiPlayer,
     isError: isErrorAddingAiPlayer,
     error: addAiPlayerError,
-  } = useMutation<Lobby, AxiosError<BackendError>>({
-    mutationFn: () => addAiPlayer(),
+  } = useMutation<Lobby, AxiosError<BackendError>, string>({
+    mutationFn: (difficulty: string) => addAiPlayer(difficulty),
     onSuccess: updatedLobby => {
       queryClient.setQueryData<Lobby>(lobbyKeys.current(gameId), updatedLobby);
     },
