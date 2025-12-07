@@ -15,5 +15,5 @@ Closes #...
 - [ ] Merge request follows standards
 - [ ] Feature works as described in the issue description
 - [ ] All acceptance criteria clearly tested
-- [ ] Test line coverage over 70%
+- [ ] Written that test useful part of the issue
 - [ ] Code quality/architecture validated 
