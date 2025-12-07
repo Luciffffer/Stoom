@@ -1,14 +1,16 @@
 import { SocialPanelSection } from '@/components/layout/social/social-panel-section.tsx';
 import { FriendCard } from '@/components/layout/social/friends/friend-card.tsx';
 import { toast } from 'sonner';
-import { useFriends } from '@/hooks/friends/useFriends.ts';
-import type { JSX } from 'react';
-import { useUnfriend } from '@/hooks/friends/useUnfriend.ts';
+import { useFriends } from '@/hooks/friends/use-friends.ts';
+import { type JSX } from 'react';
+import { useUnfriend } from '@/hooks/friends/use-unfriend.ts';
+import { useSendMessage } from '@/hooks/chat/use-send-message.ts';
 
 export function FriendsList() {
   const { friends, isLoading, isError } = useFriends();
   const unfriendMutation = useUnfriend();
 
+  console.log('fetched friends:', friends);
 
   if (isError) {
     toast.error('Failed to load friends. Please try again later.');
@@ -18,6 +20,8 @@ export function FriendsList() {
     <FriendCard key={index} variant="default" shouldShowSkeleton />
   ));
 
+  const { handleSendMessage } = useSendMessage();
+
   const offlineFriends =
     friends?.map(f => (
       <FriendCard
@@ -26,7 +30,10 @@ export function FriendsList() {
         username={f.username}
         avatarUrl={f.avatarUrl}
         shouldShowSkeleton={false}
-        onRemoveFriend={() => unfriendMutation.mutate({ friendshipId: f.friendshipId })}
+        onRemoveFriend={() =>
+          unfriendMutation.mutate({ friendshipId: f.friendshipId })
+        }
+        onSendMessage={() => handleSendMessage(f.userId)}
       />
     )) ?? [];
 

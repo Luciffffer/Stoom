@@ -12,7 +12,7 @@ export function SocialPanelSection({
   return (
     <section>
       <h4 className="text-muted-foreground text-lg mb-3">{title}</h4>
-      <div className="flex flex-col gap-3">{children}</div>
+      <div className="flex flex-col gap-1">{children}</div>
     </section>
   );
 }

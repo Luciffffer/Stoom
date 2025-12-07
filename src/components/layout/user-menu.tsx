@@ -21,8 +21,8 @@ export default function UserMenu() {
       <DropdownMenuTrigger className="rounded-full focus:outline-none focus-visible:ring-0">
         <Avatar>
           <AvatarImage
-            src="https://github.com/theonelucifer.png"
-            alt="@theonelucifer"
+            src={loggedInUser?.profile?.avatarUrl}
+            alt={`${loggedInUser?.username} avatar`}
           />
           <AvatarFallback>
             {loggedInUser?.username

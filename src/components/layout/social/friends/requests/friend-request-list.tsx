@@ -3,9 +3,10 @@ import { FriendCard } from '@/components/layout/social/friends/friend-card.tsx';
 import { toast } from 'sonner';
 import {
   useCancelFriendRequest,
-  useReceivedFriendRequests, useRespondFriendRequest,
+  useReceivedFriendRequests,
+  useRespondFriendRequest,
   useSentFriendRequests,
-} from '@/hooks/friends/useFriendRequests.ts';
+} from '@/hooks/friends/use-friend-requests.ts';
 
 export function FriendRequestList() {
   const {
@@ -32,7 +33,7 @@ export function FriendRequestList() {
   ));
 
   const respondMutation = useRespondFriendRequest();
-  const cancelMutation = useCancelFriendRequest()
+  const cancelMutation = useCancelFriendRequest();
 
   const received =
     receivedRequests?.map(req => (
@@ -50,7 +51,8 @@ export function FriendRequestList() {
               status: 'ACCEPTED' as const,
             },
             {
-              onSuccess: () => toast.success(`Accepted request from ${req.senderUsername}`),
+              onSuccess: () =>
+                toast.success(`Accepted request from ${req.senderUsername}`),
               onError: () => toast.error('Failed to accept request'),
             }
           )
@@ -62,7 +64,8 @@ export function FriendRequestList() {
               status: 'REJECTED' as const,
             },
             {
-              onSuccess: () => toast.success(`Declined request from ${req.senderUsername}`),
+              onSuccess: () =>
+                toast.success(`Declined request from ${req.senderUsername}`),
               onError: () => toast.error('Failed to decline request'),
             }
           )

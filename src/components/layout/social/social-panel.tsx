@@ -1,4 +1,10 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   Tabs,
   TabsContent,
@@ -8,6 +14,7 @@ import {
 import { motion } from 'motion/react';
 import { Friends } from '@/components/layout/social/friends/friends.tsx';
 import { Messages } from '@/components/layout/social/messages/messages.tsx';
+import { LayoutContext } from '@/context/layout/layout-context.tsx';
 
 const tabs = [
   {
@@ -23,9 +30,18 @@ const tabs = [
 ];
 
 export function SocialPanel() {
+  const { activeConversation } = useContext(LayoutContext);
   const [activeTab, setActiveTab] = useState('friends');
+
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [underlineStyle, setUnderlineStyle] = useState({ left: 0, width: 0 });
+
+  useEffect(() => {
+    if (activeConversation) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setActiveTab('messages');
+    }
+  }, [activeConversation]);
 
   useLayoutEffect(() => {
     const activeIndex = tabs.findIndex(tab => tab.value === activeTab);
@@ -42,8 +58,12 @@ export function SocialPanel() {
   }, [activeTab]);
 
   return (
-    <div className="w-full">
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-4">
+    <div className="w-full h-full flex flex-col">
+      <Tabs
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="gap-4 flex flex-col h-full"
+      >
         <TabsList className="bg-transparent relative rounded-none border-b p-0 w-full mb-2">
           {tabs.map((tab, index) => (
             <TabsTrigger
@@ -76,7 +96,11 @@ export function SocialPanel() {
         {tabs.map(tab => {
           const ContentComponent = tab.content;
           return (
-            <TabsContent key={tab.value} value={tab.value}>
+            <TabsContent
+              key={tab.value}
+              value={tab.value}
+              className="flex-1 h-full max-h-[94%]"
+            >
               {ContentComponent && <ContentComponent />}
             </TabsContent>
           );

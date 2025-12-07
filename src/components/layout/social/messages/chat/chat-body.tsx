@@ -1,0 +1,95 @@
+import { useEffect, useRef, useMemo } from 'react';
+import type { Message } from '@/model/chat/message.ts';
+import type { Conversation } from '@/model/chat/conversation.ts';
+import { MessageCard } from '@/components/layout/social/messages/chat/message-card.tsx';
+import type { User } from '@/model/user.ts';
+import { groupMessages, type MessageGroup } from '@/lib/chat-helpers.ts';
+
+interface ChatBodyProps {
+  messages?: Message[];
+  conversation: Conversation;
+  loggedInUser: User;
+  shouldShowSkeleton?: boolean;
+}
+
+export function ChatBody({
+  messages,
+  conversation,
+  loggedInUser,
+  shouldShowSkeleton,
+}: ChatBodyProps) {
+  const chatBodyRef = useRef<HTMLDivElement>(null);
+
+  const groupedMessages = useMemo(() => {
+    if (!messages || messages.length === 0) return [];
+
+    return groupMessages(messages, conversation, loggedInUser);
+  }, [messages, conversation, loggedInUser]);
+
+  // Auto-scroll to bottom
+  useEffect(() => {
+    if (chatBodyRef.current) {
+      chatBodyRef.current.scrollTop = chatBodyRef.current.scrollHeight;
+    }
+  }, [groupedMessages]);
+
+  const renderMessageList = (
+    groups: MessageGroup[],
+    isSkeleton: boolean = false
+  ) => (
+    <div
+      ref={chatBodyRef}
+      className="flex flex-col h-full gap-4 pr-3 py-4 overflow-y-auto"
+    >
+      {groups.map((group, index) => (
+        <MessageCard
+          key={isSkeleton ? `skeleton-${index}` : `${group.user.id}-${index}`}
+          user={group.user}
+          messages={group.messages}
+          shouldShowSkeleton={isSkeleton}
+        />
+      ))}
+    </div>
+  );
+
+  if (shouldShowSkeleton) {
+    return renderMessageList(SKELETON_GROUPS, true);
+  }
+
+  if (!messages || messages.length === 0) {
+    return (
+      <div className="flex flex-col h-full px-3 overflow-y-scroll">
+        <div className="flex-grow flex items-center justify-center">
+          <p className="text-muted-foreground text-md">
+            No messages yet. Start the conversation!
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return renderMessageList(groupedMessages);
+}
+
+const SKELETON_GROUPS: MessageGroup[] = [
+  {
+    user: { id: 'skel-1', username: 'Loading User A', avatarUrl: '' },
+    messages: [],
+  },
+  {
+    user: { id: 'skel-2', username: 'Loading User B', avatarUrl: '' },
+    messages: [],
+  },
+  {
+    user: { id: 'skel-1', username: 'Loading User A', avatarUrl: '' },
+    messages: [],
+  },
+  {
+    user: { id: 'skel-2', username: 'Loading User B', avatarUrl: '' },
+    messages: [],
+  },
+  {
+    user: { id: 'skel-1', username: 'Loading User A', avatarUrl: '' },
+    messages: [],
+  },
+];

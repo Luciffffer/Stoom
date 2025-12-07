@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button.tsx';
 import FriendButton from '@/components/layout/profile/friend-button.tsx';
 import { Skeleton } from '@/components/ui/skeleton.tsx';
 import { Edit2Icon } from 'lucide-react';
+import { useSendMessage } from '@/hooks/chat/use-send-message.ts';
 
 interface ProfileHeaderProps {
   user?: User;
@@ -21,6 +22,7 @@ export function ProfileHeader({
   shouldShowSkeleton,
 }: ProfileHeaderProps) {
   const ownProfile = user && loggedInUser ? user.id === loggedInUser.id : false;
+  const { handleSendMessage } = useSendMessage();
 
   if (shouldShowSkeleton) {
     return (
@@ -74,7 +76,15 @@ export function ProfileHeader({
             </>
           ) : (
             <>
-              <Button>Message</Button>
+              {user && (
+                <Button
+                  onClick={() => {
+                    handleSendMessage(user.id);
+                  }}
+                >
+                  Message
+                </Button>
+              )}
               <FriendButton />
             </>
           )}
