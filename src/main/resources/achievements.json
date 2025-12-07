@@ -1,0 +1,8 @@
+[
+  {
+    "id": "first-game",
+    "name": "First Game",
+    "description": "Begin your journey of becoming a chess master by playing your very first game of chess.",
+    "iconPath": "achievements/first_game_achievement.png"
+  }
+]
