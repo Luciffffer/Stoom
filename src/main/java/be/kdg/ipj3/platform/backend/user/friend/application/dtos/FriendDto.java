@@ -15,6 +15,7 @@ public record FriendDto(
 
         UUID userId,
         String username,
+        String avatarUrl,
         LocalDateTime since
 ) {
     public static FriendDto from(Friendship fs, User friend) {
@@ -22,6 +23,7 @@ public record FriendDto(
                 fs.getId().id(),
                 friend.getUserId().id(),
                 friend.getUsername(),
+                friend.getProfile().getAvatarUrl(),
                 fs.getEstablishedAt()
         );
     }
