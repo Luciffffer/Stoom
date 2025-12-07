@@ -2,9 +2,8 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.messaging.publis
 
 import be.kdg.ipj3.messages.LobbyStartRequestMessage;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartRequestEvent;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.messaging.RabbitMQConstants;
-import be.kdg.ipj3.platform.backend.user.UserApi;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -45,8 +44,8 @@ public class RabbitMQLobbyMessagePublisher {
                 new LobbyStartRequestMessage(
                         event.getLobbyId().id(),
                         users.map(user -> new LobbyStartRequestMessage.PlayerDto(
-                                user.getUserId().id(),
-                                user.getUsername()
+                                user.id(),
+                                user.username()
                         )).toList(),
                         !event.getAiDifficulties().isEmpty()
                 )

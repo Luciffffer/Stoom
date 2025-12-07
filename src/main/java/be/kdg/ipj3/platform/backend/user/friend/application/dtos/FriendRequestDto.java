@@ -14,8 +14,11 @@ public record FriendRequestDto(
         // Full Identity Data
         UUID senderId,
         String senderUsername,
+        String senderAvatarUrl,
+
         UUID receiverId,
         String receiverUsername,
+        String receiverAvatarUrl,
 
         // Request Details
         LocalDateTime sentAt,
@@ -32,8 +35,10 @@ public record FriendRequestDto(
                 request.getId().id(),
                 sender.getUserId().id(),
                 sender.getUsername(),
+                sender.getProfile().getAvatarUrl(),
                 receiver.getUserId().id(),
                 receiver.getUsername(),
+                receiver.getProfile().getAvatarUrl(),
                 request.getSentAt(),
                 request.getStatus()
         );
