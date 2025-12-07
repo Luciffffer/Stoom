@@ -1,6 +1,5 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby;
 
-import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartRequestEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.AiPlayer;
@@ -196,10 +195,33 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
                 .findFirst()
                 .orElseThrow(playerId::notFound);
 
+        validateReadyChangeAllowed();
+
+        if (human.getIsReady() == isReady) {
+            throw new IllegalStateException(
+                    "Player is already " + (isReady ? "ready" : "not ready")
+            );
+        }
+
         human.setReady(isReady);
         this.lastUpdatedAt = LocalDateTime.now();
 
         startGameIfAllPlayersReady(playerId);
+    }
+
+    private void validateReadyChangeAllowed() {
+        if (status == LobbyStatus.START_REQUESTED) {
+            throw new IllegalStateException("Cannot change ready status when game start has been requested");
+        }
+        if (status == LobbyStatus.INGAME) {
+            throw new IllegalStateException("Cannot change ready status when game is in progress");
+        }
+        if (status == LobbyStatus.ENDED) {
+            throw new IllegalStateException("Cannot change ready status when game has ended");
+        }
+        if (status == LobbyStatus.ERROR) {
+            throw new IllegalStateException("Cannot change ready status when lobby is in error state");
+        }
     }
 
     private void startGameIfAllPlayersReady(PlayerId playerId) {
