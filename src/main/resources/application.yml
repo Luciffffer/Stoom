@@ -26,7 +26,7 @@ spring:
   sql:
     init:
       mode: ${SQL_INIT_MODE:never}
-      data-locations: classpath:sql/data.sql
+      data-locations:
 
   jpa:
     hibernate:
@@ -46,6 +46,22 @@ spring:
   jackson:
     mapper:
       accept-case-insensitive-enums: true
+
+  web:
+    cors:
+      allowed-origins: http://localhost:5174
+
+service:
+  registration:
+    required: true
+    baseUrl: ${BASE_URL:http://localhost:8081}
+    healthCheckUrl: ${HEALTH_CHECK_URL:http://localhost:8081/actuator/health}
+    version: ${VERSION:1}
+    frontendMountUrl: ${FRONTEND_MOUNT_URL:http://localhost:5174/play/chess/match}
+    url: ${PLATFORM_SERVICE_URL:http://localhost:8080}
+
+  ai:
+    url: ${AI_SERVICE_URL:http://localhost:8000}
 
 server:
   port: ${SERVER_PORT:8081}
