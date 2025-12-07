@@ -60,8 +60,8 @@ export function ChatBody({
     return (
       <div className="flex flex-col h-full px-3 overflow-y-scroll">
         <div className="flex-grow flex items-center justify-center">
-          <p className="text-foreground text-md">
-            No messages yet. Start the conversation! 💬
+          <p className="text-muted-foreground text-md">
+            No messages yet. Start the conversation!
           </p>
         </div>
       </div>

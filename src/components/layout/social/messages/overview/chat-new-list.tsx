@@ -41,7 +41,7 @@ export function ChatNewList({ friends, shouldShowSkeleton }: ChatNewListProps) {
           );
         })
       ) : (
-        <p>No conversations yet.</p>
+        <p>No friends found.</p>
       )}
     </div>
   );

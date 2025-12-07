@@ -15,6 +15,7 @@ export function ChatOverview({ onOpenChat }: ChatOverviewProps) {
   const { conversations, isLoading, isError } = useConversations();
   const { loggedInUser } = useContext(SecurityContext);
   const [activeTab, setActiveTab] = useState<'messages' | 'new'>('messages');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const {
     friends,
@@ -34,14 +35,41 @@ export function ChatOverview({ onOpenChat }: ChatOverviewProps) {
     return null;
   }
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const filteredConversations = conversations.filter(conversation => {
+    if (normalizedQuery.length === 0) {
+      return true;
+    }
+    const searchableNames = conversation.participants
+      .filter(p => p.id !== loggedInUser.id)
+      .map(p => p.username)
+      .filter(name => name && name.length > 0)
+      .join(' ');
+    return searchableNames.toLowerCase().includes(normalizedQuery);
+  });
+
+  const safeFriends = friends || [];
+  const filteredFriends = safeFriends.filter(friend => {
+    // Only apply filter if we are on the 'new' tab AND there is a query
+    if (activeTab !== 'new' || normalizedQuery.length === 0) {
+      return true;
+    }
+    return friend.username.toLowerCase().includes(normalizedQuery);
+  });
+
   return (
     <>
-      <ChatMenu activeTab={activeTab} setActiveTab={setActiveTab} />
+      <ChatMenu
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        onSearch={(query: string) => setSearchQuery(query)}
+      />
 
       {activeTab === 'messages' && (
         <SocialPanelSection title="Messages">
           <ChatList
-            conversations={conversations}
+            conversations={filteredConversations}
             shouldShowSkeleton={isLoading}
             loggedInUserId={loggedInUser?.id}
             onChatClick={onOpenChat}
@@ -51,7 +79,7 @@ export function ChatOverview({ onOpenChat }: ChatOverviewProps) {
       {activeTab === 'new' && (
         <SocialPanelSection title="New message">
           <ChatNewList
-            friends={friends}
+            friends={filteredFriends}
             shouldShowSkeleton={isLoadingFriends}
           />
         </SocialPanelSection>
