@@ -32,6 +32,11 @@ public class ConversationService {
         return conversation;
     }
 
+    public List<Conversation> getConversationsOfUser(UserId userId) {
+        return conversationRepository.findAllOfUser(userId);
+    }
+
+
     public Conversation create(ChatType type, List<UserId> participantIds) {
         if (type == ChatType.DIRECT) {
             if (participantIds.size() != 2) {

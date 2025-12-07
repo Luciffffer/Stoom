@@ -1,8 +1,10 @@
 package be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persistence.conversation.jpa;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,5 +18,5 @@ public interface JpaConversationRepository extends JpaRepository<JpaConversation
     """)
     Optional<JpaConversationEntity> findDirectConversationBetween(UUID userA, UUID userB);
 
-
+    List<JpaConversationEntity> findAllByParticipantUserIdsContains(UUID id, Sort sort);
 }

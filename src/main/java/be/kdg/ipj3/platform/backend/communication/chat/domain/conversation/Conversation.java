@@ -17,6 +17,7 @@ public class Conversation {
     private final ChatType type;
     private final LocalDateTime created;
 
+
     /**
      * Do not use this constructor directly in domain logic. Instead, use
      * {@link #createDirectMessage(UserId, UserId)} or {@link #createGroupChat(List)}.

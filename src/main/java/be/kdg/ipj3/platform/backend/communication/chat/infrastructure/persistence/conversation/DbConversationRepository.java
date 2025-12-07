@@ -6,8 +6,10 @@ import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conve
 import be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persistence.conversation.jpa.JpaConversationEntity;
 import be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persistence.conversation.jpa.JpaConversationRepository;
 import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -39,4 +41,15 @@ public class DbConversationRepository implements ConversationRepository {
                 .map(JpaConversationEntity::toDomain);
     }
 
+    @Override
+    public List<Conversation> findAllOfUser(UserId userId) {
+        return jpaConversationRepository
+                .findAllByParticipantUserIdsContains(
+                        userId.id(),
+                        Sort.by(Sort.Direction.DESC, "created")
+                )
+                .stream()
+                .map(JpaConversationEntity::toDomain)
+                .toList();
+    }
 }

@@ -10,21 +10,8 @@ import java.util.UUID;
 
 public record ConversationDto(
         UUID id,
-        List<UUID> participants,
+        List<ChatUserDto> participants,
         ChatType type,
-
         LocalDateTime created
 ) {
-    public static ConversationDto from(Conversation conversation) {
-        return new ConversationDto(
-                conversation.getId().id(),
-                conversation.getParticipants()
-                        .stream()
-                        .map(UserId::id)
-                        .toList(),
-                conversation.getType(),
-                conversation.getCreated()
-        );
-    }
-
 }

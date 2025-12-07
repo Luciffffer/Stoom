@@ -31,7 +31,6 @@ public class MessageService {
             throw new ForbiddenException("User is not allowed to access this conversation.");
         }
 
-
         return messageRepository.findByConversationId(conversationId);
     }
 }
