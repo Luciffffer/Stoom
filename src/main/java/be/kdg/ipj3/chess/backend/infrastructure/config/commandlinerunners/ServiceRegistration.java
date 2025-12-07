@@ -24,7 +24,7 @@ public class ServiceRegistration implements CommandLineRunner {
     private final AchievementRepository achievements;
     private final Logger log = LoggerFactory.getLogger(ServiceRegistration.class);
 
-    private static final String GAME_ID = "chess";
+    private static final String GAME_ID = "blitz-chess";
 
     @Value("${service.registration.version}")
     private String version;
@@ -42,13 +42,13 @@ public class ServiceRegistration implements CommandLineRunner {
     private String frontendMountUrl;
 
     private static final GameSpecsDto INITIAL_GAME_SPECS = new GameSpecsDto(
-            "Chess",
+            "Blitz Chess",
             "Immerse yourself in a sleek and intuitive online chess experience where players of all skill levels can challenge opponents " +
                     "from around the world, sharpen their strategy against adaptive AI, and explore a variety of game modes—from rapid matches to deep, " +
                     "contemplative classics—all within a clean interface that makes every move seamless, engaging, and endlessly replayable.",
             "Stoom",
             new ArrayList<>(
-                    List.of("1v1", "Strategy", "Casual", "Competitive")
+                    List.of("1v1", "Strategy", "Competitive", "Fast-Paced")
             ),
             2,
             null,
