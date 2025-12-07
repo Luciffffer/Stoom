@@ -11,8 +11,8 @@ from datetime import datetime
 RABBIT_HOST = "localhost"
 RABBIT_PORT = 5672
 QUEUE = "analytics_queue"
-EXCHANGE = "analytics_exchange"
-ROUTING_KEY = "analytics"  # Moet matchen met binding in definitions.json
+EXCHANGE = "game.events"
+ROUTING_KEY = "game.finished"  # Moet matchen met binding in definitions.json
 
 def now_dateTime():
 
