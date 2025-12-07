@@ -38,7 +38,10 @@ export default function UserMenu() {
           <DropdownMenuItem>
             <Link to={`/profile/${loggedInUser?.id}`}>Profile</Link>
           </DropdownMenuItem>
-          <DropdownMenuItem>Settings</DropdownMenuItem>
+          <DropdownMenuItem>
+            {' '}
+            <Link to={`/profile/settings`}>Settings</Link>
+          </DropdownMenuItem>
         </DropdownMenuGroup>
 
         <DropdownMenuSeparator />
