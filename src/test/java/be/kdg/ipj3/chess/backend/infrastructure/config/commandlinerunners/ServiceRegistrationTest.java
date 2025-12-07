@@ -11,6 +11,8 @@ import org.wiremock.spring.EnableWireMock;
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+// Rerun comment
+
 @SpringBootTest
 @ActiveProfiles("test")
 @EnableWireMock
