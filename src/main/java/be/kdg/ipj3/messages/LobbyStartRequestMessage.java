@@ -10,6 +10,7 @@ public record LobbyStartRequestMessage(
 ) {
     public record PlayerDto(
             UUID playerId,
-            String username
+            String username,
+            String profilePictureUrl
     ) { }
 }
