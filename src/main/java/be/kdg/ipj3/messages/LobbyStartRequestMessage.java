@@ -6,7 +6,7 @@ import java.util.UUID;
 public record LobbyStartRequestMessage(
         UUID lobbyId,
         List<PlayerDto> players,
-        boolean isAiGame
+        List<String> aiPlayers
 ) {
     public record PlayerDto(
             UUID playerId,
