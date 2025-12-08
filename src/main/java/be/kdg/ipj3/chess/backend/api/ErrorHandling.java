@@ -74,6 +74,13 @@ public class ErrorHandling {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(errorResponse);
     }
 
+    @ExceptionHandler(InvalidTokenException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidTokenException(final InvalidTokenException ex) {
+        log.warn("Invalid token: {}", ex.getMessage());
+        ErrorResponse errorResponse = new ErrorResponse(ex.getMessage());
+        return ResponseEntity.status(401).body(errorResponse);
+    }
+
     public record ErrorResponse(String message, LocalDateTime timestamp) {
         public ErrorResponse(String message) {
             this(message, LocalDateTime.now());

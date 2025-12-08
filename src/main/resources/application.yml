@@ -63,5 +63,8 @@ service:
   ai:
     url: ${AI_SERVICE_URL:http://localhost:8000}
 
+  jwt:
+    secret: ${JWT_SECRET:at-least-32-characters-long-secret-key-for-hs256}
+
 server:
   port: ${SERVER_PORT:8081}
