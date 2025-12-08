@@ -3,7 +3,7 @@ import { Client, type IMessage, type StompSubscription } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import SecurityContext from '@/context/security/security-context.ts';
 
-const WEBSOCKET_URL = 'http://localhost:8080/ws';
+const WEBSOCKET_URL = '/ws'; // using proxy
 
 export interface UseWebSocketClient {
   isConnected: boolean;
@@ -83,6 +83,7 @@ export function useWebSocketClient(logging = false): UseWebSocketClient {
   const subscribe = (destination: string, handler: (msg: IMessage) => void) => {
     const client = stompRef.current;
     if (!client || !client.active) return null;
+    log('Subscribing to', destination);
     return client.subscribe(destination, handler);
   };
 
@@ -98,10 +99,12 @@ export function useWebSocketClient(logging = false): UseWebSocketClient {
         Authorization: `Bearer ${token}`,
       },
     });
+    log('Published to', destination, 'body:', body);
   };
 
   const disconnect = () => {
     stompRef.current?.deactivate();
+    log('Disconnected called manually');
   };
 
   return {

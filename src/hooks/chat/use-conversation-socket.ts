@@ -1,13 +1,13 @@
 import { useEffect, useState, useCallback } from 'react';
 import type { Message } from '@/model/chat/message';
-import { useWebSocketClient } from '@/hooks/use-web-socket-client.ts';
 import type { ChatMessage } from '@/model/chat/chatMessage.ts';
+import { useWebSocket } from '@/context/websockets';
 
 export function useConversationSocket(
   conversationId: string,
   senderId: string
 ) {
-  const { subscribe, publish, isConnected } = useWebSocketClient(true);
+  const { subscribe, publish, isConnected } = useWebSocket();
   const [wsMessages, setWsMessages] = useState<Message[]>([]);
 
   // Add WS message
