@@ -33,7 +33,6 @@ export function useConversationSocket(
       );
       publish<ChatMessage>(`/app/conversation.${conversationId}.send`, {
         content,
-        senderId,
       });
     },
     [publish, conversationId, senderId]
@@ -53,7 +52,10 @@ export function useConversationSocket(
       }
     });
 
-    return () => sub?.unsubscribe();
+    return () => {
+      // console.log('[WS] Unsubscribing from conversation', conversationId);
+      sub?.unsubscribe();
+    };
   }, [isConnected, subscribe, conversationId, addMessage]);
 
   return { wsMessages, sendMessage, isConnected };

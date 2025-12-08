@@ -40,7 +40,7 @@ export function ChatFooter({ isLoading, onSendMessage }: ChatFooterProps) {
   };
 
   return (
-    <div className="py-3 static">
+    <div className="py-3 static mb-1">
       <div className="relative flex">
         <Textarea
           id={id}
