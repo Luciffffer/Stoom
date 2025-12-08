@@ -13,6 +13,8 @@ import Play from './pages/Play';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import Lobby from '@/pages/Lobby.tsx';
 import { WebSocketContextProvider } from '@/context/websockets';
+import Settings from '@/pages/Settings.tsx';
+import { RouteGuard } from '@/components/security/route-guard.tsx';
 
 function App() {
   return (
@@ -26,8 +28,23 @@ function App() {
                   <Route path="/" element={<Home />} />
                   <Route path="/games" element={<Games />} />
                   <Route path="/games/:id" element={<GameDetail />} />
-                  <Route path="/games/:id/lobby" element={<Lobby />} />
+                    <Route
+                        path="/games/:id/lobby"
+                        element={
+                            <RouteGuard>
+                                <Lobby />
+                            </RouteGuard>
+                        }
+                    />
                   <Route path="/profile/:id" element={<Profile />} />
+                    <Route
+                        path="/profile/settings"
+                        element={
+                            <RouteGuard>
+                                <Settings />
+                            </RouteGuard>
+                        }
+                    />
                   <Route path="/games/:id/play" element={<Play />} />
                 </Route>
               </Routes>

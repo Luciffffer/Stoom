@@ -7,7 +7,7 @@ import {
 import { isExpired } from 'react-jwt';
 import Keycloak from 'keycloak-js';
 import type { User } from '@/model/user.ts';
-import { syncUserWithBackend } from '@/services/userService.ts';
+import { syncUserWithBackend } from '@/services/user/userService.ts';
 import { useUser } from '@/hooks/use-user.ts';
 
 declare global {
