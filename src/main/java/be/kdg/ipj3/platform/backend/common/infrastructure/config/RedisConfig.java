@@ -53,10 +53,11 @@ public class RedisConfig {
      * Configures the Redis message listener container to listen for messages on the WebSocket channel.
      */
     @Bean
-    public RedisMessageListenerContainer redisContainer(
+    public RedisMessageListenerContainer redisMessageContainer(
             RedisConnectionFactory connectionFactory,
             RedisSubscriber redisSubscriber,
             RedisTemplate<String, Object> redisTemplate) {
+
 
         RedisMessageListenerContainer container = new RedisMessageListenerContainer();
         container.setConnectionFactory(connectionFactory);
