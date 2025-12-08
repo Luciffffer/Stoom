@@ -1,6 +1,7 @@
 package be.kdg.ipj3.chess.backend.domain.match;
 
 import be.kdg.ipj3.chess.backend.domain.match.player.Player;
+import be.kdg.ipj3.chess.backend.domain.user.UserId;
 import jakarta.persistence.Id;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 
@@ -95,6 +96,22 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
 
     public Instant getEndedAt() {
         return endedAt;
+    }
+
+    public boolean hasPlayer(UserId userId) {
+        if (whitePlayer.isHuman() && whitePlayer.getUserId().equals(userId)) {
+            return true;
+        }
+
+        if (blackPlayer.isHuman() && blackPlayer.getUserId().equals(userId)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public boolean isOngoing() {
+        return endedAt == null;
     }
 
     // Helpers
