@@ -1,5 +1,7 @@
 package be.kdg.ipj3.platform.backend.user.profile.application;
 
+import be.kdg.ipj3.platform.backend.common.application.exception.ImageUploadException;
+import be.kdg.ipj3.platform.backend.common.application.exception.InvalidFileTypeException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.profile.domain.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
@@ -83,28 +85,41 @@ public class UserService {
         userRepository.save(user);
     }
 
-    public String uploadAvatarForUser(UserId userId, MultipartFile file) {
-        try {
-            String contentType = file.getContentType();
-            if (contentType == null) throw new IllegalArgumentException("Could not determine file type");
-            String extension = extensionFromMimeType(contentType);
+    public User uploadAvatarForUser(UserId userId, MultipartFile file) {
 
-            String filePath = "avatars/" + userId.id() + extension;
-            publicFileManager.uploadFile(file.getBytes(), filePath, contentType);
+        String filePath = saveFile(userId, file);
 
-            User user = userRepository.findById(userId)
-                        .orElseThrow(userId::notFound);
-            user.addProfilePicturePath(filePath);
-            userRepository.save(user);
+        User user = userRepository.findById(userId)
+                .orElseThrow(userId::notFound);
 
-            return publicFileManager.getPublicUrl(filePath);
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to upload avatar: " + e.getMessage(), e);
-        } catch (IllegalArgumentException e) {
-            throw new RuntimeException("Invalid file type: " + e.getMessage(), e);
+        if (user.getProfile().getAvatarPath() != null && !user.getProfile().getAvatarPath().isBlank()) {
+            publicFileManager.deleteFile(user.getProfile().getAvatarPath());
         }
+
+        user.addProfilePicturePath(filePath);
+
+        userRepository.save(user);
+
+        return user;
     }
 
+    private String saveFile(UserId userId, MultipartFile file) {
+        try {
+            String contentType = file.getContentType();
+            if (contentType == null) {
+                throw new IllegalArgumentException("Could not determine file type");
+            }
 
+            String extension = extensionFromMimeType(contentType);
+            String filePath = "avatars/" + userId.id() + extension;
 
+            publicFileManager.uploadFile(file.getBytes(), filePath, contentType);
+
+            return filePath;
+        } catch (IOException e) {
+            throw new ImageUploadException("Failed to upload avatar");
+        } catch (IllegalArgumentException e) {
+            throw new InvalidFileTypeException("Invalid file type");
+        }
+    }
 }

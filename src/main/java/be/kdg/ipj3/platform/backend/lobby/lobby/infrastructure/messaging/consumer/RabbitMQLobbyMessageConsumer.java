@@ -58,16 +58,16 @@ public class RabbitMQLobbyMessageConsumer {
 
     private void onMatchCreatedMessage(GameMatchCreatedMessage message) {
         log.info("Received GameMatchCreatedMessage: {}", message);
-        handler.handleMatchCreated(
-                new LobbyId(message.lobbyId()),
-                new MatchId(message.matchId()),
-                message.userSessions().stream().collect(
-                        Collectors.toMap(
-                                es -> new PlayerId(es.userId()),
-                                es -> new SessionId(es.sessionId())
-                        )
-                )
-        );
+//        handler.handleMatchCreated(
+//                new LobbyId(message.lobbyId()),
+//                new MatchId(message.matchId()),
+//                message.userSessions().stream().collect(
+//                        Collectors.toMap(
+//                                es -> new PlayerId(es.userId()),
+//                                es -> new SessionId(es.sessionId())
+//                        )
+//                )
+//        );
     }
 
     private void onMatchCreationErrorMessage(GameMatchCreationErrorMessage message) {

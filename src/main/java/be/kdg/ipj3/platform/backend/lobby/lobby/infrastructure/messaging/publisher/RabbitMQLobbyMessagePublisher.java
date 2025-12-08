@@ -38,18 +38,18 @@ public class RabbitMQLobbyMessagePublisher {
         log.info("Publishing LobbyStartRequestEvent to RabbitMQ for lobbyId: {} with routing key: {}",
                 event.getLobbyId().id(), routingKey);
 
-        rabbitTemplate.convertAndSend( // TODO: make actual AI settings be sent
-                RabbitMQConstants.LOBBY_EVENTS_EXCHANGE_NAME,
-                routingKey,
-                new LobbyStartRequestMessage(
-                        event.getLobbyId().id(),
-                        users.map(user -> new LobbyStartRequestMessage.PlayerDto(
-                                user.id(),
-                                user.username()
-                        )).toList(),
-                        !event.getAiDifficulties().isEmpty()
-                )
-        );
+//        rabbitTemplate.convertAndSend( // TODO: make actual AI settings be sent
+//                RabbitMQConstants.LOBBY_EVENTS_EXCHANGE_NAME,
+//                routingKey,
+//                new LobbyStartRequestMessage(
+//                        event.getLobbyId().id(),
+//                        users.map(user -> new LobbyStartRequestMessage.PlayerDto(
+//                                user.id(),
+//                                user.username()
+//                        )).toList(),
+//                        !event.getAiDifficulties().isEmpty()
+//                )
+//        );
     }
 
 }

@@ -10,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.UUID;
 
 import java.util.List;
@@ -45,9 +44,9 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public UserDto getUser(@PathVariable UUID id) {
+    public ResponseEntity<UserDto> getUser(@PathVariable UUID id) {
         User user = userService.getById(new UserId(id));
-        return UserDto.from(user);
+        return ResponseEntity.ok(UserDto.from(user, publicFileManager));
     }
 
     @GetMapping
@@ -57,19 +56,18 @@ public class UserController {
                 .collect(Collectors.toList());
 
         List<UserDto> users = userService.getUsersByIds(userIds).stream()
-                .map(UserDto::from)
+                .map(user -> UserDto.from(user, publicFileManager))
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(users);
     }
 
     @PostMapping("/me/avatar")
-    public ResponseEntity<String> uploadAvatarForUser(@RequestParam("avatar") MultipartFile file) {
+    public ResponseEntity<UserDto> uploadAvatarForUser(@RequestParam("avatar") MultipartFile file) {
         final UserId userId = new UserId(authenticatedUserProvider.getUserId());
 
-        var path = userService.uploadAvatarForUser(userId, file);
+        var user = userService.uploadAvatarForUser(userId, file);
 
-        return ResponseEntity.ok(path);
-
+        return ResponseEntity.ok(UserDto.from(user, publicFileManager));
     }
 }

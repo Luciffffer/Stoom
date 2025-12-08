@@ -35,10 +35,10 @@ public record FriendRequestDto(
                 request.getId().id(),
                 sender.getUserId().id(),
                 sender.getUsername(),
-                sender.getProfile().getAvatarUrl(),
+                sender.getProfile().getAvatarPath(),
                 receiver.getUserId().id(),
                 receiver.getUsername(),
-                receiver.getProfile().getAvatarUrl(),
+                receiver.getProfile().getAvatarPath(),
                 request.getSentAt(),
                 request.getStatus()
         );
