@@ -20,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -196,6 +197,44 @@ class GameQueueMessageEventHandlerImplTest {
         // Assert
         inOrder.verify(userService, times(2)).createOrUpdateUser(any(), any(), any());
         inOrder.verify(matchRepository).save(any(Match.class));
+    }
+
+    @Test
+    void handleLobbyStartRequest_whenPlayerAlreadyInMatch_publishesErrorMessage() {
+        // Arrange
+        var lobbyId = new LobbyId(UUID.randomUUID());
+        var userId1 = new UserId(UUID.randomUUID());
+        var userId2 = new UserId(UUID.randomUUID());
+        var existingMatchId = UUID.randomUUID();
+
+        var humanPlayer1 = new HumanPlayerDto(userId1, "user-a", URI.create("http://avatar1.png"));
+        var humanPlayer2 = new HumanPlayerDto(userId2, "user-b", URI.create("http://avatar2.png"));
+
+        var user1 = mock(User.class);
+        var user2 = mock(User.class);
+        when(user1.getId()).thenReturn(userId1);
+        when(user2.getId()).thenReturn(userId2);
+
+        when(userService.createOrUpdateUser(eq(userId1), eq("user-a"), any())).thenReturn(user1);
+        when(userService.createOrUpdateUser(eq(userId2), eq("user-b"), any())).thenReturn(user2);
+
+        // user-a is already in an active match
+        var existingMatch = mock(Match.class);
+        when(matchRepository.findActiveMatchByUserId(userId1)).thenReturn(Optional.of(existingMatch));
+
+        // Act
+        handler.handleLobbyStartRequest(lobbyId, List.of(humanPlayer1, humanPlayer2), List.of());
+
+        // Assert
+        verify(matchRepository, never()).save(any(Match.class));
+        verify(publisher, never()).publishMatchCreated(any());
+
+        var errorCaptor = ArgumentCaptor.forClass(GameMatchCreationErrorMessage.class);
+        verify(publisher).publishMatchCreationError(errorCaptor.capture());
+
+        var errorMessage = errorCaptor.getValue();
+        assertThat(errorMessage.lobbyId()).isEqualTo(lobbyId.value());
+        assertThat(errorMessage.errorMessage()).contains("User with id " + userId1.value() + " is already in an active match");
     }
 
 }
