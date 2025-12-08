@@ -1,17 +1,17 @@
 package be.kdg.ipj3.platform.backend.user.profile.api;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
-import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
-import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
+import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.profile.api.dtos.UserDto;
 import be.kdg.ipj3.platform.backend.user.profile.application.UserService;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.UUID;
-import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -22,10 +22,13 @@ public class UserController {
 
     private final AuthenticatedUserProvider authenticatedUserProvider;
     private final UserService userService;
+    private final PublicFileManager publicFileManager;
 
-    public UserController(AuthenticatedUserProvider authenticatedUserProvider, UserService userService) {
+
+    public UserController(AuthenticatedUserProvider authenticatedUserProvider, UserService userService, PublicFileManager publicFileManager) {
         this.authenticatedUserProvider = authenticatedUserProvider;
         this.userService = userService;
+        this.publicFileManager = publicFileManager;
     }
 
     @PostMapping("/sync")
@@ -47,8 +50,6 @@ public class UserController {
         return UserDto.from(user);
     }
 
-
-
     @GetMapping
     public ResponseEntity<List<UserDto>> getUsersByIds(@RequestParam List<String> ids) {
         List<UserId> userIds = ids.stream()
@@ -62,4 +63,13 @@ public class UserController {
         return ResponseEntity.ok(users);
     }
 
+    @PostMapping("/me/avatar")
+    public ResponseEntity<String> uploadAvatarForUser(@RequestParam("avatar") MultipartFile file) {
+        final UserId userId = new UserId(authenticatedUserProvider.getUserId());
+
+        var path = userService.uploadAvatarForUser(userId, file);
+
+        return ResponseEntity.ok(path);
+
+    }
 }

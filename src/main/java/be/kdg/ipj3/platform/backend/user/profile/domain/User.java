@@ -62,4 +62,11 @@ public class User {
     public String getFirstName() { return firstName; }
 
     public String getLastName() { return lastName; }
+
+    public void addProfilePicturePath(String filePath) {
+        if (filePath == null || filePath.isBlank()) {
+            throw new IllegalArgumentException("Profile picture path cannot be empty");
+        }
+        this.profile.addProfilePicturePath(filePath);
+    }
 }
