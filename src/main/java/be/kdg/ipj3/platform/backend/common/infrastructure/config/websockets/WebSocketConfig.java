@@ -20,9 +20,10 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void configureMessageBroker(MessageBrokerRegistry config) {
         // Defines where messages for the client (frontend) are routed.
-        config.enableSimpleBroker("/topic");
+        // config.enableSimpleBroker("/topic"); not scalable (in-memory broker)
+        // Redis now handles the message brokering
 
-        // Defines the prefix for "application destinations" (messages routed to @Controller methods)
+        // The prefix for "application destinations" remains the same
         config.setApplicationDestinationPrefixes("/app");
     }
 
