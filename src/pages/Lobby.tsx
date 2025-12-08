@@ -191,7 +191,7 @@ function Lobby() {
                   {players?.map(player => (
                     <LobbyPlayerCard
                       key={player.id}
-                      imageUrl="https://c.files.bbci.co.uk/017d/live/8703abf0-2180-11ef-9628-ff2abcc9602e.jpg"
+                      imageUrl={player.profile?.avatarUrl}
                       name={player.username}
                       ready={playerReadyStatusMap.get(player.id) ?? false}
                     />

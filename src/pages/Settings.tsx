@@ -4,12 +4,13 @@ import { userQueries } from '@/api/queries/user.ts';
 import { ProfileSection } from '@/components/layout/profile/profile-section.tsx';
 import { toast } from 'sonner';
 import { ProfileBanner } from '@/components/layout/profile/profile-banner.tsx';
-import { useContext, useState } from 'react';
+import { useContext } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SettingsHeader } from '@/components/layout/settings/settings-header.tsx';
 import { RippleButton } from '@/components/ui/ripple-button.tsx';
+import { useAvatarUpload } from '@/hooks/use-avatar-upload.ts';
 
 export default function Settings() {
   const { loggedInUser } = useContext(SecurityContext);
@@ -24,26 +25,22 @@ export default function Settings() {
     enabled: !!userId, // only run when userId exists
   });
 
+  const {
+    preview: avatarPreview,
+    handleChange: handleAvatarChange,
+    uploadAvatar,
+    isUploadError,
+    uploadError,
+  } = useAvatarUpload(user?.id ?? '', user?.profile?.avatarUrl ?? '');
+
   const isUserLoading = !loggedInUser || isLoading;
-
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
-
-  function handleAvatarChange(file: File) {
-    setAvatarFile(file);
-    setAvatarPreview(URL.createObjectURL(file));
-  }
-
-  async function handleSaveSettings() {
-    if (avatarFile) {
-      const formData = new FormData();
-      formData.append('avatar', avatarFile);
-      await fetch('/api/users/me/avatar', { method: 'POST', body: formData });
-    }
-  }
 
   if (isError) {
     toast.error('Failed to load profile. Please try again later.');
+  }
+
+  if (isUploadError) {
+    toast.error(`Failed to upload avatar: ${uploadError?.message}`);
   }
 
   return (
@@ -52,7 +49,7 @@ export default function Settings() {
         bannerUrl={user?.profile?.bannerUrl}
         shouldShowSkeleton={isUserLoading}
       />
-      <div className="mx-auto max-w-6xl -mb-3 relative flex flex-col gap-20 ">
+      <div className="mx-auto max-w-6xl -mb-3 relative flex flex-col gap-20">
         <SettingsHeader
           loggedInUser={loggedInUser}
           shouldShowSkeleton={isUserLoading}
@@ -90,7 +87,7 @@ export default function Settings() {
         </ProfileSection>
 
         <div className="flex flex-wrap items-right justify-end gap-8 py-8">
-          <RippleButton variant="default" onClick={handleSaveSettings}>
+          <RippleButton variant="default" onClick={uploadAvatar}>
             Save settings
           </RippleButton>
         </div>

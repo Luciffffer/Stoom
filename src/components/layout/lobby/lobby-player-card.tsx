@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Check, X } from 'lucide-react';
 
 interface LobbyPlayerCardProps {
-  imageUrl: string;
+  imageUrl?: string;
   name: string;
   ready: boolean;
 }
