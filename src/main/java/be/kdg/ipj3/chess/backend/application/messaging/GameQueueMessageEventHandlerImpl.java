@@ -54,6 +54,13 @@ public class GameQueueMessageEventHandlerImpl implements GameQueueMessageEventHa
                     ).getId())
                     .toList();
 
+            // Check if users are already in an active match
+            for (var userId : humanPlayerIds) {
+                if (matches.findActiveMatchByUserId(userId).isPresent()) {
+                    throw new IllegalStateException("User with id " + userId.value() + " is already in an active match");
+                }
+            }
+
             // Create players
             var humanPlayers = humanPlayerIds.stream()
                     .map(Player::human)
@@ -66,6 +73,7 @@ public class GameQueueMessageEventHandlerImpl implements GameQueueMessageEventHa
             var allPlayers = Stream.concat(humanPlayers.stream(), aiPlayers.stream())
                     .toList();
 
+            // Start match
             var match = Match.start(
                     MatchId.create(),
                     allPlayers

@@ -3,6 +3,7 @@ package be.kdg.ipj3.chess.backend.infrastructure.persistence.match;
 import be.kdg.ipj3.chess.backend.domain.match.Match;
 import be.kdg.ipj3.chess.backend.domain.match.MatchId;
 import be.kdg.ipj3.chess.backend.domain.match.MatchRepository;
+import be.kdg.ipj3.chess.backend.domain.user.UserId;
 import be.kdg.ipj3.chess.backend.infrastructure.persistence.match.jpa.JpaMatchEntity;
 import be.kdg.ipj3.chess.backend.infrastructure.persistence.match.jpa.JpaMatchRepository;
 import org.slf4j.Logger;
@@ -28,6 +29,13 @@ public class DbMatchRepository implements MatchRepository {
     public Optional<Match> findById(MatchId matchId) {
         log.debug("Finding match by id {}", matchId.value());
         return matches.findById(matchId.value())
+                .map(JpaMatchEntity::toDomain);
+    }
+
+    @Override
+    public Optional<Match> findActiveMatchByUserId(UserId userId) {
+        log.debug("Finding active match for player id {}", userId);
+        return matches.findActiveMatchByUserId(userId.value())
                 .map(JpaMatchEntity::toDomain);
     }
 
