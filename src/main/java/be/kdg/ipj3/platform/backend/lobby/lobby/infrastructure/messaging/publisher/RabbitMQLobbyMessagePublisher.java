@@ -36,19 +36,25 @@ public class RabbitMQLobbyMessagePublisher {
         var users = event.getPlayerIds().stream()
                 .map(id -> userApi.getUserById(id.id()));
 
-        log.info("Publishing LobbyStartRequestEvent to RabbitMQ for lobbyId: {} with routing key: {}",
-                event.getLobbyId().id(), routingKey);
+        // Get the AI difficulty as a String (for games with 1 AI opponent)
+        String aiDifficulty = event.getAiDifficulties().stream()
+                .findFirst()
+                .map(Enum::name)
+                .orElse(null);
 
-        rabbitTemplate.convertAndSend( // TODO: make actual AI settings be sent
+        log.info("Publishing LobbyStartRequestEvent to RabbitMQ for lobbyId: {} with routing key: {} and AI difficulty: {}",
+                                event.getLobbyId().id(), routingKey, aiDifficulty);
+
+        rabbitTemplate.convertAndSend(
                 RabbitMQConstants.LOBBY_EVENTS_EXCHANGE_NAME,
                 routingKey,
                 new LobbyStartRequestMessage(
                         event.getLobbyId().id(),
                         users.map(user -> new LobbyStartRequestMessage.PlayerDto(
                                 user.getUserId().id(),
-                                user.getUsername()
-                        )).toList(),
-                        !event.getAiDifficulties().isEmpty()
+                                user.getUsername())).toList(),
+                        aiDifficulty != null,
+                        aiDifficulty
                 )
         );
     }
