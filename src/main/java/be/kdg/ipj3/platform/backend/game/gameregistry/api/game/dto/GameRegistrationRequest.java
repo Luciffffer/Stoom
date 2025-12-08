@@ -13,7 +13,7 @@ public record GameRegistrationRequest(
         String gameId,
 
         @NotBlank(message = "Game api base URL must not be blank")
-        @Pattern(regexp = "^(http|https)://.*$", message = "Game api base URL must be a valid URL starting with http:// or https://")
+        @Pattern(regexp = "^(http|https)://.*$",message = "Game api base URL must be a valid URL starting with http:// or https://")
         String baseUrl,
 
         @NotBlank(message = "Game health check url must not be blank")
@@ -33,5 +33,8 @@ public record GameRegistrationRequest(
         GameSpecsDto gameSpecs,
 
         @Valid
-        List<AchievementDto> achievements
+        List<AchievementDto> achievements,
+
+        @Valid
+        List<AiBotDto> supportedAiBots
 ) { }

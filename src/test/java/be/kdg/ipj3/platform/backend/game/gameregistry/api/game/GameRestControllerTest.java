@@ -2,7 +2,7 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.api.game;
 
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.AchievementDto;
-import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrationRequest;
+import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.*;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameSpecsDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
@@ -63,7 +63,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                 port = 8089
         )
 )
-
 class GameRestControllerTest {
 
     @Autowired
@@ -148,8 +147,7 @@ class GameRestControllerTest {
 
         when(storage.create(
                 Mockito.any(BlobInfo.class),
-                Mockito.any(byte[].class)
-        )).thenReturn(mockBlob);
+                Mockito.any(byte[].class))).thenReturn(mockBlob);
 
         when(storage.delete(Mockito.anyString())).thenReturn(true);
     }
@@ -157,7 +155,7 @@ class GameRestControllerTest {
     private byte[] createMockImageBytes() {
         // Simple 1x1 PNG image bytes
         return new byte[]{
-                (byte)0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+                (byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
                 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52
         };
     }
@@ -204,8 +202,8 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/achievement2.png"
                                 )
                         )
-                )
-        );
+                ),
+                new ArrayList<>());
 
         // When & Then
         mockMvc.perform(post("/api/games/register")
@@ -265,7 +263,8 @@ class GameRestControllerTest {
                         ),
                         BigDecimal.valueOf(3.99)
                 ),
-                new ArrayList<>() // No achievements
+                new ArrayList<>(), // No achievements
+                new ArrayList<>()
         );
 
         // When & Then
@@ -337,7 +336,8 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/achievement2.png"
                                 )
                         )
-                )
+                ),
+                new ArrayList<>()
         );
 
         mockMvc.perform(post("/api/games/register")
@@ -404,8 +404,7 @@ class GameRestControllerTest {
                                         "achv1",
                                         "First Win",
                                         "Awarded for winning your first game",
-                                        wiremockBaseUrl + "/game-images/achievement1.png"
-                                ),
+                                        wiremockBaseUrl + "/game-images/achievement1.png"),
                                 new AchievementDto(
                                         "achv2",
                                         "Champion",
@@ -413,7 +412,8 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/achievement2.png"
                                 )
                         )
-                )
+                ),
+                new ArrayList<>()
         );
 
         // When & Then
@@ -464,7 +464,8 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/achievement2.png"
                                 )
                         )
-                )
+                ),
+                new ArrayList<>()
         );
 
         // When & Then
@@ -516,7 +517,8 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/achievement2.png"
                                 )
                         )
-                )
+                ),
+                new ArrayList<>()
         );
 
         // When & Then
@@ -568,7 +570,8 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/achievement2.png"
                                 )
                         )
-                )
+                ),
+                new ArrayList<>()
         );
 
         mockMvc.perform(post("/api/games/register")
@@ -616,7 +619,8 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/achievement2.png"
                                 )
                         )
-                )
+                ),
+                new ArrayList<>()
         );
 
         mockMvc.perform(post("/api/games/register")
@@ -685,6 +689,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -724,6 +729,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -790,6 +796,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -829,6 +836,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -880,6 +888,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -919,6 +928,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -969,6 +979,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -1008,6 +1019,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -1047,6 +1059,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -1098,6 +1111,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -1137,6 +1151,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -1151,3 +1166,4 @@ class GameRestControllerTest {
     // endregion
 
 }
+

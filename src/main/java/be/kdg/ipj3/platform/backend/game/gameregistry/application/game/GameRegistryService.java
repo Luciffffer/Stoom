@@ -2,10 +2,12 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.application.game;
 
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
-import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrationRequest;
+import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.*;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.*;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.aibot.AiBot;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.aibot.AiBotId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.health.GameHealthRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,6 +72,7 @@ public class GameRegistryService {
                 gameImageTransferService.deleteCurrentImages(game);
                 var imageAssets = transferImages(gameRegistrationRequest);
                 var achievements = createAchievements(gameRegistrationRequest);
+                var aiBots = createAiBots(gameRegistrationRequest);
 
                 game.updateToNewVersion(
                         gameRegistrationRequest.version(),
@@ -87,7 +90,8 @@ public class GameRegistryService {
                                         .collect(Collectors.toSet()),
                                 new Money(gameRegistrationRequest.gameSpecs().price())
                         ),
-                        achievements
+                        achievements,
+                        aiBots
                 );
             }
         } else {
@@ -122,7 +126,8 @@ public class GameRegistryService {
                         new Money(gameRegistrationRequest.gameSpecs().price())
 
                 ),
-                createAchievements(gameRegistrationRequest)
+                createAchievements(gameRegistrationRequest),
+                createAiBots(gameRegistrationRequest)
         );
     }
 
@@ -175,6 +180,30 @@ public class GameRegistryService {
         }
 
         return achievements;
+    }
+
+    private List<AiBot> createAiBots(GameRegistrationRequest gameRegistrationRequest) {
+        List<AiBot> aiBots = new ArrayList<>();
+
+        var supportedAiBots = gameRegistrationRequest.supportedAiBots();
+        if (supportedAiBots == null) {
+            return aiBots;
+        }
+
+        for (var aiBotRequest : supportedAiBots) {
+            var aiBotIconPath = gameImageTransferService.downloadAndTransfer(
+                    aiBotRequest.iconUrl(),
+                    new GameId(gameRegistrationRequest.gameId()),
+                    GameImageTransferService.ImageType.AI_BOT_ICON);
+            AiBot aiBot = new AiBot(
+                    new AiBotId(aiBotRequest.id()),
+                    aiBotRequest.difficultyLevel(),
+                    aiBotIconPath,
+                    aiBotRequest.order());
+            aiBots.add(aiBot);
+        }
+
+        return aiBots;
     }
 
 }

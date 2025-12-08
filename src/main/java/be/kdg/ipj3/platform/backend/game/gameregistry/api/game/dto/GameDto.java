@@ -11,6 +11,7 @@ public record GameDto(
         int version,
         GameSpecsDto gameSpecs,
         List<AchievementDto> achievements,
+        List<AiBotDto> supportedAiBots,
         boolean online,
         LocalDateTime updatedAt,
         String frontendPlayMountUrl
@@ -26,6 +27,9 @@ public record GameDto(
                 GameSpecsDto.fromDomain(game.getGameInformation(), publicFileManager),
                 game.getAchievements().stream()
                         .map(achievement -> AchievementDto.fromDomain(achievement, publicFileManager))
+                        .toList(),
+                game.getSupportedAiBots().stream()
+                        .map(aiBot -> AiBotDto.fromDomain(aiBot, publicFileManager))
                         .toList(),
                 isOnline,
                 game.getLastUpdatedAt(),

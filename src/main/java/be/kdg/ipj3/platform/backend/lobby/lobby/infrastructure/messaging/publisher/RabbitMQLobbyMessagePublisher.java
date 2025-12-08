@@ -53,8 +53,7 @@ public class RabbitMQLobbyMessagePublisher {
                         users.map(user -> new LobbyStartRequestMessage.PlayerDto(
                                 user.getUserId().id(),
                                 user.getUsername())).toList(),
-                        aiDifficulty != null,
-                        aiDifficulty
+                        null
                 )
         );
     }

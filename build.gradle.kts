@@ -80,7 +80,7 @@ dependencies {
     testImplementation("com.redis:testcontainers-redis")
 
     // Custom integration events library
-    implementation("be.kdg.ipj3:integration-events:ai-player-difficulty-SNAPSHOT") {
+    implementation("be.kdg.ipj3:integration-events:temp-dev-difficulty-SNAPSHOT") {
         isChanging = true
     }
 }

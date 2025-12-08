@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.domain.game;
 
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.aibot.AiBot;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 
@@ -19,6 +20,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
     private String frontendPlayMountUrl;
     private GameInformation gameInformation;
     private List<Achievement> achievements;
+    private List<AiBot> supportedAiBots;
 
     private LocalDateTime registeredAt;
     private LocalDateTime lastUpdatedAt;
@@ -30,8 +32,8 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
             final String healthCheckUrl,
             final String frontendPlayMountUrl,
             final GameInformation gameInformation,
-            final List<Achievement> achievements
-    ) {
+            final List<Achievement> achievements,
+            final List<AiBot> supportedAiBots) {
         this.gameId = gameId;
         this.version = version;
         this.baseUrl = baseUrl;
@@ -39,6 +41,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         this.frontendPlayMountUrl = frontendPlayMountUrl;
         this.gameInformation = gameInformation;
         this.achievements = new ArrayList<>(achievements);
+        this.supportedAiBots = new ArrayList<>(supportedAiBots);
         this.registeredAt = LocalDateTime.now();
         this.lastUpdatedAt = LocalDateTime.now();
     }
@@ -51,9 +54,9 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
             final String frontendPlayMountUrl,
             final GameInformation gameInformation,
             final List<Achievement> achievements,
+            final List<AiBot> supportedAiBots,
             final LocalDateTime registeredAt,
-            final LocalDateTime lastUpdatedAt
-    ) {
+            final LocalDateTime lastUpdatedAt) {
         this.gameId = gameId;
         this.version = version;
         this.baseUrl = baseUrl;
@@ -61,6 +64,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         this.frontendPlayMountUrl = frontendPlayMountUrl;
         this.gameInformation = gameInformation;
         this.achievements = new ArrayList<>(achievements);
+        this.supportedAiBots = new ArrayList<>(supportedAiBots);
         this.registeredAt = registeredAt;
         this.lastUpdatedAt = lastUpdatedAt;
     }
@@ -73,8 +77,8 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
             final String newHealthCheckUrl,
             final String frontendPlayMountUrl,
             final GameInformation newGameInformation,
-            final List<Achievement> newAchievements
-    ) {
+            final List<Achievement> newAchievements,
+            final List<AiBot> newSupportedAiBots) {
         if (this.version >= newVersion) {
             return; // No update needed
         }
@@ -84,6 +88,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         this.frontendPlayMountUrl = frontendPlayMountUrl;
         this.gameInformation = newGameInformation;
         this.achievements = new ArrayList<>(newAchievements);
+        this.supportedAiBots = new ArrayList<>(newSupportedAiBots);
         this.lastUpdatedAt = LocalDateTime.now();
     }
 
@@ -115,6 +120,10 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
 
     public List<Achievement> getAchievements() {
         return Collections.unmodifiableList(achievements);
+    }
+
+    public List<AiBot> getSupportedAiBots() {
+        return Collections.unmodifiableList(supportedAiBots);
     }
 
     public LocalDateTime getRegisteredAt() {
