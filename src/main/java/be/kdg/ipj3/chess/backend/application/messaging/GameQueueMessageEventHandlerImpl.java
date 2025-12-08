@@ -77,8 +77,7 @@ public class GameQueueMessageEventHandlerImpl implements GameQueueMessageEventHa
                     new GameMatchCreatedMessage(
                             "blitz-chess",
                             lobbyId.value(),
-                            match.getId().value(),
-                            null
+                            match.getId().value()
                     )
             );
         } catch (Exception e) {
