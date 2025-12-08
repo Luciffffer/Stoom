@@ -25,7 +25,6 @@ public class LobbyService {
         this.domainEventPublisher = domainEventPublisher;
     }
 
-
     public Lobby createLobby(GameId gameId, LobbyType type, PlayerId hostPlayerId) {
         log.debug("Creating lobby for gameId: {}, type: {}, hostPlayerId: {}", gameId, type, hostPlayerId);
 
@@ -75,7 +74,6 @@ public class LobbyService {
         Lobby lobby = getLobbyByPlayerId(playerId);
         lobby.removePlayer(playerId);
 
-
         if (lobby.getHumanPlayers().isEmpty()) {
             lobbyRepository.delete(lobby);
             log.info("Lobby {} has been deleted as it has no more players", lobby.getId());
@@ -85,7 +83,6 @@ public class LobbyService {
         lobbyRepository.save(lobby);
         log.info("Player {} has left the lobby {}", playerId, lobby.getId());
     }
-
 
     public Lobby requestStart(PlayerId playerId) {
         log.debug("Player {} is starting the game in their lobby", playerId);
@@ -97,16 +94,14 @@ public class LobbyService {
         return lobby;
     }
 
-    public Lobby addAiPlayer(PlayerId playerId) {
-        log.debug("Player {} is adding an AI player to their lobby", playerId);
+    public Lobby addAiPlayer(PlayerId playerId, AiPlayer.AiDifficulty difficulty) {
+        log.debug("Player {} is adding an AI player with difficulty {} to their lobby", playerId, difficulty);
 
         Lobby lobby = getLobbyByPlayerId(playerId);
-        lobby.addAiPlayer( // Hardcoded until better implementation
-                AiPlayer.AiDifficulty.MEDIUM
-        );
+        lobby.addAiPlayer(difficulty);
 
         lobbyRepository.save(lobby);
-        log.info("AI player added to lobby {}", lobby.getId());
+        log.info("AI player with difficulty {} added to lobby {}", difficulty, lobby.getId());
 
         return lobby;
     }

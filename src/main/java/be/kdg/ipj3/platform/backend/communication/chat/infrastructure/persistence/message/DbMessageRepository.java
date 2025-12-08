@@ -1,0 +1,42 @@
+package be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persistence.message;
+
+import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationId;
+import be.kdg.ipj3.platform.backend.communication.chat.domain.message.Message;
+import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageId;
+import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageRepository;
+import be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persistence.message.jpa.JpaMessageEntity;
+import be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persistence.message.jpa.JpaMessageRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public class DbMessageRepository implements MessageRepository {
+
+    private final JpaMessageRepository jpaMessageRepository;
+
+    public DbMessageRepository(JpaMessageRepository jpaMessageRepository) {
+        this.jpaMessageRepository = jpaMessageRepository;
+    }
+
+    @Override
+    public void save(Message message) {
+        JpaMessageEntity entity = JpaMessageEntity.fromDomain(message);
+        jpaMessageRepository.save(entity);
+    }
+
+    @Override
+    public List<Message> findByConversationId(ConversationId id) {
+        return jpaMessageRepository.findByConversationId(id.id())
+                .stream()
+                .map(JpaMessageEntity::toDomain)
+                .toList();
+    }
+
+    @Override
+    public Optional<Message> findById(MessageId id) {
+        return jpaMessageRepository.findById(id.id())
+                .map(JpaMessageEntity::toDomain);
+    }
+}
