@@ -1,4 +1,4 @@
-package be.kdg.ipj3.chess.backend.infrastructure.config.commandlinerunners;
+package be.kdg.ipj3.chess.backend.infrastructure.config.commandlinerunners.inputs;
 
 public record AchievementInput(
         String id,

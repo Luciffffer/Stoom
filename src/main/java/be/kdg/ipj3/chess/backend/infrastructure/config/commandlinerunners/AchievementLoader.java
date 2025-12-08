@@ -3,6 +3,7 @@ package be.kdg.ipj3.chess.backend.infrastructure.config.commandlinerunners;
 import be.kdg.ipj3.chess.backend.domain.achievement.Achievement;
 import be.kdg.ipj3.chess.backend.domain.achievement.AchievementId;
 import be.kdg.ipj3.chess.backend.domain.achievement.AchievementRepository;
+import be.kdg.ipj3.chess.backend.infrastructure.config.commandlinerunners.inputs.AchievementInput;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.boot.CommandLineRunner;
