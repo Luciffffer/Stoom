@@ -1,0 +1,11 @@
+package be.kdg.ipj3.chess.backend.infrastructure.messaging.publisher;
+
+import be.kdg.ipj3.messages.GameFinishedMessage;
+import be.kdg.ipj3.messages.GameMatchCreatedMessage;
+import be.kdg.ipj3.messages.GameMatchCreationErrorMessage;
+
+public interface GameEventPublisher {
+    void publishGameFinished(GameFinishedMessage match);
+    void publishMatchCreationError(GameMatchCreationErrorMessage message);
+    void publishMatchCreated(GameMatchCreatedMessage message);
+}

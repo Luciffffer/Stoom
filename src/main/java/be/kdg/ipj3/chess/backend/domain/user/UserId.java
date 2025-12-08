@@ -1,4 +1,4 @@
-package be.kdg.ipj3.chess.backend.domain.player;
+package be.kdg.ipj3.chess.backend.domain.user;
 
 import java.util.UUID;
 

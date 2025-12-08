@@ -6,6 +6,9 @@ import org.jmolecules.ddd.annotation.AggregateRoot;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 @AggregateRoot
 public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
@@ -21,6 +24,7 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
 
     // Timeline
     private Instant startedAt;
+    private Instant lastMoveAt;
     private Instant endedAt;
 
     public Match(
@@ -28,27 +32,42 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
             final Player whitePlayer,
             final Player blackPlayer,
             final Instant startedAt,
+            final Instant lastMoveAt,
             final Instant endedAt
     ) {
         this.id = id;
         this.whitePlayer = whitePlayer;
         this.blackPlayer = blackPlayer;
         this.startedAt = startedAt;
+        this.lastMoveAt = lastMoveAt;
         this.endedAt = endedAt;
     }
 
-    public static Match start(
+    private Match(
             final MatchId id,
             final Player whitePlayer,
             final Player blackPlayer
     ) {
-        final Instant now = Instant.now();
+        this(id, whitePlayer, blackPlayer, Instant.now(), null, null);
+    }
+
+    public static Match start(
+            final MatchId id,
+            final List<Player> players
+    ) {
+        validatePlayers(players);
+
+        // Assign colors randomly
+        List<Player> shuffledPlayers = new ArrayList<>(players);
+        Collections.shuffle(shuffledPlayers);
+
+        final Player whitePlayer = shuffledPlayers.get(0).resetForMatch(BLITZ_TIME_CONTROL);
+        final Player blackPlayer = shuffledPlayers.get(1).resetForMatch(BLITZ_TIME_CONTROL);
+
         return new Match(
                 id,
                 whitePlayer,
-                blackPlayer,
-                now,
-                null
+                blackPlayer
         );
     }
 
@@ -70,8 +89,35 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
         return startedAt;
     }
 
+    public Instant getLastMoveAt() {
+        return lastMoveAt;
+    }
+
     public Instant getEndedAt() {
         return endedAt;
+    }
+
+    // Helpers
+
+    private static void validatePlayers(List<Player> players) {
+        if (players.size() != 2) {
+            throw new IllegalArgumentException("A match must have exactly 2 players.");
+        }
+
+        // Validate players are not null
+        if (players.get(0) == null || players.get(1) == null) {
+            throw new IllegalArgumentException("Players cannot be null.");
+        }
+
+        // Validate players are distinct
+        if (players.get(0).equals(players.get(1))) {
+            throw new IllegalArgumentException("Players must be distinct.");
+        }
+
+        // Validate players are not both AI
+        if (players.get(0).isAi() && players.get(1).isAi()) {
+            throw new IllegalArgumentException("At least one player must be human.");
+        }
     }
 
 }

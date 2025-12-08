@@ -1,0 +1,8 @@
+[
+  {
+    "id": "easy",
+    "difficultyLevel": "Easy",
+    "iconPath": "ai-bots/easy_bot_icon.png",
+    "order": 1
+  }
+]

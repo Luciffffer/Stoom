@@ -1,8 +1,10 @@
 package be.kdg.ipj3.chess.backend.infrastructure.config.commandlinerunners;
 
 import be.kdg.ipj3.chess.backend.domain.achievement.AchievementRepository;
+import be.kdg.ipj3.chess.backend.domain.aibot.AiBotRepository;
 import be.kdg.ipj3.chess.backend.infrastructure.client.RegistrationClient;
 import be.kdg.ipj3.chess.backend.infrastructure.client.dto.AchievementDto;
+import be.kdg.ipj3.chess.backend.infrastructure.client.dto.AiBotDto;
 import be.kdg.ipj3.chess.backend.infrastructure.client.dto.GameSpecsDto;
 import be.kdg.ipj3.chess.backend.infrastructure.client.dto.RegistrationRequest;
 import org.slf4j.Logger;
@@ -17,12 +19,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-@Order(2) // run after achievements are loaded
+@Order(3) // run after achievements and ai bots are loaded
 public class ServiceRegistration implements CommandLineRunner {
+
+    private final Logger log = LoggerFactory.getLogger(ServiceRegistration.class);
 
     private final RegistrationClient registrationClient;
     private final AchievementRepository achievements;
-    private final Logger log = LoggerFactory.getLogger(ServiceRegistration.class);
+    private final AiBotRepository aiBots;
 
     private static final String GAME_ID = "blitz-chess";
 
@@ -59,10 +63,12 @@ public class ServiceRegistration implements CommandLineRunner {
 
     public ServiceRegistration(
             final RegistrationClient registrationClient,
-            final AchievementRepository achievements
+            final AchievementRepository achievements,
+            final AiBotRepository aiBots
     ) {
         this.registrationClient = registrationClient;
         this.achievements = achievements;
+        this.aiBots = aiBots;
     }
 
     @Override
@@ -76,7 +82,7 @@ public class ServiceRegistration implements CommandLineRunner {
 
     public void registerService() {
 
-        // Fetch achievements & map
+        // Fetch achievements
         var allAchievements = achievements.findAll();
 
         System.out.println("achievements to register:");
@@ -84,6 +90,8 @@ public class ServiceRegistration implements CommandLineRunner {
             System.out.println(" - " + a.toString());
         }
 
+        // Fetch AI bots
+        var allAiBots = aiBots.findAll();
 
         try {
             log.info("Starting registration service...");
@@ -112,7 +120,9 @@ public class ServiceRegistration implements CommandLineRunner {
                     allAchievements.stream()
                             .map(achievement -> AchievementDto.fromDomain(achievement, this.baseUrl))
                             .toList(),
-                    List.of()
+                    allAiBots.stream()
+                            .map(aiBot -> AiBotDto.fromDomain(aiBot, this.baseUrl))
+                            .toList()
             );
             registrationClient.registerService(request);
         } catch (Exception e) {
