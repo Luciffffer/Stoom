@@ -5,20 +5,14 @@ import be.kdg.ipj3.messages.GameMatchCreatedMessage;
 import be.kdg.ipj3.messages.GameMatchCreationErrorMessage;
 import be.kdg.ipj3.platform.backend.lobby.lobby.application.messaging.LobbyMessageEventHandler;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.match.MatchId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.session.SessionId;
+import be.kdg.ipj3.platform.backend.common.domain.match.MatchId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.messaging.RabbitMQConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.Message;
-import org.springframework.amqp.rabbit.annotation.QueueBinding;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.stereotype.Component;
-
-import java.util.stream.Collectors;
 
 @Component
 public class RabbitMQLobbyMessageConsumer {

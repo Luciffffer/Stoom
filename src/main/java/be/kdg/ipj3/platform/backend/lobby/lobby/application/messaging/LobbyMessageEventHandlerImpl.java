@@ -2,15 +2,11 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.application.messaging;
 
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.match.MatchId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.session.SessionId;
+import be.kdg.ipj3.platform.backend.common.domain.match.MatchId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Map;
 
 @Service
 @Transactional

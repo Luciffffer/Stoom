@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.user.profile.api.dtos;
+package be.kdg.ipj3.platform.backend.user.profile.api.web.dtos;
 
 import be.kdg.ipj3.platform.backend.user.profile.domain.Profile;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;

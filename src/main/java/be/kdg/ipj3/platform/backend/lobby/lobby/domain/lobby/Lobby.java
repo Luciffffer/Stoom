@@ -5,7 +5,7 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartRe
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.AiPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.HumanPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.match.MatchId;
+import be.kdg.ipj3.platform.backend.common.domain.match.MatchId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.session.SessionId;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;

@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.user.profile.api;
+package be.kdg.ipj3.platform.backend.user.profile.api.internal;
 
 import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserView;
