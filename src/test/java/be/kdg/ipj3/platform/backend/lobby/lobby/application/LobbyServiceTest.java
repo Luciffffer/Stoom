@@ -2,6 +2,7 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 
 import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameApi;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
@@ -29,6 +30,9 @@ class LobbyServiceTest {
 
     @Mock
     private LobbyRepository lobbyRepository;
+
+    @Mock
+    private GameApi gameApi;
 
     @Mock
     private DomainEventPublisher domainEventPublisher;
@@ -305,7 +309,6 @@ class LobbyServiceTest {
         verify(lobbyRepository).save(lobby);
     }
 
-
     @Test
     void shouldFailToJoinFullLobbyWithInviteCode() {
         // Arrange
@@ -388,6 +391,46 @@ class LobbyServiceTest {
         assertThatThrownBy(() -> sut.joinLobbyByInviteCode("ABCD1234", player))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Cannot join a lobby that has already started");
+
+        verify(lobbyRepository, never()).save(any());
+    }
+
+    // ===== AI Player Tests =====
+
+    @Test
+    void shouldAddAiPlayerWithValidAiTypeId() {
+        // Arrange
+        var host = new PlayerId(UUID.randomUUID());
+        var gameId = new GameId("tictactoe");
+        var lobby = Lobby.create(gameId, LobbyType.AI, 2, host);
+
+        when(lobbyRepository.findLobbyByPlayerId(host)).thenReturn(Optional.of(lobby));
+        when(gameApi.isValidAiTypeId("tictactoe", "easy")).thenReturn(true);
+
+        // Act
+        Lobby result = sut.addAiPlayer(host, "easy");
+
+        // Assert
+        assertThat(result.getAiPlayers()).hasSize(1);
+        assertThat(result.getAiPlayers().get(0).aiTypeId()).isEqualTo("easy");
+        verify(lobbyRepository).save(lobby);
+        verify(gameApi).isValidAiTypeId("tictactoe", "easy");
+    }
+
+    @Test
+    void shouldRejectInvalidAiTypeId() {
+        // Arrange
+        var host = new PlayerId(UUID.randomUUID());
+        var gameId = new GameId("tictactoe");
+        var lobby = Lobby.create(gameId, LobbyType.AI, 2, host);
+
+        when(lobbyRepository.findLobbyByPlayerId(host)).thenReturn(Optional.of(lobby));
+        when(gameApi.isValidAiTypeId("tictactoe", "invalid_bot")).thenReturn(false);
+
+        // Act & Assert
+        assertThatThrownBy(() -> sut.addAiPlayer(host, "invalid_bot"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("AI type 'invalid_bot' is not supported");
 
         verify(lobbyRepository, never()).save(any());
     }

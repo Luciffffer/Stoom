@@ -2,11 +2,11 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 
 import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameApi;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.AiPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,10 +19,16 @@ public class LobbyService {
     private static final Logger log = LoggerFactory.getLogger(LobbyService.class);
     private final LobbyRepository lobbyRepository;
     private final DomainEventPublisher domainEventPublisher;
+    private final GameApi gameApi;
 
-    public LobbyService(LobbyRepository lobbyRepository, DomainEventPublisher domainEventPublisher) {
+    public LobbyService(
+            LobbyRepository lobbyRepository,
+            DomainEventPublisher domainEventPublisher,
+            GameApi gameApi
+    ) {
         this.lobbyRepository = lobbyRepository;
         this.domainEventPublisher = domainEventPublisher;
+        this.gameApi = gameApi;
     }
 
     public Lobby createLobby(GameId gameId, LobbyType type, PlayerId hostPlayerId) {
@@ -94,14 +100,23 @@ public class LobbyService {
         return lobby;
     }
 
-    public Lobby addAiPlayer(PlayerId playerId, AiPlayer.AiDifficulty difficulty) {
-        log.debug("Player {} is adding an AI player with difficulty {} to their lobby", playerId, difficulty);
+    public Lobby addAiPlayer(PlayerId playerId, String aiTypeId) {
+        log.debug("Player {} is adding an AI player with type {} to their lobby", playerId, aiTypeId);
 
         Lobby lobby = getLobbyByPlayerId(playerId);
-        lobby.addAiPlayer(difficulty);
+
+        // Validate that the aiTypeId exists in the game's supportedAiBots
+        String gameId = lobby.getGameId().id();
+        if (!gameApi.isValidAiTypeId(gameId, aiTypeId)) {
+            log.warn("Invalid AI type ID '{}' for game '{}'", aiTypeId, gameId);
+            throw new IllegalArgumentException(
+                    "AI type '" + aiTypeId + "' is not supported by game '" + gameId + "'");
+        }
+
+        lobby.addAiPlayer(aiTypeId);
 
         lobbyRepository.save(lobby);
-        log.info("AI player with difficulty {} added to lobby {}", difficulty, lobby.getId());
+        log.info("AI player with type {} added to lobby {}", aiTypeId, lobby.getId());
 
         return lobby;
     }

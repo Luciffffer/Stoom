@@ -81,7 +81,7 @@ public class LobbyController {
     public ResponseEntity<LobbyDto> addAiPlayer(@Valid @RequestBody AddAiPlayerRequest request) {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
-        final Lobby lobby = lobbyService.addAiPlayer(playerId, request.difficulty());
+        final Lobby lobby = lobbyService.addAiPlayer(playerId, request.aiTypeId());
 
         return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
     }

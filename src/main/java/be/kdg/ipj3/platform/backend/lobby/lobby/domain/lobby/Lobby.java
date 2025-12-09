@@ -125,7 +125,7 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
         aiPlayers.removeIf(p -> p.playerId().equals(playerId));
     }
 
-    public void addAiPlayer(AiPlayer.AiDifficulty difficulty) {
+    public void addAiPlayer(String aiTypeId) {
         if (status != LobbyStatus.PREGAME)
             throw new IllegalStateException("Cannot add AI players to a lobby that has already started");
 
@@ -135,7 +135,7 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
         if (humanPlayers.size() + aiPlayers.size() >= maxPlayers)
             throw new IllegalStateException("Lobby is full");
 
-        aiPlayers.add(new AiPlayer(PlayerId.create(), difficulty));
+        aiPlayers.add(new AiPlayer(PlayerId.create(), aiTypeId));
     }
 
     public void requestStart(PlayerId initiator) {
@@ -152,8 +152,7 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
                 this.id,
                 this.gameId,
                 this.humanPlayers.stream().map(HumanPlayer::getPlayerId).toList(),
-                this.aiPlayers.stream().map(AiPlayer::difficulty).toList()
-        ));
+                this.aiPlayers.stream().map(AiPlayer::aiTypeId).toList()));
     }
 
     public void start(MatchId matchId) {
