@@ -1,6 +1,6 @@
 INSERT INTO users (id, email, username, first_name, last_name) VALUES
                                             ('25307410-8a9e-4a34-a846-c14ea1c40fda', 'jiri.vansteen@student.kdg.be', 'jiri', 'Jiri', 'Van Steen'),
-                                            ('65e09ee6-63a1-4a83-9145-588d137bbede', 'siebe.devos@student.kdg.be', 'siebe', 'Siebe', 'De Vos'),
+                                            ('21c3f2fe-5a0e-407a-be8a-d6227ce13d0f', 'siebe.devos@student.kdg.be', 'siebe', 'Siebe', 'De Vos'),
                                             ('b2f3e1a4-d67a-41b9-ae24-341ae7f56af9', 'nichola.bauwelinck@student.kdg.be', 'nichola', 'Nichola', 'bauwelinck'),
                                             ('c9b44fcb-47c6-4fc3-8bd2-445701d232c7', 'tim.noelmans@student.kdg.be', 'tim', 'Tim', 'Noelmans'),
                                             ('f3121e63-4b94-4c76-9b43-9925df0b7657', 'mohamed.eljafoufi@student.kdg.be', 'mohamed', 'Mohamed', 'El Jafoufi');

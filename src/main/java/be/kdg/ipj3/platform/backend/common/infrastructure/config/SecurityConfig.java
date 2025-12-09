@@ -35,7 +35,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/games").permitAll()
                         .requestMatchers("/api/games/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/users/**").permitAll()
-                        .anyRequest().authenticated()
+                        .requestMatchers( "api/ws/**").permitAll().anyRequest().authenticated()
+
                 )
                 .sessionManagement(mgmt ->
                         mgmt.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -52,6 +53,8 @@ public class SecurityConfig {
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
+        configuration.setAllowedOriginPatterns(List.of("http://localhost:5173"));
+
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
