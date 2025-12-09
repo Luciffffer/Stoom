@@ -6,6 +6,7 @@ import be.kdg.ipj3.platform.backend.game.api.GameApi;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyStatus;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.HumanPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
@@ -32,6 +33,9 @@ class LobbyServiceTest {
 
     @Mock
     private GameApi gameApi;
+
+    @Mock
+    private DomainEventPublisher domainEventPublisher;
 
     @InjectMocks
     private LobbyService sut;
@@ -429,5 +433,146 @@ class LobbyServiceTest {
                 .hasMessageContaining("AI type 'invalid_bot' is not supported");
 
         verify(lobbyRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldStartGameAutomaticallyWhenAllPlayersReady() {
+        // Arrange
+        var player1 = new PlayerId(UUID.randomUUID());
+        var player2 = new PlayerId(UUID.randomUUID());
+        var lobby = Lobby.create(new GameId("game-1"), LobbyType.PUBLIC, 2, player1);
+        lobby.addPlayer(player2);
+
+        when(lobbyRepository.findLobbyByPlayerId(player1))
+                .thenReturn(Optional.of(lobby));
+        when(lobbyRepository.findLobbyByPlayerId(player2))
+                .thenReturn(Optional.of(lobby));
+
+        // Act
+        sut.updatePlayerReadyStatus(player1, true);
+        sut.updatePlayerReadyStatus(player2, true);
+
+        // Assert
+        assertThat(lobby.getHumanPlayers())
+                .allMatch(HumanPlayer::getIsReady);
+        assertThat(lobby.getStatus()).isEqualTo(LobbyStatus.START_REQUESTED);
+        verify(lobbyRepository, times(2)).save(lobby);
+    }
+
+    @Test
+    void shouldThrowWhenPlayerNotInLobbyTriesToReady() {
+        // Arrange
+        var player = new PlayerId(UUID.randomUUID());
+
+        when(lobbyRepository.findLobbyByPlayerId(player))
+                .thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> sut.updatePlayerReadyStatus(player, true))
+                .isInstanceOf(NotFoundException.class)
+                .hasMessage("Player is not in a lobby");
+
+        verify(lobbyRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowWhenPlayerTriesToReadyAfterGameStartRequested() {
+        // Arrange
+        var player1 = new PlayerId(UUID.randomUUID());
+        var player2 = new PlayerId(UUID.randomUUID());
+        var lobby = Lobby.create(new GameId("game-1"), LobbyType.PUBLIC, 2, player1);
+        lobby.addPlayer(player2);
+        lobby.updatePlayerReadyStatus(player1, true);
+        lobby.updatePlayerReadyStatus(player2, true); // This triggers game start
+
+        when(lobbyRepository.findLobbyByPlayerId(player1))
+                .thenReturn(Optional.of(lobby));
+
+        // Act & Assert
+        assertThatThrownBy(() -> sut.updatePlayerReadyStatus(player1, true))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Cannot change ready status when game start has been requested");
+
+        assertThat(lobby.getHumanPlayers().stream()
+                .filter(p -> p.getPlayerId().equals(player1))
+                .findFirst()
+                .get()
+                .getIsReady())
+                .isTrue();
+
+        verify(lobbyRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowWhenPlayerTriesToUnreadyAfterGameStartRequested() {
+        // Arrange
+        var player1 = new PlayerId(UUID.randomUUID());
+        var player2 = new PlayerId(UUID.randomUUID());
+        var lobby = Lobby.create(new GameId("game-1"), LobbyType.PUBLIC, 2, player1);
+        lobby.addPlayer(player2);
+        lobby.updatePlayerReadyStatus(player1, true);
+        lobby.updatePlayerReadyStatus(player2, true); // This triggers game start
+
+        when(lobbyRepository.findLobbyByPlayerId(player1))
+                .thenReturn(Optional.of(lobby));
+
+        // Act & Assert
+        assertThatThrownBy(() -> sut.updatePlayerReadyStatus(player1, false))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Cannot change ready status when game start has been requested");
+
+        assertThat(lobby.getHumanPlayers().stream()
+                .filter(p -> p.getPlayerId().equals(player1))
+                .findFirst()
+                .get()
+                .getIsReady())
+                .isTrue();
+
+        verify(lobbyRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowWhenPlayerTriesToUnreadyWhileAlreadyNotReady() {
+        // Arrange
+        var player1 = new PlayerId(UUID.randomUUID());
+        var player2 = new PlayerId(UUID.randomUUID());
+        var lobby = Lobby.create(new GameId("game-1"), LobbyType.PUBLIC, 2, player1);
+        lobby.addPlayer(player2);
+        // player1 is already not ready by default
+
+        when(lobbyRepository.findLobbyByPlayerId(player1))
+                .thenReturn(Optional.of(lobby));
+
+        // Act & Assert
+        assertThatThrownBy(() -> sut.updatePlayerReadyStatus(player1, false))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Player is already not ready");
+
+        verify(lobbyRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldNotStartGameWhenNotAllPlayersAreReady() {
+        // Arrange
+        var player1 = new PlayerId(UUID.randomUUID());
+        var player2 = new PlayerId(UUID.randomUUID());
+        var lobby = Lobby.create(new GameId("game-1"), LobbyType.PUBLIC, 2, player1);
+        lobby.addPlayer(player2);
+
+        when(lobbyRepository.findLobbyByPlayerId(player1))
+                .thenReturn(Optional.of(lobby));
+
+        // Act
+        sut.updatePlayerReadyStatus(player1, true);
+
+        // Assert
+        assertThat(lobby.getStatus()).isEqualTo(LobbyStatus.PREGAME);
+        assertThat(lobby.getHumanPlayers().stream()
+                .filter(p -> p.getPlayerId().equals(player2))
+                .findFirst()
+                .get()
+                .getIsReady())
+                .isFalse();
+        verify(lobbyRepository).save(lobby);
     }
 }

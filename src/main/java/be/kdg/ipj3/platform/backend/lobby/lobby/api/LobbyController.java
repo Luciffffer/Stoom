@@ -5,6 +5,7 @@ import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.AddAiPlayerRequest;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.CreateLobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.LobbyDto;
+import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.ReadyStatusRequestDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.application.LobbyService;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
@@ -90,6 +91,15 @@ public class LobbyController {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
         final Lobby lobby = lobbyService.joinLobbyByInviteCode(inviteCode, playerId);
+
+        return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
+    }
+
+    @PatchMapping("/current/ready")
+    public ResponseEntity<LobbyDto> updatePlayerReadyStatus(@RequestBody ReadyStatusRequestDto request) {
+        final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
+
+        final Lobby lobby = lobbyService.updatePlayerReadyStatus(playerId, request.isReady());
 
         return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
     }

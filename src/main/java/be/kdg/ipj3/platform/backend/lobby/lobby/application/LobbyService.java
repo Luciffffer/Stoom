@@ -140,4 +140,14 @@ public class LobbyService {
 
         return lobby;
     }
+
+    public Lobby updatePlayerReadyStatus(PlayerId playerId, boolean ready) {
+        log.debug("Player {} is updating their ready status to {}", playerId, ready);
+        Lobby lobby = getLobbyByPlayerId(playerId);
+        lobby.updatePlayerReadyStatus(playerId, ready);
+        lobbyRepository.save(lobby);
+        domainEventPublisher.publishEvents(lobby);
+        log.info("Player {} updated their ready status in lobby {}", playerId, lobby.getId());
+        return lobby;
+    }
 }

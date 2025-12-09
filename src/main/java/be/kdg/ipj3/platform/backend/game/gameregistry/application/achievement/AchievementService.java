@@ -8,7 +8,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.exception.Achieveme
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
-import be.kdg.ipj3.platform.backend.user.UserApi;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;

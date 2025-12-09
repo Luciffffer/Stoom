@@ -17,11 +17,16 @@ public class JpaHumanPlayerEmbeddable {
     @Column(name = "session_id", nullable = true)
     private UUID sessionId;
 
-    public JpaHumanPlayerEmbeddable() { } // For JPA
+    @Column(name = "is_ready", nullable = false)
+    private boolean isReady;
 
-    public JpaHumanPlayerEmbeddable(UUID id, UUID sessionId) {
+    public JpaHumanPlayerEmbeddable() {
+    } // For JPA
+
+    public JpaHumanPlayerEmbeddable(UUID id, UUID sessionId, boolean isReady) {
         this.id = id;
         this.sessionId = sessionId;
+        this.isReady = isReady;
     }
 
     // Mapping methods
@@ -33,15 +38,16 @@ public class JpaHumanPlayerEmbeddable {
 
         return new JpaHumanPlayerEmbeddable(
                 humanPlayer.getPlayerId().id(),
-                sessionIdValue
+                sessionIdValue,
+                humanPlayer.getIsReady()
         );
     }
 
     public HumanPlayer toDomain() {
         return new HumanPlayer(
                 new PlayerId(this.id),
-                this.sessionId != null ? new SessionId(this.sessionId) : null
+                this.sessionId != null ? new SessionId(this.sessionId) : null,
+                this.isReady
         );
     }
-
 }

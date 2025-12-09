@@ -1,0 +1,98 @@
+package be.kdg.ipj3.platform.backend.communication.chat.domain.conversation;
+
+import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
+import org.jmolecules.ddd.annotation.AggregateRoot;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * Represents a conversation between users. A conversation can be a direct message
+ * between two users or a group chat with three or more users.
+ */
+@AggregateRoot
+public class Conversation {
+    private final ConversationId id;
+    private final List<UserId> participants;
+    private final ChatType type;
+    private final LocalDateTime created;
+
+
+    /**
+     * Do not use this constructor directly in domain logic. Instead, use
+     * {@link #createDirectMessage(UserId, UserId)} or {@link #createGroupChat(List)}.
+     * Creates a new Conversation. This constructor checks that the list of participants
+     * matches the rules for the given chat type.
+     */
+    public Conversation(ConversationId id, List<UserId> participants, ChatType type, LocalDateTime created) {
+        if (participants == null || participants.isEmpty()) {
+            throw new IllegalArgumentException("Participants list cannot be empty.");
+        }
+
+        long distinct = participants.stream().distinct().count();
+        if (distinct != participants.size()) {
+            throw new IllegalArgumentException("Participants list contains duplicate users.");
+        }
+
+        // Validate based on chat type
+        if (type == ChatType.DIRECT && participants.size() != 2) {
+            throw new IllegalArgumentException("A direct message must have exactly 2 participants.");
+        }
+        if (type == ChatType.GROUP && participants.size() < 3) {
+            throw new IllegalArgumentException("A group chat must have at least 3 participants.");
+        }
+
+        this.id = id;
+        this.participants = List.copyOf(participants);
+        this.type = type;
+        this.created = created;
+    }
+
+    /**
+     * Creates a new direct message conversation between two users.
+     */
+    public static Conversation createDirectMessage(UserId userA, UserId userB) {
+
+        if (userA == null || userB == null) {
+            throw new IllegalArgumentException("UserIds must not be null.");
+        }
+        return new Conversation(
+                ConversationId.create(),
+                List.of(userA, userB),
+                ChatType.DIRECT,
+                LocalDateTime.now()
+        );
+    }
+
+    /**
+     * Creates a new group chat with three or more users.
+     */
+    public static Conversation createGroupChat(List<UserId> participants) {
+        return new Conversation(
+                ConversationId.create(),
+                participants,
+                ChatType.GROUP,
+                LocalDateTime.now()
+        );
+    }
+
+    public boolean isParticipant(UserId userId) {
+        return participants.contains(userId);
+    }
+
+    public LocalDateTime getCreated() {
+        return created;
+    }
+
+    public ConversationId getId() {
+        return id;
+    }
+
+    public List<UserId> getParticipants() {
+        return participants;
+    }
+
+    public ChatType getType() {
+        return type;
+    }
+}
