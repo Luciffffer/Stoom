@@ -8,6 +8,7 @@ import be.kdg.ipj3.platform.backend.communication.chat.domain.message.Message;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageRepository;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.MessageDto;
+import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.MessagesResponseDto;
 import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.cloud.storage.Storage;
@@ -122,23 +123,24 @@ class ConversationRestControllerIntegrationTest {
                     .getResponse()
                     .getContentAsString();
 
-
             // Deserialize
-            // response is in ASC order (oldest -> newest)
-            MessageDto[] messages = objectMapper.readValue(response, MessageDto[].class);
+            MessagesResponseDto responseDto = objectMapper.readValue(response, MessagesResponseDto.class);
 
-            // Assert
+            // Assert messages
+            List<MessageDto> messages = responseDto.messages();
             assertThat(messages).hasSize(5);
-            assertThat(messages[0].content()).isEqualTo("Message 6");
-            assertThat(messages[4].content()).isEqualTo("Message 10");
+            assertThat(messages.get(0).content()).isEqualTo("Message 6");
+            assertThat(messages.get(4).content()).isEqualTo("Message 10");
+
+            // Assert hasMore & nextCursor
+            assertThat(responseDto.hasMore()).isTrue();
+            assertThat(responseDto.nextCursor()).isEqualTo(messages.get(0).id());
         }
 
         @Test
         void shouldFetchOlderMessagesUsingCursor() throws Exception {
             // Arrange
-            // Get a cursor id: 6th message
             Message cursorMessage = messageRepository.findByConversationId(conversation.getId()).get(5);
-
             String url = "/api/conversations/" + conversation.getId().id() + "/messages" +
                     "?beforeMessageId=" + cursorMessage.getId().id() + "&limit=3";
 
@@ -150,22 +152,23 @@ class ConversationRestControllerIntegrationTest {
                     .getResponse()
                     .getContentAsString();
 
-            MessageDto[] messages = objectMapper.readValue(response, MessageDto[].class);
+            MessagesResponseDto responseDto = objectMapper.readValue(response, MessagesResponseDto.class);
+            List<MessageDto> messages = responseDto.messages();
 
-            // Assert
-            // response in in ASC order (oldest -> newest)
+            // Assert messages
             assertThat(messages).hasSize(3);
-            assertThat(messages[0].content()).isEqualTo("Message 3");
-            assertThat(messages[1].content()).isEqualTo("Message 4");
-            assertThat(messages[2].content()).isEqualTo("Message 5");
+            assertThat(messages.get(0).content()).isEqualTo("Message 3");
+            assertThat(messages.get(2).content()).isEqualTo("Message 5");
+
+            // Assert hasMore & nextCursor
+            assertThat(responseDto.hasMore()).isTrue();
+            assertThat(responseDto.nextCursor()).isEqualTo(messages.get(0).id());
         }
 
         @Test
         void shouldFetchOlderMessagesUsingCursorWhenLastBatch() throws Exception {
             // Arrange
-            // Get a cursor id: 3rd message
             Message cursorMessage = messageRepository.findByConversationId(conversation.getId()).get(2);
-
             String url = "/api/conversations/" + conversation.getId().id() + "/messages" +
                     "?beforeMessageId=" + cursorMessage.getId().id() + "&limit=5";
 
@@ -177,14 +180,20 @@ class ConversationRestControllerIntegrationTest {
                     .getResponse()
                     .getContentAsString();
 
-            MessageDto[] messages = objectMapper.readValue(response, MessageDto[].class);
+            MessagesResponseDto responseDto = objectMapper.readValue(response, MessagesResponseDto.class);
+            List<MessageDto> messages = responseDto.messages();
 
-            // Assert
-            // response in in ASC order (oldest -> newest)
+            // Assert messages
             assertThat(messages).hasSize(2);
-            assertThat(messages[0].content()).isEqualTo("Message 1");
-            assertThat(messages[1].content()).isEqualTo("Message 2");
+            assertThat(messages.get(0).content()).isEqualTo("Message 1");
+            assertThat(messages.get(1).content()).isEqualTo("Message 2");
+
+            // Assert hasMore & nextCursor
+            assertThat(responseDto.hasMore()).isFalse(); // last batch, no older messages
+            assertThat(responseDto.nextCursor()).isEqualTo(messages.get(0).id());
         }
+
+
 
         @Test
         void shouldReturnForbiddenForUserNotInConversation() throws Exception {
@@ -212,11 +221,15 @@ class ConversationRestControllerIntegrationTest {
                     .getResponse()
                     .getContentAsString();
 
-            MessageDto[] messages = objectMapper.readValue(response, MessageDto[].class);
+            MessagesResponseDto responseDto = objectMapper.readValue(response, MessagesResponseDto.class);
 
             // Assert
-            assertThat(messages).isEmpty();
+            assertThat(responseDto.messages()).isEmpty();
+            assertThat(responseDto.hasMore()).isFalse();
+            assertThat(responseDto.nextCursor()).isNull();
+
         }
+
 
         @Test
         void shouldValidateLimitParameter() throws Exception {
@@ -248,10 +261,12 @@ class ConversationRestControllerIntegrationTest {
                     .getResponse()
                     .getContentAsString();
 
-            MessageDto[] messages = objectMapper.readValue(response, MessageDto[].class);
+            MessagesResponseDto responseDto = objectMapper.readValue(response, MessagesResponseDto.class);
 
             // Assert
-            assertThat(messages).isEmpty();
+            assertThat(responseDto.messages()).isEmpty();
+            assertThat(responseDto.hasMore()).isFalse();
+            assertThat(responseDto.nextCursor()).isNull();
         }
     }
 }

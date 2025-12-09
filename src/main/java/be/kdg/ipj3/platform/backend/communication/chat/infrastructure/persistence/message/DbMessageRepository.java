@@ -12,6 +12,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public class DbMessageRepository implements MessageRepository {
@@ -72,5 +73,14 @@ public class DbMessageRepository implements MessageRepository {
                 .toList();
     }
 
+    @Override
+    public boolean existsOlderMessage(ConversationId conversationId, MessageId oldestMessageId) {
+        List<UUID> result = jpaMessageRepository.findOneOlderMessage(
+                conversationId.id(),
+                findById(oldestMessageId).orElseThrow().getSentAt(), // get sentAt of oldest message
+                PageRequest.of(0, 1)
+        );
+        return !result.isEmpty();
+    }
 
 }

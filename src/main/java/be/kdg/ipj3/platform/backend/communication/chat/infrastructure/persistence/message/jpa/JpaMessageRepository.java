@@ -32,6 +32,18 @@ public interface JpaMessageRepository extends JpaRepository<JpaMessageEntity, UU
             Pageable pageable
     );
 
+    @Query("""
+       SELECT m.id FROM JpaMessageEntity m
+       WHERE m.conversationId = :conversationId
+         AND m.sentAt < :oldestSentAt
+    """)
+    List<UUID> findOneOlderMessage(
+            UUID conversationId,
+           LocalDateTime oldestSentAt,
+            Pageable pageable
+    );
+
+
 
 
 }
