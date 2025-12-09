@@ -1,6 +1,6 @@
 package be.kdg.ipj3.chess.backend.api.match;
 
-import be.kdg.ipj3.chess.backend.application.auth.GameTokenService;
+import be.kdg.ipj3.chess.backend.application.auth.GameTicketService;
 import be.kdg.ipj3.chess.backend.application.match.MatchService;
 import be.kdg.ipj3.chess.backend.domain.match.MatchId;
 import be.kdg.ipj3.chess.backend.domain.user.UserId;
@@ -30,7 +30,7 @@ public class MatchRestControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private GameTokenService gameTokenService;
+    private GameTicketService gameTicketService;
 
     @MockitoBean
     private MatchService matchService;

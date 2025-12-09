@@ -14,11 +14,11 @@ import java.util.Date;
 import java.util.UUID;
 
 @Service
-public class GameTokenService {
+public class GameTicketService {
 
     private final SecretKey key;
 
-    public GameTokenService(@Value("${service.jwt.secret}") String jwtSecret) {
+    public GameTicketService(@Value("${service.jwt.secret}") String jwtSecret) {
         this.key = Keys.hmacShaKeyFor(jwtSecret.getBytes());
     }
 
