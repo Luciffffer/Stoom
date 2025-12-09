@@ -5,7 +5,7 @@ import be.kdg.ipj3.messages.GameMatchCreatedMessage;
 import be.kdg.ipj3.messages.GameMatchCreationErrorMessage;
 import be.kdg.ipj3.platform.backend.lobby.lobby.application.messaging.LobbyMessageEventHandler;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.match.MatchId;
+import be.kdg.ipj3.platform.backend.common.domain.match.MatchId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.messaging.RabbitMQConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

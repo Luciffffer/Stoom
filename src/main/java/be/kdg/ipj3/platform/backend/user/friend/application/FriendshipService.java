@@ -5,7 +5,6 @@ import be.kdg.ipj3.platform.backend.user.friend.application.dtos.FriendDto;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipId;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipRepository;
-import be.kdg.ipj3.platform.backend.user.profile.api.UserController;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;

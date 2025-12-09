@@ -3,7 +3,7 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby;
 import be.kdg.ipj3.platform.backend.common.domain.EntityRepository;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.match.MatchId;
+import be.kdg.ipj3.platform.backend.common.domain.match.MatchId;
 
 import java.util.List;
 import java.util.Optional;

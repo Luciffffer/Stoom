@@ -18,4 +18,8 @@ public class GameHealthCheckService {
                 .orElse(false); // Default to offline if no data
     }
 
+    public void updateGameHealthStatus(GameId gameId, boolean isOnline) {
+        healthRepository.updateHealthStatus(gameId, isOnline);
+    }
+
 }

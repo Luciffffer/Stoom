@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 
 public record LobbyDto(
         UUID lobbyId,
+        UUID matchId,
         String gameId,
         LobbyType type,
         String errorMessage,
@@ -17,10 +18,14 @@ public record LobbyDto(
         LobbyStatus status,
         String inviteCode,
         List<HumanPlayerDto> humanPlayers,
-        List<AiPlayerDto> aiPlayers) {
+        List<AiPlayerDto> aiPlayers
+) {
     public static LobbyDto from(final Lobby lobby) {
+        var matchId = lobby.getMatchId() != null ? lobby.getMatchId().value() : null;
+
         return new LobbyDto(
                 lobby.getId().id(),
+                matchId,
                 lobby.getGameId().id(),
                 lobby.getType(),
                 lobby.getErrorMessage(),
