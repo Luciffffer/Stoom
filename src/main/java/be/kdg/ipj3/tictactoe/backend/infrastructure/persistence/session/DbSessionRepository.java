@@ -1,6 +1,8 @@
 package be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.session;
 
+import be.kdg.ipj3.tictactoe.backend.domain.UserId;
 import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
+import be.kdg.ipj3.tictactoe.backend.domain.match.MatchId;
 import be.kdg.ipj3.tictactoe.backend.domain.match.MatchRepository;
 import be.kdg.ipj3.tictactoe.backend.domain.session.Session;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
@@ -41,5 +43,13 @@ public class DbSessionRepository implements SessionRepository {
     public Optional<Session> findById(SessionId sessionId) {
         return this.jpaSessionRepository.findById(sessionId.id())
                 .map(JpaSessionEntity::toDomain);
+    }
+
+    @Override
+    public Optional<Session> findByUserIdAndMatchId(UserId userId, MatchId matchId) {
+        return this.jpaSessionRepository.findSessionByUserIdAndMatchId(
+                userId.id(),
+                matchId.id()
+        ).map(JpaSessionEntity::toDomain);
     }
 }
