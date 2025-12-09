@@ -2,6 +2,7 @@ package be.kdg.ipj3.tictactoe.backend.application.messaging;
 
 import be.kdg.ipj3.messages.GameMatchCreatedMessage;
 import be.kdg.ipj3.messages.GameMatchCreationErrorMessage;
+import be.kdg.ipj3.tictactoe.backend.application.AiBotService;
 import be.kdg.ipj3.tictactoe.backend.application.MatchService;
 import be.kdg.ipj3.tictactoe.backend.application.SessionService;
 import be.kdg.ipj3.tictactoe.backend.domain.User;
@@ -25,15 +26,18 @@ public class GameMessageEventHandlerImpl implements GameMessageEventHandler {
     private static final Logger log = LoggerFactory.getLogger(GameMessageEventHandlerImpl.class);
     private final SessionService sessionService;
     private final MatchService matchService;
+    private final AiBotService aiBotService;
     private final GameEventPublisher publisher;
 
     public GameMessageEventHandlerImpl(
             SessionService sessionService,
             MatchService matchService,
+            AiBotService aiBotService,
             GameEventPublisher publisher
     ) {
         this.sessionService = sessionService;
         this.matchService = matchService;
+        this.aiBotService = aiBotService;
         this.publisher = publisher;
     }
 
@@ -48,6 +52,16 @@ public class GameMessageEventHandlerImpl implements GameMessageEventHandler {
 
         log.info("Handling lobby start request for lobbyId: {}, isAiGame: {}, aiDifficulty: {}",
                 lobbyId, isAiGame, aiDifficulty);
+
+        // Validate AI bot is supported
+        if (isAiGame && !aiBotService.isSupported(aiDifficulty)) {
+            log.warn("Unsupported AI bot requested: {}", aiDifficulty);
+            var message = new GameMatchCreationErrorMessage(
+                    lobbyId,
+                    "AI bot '" + aiDifficulty + "' is not supported");
+            publisher.publishMatchCreationError(message);
+            return;
+        }
 
         try {
             // Create sessions
