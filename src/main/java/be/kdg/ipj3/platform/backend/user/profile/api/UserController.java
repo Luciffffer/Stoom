@@ -63,10 +63,10 @@ public class UserController {
     }
 
     @PostMapping("/me/avatar")
-    public ResponseEntity<UserDto> uploadAvatarForUser(@RequestParam("avatar") MultipartFile file) {
+    public ResponseEntity<UserDto> updateAvatar(@RequestParam("avatar") MultipartFile file) {
         final UserId userId = new UserId(authenticatedUserProvider.getUserId());
 
-        var user = userService.uploadAvatarForUser(userId, file);
+        var user = userService.updateAvatar(userId, file);
 
         return ResponseEntity.ok(UserDto.from(user, publicFileManager));
     }

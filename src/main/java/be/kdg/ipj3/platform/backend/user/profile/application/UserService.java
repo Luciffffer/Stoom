@@ -85,7 +85,7 @@ public class UserService {
         userRepository.save(user);
     }
 
-    public User uploadAvatarForUser(UserId userId, MultipartFile file) {
+    public User updateAvatar(UserId userId, MultipartFile file) {
 
         String filePath = saveFile(userId, file);
 
@@ -97,6 +97,21 @@ public class UserService {
         }
 
         user.addProfilePicturePath(filePath);
+
+        userRepository.save(user);
+
+        return user;
+    }
+
+    public User removeAvatar(UserId userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(userId::notFound);
+
+        if (user.getProfile().getAvatarPath() != null && !user.getProfile().getAvatarPath().isBlank()) {
+            publicFileManager.deleteFile(user.getProfile().getAvatarPath());
+        }
+
+        user.removeProfilePicturePath();
 
         userRepository.save(user);
 

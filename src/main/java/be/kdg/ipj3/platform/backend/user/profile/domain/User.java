@@ -55,18 +55,30 @@ public class User {
         return email;
     }
 
-    public String getUsername() { return username; }
+    public String getUsername() {
+        return username;
+    }
 
-    public Profile getProfile() { return profile; }
+    public Profile getProfile() {
+        return profile;
+    }
 
-    public String getFirstName() { return firstName; }
+    public String getFirstName() {
+        return firstName;
+    }
 
-    public String getLastName() { return lastName; }
+    public String getLastName() {
+        return lastName;
+    }
 
     public void addProfilePicturePath(String filePath) {
         if (filePath == null || filePath.isBlank()) {
             throw new IllegalArgumentException("Profile picture path cannot be empty");
         }
         this.profile.addProfilePicturePath(filePath);
+    }
+
+    public void removeProfilePicturePath() {
+        this.profile.addProfilePicturePath(null);
     }
 }
