@@ -7,7 +7,6 @@ import be.kdg.ipj3.tictactoe.backend.application.SessionService;
 import be.kdg.ipj3.tictactoe.backend.domain.User;
 import be.kdg.ipj3.tictactoe.backend.domain.UserId;
 import be.kdg.ipj3.tictactoe.backend.domain.match.MatchType;
-import be.kdg.ipj3.tictactoe.backend.domain.session.Session;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
 import be.kdg.ipj3.tictactoe.backend.infrastructure.messaging.publisher.GameEventPublisher;
 import org.slf4j.Logger;
@@ -42,8 +41,14 @@ public class GameMessageEventHandlerImpl implements GameMessageEventHandler {
     public void handleLobbyStartRequest(
             UUID lobbyId,
             List<User> users,
-            boolean isAiGame
+            List<String> aiPlayers
     ) {
+        boolean isAiGame = aiPlayers != null && !aiPlayers.isEmpty();
+        String aiDifficulty = isAiGame ? aiPlayers.get(0) : null;
+
+        log.info("Handling lobby start request for lobbyId: {}, isAiGame: {}, aiDifficulty: {}",
+                lobbyId, isAiGame, aiDifficulty);
+
         try {
             // Create sessions
             Map<UserId, SessionId> sessionMap = sessionService.createSessionsWithoutEvent(users, isAiGame);
