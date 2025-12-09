@@ -1,7 +1,5 @@
 package be.kdg.ipj3.tictactoe.backend.infrastructure.client.dto;
 
-import be.kdg.ipj3.tictactoe.backend.domain.achievement.Achievement;
-
 import java.util.List;
 
 public record RegistrationRequest(
@@ -10,6 +8,7 @@ public record RegistrationRequest(
         String healthCheckUrl,
         int version,
         GameSpecsDto gameSpecs,
-        List<Achievement> achievements,
+        List<AchievementDto> achievements,
+        List<AiBotDto> supportedAiBots,
         String frontendPlayMountUrl
 ) { }
