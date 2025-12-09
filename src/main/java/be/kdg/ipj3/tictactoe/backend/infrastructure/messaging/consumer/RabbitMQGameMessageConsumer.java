@@ -29,7 +29,7 @@ public class RabbitMQGameMessageConsumer {
                         new UserId(p.playerId()),
                         p.username()
                 )).toList(),
-                message.isAiGame()
+                true
         );
     }
 

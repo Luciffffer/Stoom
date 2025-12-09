@@ -60,12 +60,7 @@ public class GameMessageEventHandlerImpl implements GameMessageEventHandler {
             var message = new GameMatchCreatedMessage(
                     "tictactoe",
                     lobbyId,
-                    match.getId().id(),
-                    sessionMap.entrySet().stream()
-                            .map(e -> new GameMatchCreatedMessage.UserSessionDto(
-                                    e.getKey().id(),
-                                    e.getValue().id()
-                            )).toList()
+                    match.getId().id()
             );
 
             publisher.publishMatchCreated(message);

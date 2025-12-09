@@ -2,6 +2,7 @@ package be.kdg.ipj3.tictactoe.backend.application;
 
 import be.kdg.ipj3.tictactoe.backend.application.dtos.MatchDto;
 import be.kdg.ipj3.tictactoe.backend.domain.UserId;
+import be.kdg.ipj3.tictactoe.backend.domain.exception.NotFoundException;
 import be.kdg.ipj3.tictactoe.backend.domain.match.*;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
 import be.kdg.ipj3.tictactoe.backend.domain.session.Session;
@@ -221,5 +222,13 @@ public class MatchService {
         // Fetch the winner's session and get the UserId
         Session winnerSession = fetchSession(winnerSessionId);
         return winnerSession.getUserId();
+    }
+
+    public Session getSessionByUserIdAndMatchId(UserId userId, MatchId matchId) {
+        return sessionRepository.findByUserIdAndMatchId(
+                userId,
+                matchId
+        )
+                .orElseThrow(() -> new NotFoundException("No session found for userId: " + userId.id()));
     }
 }
