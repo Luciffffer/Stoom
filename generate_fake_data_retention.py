@@ -44,8 +44,8 @@ GAMES = [
     {"id": "snake", "name": "Snake", "genre": "arcade"}
 ]
 
-END_DATE = datetime(2024, 12, 8, 23, 59, 59)
-START_DATE = END_DATE - timedelta(days=30)
+START_DATE = datetime(2025, 10, 1, 0, 0, 0)
+END_DATE = START_DATE + timedelta(days=30)
 
 USER_TYPES = {
     "power_user": {"count": 15, "login_freq": 0.8, "games_per_day": 5},
@@ -211,14 +211,14 @@ def get_game_duration(game: Dict) -> int:
 # =============================================================================
 
 def generate_all_events():
-    print(f"🎲 Generating fake data from {START_DATE.date()} to {END_DATE.date()}")
+    print(f"Generating fake data from {START_DATE.date()} to {END_DATE.date()}")
     
     users = generate_users()
-    print(f"👥 Created {len(users)} users")
+    print(f"Created {len(users)} users")
     
     connection = get_connection()
     channel = connection.channel()
-    print("✅ Connected to RabbitMQ\n")
+    print("Connected to RabbitMQ\n")
     
     stats = {
         "registrations": 0,
@@ -277,24 +277,24 @@ def generate_all_events():
                 stats["logouts"] += 1
         
         if day_count % 5 == 0:
-            print(f"📅 Processed {day_count}/30 days...")
+            print(f"Processed {day_count}/30 days...")
         
         current_date += timedelta(days=1)
     
     connection.close()
     
     print("\n" + "="*60)
-    print("🎉 GENERATION COMPLETE")
+    print("GENERATION COMPLETE")
     print("="*60)
     print(f"Registrations:  {stats['registrations']:>6}")
     print(f"Logins:         {stats['logins']:>6}")
     print(f"Logouts:        {stats['logouts']:>6}")
     print(f"Games Started:  {stats['games_started']:>6}")
     print(f"Games Finished: {stats['games_finished']:>6}")
-    print(f"{'─'*60}")
+    print(f"{'-'*60}")
     print(f"Total Events:   {sum(stats.values()):>6}")
     print("="*60)
-    print("\n✅ Check Kibana: http://localhost:5601/app/discover")
+    print("\nCheck Kibana: http://localhost:5601/app/discover")
 
 
 # =============================================================================
@@ -305,7 +305,7 @@ if __name__ == "__main__":
     try:
         generate_all_events()
     except KeyboardInterrupt:
-        print("\n⚠️  Interrupted by user")
+        print("\nInterrupted by user")
     except Exception as e:
-        print(f"\n❌ Error: {e}")
+        print(f"\nError: {e}")
         raise
