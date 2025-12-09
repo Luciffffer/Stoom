@@ -2,7 +2,9 @@ package be.kdg.ipj3.chess.backend.infrastructure.persistence.match.jpa;
 
 import be.kdg.ipj3.chess.backend.domain.match.Match;
 import be.kdg.ipj3.chess.backend.domain.match.MatchId;
+import be.kdg.ipj3.chess.backend.domain.match.board.Board;
 import be.kdg.ipj3.chess.backend.domain.match.player.Player;
+import be.kdg.ipj3.chess.backend.infrastructure.persistence.match.BoardFenConverter;
 import jakarta.persistence.*;
 
 import java.time.Instant;
@@ -16,6 +18,9 @@ public class JpaMatchEntity {
 
     @Id
     private UUID id;
+
+    @Convert(converter = BoardFenConverter.class)
+    private Board board;
 
     // Players
 
@@ -40,11 +45,13 @@ public class JpaMatchEntity {
 
     public JpaMatchEntity(
         final UUID id,
+        final Board board,
         final Instant startedAt,
         final Instant lastMoveAt,
         final Instant endedAt
     ) {
         this.id = id;
+        this.board = board;
         this.startedAt = startedAt;
         this.lastMoveAt = lastMoveAt;
         this.endedAt = endedAt;
@@ -73,6 +80,7 @@ public class JpaMatchEntity {
     public static JpaMatchEntity fromDomain(Match match) {
         var entity = new JpaMatchEntity(
             match.getId().value(),
+            match.getBoard(),
             match.getStartedAt(),
             match.getLastMoveAt(),
             match.getEndedAt()
@@ -125,6 +133,7 @@ public class JpaMatchEntity {
 
         return new Match(
             new MatchId(this.id),
+            this.board,
             whitePlayer,
             blackPlayer,
             this.startedAt,

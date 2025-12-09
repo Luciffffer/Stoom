@@ -1,5 +1,6 @@
 package be.kdg.ipj3.chess.backend.domain.match;
 
+import be.kdg.ipj3.chess.backend.domain.match.board.Board;
 import be.kdg.ipj3.chess.backend.domain.match.player.Player;
 import be.kdg.ipj3.chess.backend.domain.user.UserId;
 import jakarta.persistence.Id;
@@ -19,6 +20,8 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
     @Id
     private final MatchId id;
 
+    private Board board;
+
     // Players
     private Player whitePlayer;
     private Player blackPlayer;
@@ -30,6 +33,7 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
 
     public Match(
             final MatchId id,
+            final Board board,
             final Player whitePlayer,
             final Player blackPlayer,
             final Instant startedAt,
@@ -37,6 +41,7 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
             final Instant endedAt
     ) {
         this.id = id;
+        this.board = board;
         this.whitePlayer = whitePlayer;
         this.blackPlayer = blackPlayer;
         this.startedAt = startedAt;
@@ -46,10 +51,11 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
 
     private Match(
             final MatchId id,
+            final Board board,
             final Player whitePlayer,
             final Player blackPlayer
     ) {
-        this(id, whitePlayer, blackPlayer, Instant.now(), null, null);
+        this(id, board, whitePlayer, blackPlayer, Instant.now(), null, null);
     }
 
     public static Match start(
@@ -67,6 +73,7 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
 
         return new Match(
                 id,
+                Board.initialPosition(),
                 whitePlayer,
                 blackPlayer
         );
@@ -76,6 +83,10 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
 
     public MatchId getId() {
         return id;
+    }
+
+    public Board getBoard() {
+        return board;
     }
 
     public Player getWhitePlayer() {
