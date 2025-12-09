@@ -21,7 +21,7 @@ public class Profile {
 
 
     public static Profile create() {
-        return new Profile("", "", "https://i.redd.it/ey228g4k21t51.png", Visibility.PUBLIC, Visibility.PUBLIC);
+        return new Profile("", "", "", Visibility.PUBLIC, Visibility.PUBLIC);
     }
 
     public static Profile create(String avatarUrl, String bio, String bannerUrl) {

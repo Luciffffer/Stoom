@@ -77,6 +77,21 @@ public class ProfileService {
         return user;
     }
 
+    public User removeBanner(UserId userId) {
+        User user = findUserOrThrow(userId);
+
+        if (user.getProfile().getBannerPath() != null && !user.getProfile().getBannerPath().isBlank()) {
+            publicFileManager.deleteFile(user.getProfile().getBannerPath());
+        }
+
+        user.removeBannerPicturePath();
+
+        userRepository.save(user);
+
+        return user;
+
+    }
+
     private String saveFile(final UserId userId, final MultipartFile file, final String path) {
         final String contentType = file.getContentType();
         final String filePath = buildImagePath(userId, contentType, path);
