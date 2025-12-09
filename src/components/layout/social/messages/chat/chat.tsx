@@ -5,10 +5,9 @@ import {
   useConversation,
   useConversationMessages,
 } from '@/hooks/chat/use-conversations.ts';
-import { useContext } from 'react';
+import { useContext, useMemo } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
-import { useIsTablet } from '@/hooks/use-tablet.ts';
-import { toast } from 'sonner';
+import { useConversationSocket } from '@/hooks/chat/use-conversation-socket.ts';
 
 export interface ChatProps {
   conversationId: string;
@@ -16,40 +15,50 @@ export interface ChatProps {
 }
 export function Chat({ conversationId, onNavigateBack }: ChatProps) {
   const { loggedInUser } = useContext(SecurityContext);
-  const { conversation, isLoading, isError } = useConversation(conversationId);
-  // Only make it max-height 88% on tablet to fit within the drawer
-  const isTablet = useIsTablet();
 
-  const {
-    messages,
-    isLoading: isLoadingMessages,
-    isError: isErrorMessages,
-  } = useConversationMessages(conversationId);
-  // Only make it max-height 88% on tablet to fit within the drawer
+  const { conversation, isLoading: isLoadingConversation } =
+    useConversation(conversationId);
 
-  if (isError || isErrorMessages) {
-    toast.error('Failed to load conversation. Please try again later.');
-  }
+  // REST messages (initial)
+  const { messages: restMessages, isLoading: isLoadingMessages } =
+    useConversationMessages(conversationId);
 
-  if (conversation === undefined || loggedInUser === undefined) {
-    return null;
-  }
+  // Connect to websocket for real-time messages
+  const { wsMessages, sendMessage, isConnected } = useConversationSocket(
+    conversationId,
+    loggedInUser?.id || ''
+  );
+
+  // MERGED MESSAGES
+  const allMessages = useMemo(() => {
+    if (!restMessages) return wsMessages;
+
+    const ids = new Set(restMessages.map(m => m.id));
+    const newOnes = wsMessages.filter(m => !ids.has(m.id));
+
+    return [...restMessages, ...newOnes];
+  }, [restMessages, wsMessages]);
+
+  if (!conversation || !loggedInUser) return null;
 
   return (
-    <div className={`flex flex-col h-full ${isTablet ? 'max-h-[97%]' : ''}`}>
+    <div className="flex flex-col h-full">
       <ChatHeader
         conversation={conversation}
-        loggedInUserId={loggedInUser?.id}
-        onNavigateBack={() => onNavigateBack()}
-        shouldShowSkeleton={isLoading}
+        loggedInUserId={loggedInUser.id}
+        onNavigateBack={onNavigateBack}
+        shouldShowSkeleton={isLoadingConversation}
       />
+
       <ChatBody
-        messages={messages}
+        messages={allMessages}
         conversation={conversation}
         loggedInUser={loggedInUser}
+        shouldShowSpinner={!isConnected}
         shouldShowSkeleton={isLoadingMessages}
       />
-      <ChatFooter isLoading={isLoading} />
+
+      <ChatFooter isLoading={!isConnected} onSendMessage={sendMessage} />
     </div>
   );
 }

@@ -139,6 +139,10 @@ export default function SecurityContextProvider({
     return !!keycloak.token && !isExpired(keycloak.token);
   }
 
+  function getAccessToken(): string | undefined {
+    return keycloak.token;
+  }
+
   return (
     <SecurityContext.Provider
       value={{
@@ -147,6 +151,7 @@ export default function SecurityContextProvider({
         loggedInUser,
         login,
         logout,
+        getAccessToken,
       }}
     >
       {children}

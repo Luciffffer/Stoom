@@ -7,12 +7,10 @@ export function Messages() {
   const { activeConversation, openConversation, closeConversation } =
     useContext(LayoutContext);
   function openChat(id: string) {
-    console.log('openChat', id);
     openConversation(id);
   }
 
   if (activeConversation) {
-    console.log('render chat with ID:', activeConversation);
     return (
       <Chat
         conversationId={activeConversation}
@@ -22,7 +20,5 @@ export function Messages() {
       />
     );
   }
-
-  console.log('render overview');
   return <ChatOverview onOpenChat={openChat} />;
 }

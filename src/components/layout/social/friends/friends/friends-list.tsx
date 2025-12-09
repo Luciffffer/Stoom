@@ -10,8 +10,6 @@ export function FriendsList() {
   const { friends, isLoading, isError } = useFriends();
   const unfriendMutation = useUnfriend();
 
-  console.log('fetched friends:', friends);
-
   if (isError) {
     toast.error('Failed to load friends. Please try again later.');
   }

@@ -11,21 +11,23 @@ import { Textarea } from '@/components/ui/textarea.tsx';
 
 interface ChatFooterProps {
   isLoading?: boolean;
+  onSendMessage?: (message: string) => void;
 }
 
-export function ChatFooter({ isLoading }: ChatFooterProps) {
+export function ChatFooter({ isLoading, onSendMessage }: ChatFooterProps) {
   const id = useId();
   const [message, setMessage] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const sendMessage = useCallback(() => {
-    if (message.trim() !== '') {
-      console.log('Message sent:', message.trim());
-      setMessage('');
-      if (textareaRef.current) {
-        textareaRef.current.focus();
-      }
+    // if (message.trim() !== '') {
+    // console.log('Message sent:', message.trim());
+    onSendMessage?.(message);
+    setMessage('');
+    if (textareaRef.current) {
+      textareaRef.current.focus();
     }
+    // }
   }, [message]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -38,7 +40,7 @@ export function ChatFooter({ isLoading }: ChatFooterProps) {
   };
 
   return (
-    <div className="py-3 static">
+    <div className="py-3 static mb-1">
       <div className="relative flex">
         <Textarea
           id={id}
@@ -54,7 +56,7 @@ export function ChatFooter({ isLoading }: ChatFooterProps) {
           variant="ghost"
           size="icon"
           onClick={sendMessage}
-          disabled={message.trim() === '' || isLoading}
+          disabled={message === '' || isLoading}
           className="text-muted-foreground focus-visible:ring-ring/50 absolute top-0.5 right-0 m-2 mt-0 rounded-full hover:bg-transparent hover:text-primary transition-all duration-300 ease-in-out"
         >
           <SendHorizonalIcon />
