@@ -2,7 +2,7 @@ package be.kdg.ipj3.chess.backend.api.match;
 
 import be.kdg.ipj3.chess.backend.api.match.dto.GameTicketRequest;
 import be.kdg.ipj3.chess.backend.api.match.dto.GameTicketResponse;
-import be.kdg.ipj3.chess.backend.application.auth.GameTokenService;
+import be.kdg.ipj3.chess.backend.application.auth.GameTicketService;
 import be.kdg.ipj3.chess.backend.application.match.MatchService;
 import be.kdg.ipj3.chess.backend.domain.match.MatchId;
 import be.kdg.ipj3.chess.backend.domain.user.UserId;
@@ -16,11 +16,11 @@ import java.util.UUID;
 @RequestMapping("/api/matches")
 public class MatchRestController {
 
-    private final GameTokenService tokenService;
+    private final GameTicketService tokenService;
     private final MatchService matches;
 
     public MatchRestController(
-            final GameTokenService tokenService,
+            final GameTicketService tokenService,
             final MatchService matches
     ) {
         this.tokenService = tokenService;

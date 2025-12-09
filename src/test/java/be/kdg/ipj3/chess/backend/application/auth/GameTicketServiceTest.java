@@ -15,18 +15,17 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.*;
 
-class GameTokenServiceTest {
+class GameTicketServiceTest {
 
-    private GameTokenService tokenService;
+    private GameTicketService tokenService;
     private static final String TEST_SECRET = "test-secret-key-at-least-32-characters-long-for-hs256";
     private UserId userId;
     private MatchId matchId;
 
     @BeforeEach
     void setUp() {
-        tokenService = new GameTokenService(TEST_SECRET);
+        tokenService = new GameTicketService(TEST_SECRET);
         userId = new UserId(UUID.randomUUID());
         matchId = MatchId.create();
     }
@@ -48,7 +47,7 @@ class GameTokenServiceTest {
 
         // Act
         String token = tokenService.createTicket(matchId, userId, duration);
-        GameTokenService.TokenClaims claims = tokenService.validate(token);
+        GameTicketService.TokenClaims claims = tokenService.validate(token);
 
         // Assert
         assertThat(claims.userId()).isEqualTo(userId);
@@ -95,7 +94,7 @@ class GameTokenServiceTest {
     @Test
     void validate_withInvalidSignature_throwsInvalidTokenException() {
         // Arrange - Create token with different secret
-        GameTokenService otherService = new GameTokenService(
+        GameTicketService otherService = new GameTicketService(
                 "different-secret-key-at-least-32-characters-long"
         );
         String token = otherService.createTicket(matchId, userId, 3600000);
@@ -216,7 +215,7 @@ class GameTokenServiceTest {
 
         // Act
         String token = tokenService.createTicket(matchId, userId, oneDay);
-        GameTokenService.TokenClaims claims = tokenService.validate(token);
+        GameTicketService.TokenClaims claims = tokenService.validate(token);
 
         // Assert
         assertThat(claims.userId()).isEqualTo(userId);

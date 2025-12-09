@@ -1,6 +1,6 @@
 package be.kdg.ipj3.chess.backend.application.match;
 
-import be.kdg.ipj3.chess.backend.application.auth.GameTokenService;
+import be.kdg.ipj3.chess.backend.application.auth.GameTicketService;
 import be.kdg.ipj3.chess.backend.domain.exception.NotFoundException;
 import be.kdg.ipj3.chess.backend.domain.match.MatchId;
 import be.kdg.ipj3.chess.backend.domain.match.MatchRepository;
@@ -16,11 +16,11 @@ public class MatchService {
 
     private static final Logger log = LoggerFactory.getLogger(MatchService.class);
     private final MatchRepository matches;
-    private final GameTokenService tokenService;
+    private final GameTicketService tokenService;
 
     public MatchService(
             final MatchRepository matches,
-            final GameTokenService tokenService
+            final GameTicketService tokenService
     ) {
         this.matches = matches;
         this.tokenService = tokenService;
