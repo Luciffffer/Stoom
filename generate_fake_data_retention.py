@@ -44,8 +44,8 @@ GAMES = [
     {"id": "snake", "name": "Snake", "genre": "arcade"}
 ]
 
-END_DATE = datetime(2024, 12, 8, 23, 59, 59)
-START_DATE = END_DATE - timedelta(days=30)
+START_DATE = datetime(2025, 10, 1, 0, 0, 0)
+END_DATE = START_DATE + timedelta(days=30)
 
 USER_TYPES = {
     "power_user": {"count": 15, "login_freq": 0.8, "games_per_day": 5},
