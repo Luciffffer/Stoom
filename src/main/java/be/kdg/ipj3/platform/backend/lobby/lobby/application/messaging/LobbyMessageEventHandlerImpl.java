@@ -26,8 +26,7 @@ public class LobbyMessageEventHandlerImpl implements LobbyMessageEventHandler {
     @Override
     public void handleMatchCreated(
             LobbyId lobbyId,
-            MatchId matchId,
-            Map<PlayerId, SessionId> sessionIdMap
+            MatchId matchId
     ) {
         // Find lobby
         var lobbyOpt = lobbies.findById(lobbyId);
@@ -41,7 +40,7 @@ public class LobbyMessageEventHandlerImpl implements LobbyMessageEventHandler {
         var lobby = lobbyOpt.get();
 
         // Start lobby
-        lobby.start(sessionIdMap, matchId);
+        lobby.start(matchId);
 
         // Save lobby
         lobbies.save(lobby);

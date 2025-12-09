@@ -10,8 +10,7 @@ import java.util.Map;
 public interface LobbyMessageEventHandler {
     void handleMatchCreated(
             LobbyId lobbyId,
-            MatchId matchId,
-            Map<PlayerId, SessionId> sessionIdMap
+            MatchId matchId
     );
 
     void handleMatchCreationError(

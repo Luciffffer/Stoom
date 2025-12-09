@@ -2,6 +2,7 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.api.game;
 
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.AchievementDto;
+import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.AiBotDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrationRequest;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameSpecsDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
@@ -139,6 +140,12 @@ class GameRestControllerTest {
                         .withStatus(200)
                         .withHeader("Content-Type", "image/png")
                         .withBody(createMockImageBytes())));
+
+        stubFor(WireMock.get(urlEqualTo("/game-images/bot_icon1.png"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "image/png")
+                        .withBody(createMockImageBytes())));
     }
 
     private void setupMocks() {
@@ -204,6 +211,16 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/achievement2.png"
                                 )
                         )
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new AiBotDto(
+                                        "bot1",
+                                        "Easy Bot",
+                                        wiremockBaseUrl + "/game-images/bot_icon1.png",
+                                        1
+                                )
+                        )
                 )
         );
 
@@ -241,7 +258,7 @@ class GameRestControllerTest {
     }
 
     @Test
-    void shouldRegisterGameSuccessfully_WithZeroAchievements() throws Exception {
+    void shouldRegisterGameSuccessfully_WithZeroAchievementsAndAiBots() throws Exception {
         // Given
         var request = new GameRegistrationRequest(
                 "puzzle",
@@ -265,7 +282,8 @@ class GameRestControllerTest {
                         ),
                         BigDecimal.valueOf(3.99)
                 ),
-                new ArrayList<>() // No achievements
+                new ArrayList<>(), // No achievements
+                new ArrayList<>() // No AI bots
         );
 
         // When & Then
@@ -335,6 +353,16 @@ class GameRestControllerTest {
                                         "Champion",
                                         "Awarded for winning 100 games",
                                         wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new AiBotDto(
+                                        "bot1",
+                                        "Easy Bot",
+                                        wiremockBaseUrl + "/game-images/bot_icon1.png",
+                                        1
                                 )
                         )
                 )
@@ -413,6 +441,16 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/achievement2.png"
                                 )
                         )
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new AiBotDto(
+                                        "bot1",
+                                        "Easy Bot",
+                                        wiremockBaseUrl + "/game-images/bot_icon1.png",
+                                        1
+                                )
+                        )
                 )
         );
 
@@ -462,6 +500,16 @@ class GameRestControllerTest {
                                         "Champion",
                                         "Awarded for winning 100 games",
                                         wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new AiBotDto(
+                                        "bot1",
+                                        "Easy Bot",
+                                        wiremockBaseUrl + "/game-images/bot_icon1.png",
+                                        1
                                 )
                         )
                 )
@@ -516,6 +564,16 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/achievement2.png"
                                 )
                         )
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new AiBotDto(
+                                        "bot1",
+                                        "Easy Bot",
+                                        wiremockBaseUrl + "/game-images/bot_icon1.png",
+                                        1
+                                )
+                        )
                 )
         );
 
@@ -568,6 +626,16 @@ class GameRestControllerTest {
                                         wiremockBaseUrl + "/game-images/achievement2.png"
                                 )
                         )
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new AiBotDto(
+                                        "bot1",
+                                        "Easy Bot",
+                                        wiremockBaseUrl + "/game-images/bot_icon1.png",
+                                        1
+                                )
+                        )
                 )
         );
 
@@ -614,6 +682,16 @@ class GameRestControllerTest {
                                         "Champion",
                                         "Awarded for winning 100 games",
                                         wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new AiBotDto(
+                                        "bot1",
+                                        "Easy Bot",
+                                        wiremockBaseUrl + "/game-images/bot_icon1.png",
+                                        1
                                 )
                         )
                 )
