@@ -3,6 +3,7 @@ package be.kdg.ipj3.platform.backend.user.profile.api;
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.profile.api.dtos.UserDto;
+import be.kdg.ipj3.platform.backend.user.profile.application.ProfileService;
 import be.kdg.ipj3.platform.backend.user.profile.application.UserService;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
@@ -21,12 +22,14 @@ public class UserController {
 
     private final AuthenticatedUserProvider authenticatedUserProvider;
     private final UserService userService;
+    private final ProfileService profileService;
     private final PublicFileManager publicFileManager;
 
 
-    public UserController(AuthenticatedUserProvider authenticatedUserProvider, UserService userService, PublicFileManager publicFileManager) {
+    public UserController(AuthenticatedUserProvider authenticatedUserProvider, UserService userService, ProfileService profileService, PublicFileManager publicFileManager) {
         this.authenticatedUserProvider = authenticatedUserProvider;
         this.userService = userService;
+        this.profileService = profileService;
         this.publicFileManager = publicFileManager;
     }
 
@@ -66,7 +69,7 @@ public class UserController {
     public ResponseEntity<UserDto> updateAvatar(@RequestParam("avatar") MultipartFile file) {
         final UserId userId = new UserId(authenticatedUserProvider.getUserId());
 
-        var user = userService.updateAvatar(userId, file);
+        var user = profileService.updateAvatar(userId, file);
 
         return ResponseEntity.ok(UserDto.from(user, publicFileManager));
     }
