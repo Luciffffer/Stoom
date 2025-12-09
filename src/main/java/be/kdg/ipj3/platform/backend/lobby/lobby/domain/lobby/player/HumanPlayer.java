@@ -1,6 +1,5 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player;
 
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.session.SessionId;
 import org.jmolecules.ddd.annotation.Entity;
 
 @Entity
