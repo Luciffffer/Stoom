@@ -48,8 +48,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-validation")
-    implementation("org.springframework.cloud:spring-cloud-starter--resilience4j")
-    implementation("org.springframework.cloud:spring-cloud-starter-openfecircuitbreakerign")
+    implementation("org.springframework.cloud:spring-cloud-starter-circuitbreaker-resilience4j")
+    implementation("org.springframework.cloud:spring-cloud-starter-openfeign")
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
     implementation("org.jmolecules.integrations:jmolecules-starter-ddd:0.29.0")
 //    implementation("org.springframework.boot:spring-boot-starter-data-redis"
