@@ -33,4 +33,17 @@ public class MessageService {
 
         return messageRepository.findByConversationId(conversationId);
     }
+
+    public Message addMessageToConversation(String content, UserId authenticatedUserId, ConversationId conversationId) {
+        Conversation conversation = conversationRepository.findById(conversationId)
+                .orElseThrow(conversationId::notFound);
+
+        if(!conversation.isParticipant(authenticatedUserId)) {
+            throw new ForbiddenException("User is not allowed to access this conversation.");
+        }
+
+        Message message = Message.create(content, authenticatedUserId, conversationId);
+        messageRepository.save(message);
+        return  message;
+    }
 }
