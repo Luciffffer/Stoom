@@ -33,5 +33,8 @@ public record GameRegistrationRequest(
         GameSpecsDto gameSpecs,
 
         @Valid
-        List<AchievementDto> achievements
+        List<AchievementDto> achievements,
+
+        @Valid
+        List<AiBotDto> supportedAiBots
 ) { }
