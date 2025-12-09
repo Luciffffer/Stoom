@@ -31,13 +31,14 @@ class ConversationServiceTest {
 
     private UserId userA;
     private UserId userB;
+    private UserId userC;
     private ConversationId conversationId;
 
     @BeforeEach
     void setUp() {
         userA = UserId.create();
-        userA = UserId.create();
         userB = UserId.create();
+        userC = UserId.create();
         conversationId = ConversationId.create();
     }
 
@@ -122,7 +123,7 @@ class ConversationServiceTest {
             given(conversationRepository.findDirectBetween(userA, userB)).willReturn(Optional.empty());
 
             // Act
-            Conversation conversation = sut.create(ChatType.DIRECT, List.of(userA, userB));
+            Conversation conversation = sut.create(ConversationType.DIRECT, List.of(userA, userB));
 
             // Assert
             assertThat(conversation).isNotNull();
@@ -147,15 +148,29 @@ class ConversationServiceTest {
         @Test
         void shouldThrowWhenDirectConversationHasNotTwoParticipants() {
             // Arrange + Act + Assert
-            assertThatThrownBy(() -> sut.create(ChatType.DIRECT, List.of(userA)))
+            assertThatThrownBy(() -> sut.create(ConversationType.DIRECT, List.of(userA)))
                     .isInstanceOf(IllegalArgumentException.class);
         }
 
         @Test
-        void shouldThrowWhenUnsupportedType() {
+        void shouldCreateGroupConversation() {
+            // Arrange
+            List<UserId> participants = List.of(userA, userB, userC);
+
+            // Act
+            Conversation groupConversation = sut.create(ConversationType.GROUP, participants);
+
+            // Assert
+            assertThat(groupConversation).isNotNull();
+            verify(conversationRepository).save(groupConversation);
+        }
+
+        @Test
+        void shouldThrowWhenGroupHasLessThanThreeParticipants() {
             // Arrange + Act + Assert
-            assertThatThrownBy(() -> sut.create(ChatType.GROUP, List.of(userA, userB)))
-                    .isInstanceOf(UnsupportedOperationException.class);
+            assertThatThrownBy(() -> sut.create(ConversationType.GROUP, List.of(userA, userB)))
+                    .isInstanceOf(IllegalArgumentException.class);
         }
     }
+
 }
