@@ -107,6 +107,7 @@ class MatchRestControllerTest {
                         new HashSet<>(List.of(new Category("Strategy"))),
                         new Money(BigDecimal.valueOf(25))
                 ),
+                List.of(),
                 List.of()
         );
         gameRepository.save(testGame);
