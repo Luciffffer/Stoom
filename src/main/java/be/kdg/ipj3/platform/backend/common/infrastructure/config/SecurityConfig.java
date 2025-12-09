@@ -35,7 +35,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/games").permitAll()
                         .requestMatchers("/api/games/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/users/**").permitAll()
-                        .requestMatchers( "/ws/**").permitAll().anyRequest().authenticated()
+                        .requestMatchers( "api/ws/**").permitAll().anyRequest().authenticated()
 
                 )
                 .sessionManagement(mgmt ->

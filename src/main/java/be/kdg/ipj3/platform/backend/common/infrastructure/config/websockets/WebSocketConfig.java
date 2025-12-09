@@ -31,7 +31,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         // Registers the STOMP endpoint the clients will use to connect.
         // The WebSocket handshake will be initiated here.
-        registry.addEndpoint("/ws") // The URL path to connect to
+        registry.addEndpoint("api/ws") // The URL path to connect to
                 .setAllowedOrigins("http://localhost:5173")
                 .withSockJS();
 
