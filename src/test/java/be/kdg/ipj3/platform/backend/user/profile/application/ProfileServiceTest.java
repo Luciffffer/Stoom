@@ -155,4 +155,122 @@ class ProfileServiceTest {
         verify(publicFileManager).deleteFile(oldPath);
         verify(userRepository).save(argThat(u -> u.getProfile().getAvatarPath() == null));
     }
+    
+    @Test
+    void shouldUploadNewBannerWhenUserHasNone() {
+        // Arrange
+        UserId userId = UserId.create();
+        String email = "bruno@kdg.be";
+
+        User user = User.create(userId, new Email(email), "brunojs", "Bruno", "User");
+
+        MockMultipartFile file = new MockMultipartFile(
+                "banner",
+                "brunoBanner.jpg",
+                "image/jpeg",
+                "some-image-data".getBytes()
+        );
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        String expectedPath = "banners/" + userId.id() + ".jpg";
+
+        // Act
+        sut.updateBanner(userId, file);
+
+        // Assert
+        verify(publicFileManager).uploadFile(
+                any(),
+                eq(expectedPath),
+                eq("image/jpeg")
+        );
+        verify(publicFileManager, never()).deleteFile(anyString());
+        verify(userRepository).save(argThat(u ->
+                u.getProfile().getBannerPath().equals(expectedPath)
+        ));
+    }
+
+    @Test
+    void shouldReplaceBannerAndDeleteOldFileWhenUserAlreadyHasOne() {
+        // Arrange
+        UserId userId = UserId.create();
+        String oldBannerPath = "profiles/1111/banner.png";
+        Profile existingProfile = new Profile("avatar", "bio", oldBannerPath, Visibility.PUBLIC, Visibility.PUBLIC);
+        User user = new User(userId, new Email("alice@kdg.be"), "alicev", "Alice", "V", existingProfile);
+
+        MockMultipartFile file = new MockMultipartFile(
+                "banner",
+                "newBanner.png",
+                "image/png",
+                "new-data".getBytes()
+        );
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        String expectedPath = "banners/" + userId.id() + ".png";
+
+        // Act
+        sut.updateBanner(userId, file);
+
+        // Assert
+        verify(publicFileManager).deleteFile(oldBannerPath);
+        verify(publicFileManager).uploadFile(any(), eq(expectedPath), eq("image/png"));
+        verify(userRepository).save(argThat(u ->
+                u.getProfile().getBannerPath().equals(expectedPath)
+        ));
+    }
+
+    @Test
+    void shouldThrowExceptionWhenBannerFileTypeIsInvalid() {
+        // Arrange
+        UserId userId = UserId.create();
+
+        MockMultipartFile file = new MockMultipartFile(
+                "banner",
+                "malware.exe",
+                null,
+                "malicious-data".getBytes()
+        );
+
+        // Act & Assert
+        assertThrows(InvalidFileTypeException.class, () -> {
+            sut.updateBanner(userId, file);
+        });
+        verify(publicFileManager, never()).uploadFile(any(), any(), any());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowImageUploadExceptionWhenBannerUploadFails() throws IOException {
+        // Arrange
+        UserId userId = UserId.create();
+
+        MultipartFile file = mock(MultipartFile.class);
+        when(file.getContentType()).thenReturn("image/jpeg");
+        when(file.getBytes()).thenThrow(new IOException("Disk error"));
+
+        // Act & Assert
+        assertThrows(ImageUploadException.class, () -> {
+            sut.updateBanner(userId, file);
+        });
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldRemoveBannerAndClearField() {
+        UserId userId = UserId.create();
+        String oldPath = "profiles/3333/banner.jpg";
+
+        Profile profile = new Profile("avatar", "bio", oldPath, Visibility.PUBLIC, Visibility.PUBLIC);
+        User user = new User(userId, new Email("chloe@kdg.be"), "chloeds", "Chloe", "D", profile);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        // Act
+        sut.removeBanner(userId);
+
+        // Assert
+        verify(publicFileManager).deleteFile(oldPath);
+        verify(userRepository).save(argThat(u -> u.getProfile().getBannerPath() == null));
+    }
 }

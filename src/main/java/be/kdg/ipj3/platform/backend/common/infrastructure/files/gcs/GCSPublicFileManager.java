@@ -43,7 +43,9 @@ public class GCSPublicFileManager implements PublicFileManager {
     }
 
     public String getPublicUrl(String objectPath) {
+        if (objectPath.startsWith("http://") || objectPath.startsWith("https://")) {
+            return objectPath;
+        }
         return String.format("https://storage.googleapis.com/%s/%s", config.getBucketName(), objectPath);
     }
-
 }
