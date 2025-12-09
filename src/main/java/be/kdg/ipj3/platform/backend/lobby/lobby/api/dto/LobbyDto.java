@@ -45,7 +45,7 @@ public record LobbyDto(
                         .stream()
                         .map(ai -> new AiPlayerDto(
                                 ai.playerId().id(),
-                                ai.difficulty().name()
+                                ai.aiTypeId()
                         ))
                         .collect(Collectors.toList()),
                 sessionId
