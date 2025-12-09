@@ -82,6 +82,10 @@ docker-job:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
 
+include:
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+  - template: Jobs/Code-Quality.gitlab-ci.yml
+
 # --- Quality Gates Overrides ---
 code_quality:
   extends: .code_quality
@@ -92,7 +96,3 @@ dependency_scanning:
   extends: .dependency_scanning
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == "main"'
-
-include:
-  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-  - template: Jobs/Code-Quality.gitlab-ci.yml
