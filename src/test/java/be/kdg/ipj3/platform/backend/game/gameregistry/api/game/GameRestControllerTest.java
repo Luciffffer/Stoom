@@ -2,6 +2,7 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.api.game;
 
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.AchievementDto;
+import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.*;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.AiBotDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrationRequest;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameSpecsDto;
@@ -397,8 +398,8 @@ class GameRestControllerTest {
         verify(getRequestedFor(urlEqualTo("/game-images/screenshot.png")));
         verify(getRequestedFor(urlEqualTo("/game-images/screenshot2.png")));
 
-        // Max 4 uploads should have happened (from first request)
-        Mockito.verify(storage, Mockito.atMost(6)).create(Mockito.any(BlobInfo.class), Mockito.any(byte[].class));
+        // Max 7 uploads should have happened (from first request)
+        Mockito.verify(storage, Mockito.atMost(7)).create(Mockito.any(BlobInfo.class), Mockito.any(byte[].class));
     }
 
     @Test
@@ -763,6 +764,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -802,6 +804,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -868,6 +871,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -907,6 +911,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -958,6 +963,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -997,6 +1003,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -1047,6 +1054,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -1086,6 +1094,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -1125,6 +1134,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -1176,6 +1186,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));
@@ -1215,6 +1226,7 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
+                new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
         ));

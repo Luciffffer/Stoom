@@ -36,9 +36,9 @@ public class JpaProfileEntity {
 
     public static JpaProfileEntity fromDomain(UUID userId, Profile profile) {
         return new JpaProfileEntity(userId,
-                profile.getAvatarUrl(),
+                profile.getAvatarPath(),
                 profile.getBio(),
-                profile.getBannerUrl(),
+                profile.getBannerPath(),
                 profile.getAchievementsVisibility(),
                 profile.getFavouritesVisibility()
         );

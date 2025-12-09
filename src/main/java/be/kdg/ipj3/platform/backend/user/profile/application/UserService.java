@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 
-import java.util.Collection;
 import java.util.List;
 
 @Service
@@ -32,15 +31,15 @@ public class UserService {
     }
 
     private User updateExistingUser(
-        final User user, 
-        final String email, 
-        final String username, 
-        final String firstName, 
-        final String lastName
+            final User user,
+            final String email,
+            final String username,
+            final String firstName,
+            final String lastName
     ) {
         log.debug("Updating existing user with id {} to email {}, username {} firstName {}, lastName {}", user.getUserId().id(), email, username, firstName, lastName);
         boolean changed = user.update(email, username, firstName, lastName);
-        
+
         if (changed) {
             save(user);
             log.info("Updated user with id {} to email {}, username {} firstName {}, lastName {}", user.getUserId().id(), email, username, firstName, lastName);

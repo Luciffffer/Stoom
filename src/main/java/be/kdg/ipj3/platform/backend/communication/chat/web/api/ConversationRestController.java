@@ -12,6 +12,8 @@ import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.Conversation
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.MessageDto;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.NewConversationDto;
 import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,10 +23,12 @@ import java.util.UUID;
 @RequestMapping("/api/conversations")
 public class ConversationRestController {
 
+    private static final Logger log = LogManager.getLogger(ConversationRestController.class);
     private final ConversationService conversationService;
     private final ConversationMapper conversationMapper;
     private final AuthenticatedUserProvider authenticatedUserProvider;
     private final MessageService messageService;
+
 
     public ConversationRestController(AuthenticatedUserProvider authenticatedUserProvider, ConversationService conversationService, ConversationMapper conversationMapper, MessageService messageService) {
         this.authenticatedUserProvider = authenticatedUserProvider;
@@ -71,6 +75,8 @@ public class ConversationRestController {
 
     @GetMapping()
     public List<ConversationDto> getConversationsOfUser() {
+        log.info("Getting conversations");
+        log.info("Getting conversations of user {}", authenticatedUserProvider.getUserId());
         UserId authenticatedUserId = new UserId(authenticatedUserProvider.getUserId());
         List<Conversation> conversations = conversationService.getConversationsOfUser(authenticatedUserId);
         return conversationMapper.toDto(conversations);

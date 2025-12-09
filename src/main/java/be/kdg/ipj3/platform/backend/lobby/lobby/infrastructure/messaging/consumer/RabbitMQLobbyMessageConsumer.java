@@ -72,5 +72,4 @@ public class RabbitMQLobbyMessageConsumer {
                 new MatchId(message.matchId())
         );
     }
-
 }

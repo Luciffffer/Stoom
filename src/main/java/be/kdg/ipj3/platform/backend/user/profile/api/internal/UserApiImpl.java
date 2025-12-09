@@ -33,7 +33,7 @@ public class UserApiImpl implements UserApi {
                 user.getUsername(),
                 user.getFirstName(),
                 user.getLastName(),
-                user.getProfile().getAvatarUrl()
+                user.getProfile().getAvatarPath()
         );
     }
 }

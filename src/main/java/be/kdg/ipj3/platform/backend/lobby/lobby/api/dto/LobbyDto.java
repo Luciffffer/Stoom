@@ -3,8 +3,6 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.api.dto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyStatus;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.session.SessionId;
 
 import java.util.List;
 import java.util.UUID;
@@ -20,14 +18,9 @@ public record LobbyDto(
         LobbyStatus status,
         String inviteCode,
         List<HumanPlayerDto> humanPlayers,
-        List<AiPlayerDto> aiPlayers,
-        UUID sessionId
+        List<AiPlayerDto> aiPlayers
 ) {
-    public static LobbyDto from(final Lobby lobby, PlayerId currentPlayer) {
-        var sessionId = lobby.getSessionIdForPlayer(currentPlayer)
-                .map(SessionId::value)
-                .orElse(null);
-
+    public static LobbyDto from(final Lobby lobby) {
         var matchId = lobby.getMatchId() != null ? lobby.getMatchId().value() : null;
 
         return new LobbyDto(
@@ -49,10 +42,8 @@ public record LobbyDto(
                         .stream()
                         .map(ai -> new AiPlayerDto(
                                 ai.playerId().id(),
-                                ai.difficulty().name()
+                                ai.aiTypeId()
                         ))
-                        .collect(Collectors.toList()),
-                sessionId
-        );
+                        .collect(Collectors.toList()));
     }
 }

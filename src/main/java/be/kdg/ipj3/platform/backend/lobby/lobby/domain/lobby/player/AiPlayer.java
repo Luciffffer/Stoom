@@ -5,17 +5,11 @@ import org.jmolecules.ddd.annotation.ValueObject;
 @ValueObject
 public record AiPlayer(
         PlayerId playerId,
-        AiDifficulty difficulty
+        String aiTypeId
 ) {
     public AiPlayer {
-        if (difficulty == null) {
-            throw new IllegalArgumentException("AI difficulty must not be null");
+        if (aiTypeId == null || aiTypeId.isBlank()) {
+            throw new IllegalArgumentException("AI type ID must not be null or blank");
         }
-    }
-
-    public enum AiDifficulty {
-        EASY,
-        MEDIUM,
-        HARD
     }
 }

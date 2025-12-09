@@ -1,9 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.game.jpa;
 
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -19,9 +17,11 @@ public class JpaGameEntity {
     @Embedded
     private JpaGameInformationEmbeddable information;
 
-
     @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<JpaAchievementEntity> achievements;
+
+    @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    private List<JpaAiBotEntity> aiBots;
 
     @Column(nullable = false)
     private String baseUrl;
@@ -76,6 +76,11 @@ public class JpaGameEntity {
         achievements.forEach(achievement -> achievement.setGame(this));
     }
 
+    public void setAiBots(List<JpaAiBotEntity> aiBots) {
+        this.aiBots = aiBots;
+        aiBots.forEach(aiBot -> aiBot.setGame(this));
+    }
+
     // Mapping methods
 
     public Game toDomain() {
@@ -89,6 +94,9 @@ public class JpaGameEntity {
                 this.achievements.stream()
                         .map(JpaAchievementEntity::toDomain)
                         .toList(),
+                this.aiBots != null ? this.aiBots.stream()
+                        .map(JpaAiBotEntity::toDomain)
+                        .toList() : List.of(),
                 this.registeredAt,
                 this.lastUpdatedAt
         );
@@ -109,8 +117,13 @@ public class JpaGameEntity {
         var achievementEntities = game.getAchievements().stream()
                 .map(JpaAchievementEntity::fromDomain)
                 .toList();
-
         entity.setAchievements(achievementEntities);
+
+        var aiBotEntities = game.getSupportedAiBots().stream()
+                .map(JpaAiBotEntity::fromDomain)
+                .toList();
+        entity.setAiBots(aiBotEntities);
+
         return entity;
     }
 
