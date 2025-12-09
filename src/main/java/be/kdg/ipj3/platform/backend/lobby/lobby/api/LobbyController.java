@@ -32,7 +32,7 @@ public class LobbyController {
 
         final Lobby lobby = lobbyService.createLobby(gameId, dto.type(), playerId);
 
-        return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
+        return ResponseEntity.ok(LobbyDto.from(lobby));
     }
 
     @GetMapping("/current/game/{gameId}")
@@ -43,7 +43,7 @@ public class LobbyController {
         try {
             Lobby lobby = lobbyService.getActiveLobby(playerId, new GameId(gameId));
 
-            return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
+            return ResponseEntity.ok(LobbyDto.from(lobby));
 
         } catch (NotFoundException e) {
             return ResponseEntity.ok(null);
@@ -57,7 +57,7 @@ public class LobbyController {
 
         Lobby lobby = lobbyService.getLastLobbyByPlayerIdAndGameId(playerId, new GameId(gameId));
 
-        return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
+        return ResponseEntity.ok(LobbyDto.from(lobby));
     }
 
     @PatchMapping("/current/leave")
@@ -74,7 +74,7 @@ public class LobbyController {
 
         final Lobby lobby = lobbyService.requestStart(playerId);
 
-        return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
+        return ResponseEntity.ok(LobbyDto.from(lobby));
     }
 
     @PostMapping("/current/ai-player")
@@ -83,7 +83,7 @@ public class LobbyController {
 
         final Lobby lobby = lobbyService.addAiPlayer(playerId, request.aiTypeId());
 
-        return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
+        return ResponseEntity.ok(LobbyDto.from(lobby));
     }
 
     @PostMapping("/join-by-code")
@@ -92,7 +92,7 @@ public class LobbyController {
 
         final Lobby lobby = lobbyService.joinLobbyByInviteCode(inviteCode, playerId);
 
-        return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
+        return ResponseEntity.ok(LobbyDto.from(lobby));
     }
 
     @PatchMapping("/current/ready")
@@ -101,6 +101,6 @@ public class LobbyController {
 
         final Lobby lobby = lobbyService.updatePlayerReadyStatus(playerId, request.isReady());
 
-        return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
+        return ResponseEntity.ok(LobbyDto.from(lobby));
     }
 }

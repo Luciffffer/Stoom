@@ -33,7 +33,7 @@ class ProfileTest {
         assertNotNull(profile);
         assertEquals(avatar, profile.getAvatarPath());
         assertEquals(bio, profile.getBio());
-        assertEquals(bannerUrl, profile.getBannerUrl());
+        assertEquals(bannerUrl, profile.getBannerPath());
         assertEquals(Visibility.PUBLIC, profile.getAchievementsVisibility());
         assertEquals(Visibility.PUBLIC, profile.getFavouritesVisibility());
 
@@ -55,7 +55,7 @@ class ProfileTest {
         assertNotNull(profile);
         assertEquals(avatar, profile.getAvatarPath());
         assertEquals(bio, profile.getBio());
-        assertEquals(bannerUrl, profile.getBannerUrl());
+        assertEquals(bannerUrl, profile.getBannerPath());
         assertEquals(achievements, profile.getAchievementsVisibility());
         assertEquals(favourites, profile.getFavouritesVisibility());
     }

@@ -6,7 +6,6 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.AiPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.HumanPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.match.MatchId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.session.SessionId;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 import org.springframework.util.Assert;
@@ -267,14 +266,5 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
 
     public LocalDateTime getLastUpdatedAt() {
         return lastUpdatedAt;
-    }
-
-    public Optional<SessionId> getSessionIdForPlayer(PlayerId playerId) {
-        for (HumanPlayer player : humanPlayers) {
-            if (player.getPlayerId().equals(playerId)) {
-                return Optional.ofNullable(player.getSessionId());
-            }
-        }
-        throw new IllegalArgumentException("Player not found in lobby: " + playerId);
     }
 }

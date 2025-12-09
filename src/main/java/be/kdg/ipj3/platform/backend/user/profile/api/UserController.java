@@ -73,4 +73,13 @@ public class UserController {
 
         return ResponseEntity.ok(UserDto.from(user, publicFileManager));
     }
+
+    @PostMapping("/me/banner")
+    public ResponseEntity<UserDto> updateBanner(@RequestParam("banner") MultipartFile file) {
+        final UserId userId = new UserId(authenticatedUserProvider.getUserId());
+
+        var user = profileService.updateBanner(userId, file);
+
+        return ResponseEntity.ok(UserDto.from(user, publicFileManager));
+    }
 }
