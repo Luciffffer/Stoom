@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.user.profile.api.dtos;
 
+import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.profile.domain.Profile;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 
@@ -15,7 +16,7 @@ public record UserDto(
 ) {
 
 
-    public static UserDto from(User user) {
+    public static UserDto from(User user, PublicFileManager publicFileManager) {
         Profile profile = user.getProfile();
 
         return new UserDto(
@@ -24,7 +25,7 @@ public record UserDto(
                 user.getUsername(),
                 user.getFirstName(),
                 user.getLastName(),
-                ProfileDto.from(profile)
+                ProfileDto.from(profile, publicFileManager)
         );
     }
 }

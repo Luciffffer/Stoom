@@ -155,18 +155,9 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
                 this.aiPlayers.stream().map(AiPlayer::aiTypeId).toList()));
     }
 
-    public void start(Map<PlayerId, SessionId> playerSessions, MatchId matchId) {
+    public void start(MatchId matchId) {
         if (status != LobbyStatus.START_REQUESTED)
             throw new IllegalStateException("Game has not been started yet");
-
-        // Assign sessions to human players
-        for (HumanPlayer player : humanPlayers) {
-            SessionId sessionId = playerSessions.get(player.getPlayerId());
-            if (sessionId == null) {
-                throw new IllegalStateException("No session found for player " + player.getPlayerId());
-            }
-            player.assignSession(sessionId);
-        }
 
         this.matchId = matchId;
         this.status = LobbyStatus.INGAME;

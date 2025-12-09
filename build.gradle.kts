@@ -62,6 +62,7 @@ dependencies {
     implementation("com.google.cloud:spring-cloud-gcp-starter")
     implementation("com.google.cloud:spring-cloud-gcp-starter-pubsub")
     implementation("com.google.cloud:spring-cloud-gcp-starter-storage")
+    implementation("org.springframework.boot:spring-boot-starter-websocket")
     developmentOnly("org.springframework.boot:spring-boot-devtools")
     runtimeOnly("org.postgresql:postgresql")
     runtimeOnly("org.springframework.modulith:spring-modulith-actuator")
@@ -80,7 +81,7 @@ dependencies {
     testImplementation("com.redis:testcontainers-redis")
 
     // Custom integration events library
-    implementation("be.kdg.ipj3:integration-events:temp-dev-difficulty-SNAPSHOT") {
+    implementation("be.kdg.ipj3:integration-events:1.0-SNAPSHOT") {
         isChanging = true
     }
 }

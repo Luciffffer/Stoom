@@ -10,6 +10,8 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 @Component
 public class RabbitMQLobbyMessagePublisher {
 
@@ -48,9 +50,10 @@ public class RabbitMQLobbyMessagePublisher {
                         event.getLobbyId().id(),
                         users.map(user -> new LobbyStartRequestMessage.PlayerDto(
                                 user.id(),
-                                user.username())
-                        ).toList(),
-                        aiTypeIds
+                                user.username(),
+                                user.avatarUrl()
+                        )).toList(),
+                        List.of()
                 )
         );
     }

@@ -2,6 +2,7 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto;
 
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
+import org.springframework.expression.spel.ast.NullLiteral;
 
 import java.time.LocalDateTime;
 import java.util.List;

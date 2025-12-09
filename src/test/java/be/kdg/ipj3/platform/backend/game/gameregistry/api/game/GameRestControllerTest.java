@@ -3,6 +3,8 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.api.game;
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.AchievementDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.*;
+import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.AiBotDto;
+import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrationRequest;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameSpecsDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
@@ -63,6 +65,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                 port = 8089
         )
 )
+
 class GameRestControllerTest {
 
     @Autowired
@@ -138,6 +141,12 @@ class GameRestControllerTest {
                         .withStatus(200)
                         .withHeader("Content-Type", "image/png")
                         .withBody(createMockImageBytes())));
+
+        stubFor(WireMock.get(urlEqualTo("/game-images/bot_icon1.png"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "image/png")
+                        .withBody(createMockImageBytes())));
     }
 
     private void setupMocks() {
@@ -147,7 +156,8 @@ class GameRestControllerTest {
 
         when(storage.create(
                 Mockito.any(BlobInfo.class),
-                Mockito.any(byte[].class))).thenReturn(mockBlob);
+                Mockito.any(byte[].class)
+        )).thenReturn(mockBlob);
 
         when(storage.delete(Mockito.anyString())).thenReturn(true);
     }
@@ -155,7 +165,7 @@ class GameRestControllerTest {
     private byte[] createMockImageBytes() {
         // Simple 1x1 PNG image bytes
         return new byte[]{
-                (byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+                (byte)0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
                 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52
         };
     }
@@ -203,7 +213,17 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
-                new ArrayList<>());
+                new ArrayList<>(
+                        List.of(
+                                new AiBotDto(
+                                        "bot1",
+                                        "Easy Bot",
+                                        wiremockBaseUrl + "/game-images/bot_icon1.png",
+                                        1
+                                )
+                        )
+                )
+        );
 
         // When & Then
         mockMvc.perform(post("/api/games/register")
@@ -239,7 +259,7 @@ class GameRestControllerTest {
     }
 
     @Test
-    void shouldRegisterGameSuccessfully_WithZeroAchievements() throws Exception {
+    void shouldRegisterGameSuccessfully_WithZeroAchievementsAndAiBots() throws Exception {
         // Given
         var request = new GameRegistrationRequest(
                 "puzzle",
@@ -264,7 +284,7 @@ class GameRestControllerTest {
                         BigDecimal.valueOf(3.99)
                 ),
                 new ArrayList<>(), // No achievements
-                new ArrayList<>()
+                new ArrayList<>() // No AI bots
         );
 
         // When & Then
@@ -337,7 +357,16 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
-                new ArrayList<>()
+                new ArrayList<>(
+                        List.of(
+                                new AiBotDto(
+                                        "bot1",
+                                        "Easy Bot",
+                                        wiremockBaseUrl + "/game-images/bot_icon1.png",
+                                        1
+                                )
+                        )
+                )
         );
 
         mockMvc.perform(post("/api/games/register")
@@ -369,8 +398,8 @@ class GameRestControllerTest {
         verify(getRequestedFor(urlEqualTo("/game-images/screenshot.png")));
         verify(getRequestedFor(urlEqualTo("/game-images/screenshot2.png")));
 
-        // Max 4 uploads should have happened (from first request)
-        Mockito.verify(storage, Mockito.atMost(6)).create(Mockito.any(BlobInfo.class), Mockito.any(byte[].class));
+        // Max 7 uploads should have happened (from first request)
+        Mockito.verify(storage, Mockito.atMost(7)).create(Mockito.any(BlobInfo.class), Mockito.any(byte[].class));
     }
 
     @Test
@@ -404,7 +433,8 @@ class GameRestControllerTest {
                                         "achv1",
                                         "First Win",
                                         "Awarded for winning your first game",
-                                        wiremockBaseUrl + "/game-images/achievement1.png"),
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
                                 new AchievementDto(
                                         "achv2",
                                         "Champion",
@@ -413,7 +443,16 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
-                new ArrayList<>()
+                new ArrayList<>(
+                        List.of(
+                                new AiBotDto(
+                                        "bot1",
+                                        "Easy Bot",
+                                        wiremockBaseUrl + "/game-images/bot_icon1.png",
+                                        1
+                                )
+                        )
+                )
         );
 
         // When & Then
@@ -465,7 +504,16 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
-                new ArrayList<>()
+                new ArrayList<>(
+                        List.of(
+                                new AiBotDto(
+                                        "bot1",
+                                        "Easy Bot",
+                                        wiremockBaseUrl + "/game-images/bot_icon1.png",
+                                        1
+                                )
+                        )
+                )
         );
 
         // When & Then
@@ -518,7 +566,16 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
-                new ArrayList<>()
+                new ArrayList<>(
+                        List.of(
+                                new AiBotDto(
+                                        "bot1",
+                                        "Easy Bot",
+                                        wiremockBaseUrl + "/game-images/bot_icon1.png",
+                                        1
+                                )
+                        )
+                )
         );
 
         // When & Then
@@ -571,7 +628,16 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
-                new ArrayList<>()
+                new ArrayList<>(
+                        List.of(
+                                new AiBotDto(
+                                        "bot1",
+                                        "Easy Bot",
+                                        wiremockBaseUrl + "/game-images/bot_icon1.png",
+                                        1
+                                )
+                        )
+                )
         );
 
         mockMvc.perform(post("/api/games/register")
@@ -620,7 +686,16 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
-                new ArrayList<>()
+                new ArrayList<>(
+                        List.of(
+                                new AiBotDto(
+                                        "bot1",
+                                        "Easy Bot",
+                                        wiremockBaseUrl + "/game-images/bot_icon1.png",
+                                        1
+                                )
+                        )
+                )
         );
 
         mockMvc.perform(post("/api/games/register")
@@ -1166,4 +1241,3 @@ class GameRestControllerTest {
     // endregion
 
 }
-

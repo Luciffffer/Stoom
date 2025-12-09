@@ -7,13 +7,18 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record AiBotDto(
-        @NotBlank(message = "AI Bot id must not be blank") String id,
+        @NotBlank(message = "Id must not be blank")
+        String id,
 
-        @NotBlank(message = "AI Bot difficulty level must not be blank") String difficultyLevel,
+        @NotBlank(message = "Name must not be blank")
+        String difficultyLevel,
 
-        @NotBlank(message = "AI Bot icon URL must not be blank") String iconUrl,
+        @NotBlank(message = "Icon URL must not be blank") String iconUrl,
 
-        @NotNull(message = "AI Bot order must not be null") @Min(value = 0, message = "AI Bot order must be at least 0") Integer order) {
+        @NotNull(message = "Order must not be null")
+        @Min(value = 0, message = "Order must be at least 0")
+        int order
+) {
     public static AiBotDto fromDomain(AiBot aiBot, PublicFileManager publicFileManager) {
         return new AiBotDto(
                 aiBot.id().value(),
