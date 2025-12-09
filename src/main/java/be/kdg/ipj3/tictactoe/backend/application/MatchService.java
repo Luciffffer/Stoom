@@ -34,6 +34,7 @@ public class MatchService {
         this.publisher = publisher;
         this.aiPlayerClient = aiPlayerClient;
     }
+
     /**
      * When all sessions are created for a match, we need to start the match.
      * The {@link TransactionalEventListener} with {@link TransactionPhase#AFTER_COMMIT} ensures
@@ -46,7 +47,7 @@ public class MatchService {
         // Initialize match new match
         MatchType matchType = event.getAiMatch() ? MatchType.AI : MatchType.PVP;
         Match match = new Match();
-        match.startGame(event.getSessionIds(), matchType);
+        match.startGame(event.getSessionIds(), matchType, null); // No AI difficulty from event
 
         // Publish all domain events generated during match start
         match.getDomainEvents().forEach(publisher::publishEvent);
@@ -55,9 +56,9 @@ public class MatchService {
         matchRepository.save(match);
     }
 
-    public Match createMatch(List<SessionId> sessionIds, MatchType matchType) {
+    public Match createMatch(List<SessionId> sessionIds, MatchType matchType, String aiDifficulty) {
         Match match = new Match();
-        match.startGame(sessionIds, matchType);
+        match.startGame(sessionIds, matchType, aiDifficulty);
 
         // publish domain events produced by match
         match.getDomainEvents().forEach(publisher::publishEvent);
@@ -116,11 +117,14 @@ public class MatchService {
         // Bord ophalen
         String[][] grid = match.getBoard().getGrid();
 
+        // Get AI difficulty (default hard)
+        String difficulty = match.getAiDifficulty() != null ? match.getAiDifficulty() : "hard";
+
         // building a Request for AI-service
         AiMoveRequest request = new AiMoveRequest(
-                "tic_tac_toe", // like in the doc
-                "hard",                 // TODO: configureerbaar maken in latere versie
-                aiSymbol.name(),        // "X" or "O"
+                "tic_tac_toe",
+                difficulty,
+                aiSymbol.name(),
                 grid
         );
 
@@ -145,7 +149,6 @@ public class MatchService {
         matchRepository.save(match);
     }
 
-
     @Transactional
     public void resign(MatchId matchId, SessionId sessionId) {
         Match match = matchRepository.findById(matchId)
@@ -161,7 +164,6 @@ public class MatchService {
         // persist
         matchRepository.save(match);
     }
-
 
     /* Fetches the MatchDto for the match associated with the given session ID.
      * Handles both PVP and AI match types, returning appropriate opponent info.
@@ -204,7 +206,6 @@ public class MatchService {
         // AI match, no opponent info
         return MatchDto.from(match, currentPlayer, winnerUserId, null, null, null);
     }
-
 
     private Session fetchSession(SessionId sessionId) {
         if (sessionId == null) {

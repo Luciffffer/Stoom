@@ -1,6 +1,5 @@
 package be.kdg.ipj3.tictactoe.backend.infrastructure.persistence.match.jpa;
 
-
 import be.kdg.ipj3.tictactoe.backend.domain.UserId;
 import be.kdg.ipj3.tictactoe.backend.domain.match.*;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
@@ -18,16 +17,14 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
     @Id
     private UUID id;
 
-
     @OneToOne(cascade = CascadeType.ALL,
             orphanRemoval = true,
             fetch = FetchType.LAZY)
     private JpaBoardEntity board;
 
-
     @Enumerated(value = EnumType.STRING)
     @Column(nullable = false)
-    private  MatchType matchType;
+    private MatchType matchType;
 
     @Enumerated(value = EnumType.STRING)
     @Column(nullable = true)
@@ -51,22 +48,35 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
     @Column(nullable = false)
     private boolean isDraw;
 
-
+    @Column(nullable = true)
+    private String aiDifficulty;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "match_sessions", joinColumns = @JoinColumn(name = "match_id"))
     @Column(name = "session_id", columnDefinition = "uuid")
     private List<UUID> sessionIds = new ArrayList<>();
 
-
     protected JpaMatchEntity() {} // for JPA
 
-
-    private JpaMatchEntity(UUID id, MatchType matchType, JpaBoardEntity board, Symbol aiSymbol, SessionId currentPlayerId, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<UUID> sessionIds, SessionId winner, boolean isOver, boolean isDraw) {
+    private JpaMatchEntity(
+            UUID id,
+            MatchType matchType,
+            JpaBoardEntity board,
+            Symbol aiSymbol,
+            String aiDifficulty,
+            SessionId currentPlayerId,
+            LocalDateTime turnStartedAt,
+            LocalDateTime turnEndsAt,
+            List<UUID> sessionIds,
+            SessionId winner,
+            boolean isOver,
+            boolean isDraw
+    ) {
         this.id = id;
         this.matchType = matchType;
         this.board = board;
         this.aiSymbol = aiSymbol;
+        this.aiDifficulty = aiDifficulty;
         this.currentPlayer = currentPlayerId != null ? currentPlayerId.id() : null;
         this.turnStartedAt = turnStartedAt;
         this.turnEndsAt = turnEndsAt;
@@ -77,7 +87,6 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
         this.isDraw = isDraw;
     }
 
-
     public static JpaMatchEntity fromDomain(Match match) {
         JpaBoardEntity jpaBoard = JpaBoardEntity.fromDomain(match.getBoard());
 
@@ -86,6 +95,7 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
                 match.getMatchType(),
                 jpaBoard,
                 match.getAiSymbol(),
+                match.getAiDifficulty(),
                 match.getCurrentPlayer() != null ? match.getCurrentPlayer() : null,
                 match.getTurnStartedAt(),
                 match.getTurnEndsAt(),
@@ -104,6 +114,7 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
                 board,
                 this.matchType,
                 this.aiSymbol,
+                this.aiDifficulty,
                 this.currentPlayer != null ? new SessionId(this.currentPlayer) : null,
                 this.turnStartedAt,
                 this.turnEndsAt,

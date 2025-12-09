@@ -59,7 +59,8 @@ public class GameMessageEventHandlerImpl implements GameMessageEventHandler {
             // Create match
             var match = matchService.createMatch(
                     sessionIds,
-                    isAiGame ? MatchType.AI : MatchType.PVP
+                    isAiGame ? MatchType.AI : MatchType.PVP,
+                    aiDifficulty
             );
 
             var message = new GameMatchCreatedMessage(
