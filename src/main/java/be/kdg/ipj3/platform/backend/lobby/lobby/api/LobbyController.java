@@ -9,7 +9,6 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.application.LobbyService;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
-import feign.Response;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -81,7 +80,7 @@ public class LobbyController {
     public ResponseEntity<LobbyDto> addAiPlayer(@Valid @RequestBody AddAiPlayerRequest request) {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
-        final Lobby lobby = lobbyService.addAiPlayer(playerId, request.difficulty());
+        final Lobby lobby = lobbyService.addAiPlayer(playerId, request.aiTypeId());
 
         return ResponseEntity.ok(LobbyDto.from(lobby, playerId));
     }

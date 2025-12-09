@@ -6,7 +6,6 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.AiPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -94,14 +93,14 @@ public class LobbyService {
         return lobby;
     }
 
-    public Lobby addAiPlayer(PlayerId playerId, AiPlayer.AiDifficulty difficulty) {
-        log.debug("Player {} is adding an AI player with difficulty {} to their lobby", playerId, difficulty);
+    public Lobby addAiPlayer(PlayerId playerId, String aiTypeId) {
+        log.debug("Player {} is adding an AI player with type {} to their lobby", playerId, aiTypeId);
 
         Lobby lobby = getLobbyByPlayerId(playerId);
-        lobby.addAiPlayer(difficulty);
+        lobby.addAiPlayer(aiTypeId);
 
         lobbyRepository.save(lobby);
-        log.info("AI player with difficulty {} added to lobby {}", difficulty, lobby.getId());
+        log.info("AI player with type {} added to lobby {}", aiTypeId, lobby.getId());
 
         return lobby;
     }
