@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.game.api;
+package be.kdg.ipj3.platform.backend.game.internalapi;
 
 /**
  * Public API for the Game module.
