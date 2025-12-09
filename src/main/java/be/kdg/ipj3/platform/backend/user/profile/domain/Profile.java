@@ -4,15 +4,15 @@ import org.jmolecules.ddd.annotation.Entity;
 
 @Entity
 public class Profile {
-    private String avatarUrl;
+    private String avatarPath;
     private String bio;
     private String bannerUrl;
 
     private Visibility achievementsVisibility;
     private Visibility favouritesVisibility;
 
-    public Profile(String avatarUrl, String bio, String bannerUrl, Visibility achievementsVisibility, Visibility favouritesVisibility) {
-        this.avatarUrl = avatarUrl;
+    public Profile(String avatarPath, String bio, String bannerUrl, Visibility achievementsVisibility, Visibility favouritesVisibility) {
+        this.avatarPath = avatarPath;
         this.bannerUrl = bannerUrl;
         this.bio = bio;
         this.achievementsVisibility = achievementsVisibility;
@@ -28,9 +28,13 @@ public class Profile {
     }
 
 
-    public String getAvatarUrl() { return avatarUrl; }
+    public String getAvatarPath() { return avatarPath; }
     public String getBio() { return bio; }
     public Visibility getAchievementsVisibility() { return achievementsVisibility; }
     public Visibility getFavouritesVisibility() { return favouritesVisibility; }
     public String getBannerUrl() {return bannerUrl; }
+
+    public void addProfilePicturePath(String filePath) {
+        this.avatarPath = filePath;
+    }
 }

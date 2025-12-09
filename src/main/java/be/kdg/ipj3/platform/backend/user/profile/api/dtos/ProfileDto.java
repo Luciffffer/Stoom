@@ -1,9 +1,8 @@
 package be.kdg.ipj3.platform.backend.user.profile.api.dtos;
 
+import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.profile.domain.Profile;
 import be.kdg.ipj3.platform.backend.user.profile.domain.Visibility;
-
-import java.util.UUID;
 
 public record ProfileDto(
         String avatarUrl,
@@ -14,9 +13,9 @@ public record ProfileDto(
 ) {
 
 
-    public static ProfileDto from(Profile profile) {
+    public static ProfileDto from(Profile profile, PublicFileManager publicFileManager) {
         return new ProfileDto(
-                profile.getAvatarUrl(),
+                publicFileManager.getPublicUrl(profile.getAvatarPath()),
                 profile.getBio(),
                 profile.getBannerUrl(),
                 profile.getAchievementsVisibility(),

@@ -1,15 +1,18 @@
 package be.kdg.ipj3.platform.backend.user.profile.application;
 
-import be.kdg.ipj3.platform.backend.user.profile.domain.Email;
-import be.kdg.ipj3.platform.backend.user.profile.domain.User;
-import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
-import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
+import be.kdg.ipj3.platform.backend.common.application.exception.ImageUploadException;
+import be.kdg.ipj3.platform.backend.common.application.exception.InvalidFileTypeException;
+import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
+import be.kdg.ipj3.platform.backend.user.profile.domain.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -21,6 +24,9 @@ class UserServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private PublicFileManager publicFileManager;
 
     @InjectMocks
     private UserService sut;
@@ -86,7 +92,6 @@ class UserServiceTest {
         var newLastName = "UserChanged";
 
 
-
         User existingUser = User.create(userId, oldEmail, oldUsername, oldFirstName, oldLastName);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));
@@ -101,7 +106,7 @@ class UserServiceTest {
                         user.getUsername().equals(newUsername) &&
                         user.getFirstName().equals(newFirstName) &&
                         user.getLastName().equals(newLastName
-        )));
+                        )));
         verifyNoMoreInteractions(userRepository);
     }
 
@@ -112,7 +117,7 @@ class UserServiceTest {
         var firstName = "Test";
         var lastName = "User";
         assertThrows(NullPointerException.class,
-                () -> sut.update(null, email, username,firstName, lastName )
+                () -> sut.update(null, email, username, firstName, lastName)
         );
         verify(userRepository, never()).save(any());
     }
@@ -208,5 +213,4 @@ class UserServiceTest {
         verify(userRepository).findById(userId);
         verifyNoMoreInteractions(userRepository);
     }
-
 }

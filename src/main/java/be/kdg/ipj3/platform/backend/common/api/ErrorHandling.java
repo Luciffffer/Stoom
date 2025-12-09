@@ -1,5 +1,7 @@
 package be.kdg.ipj3.platform.backend.common.api;
 
+import be.kdg.ipj3.platform.backend.common.application.exception.ImageUploadException;
+import be.kdg.ipj3.platform.backend.common.application.exception.InvalidFileTypeException;
 import be.kdg.ipj3.platform.backend.common.domain.exception.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -72,6 +74,20 @@ public class ErrorHandling {
         log.error("Database access error while processing request", ex);
         ErrorResponse errorResponse = new ErrorResponse("Database unavailable. Please try again later.");
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(errorResponse);
+    }
+
+    @ExceptionHandler(ImageUploadException.class)
+    public ResponseEntity<ErrorResponse> handleImageUploadException(final ImageUploadException ex) {
+        log.error("Image upload error: {}", ex.getMessage());
+        ErrorResponse errorResponse = new ErrorResponse(ex.getMessage());
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(errorResponse);
+    }
+
+    @ExceptionHandler(InvalidFileTypeException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidFileTypeException(final InvalidFileTypeException ex) {
+        log.warn("Invalid file type: {}", ex.getMessage());
+        ErrorResponse errorResponse = new ErrorResponse(ex.getMessage());
+        return ResponseEntity.status(400).body(errorResponse);
     }
 
     public record ErrorResponse(String message, LocalDateTime timestamp) {

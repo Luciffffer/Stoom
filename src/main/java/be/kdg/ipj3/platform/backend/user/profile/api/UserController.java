@@ -1,17 +1,17 @@
 package be.kdg.ipj3.platform.backend.user.profile.api;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
-import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
-import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
+import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.profile.api.dtos.UserDto;
+import be.kdg.ipj3.platform.backend.user.profile.application.ProfileService;
 import be.kdg.ipj3.platform.backend.user.profile.application.UserService;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.UUID;
-import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -22,10 +22,15 @@ public class UserController {
 
     private final AuthenticatedUserProvider authenticatedUserProvider;
     private final UserService userService;
+    private final ProfileService profileService;
+    private final PublicFileManager publicFileManager;
 
-    public UserController(AuthenticatedUserProvider authenticatedUserProvider, UserService userService) {
+
+    public UserController(AuthenticatedUserProvider authenticatedUserProvider, UserService userService, ProfileService profileService, PublicFileManager publicFileManager) {
         this.authenticatedUserProvider = authenticatedUserProvider;
         this.userService = userService;
+        this.profileService = profileService;
+        this.publicFileManager = publicFileManager;
     }
 
     @PostMapping("/sync")
@@ -42,12 +47,10 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public UserDto getUser(@PathVariable UUID id) {
+    public ResponseEntity<UserDto> getUser(@PathVariable UUID id) {
         User user = userService.getById(new UserId(id));
-        return UserDto.from(user);
+        return ResponseEntity.ok(UserDto.from(user, publicFileManager));
     }
-
-
 
     @GetMapping
     public ResponseEntity<List<UserDto>> getUsersByIds(@RequestParam List<String> ids) {
@@ -56,10 +59,18 @@ public class UserController {
                 .collect(Collectors.toList());
 
         List<UserDto> users = userService.getUsersByIds(userIds).stream()
-                .map(UserDto::from)
+                .map(user -> UserDto.from(user, publicFileManager))
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(users);
     }
 
+    @PostMapping("/me/avatar")
+    public ResponseEntity<UserDto> updateAvatar(@RequestParam("avatar") MultipartFile file) {
+        final UserId userId = new UserId(authenticatedUserProvider.getUserId());
+
+        var user = profileService.updateAvatar(userId, file);
+
+        return ResponseEntity.ok(UserDto.from(user, publicFileManager));
+    }
 }
