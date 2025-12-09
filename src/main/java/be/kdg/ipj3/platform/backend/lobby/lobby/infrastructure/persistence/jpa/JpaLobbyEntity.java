@@ -54,9 +54,9 @@ public class JpaLobbyEntity {
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private LobbyStatus lobbyStatus;
-
-    @Column(nullable = true)
-    private UUID hostPlayerId;
+//
+//    @Column(nullable = true)
+//    private UUID hostPlayerId;
 
     @Column(nullable = false)
     private LocalDateTime lastUpdatedAt;
@@ -75,7 +75,7 @@ public class JpaLobbyEntity {
             List<JpaAiPlayerEmbeddable> aiPlayers,
             String inviteCode,
             LobbyStatus lobbyStatus,
-            UUID hostPlayerId,
+//            UUID hostPlayerId,
             LocalDateTime lastUpdatedAt
     ) {
         this.id = id;
@@ -88,7 +88,7 @@ public class JpaLobbyEntity {
         this.aiPlayers = aiPlayers;
         this.inviteCode = inviteCode;
         this.lobbyStatus = lobbyStatus;
-        this.hostPlayerId = hostPlayerId;
+//        this.hostPlayerId = hostPlayerId;
         this.lastUpdatedAt = lastUpdatedAt;
     }
 
@@ -110,7 +110,7 @@ public class JpaLobbyEntity {
                         .toList(),
                 lobby.getInviteCode(),
                 lobby.getStatus(),
-                lobby.getHost().id(),
+//                lobby.getHost().id(),
                 lobby.getLastUpdatedAt()
         );
     }
@@ -131,7 +131,7 @@ public class JpaLobbyEntity {
                         .toList(),
                 inviteCode,
                 lobbyStatus,
-                new PlayerId(hostPlayerId),
+//                new PlayerId(hostPlayerId),
                 lastUpdatedAt
         );
     }

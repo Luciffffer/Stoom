@@ -18,7 +18,8 @@ public record LobbyDto(
         int maxPlayers,
         LobbyStatus status,
         String inviteCode,
-        List<UUID> playerIds,
+        List<HumanPlayerDto> humanPlayers,
+        List<AiPlayerDto> aiPlayers,
         UUID sessionId
 ) {
     public static LobbyDto from(final Lobby lobby, PlayerId currentPlayer) {
@@ -34,9 +35,18 @@ public record LobbyDto(
                 lobby.getMaxPlayers(),
                 lobby.getStatus(),
                 lobby.getInviteCode(),
+
                 lobby.getHumanPlayers()
                         .stream()
-                        .map(player -> player.getPlayerId().id())
+                        .map(HumanPlayerDto::fromDomain)
+                        .collect(Collectors.toList()),
+
+                lobby.getAiPlayers()
+                        .stream()
+                        .map(ai -> new AiPlayerDto(
+                                ai.playerId().id(),
+                                ai.difficulty().name()
+                        ))
                         .collect(Collectors.toList()),
                 sessionId
         );
