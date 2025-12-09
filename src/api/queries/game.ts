@@ -2,33 +2,37 @@ import api from '@/lib/api';
 import type { Game } from '@/model/game';
 import { gameKeys } from '../keys/game';
 import { doesUserOwnGame } from '@/services/order/orderService.ts';
+import type { UseQueryOptions } from '@tanstack/react-query';
 
 export const gameQueries = {
-  all: () => ({
+  all: () : UseQueryOptions<Game[]> => ({
     queryKey: gameKeys.all,
     queryFn: async (): Promise<Game[]> => {
       const { data } = await api.get<Game[]>('/games');
       return data;
     },
   }),
-  byId: (id: string) => ({
+
+  byId: (id: string): UseQueryOptions<Game> => ({
     queryKey: gameKeys.byId(id),
     queryFn: async (): Promise<Game> => {
       const { data } = await api.get<Game>(`/games/${id}`);
       return data;
     },
   }),
+
   search: (params: {
     query?: string;
     categories?: string[];
     sort?: string;
-  }) => ({
+  }): UseQueryOptions<Game[]> => ({
     queryKey: gameKeys.search(params),
     queryFn: async (): Promise<Game[]> => {
       const { data } = await api.get<Game[]>('/games/search', { params });
       return data;
     },
   }),
+
   ownership: (gameId: string) => ({
     queryKey: gameKeys.ownership(gameId),
     queryFn: async () => {

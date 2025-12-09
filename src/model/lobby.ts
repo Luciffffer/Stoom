@@ -19,8 +19,8 @@ export interface Lobby {
   inviteCode: string;
   humanPlayers: HumanPlayer[];
   aiPlayers: AiPlayer[];
-  sessionId?: string;
   maxPlayers: number;
+  matchId?: string;
 }
 
 export interface CreateLobbyPayload {
