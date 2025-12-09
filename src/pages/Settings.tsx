@@ -6,16 +6,15 @@ import { toast } from 'sonner';
 import { ProfileBanner } from '@/components/layout/profile/profile-banner.tsx';
 import { useContext } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { SettingsHeader } from '@/components/layout/settings/settings-header.tsx';
 import { RippleButton } from '@/components/ui/ripple-button.tsx';
 import {
   uploadUserAvatar,
   uploadUserBanner,
 } from '@/services/profile/profileService.ts';
-import type { User } from '@/model/user.ts';
+import type { User, UserSettingsData } from '@/model/user.ts';
 import { useProfileImageUpload } from '@/hooks/use-profile-image-upload.ts';
+import { SettingsForm } from '@/components/layout/settings/settings-form.tsx';
 
 export default function Settings() {
   const { loggedInUser } = useContext(SecurityContext);
@@ -89,32 +88,12 @@ export default function Settings() {
         />
 
         <ProfileSection title={'Profile settings'}>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-6">
-            <div className="grid w-full items-center gap-3">
-              <Label htmlFor="firstName">First name</Label>
-              <Input type="text" id="firstName" placeholder="First name" />
-            </div>
-
-            <div className="grid w-full items-center gap-3">
-              <Label htmlFor="lastName">Last name</Label>
-              <Input type="text" id="lastName" placeholder="Last name" />
-            </div>
-            <div className="grid w-full items-center gap-3">
-              <Label htmlFor="firstName">Email</Label>
-              <Input type="text" id="firstName" placeholder="First name" />
-            </div>
-
-            <div className="grid w-full items-center gap-3">
-              <Label htmlFor="lastName">Last name</Label>
-              <Input type="text" id="lastName" placeholder="Last name" />
-            </div>
-
-            {/* Third field spans the whole row on large screens */}
-            <div className="grid w-full lg:col-span-2 items-center gap-3">
-              <Label htmlFor="email">Email</Label>
-              <Input type="text" id="email" placeholder="Email" />
-            </div>
-          </div>
+          <SettingsForm
+            onSubmit={function (userSettings: UserSettingsData): void {
+              throw new Error('Function not implemented.');
+            }}
+            user={user!}
+          />
         </ProfileSection>
 
         <div className="flex flex-wrap items-right justify-end gap-8 py-8">

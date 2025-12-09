@@ -8,6 +8,13 @@ export type User = {
   profile?: Profile;
 };
 
+export type UserSettingsData = {
+  email: string;
+  username: string;
+  firstName: string;
+  lastName: string;
+};
+
 export type Profile = {
   avatarUrl: string;
   bio: string;
