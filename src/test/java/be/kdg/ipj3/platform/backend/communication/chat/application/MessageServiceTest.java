@@ -6,6 +6,7 @@ import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conve
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.Message;
+import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageRepository;
 import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,10 +43,10 @@ class MessageServiceTest {
     }
 
     @Nested
-    class GetAllMessagesOfConversationTests {
+    class GetMessagesAscTests {
 
         @Test
-        void shouldReturnMessagesWhenUserIsParticipant() {
+        void shouldReturnAllMessagesWhenNoLimitOrBeforeId() {
             // Arrange
             Conversation conversation = mock(Conversation.class);
             Message message = mock(Message.class);
@@ -53,11 +54,11 @@ class MessageServiceTest {
             given(conversationRepository.findById(conversationId))
                     .willReturn(Optional.of(conversation));
             given(conversation.isParticipant(userA)).willReturn(true);
-            given(messageRepository.findByConversationId(conversationId))
+            given(messageRepository.findLatestMessagesDesc(conversationId, 50))
                     .willReturn(List.of(message));
 
             // Act
-            List<Message> result = sut.getAllMessagesOfConversation(userA, conversationId);
+            List<Message> result = sut.getMessagesAsc(userA, conversationId, 50, Optional.empty());
 
             // Assert
             assertThat(result).hasSize(1).contains(message);
@@ -72,7 +73,7 @@ class MessageServiceTest {
             given(conversation.isParticipant(userA)).willReturn(false);
 
             // Act + Assert
-            assertThatThrownBy(() -> sut.getAllMessagesOfConversation(userA, conversationId))
+            assertThatThrownBy(() -> sut.getMessagesAsc(userA, conversationId, 50, Optional.empty()))
                     .isInstanceOf(ForbiddenException.class)
                     .hasMessageContaining("not allowed");
         }
@@ -83,10 +84,58 @@ class MessageServiceTest {
             given(conversationRepository.findById(conversationId)).willReturn(Optional.empty());
 
             // Act + Assert
-            assertThatThrownBy(() -> sut.getAllMessagesOfConversation(userA, conversationId))
+            assertThatThrownBy(() -> sut.getMessagesAsc(userA, conversationId, 50, Optional.empty()))
                     .isInstanceOf(NotFoundException.class)
                     .hasMessageContaining("not found");
         }
+
+        @Test
+        void shouldReturnLimitedMessages() {
+            // Arrange
+            Conversation conversation = mock(Conversation.class);
+            Message message = mock(Message.class);
+
+            given(conversationRepository.findById(conversationId))
+                    .willReturn(Optional.of(conversation));
+            given(conversation.isParticipant(userA)).willReturn(true);
+            given(messageRepository.findLatestMessagesDesc(conversationId, 10))
+                    .willReturn(List.of(message));
+
+            // Act
+            List<Message> result = sut.getMessagesAsc(userA, conversationId, 10, Optional.empty());
+
+            // Assert
+            assertThat(result).hasSize(1).contains(message);
+        }
+
+        @Test
+        void shouldReturnMessagesBeforeGivenId() {
+            // Arrange
+            Conversation conversation = mock(Conversation.class);
+            MessageId beforeId = MessageId.create();
+            Message cursorMessage = mock(Message.class);
+            List<Message> messagesBefore = List.of(cursorMessage); // messages returned by findMessagesBeforeDesc
+
+            given(conversationRepository.findById(conversationId))
+                    .willReturn(Optional.of(conversation));
+            given(conversation.isParticipant(userA)).willReturn(true);
+
+            // Mock repository to return the cursor message
+            given(messageRepository.findById(beforeId))
+                    .willReturn(Optional.of(cursorMessage));
+
+            // Mock repository to return messages before the cursor
+            given(messageRepository.findMessagesBeforeDesc(conversationId, cursorMessage, 50))
+                    .willReturn(messagesBefore);
+
+            // Act
+            List<Message> result = sut.getMessagesAsc(userA, conversationId, 50, Optional.of(beforeId));
+
+            // Assert
+            assertThat(result).hasSize(1);
+            assertThat(result).containsExactlyElementsOf(messagesBefore);
+        }
+
     }
 
     @Nested
@@ -137,4 +186,7 @@ class MessageServiceTest {
             verify(messageRepository, never()).save(any());
         }
     }
+
+
+
 }
