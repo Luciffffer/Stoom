@@ -1,0 +1,20 @@
+[
+  {
+    "id": "easy",
+    "difficultyLevel": "Easy Bot",
+    "iconUrl": "aibots/easy_bot.png",
+    "displayOrder": 1
+  },
+  {
+    "id": "medium",
+    "difficultyLevel": "Medium Bot",
+    "iconUrl": "aibots/medium_bot.png",
+    "displayOrder": 2
+  },
+  {
+    "id": "hard",
+    "difficultyLevel": "Hard Bot",
+    "iconUrl": "aibots/hard_bot.png",
+    "displayOrder": 3
+  }
+]
