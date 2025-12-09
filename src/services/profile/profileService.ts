@@ -12,3 +12,14 @@ export async function uploadUserAvatar(file: File): Promise<User> {
 
   return data;
 }
+
+export async function uploadUserBanner(file: File): Promise<User> {
+  const formData = new FormData();
+  formData.append('banner', file);
+
+  const { data } = await api.post<User>(`/users/me/banner`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+
+  return data;
+}

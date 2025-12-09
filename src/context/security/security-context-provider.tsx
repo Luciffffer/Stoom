@@ -1,4 +1,11 @@
-import { type PropsWithChildren, useEffect, useState, useRef } from 'react';
+import {
+  type PropsWithChildren,
+  useEffect,
+  useState,
+  useRef,
+  useCallback,
+  useMemo,
+} from 'react';
 import SecurityContext from './security-context';
 import {
   addAccessTokenToAuthHeader,
@@ -32,7 +39,6 @@ const keycloak: Keycloak = new Keycloak(keycloakConfig);
 export default function SecurityContextProvider({
   children,
 }: PropsWithChildren) {
-  const [loggedInUser, setLoggedInUser] = useState<User | undefined>(undefined);
   const [isInitialised, setIsInitialised] = useState(false);
 
   // Local state to trigger the query
@@ -44,22 +50,46 @@ export default function SecurityContextProvider({
   // Fetch user from backend whenever tokenUserId is set
   const { data: backendUser } = useUser(tokenUserId);
 
-  // Merge backend data with token roles
-  useEffect(() => {
+  // Derive loggedInUser from backend data and token roles
+  const loggedInUser = useMemo<User | undefined>(() => {
     if (backendUser && tokenUserId) {
-      setLoggedInUser({
+      return {
         ...backendUser,
         roles: tokenRoles,
-      });
+      };
     }
+    return undefined;
   }, [backendUser, tokenUserId, tokenRoles]);
+
+  const handleTokenUpdate = useCallback(() => {
+    if (!keycloak.idTokenParsed || !keycloak.tokenParsed) return;
+
+    const id = keycloak.idTokenParsed.sub;
+    const roles = keycloak.tokenParsed.realm_access?.roles ?? [];
+
+    if (keycloak.token) {
+      syncUserWithBackend().catch(console.error);
+    }
+
+    setTokenUserId(id);
+    setTokenRoles(roles);
+  }, []);
+
+  const handleLogout = useCallback(() => {
+    removeAccessTokenFromAuthHeader();
+    setTokenUserId(undefined);
+    setTokenRoles([]);
+  }, []);
 
   useEffect(() => {
     let mounted = true;
 
     const initKeycloak = async () => {
       try {
-        const authenticated = await keycloak.init({ onLoad: 'check-sso' });
+        const authenticated = await keycloak.init({
+          onLoad: 'check-sso',
+          responseMode: 'fragment',
+        });
 
         if (!mounted) return;
         setIsInitialised(true);
@@ -68,7 +98,7 @@ export default function SecurityContextProvider({
           addAccessTokenToAuthHeader(keycloak.token);
           handleTokenUpdate();
         }
-      } catch (error) {
+      } catch {
         if (!mounted) return;
         setIsInitialised(true);
       }
@@ -103,28 +133,7 @@ export default function SecurityContextProvider({
     return () => {
       mounted = false;
     };
-  }, []);
-
-  const handleTokenUpdate = () => {
-    if (!keycloak.idTokenParsed || !keycloak.tokenParsed) return;
-
-    const id = keycloak.idTokenParsed.sub;
-    const roles = keycloak.tokenParsed.realm_access?.roles ?? [];
-
-    if (keycloak.token) {
-      syncUserWithBackend().catch(console.error);
-    }
-
-    setTokenUserId(id);
-    setTokenRoles(roles);
-  };
-
-  const handleLogout = () => {
-    removeAccessTokenFromAuthHeader();
-    setLoggedInUser(undefined);
-    setTokenUserId(undefined);
-    setTokenRoles([]);
-  };
+  }, [handleTokenUpdate, handleLogout]);
 
   function login() {
     keycloak.login();

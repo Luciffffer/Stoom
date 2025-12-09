@@ -10,7 +10,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SettingsHeader } from '@/components/layout/settings/settings-header.tsx';
 import { RippleButton } from '@/components/ui/ripple-button.tsx';
-import { useAvatarUpload } from '@/hooks/use-avatar-upload.ts';
+import {
+  uploadUserAvatar,
+  uploadUserBanner,
+} from '@/services/profile/profileService.ts';
+import type { User } from '@/model/user.ts';
+import { useProfileImageUpload } from '@/hooks/use-profile-image-upload.ts';
 
 export default function Settings() {
   const { loggedInUser } = useContext(SecurityContext);
@@ -28,10 +33,30 @@ export default function Settings() {
   const {
     preview: avatarPreview,
     handleChange: handleAvatarChange,
-    uploadAvatar,
-    isUploadError,
-    uploadError,
-  } = useAvatarUpload(user?.id ?? '', user?.profile?.avatarUrl ?? '');
+    upload: uploadAvatar,
+    isUploadError: isUploadAvatarError,
+    uploadError: uploadError,
+    file: avatarFile,
+  } = useProfileImageUpload({
+    userId: user?.id ?? '',
+    initialUrl: user?.profile?.avatarUrl ?? '',
+    uploadFn: uploadUserAvatar,
+    selectUrl: (u: User) => u.profile?.avatarUrl ?? null,
+  });
+
+  const {
+    preview: bannerPreview,
+    handleChange: handleBannerChange,
+    upload: uploadBanner,
+    isUploadError: isUploadBannerError,
+    uploadError: uploadBannerError,
+    file: bannerFile,
+  } = useProfileImageUpload({
+    userId: user?.id ?? '',
+    initialUrl: user?.profile?.bannerUrl ?? '',
+    uploadFn: uploadUserBanner,
+    selectUrl: (u: User) => u.profile?.bannerUrl ?? null,
+  });
 
   const isUserLoading = !loggedInUser || isLoading;
 
@@ -39,22 +64,28 @@ export default function Settings() {
     toast.error('Failed to load profile. Please try again later.');
   }
 
-  if (isUploadError) {
+  if (isUploadAvatarError) {
     toast.error(`Failed to upload avatar: ${uploadError?.message}`);
+  }
+
+  if (isUploadBannerError) {
+    toast.error(`Failed to upload banner: ${uploadBannerError?.message}`);
   }
 
   return (
     <div className="px-6 mt-9 pb-24 flex flex-col gap-12 *:w-full">
       <ProfileBanner
-        bannerUrl={user?.profile?.bannerUrl}
+        bannerUrl={bannerPreview ?? ''}
         shouldShowSkeleton={isUserLoading}
       />
+
       <div className="mx-auto max-w-6xl -mb-3 relative flex flex-col gap-20">
         <SettingsHeader
           loggedInUser={loggedInUser}
           shouldShowSkeleton={isUserLoading}
-          previewUrl={avatarPreview}
+          avatarPreviewUrl={avatarPreview}
           onAvatarChange={handleAvatarChange}
+          onBannerChange={handleBannerChange}
         />
 
         <ProfileSection title={'Profile settings'}>
@@ -87,7 +118,17 @@ export default function Settings() {
         </ProfileSection>
 
         <div className="flex flex-wrap items-right justify-end gap-8 py-8">
-          <RippleButton variant="default" onClick={uploadAvatar}>
+          <RippleButton
+            variant="default"
+            onClick={async () => {
+              if (!avatarFile && !bannerFile) {
+                toast.info('No changes to save');
+                return;
+              }
+              if (avatarFile) uploadAvatar();
+              if (bannerFile) uploadBanner();
+            }}
+          >
             Save settings
           </RippleButton>
         </div>
