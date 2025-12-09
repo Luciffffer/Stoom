@@ -14,8 +14,9 @@ import java.util.*;
 @Repository
 public class RedisHealthRepository implements GameHealthRepository {
 
-    private static final String HEALTH_STATUS_KEY = "game:health:status";
-    private static final String LAST_CHECK_KEY = "game:health:lastcheck";
+    private static final String HEALTH_STATUS_KEY_PREFIX = "game:health:status:";
+    private static final String LAST_CHECK_KEY_PREFIX = "game:health:lastcheck:";
+    private static final String HEALTH_URL_KEY = "game:health:urls";
     private static final String GAMES_TO_CHECK_KEY = "game:health:pending";
     private static final String INITIALIZED_FLAG_KEY = "game:health:initialized";
 
@@ -38,12 +39,18 @@ public class RedisHealthRepository implements GameHealthRepository {
 
     public void initializeGame(GameId gameId, String healthCheckUrl) {
         String gameKey = gameId.value();
+        String lastCheckKey = lastCheckKey(gameId);
+        String statusKey = statusKey(gameId);
 
-        redisTemplate.opsForHash().put(HEALTH_STATUS_KEY, gameKey, "true");
+        redisTemplate.opsForValue().set(statusKey, "true");
+
+        redisTemplate.opsForValue().set(lastCheckKey, LocalDateTime.now().toString());
+
+        redisTemplate.opsForHash().put(HEALTH_URL_KEY, gameKey, healthCheckUrl);
 
         redisTemplate.opsForZSet().add(
                 GAMES_TO_CHECK_KEY,
-                gameKey + ":" + healthCheckUrl,
+                gameKey,
                 System.currentTimeMillis()
         );
 
@@ -51,14 +58,16 @@ public class RedisHealthRepository implements GameHealthRepository {
     }
 
     public Optional<Boolean> isOnline(GameId gameId) {
-        Object status = redisTemplate.opsForHash().get(HEALTH_STATUS_KEY, gameId.value());
-        return Optional.ofNullable(status).map(s -> Boolean.parseBoolean(s.toString()));
+        String status = redisTemplate.opsForValue().get(statusKey(gameId));
+        return Optional.ofNullable(status).map(Boolean::parseBoolean);
     }
 
     public void updateHealthStatus(GameId gameId, boolean online) {
-        String gameKey = gameId.value();
-        redisTemplate.opsForHash().put(HEALTH_STATUS_KEY, gameKey, String.valueOf(online));
-        redisTemplate.opsForHash().put(LAST_CHECK_KEY, gameKey, LocalDateTime.now().toString());
+        String statusKey = statusKey(gameId);
+        String lastCheckKey = lastCheckKey(gameId);
+
+        redisTemplate.opsForValue().set(statusKey, String.valueOf(online));
+        redisTemplate.opsForValue().set(lastCheckKey, LocalDateTime.now().toString());
     }
 
     public List<GameHealthCheckTask> getGamesRequiringHealthCheck() {
@@ -84,6 +93,8 @@ public class RedisHealthRepository implements GameHealthRepository {
 
     public void scheduleNextCheck(GameId gameId, String healthCheckUrl) {
         long nextCheckTime = System.currentTimeMillis() + (3 * 60 * 1000);
+
+        redisTemplate.opsForHash().put(HEALTH_URL_KEY, gameId.value(), healthCheckUrl);
         redisTemplate.opsForZSet().add(
                 GAMES_TO_CHECK_KEY,
                 gameId.value() + ":" + healthCheckUrl,
@@ -94,6 +105,14 @@ public class RedisHealthRepository implements GameHealthRepository {
     public long countGames() {
         Long size = redisTemplate.opsForZSet().size(GAMES_TO_CHECK_KEY);
         return size != null ? size : 0L;
+    }
+
+    private String statusKey(GameId gameId) {
+        return HEALTH_STATUS_KEY_PREFIX + gameId.value();
+    }
+
+    private String lastCheckKey(GameId gameId) {
+        return LAST_CHECK_KEY_PREFIX + gameId.value();
     }
 
 }

@@ -50,11 +50,11 @@ public class GameServiceFacade {
     ) {
         // Retrieve game to verify existence
         var game = games.findById(gameId)
-                .orElseThrow(() -> new NotFoundException("Game with id " + gameId + " not found"));
+                .orElseThrow(() -> new NotFoundException("Game with id " + gameId.value() + " not found"));
 
         // Verify user owns the game
         if (!orders.doesUserOwnGame(userId, gameId)) {
-            log.warn("User {} does not own game {}", userId, gameId);
+            log.warn("User {} does not own game {}", userId.id(), gameId.value());
             throw new ForbiddenException("User does not own the game");
         }
 
@@ -68,7 +68,7 @@ public class GameServiceFacade {
             final MatchId matchId
     ) {
         try {
-            URI ticketUri = URI.create(game.getBaseUrl() + "/api/matches/" + matchId + "/ticket");
+            URI ticketUri = URI.create(game.getBaseUrl() + "/api/matches/" + matchId.value() + "/ticket");
             GameTicketDto ticket = gameClient.getMatchTicket(ticketUri, new GameTicketRequest(userId.id()));
             return ticket.ticket();
 
