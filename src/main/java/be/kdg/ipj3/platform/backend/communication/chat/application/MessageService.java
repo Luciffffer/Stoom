@@ -66,6 +66,10 @@ public class MessageService {
         }};
     }
 
+    public boolean existsOlderMessage(ConversationId conversationId, MessageId oldestMessageId) {
+        return messageRepository.existsOlderMessage(conversationId, oldestMessageId);
+    }
+
 
     public Message addMessageToConversation(String content, UserId authenticatedUserId, ConversationId conversationId) {
         Conversation conversation = conversationRepository.findById(conversationId)

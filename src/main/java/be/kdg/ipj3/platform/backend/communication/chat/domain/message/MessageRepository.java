@@ -11,4 +11,7 @@ public interface MessageRepository {
     Optional<Message> findById(MessageId id);
     List<Message> findLatestMessagesDesc(ConversationId conversationId, int limit);
     List<Message> findMessagesBeforeDesc(ConversationId conversationId, Message beforeMessage, int limit);
+
+    boolean existsOlderMessage(ConversationId conversationId, MessageId oldestMessageId);
+
 }
