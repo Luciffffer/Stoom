@@ -3,7 +3,7 @@ import { Client, type IMessage, type StompSubscription } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import SecurityContext from '@/context/security/security-context.ts';
 
-const WEBSOCKET_URL = '/ws'; // using proxy
+const WEBSOCKET_URL = '/api/ws'; // using proxy
 
 export interface UseWebSocketClient {
   isConnected: boolean;
