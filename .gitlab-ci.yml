@@ -75,10 +75,8 @@ sonarcloud-check:
     paths:
       - .sonar/cache
   script: gradle sonarqube
-  only:
-    - merge_requests
-    - master
-    - develop
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
 
 docker-job:
   stage: docker
