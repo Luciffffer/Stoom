@@ -25,7 +25,7 @@ export function LobbyDialog({ open, onOpenChange, game }: DialogDemoProps) {
     onOpenChange(false);
   };
 
-  if (open && lobby?.status === 'INGAME' && lobby?.sessionId != null) {
+  if (open && lobby?.status === 'INGAME') {
     // redirect to play session
     return <Navigate to={`/games/${game.id}/play`} />;
   }

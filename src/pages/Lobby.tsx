@@ -121,7 +121,7 @@ function Lobby() {
     toast.error('Failed to load players. Please try again later.');
   }
 
-  if (lobby?.status === 'INGAME' && lobby?.sessionId != null) {
+  if (lobby?.status === 'INGAME') {
     // redirect to play session
     return <Navigate to={`/games/${id}/play`} />;
   }
