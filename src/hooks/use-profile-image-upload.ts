@@ -1,12 +1,22 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { AxiosError } from 'axios';
-import { uploadUserAvatar } from '@/services/profile/profileService.ts';
-import { userKeys } from '@/api/keys/user.ts';
-import { toast } from 'sonner';
 import type { User } from '@/model/user.ts';
+import { userKeys } from '@/api/keys/user.ts';
 
-export function useAvatarUpload(userId: string, initialUrl: string | null) {
+interface FileUploadOptions {
+  userId: string;
+  initialUrl: string | null;
+  uploadFn: (file: File) => Promise<User>;
+  selectUrl: (user: User) => string | null;
+}
+
+export function useProfileImageUpload({
+  userId,
+  initialUrl,
+  uploadFn,
+  selectUrl,
+}: FileUploadOptions) {
   const queryClient = useQueryClient();
   const [preview, setPreview] = useState<string | null>(initialUrl);
   const [file, setFile] = useState<File | null>(null);
@@ -19,17 +29,17 @@ export function useAvatarUpload(userId: string, initialUrl: string | null) {
   }, [initialUrl, file, preview]);
 
   const {
-    mutate: uploadAvatarMutation,
-    isPending: isUploading,
-    isError: isUploadError,
-    error: uploadError,
+    mutate: uploadMutation,
+    isPending,
+    isError,
+    error,
   } = useMutation<User, AxiosError, File>({
-    mutationFn: (file: File) => uploadUserAvatar(file),
+    mutationFn: uploadFn,
     onSuccess: updatedUser => {
       queryClient.setQueryData(userKeys.byId(userId), updatedUser);
 
       // Update local preview for immediate UI feedback
-      setPreview(updatedUser.profile?.avatarUrl ?? null);
+      setPreview(selectUrl(updatedUser));
       setFile(null);
     },
   });
@@ -39,21 +49,17 @@ export function useAvatarUpload(userId: string, initialUrl: string | null) {
     setPreview(URL.createObjectURL(newFile));
   }
 
-  function saveAvatar() {
-    if (file) {
-      uploadAvatarMutation(file);
-    } else {
-      toast.info('No changes to save');
-    }
+  function upload() {
+    if (file) uploadMutation(file);
   }
 
   return {
     file,
     preview,
     handleChange,
-    uploadAvatar: saveAvatar,
-    isUploading,
-    isUploadError,
-    uploadError,
+    upload,
+    isUploading: isPending,
+    isUploadError: isError,
+    uploadError: error,
   };
 }

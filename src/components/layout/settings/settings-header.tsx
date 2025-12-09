@@ -11,19 +11,26 @@ import { Pencil, Wallpaper } from 'lucide-react';
 interface ProfileHeaderProps {
   loggedInUser?: User;
   shouldShowSkeleton: boolean;
-  previewUrl?: string | null;
+  avatarPreviewUrl?: string | null;
   onAvatarChange?: (file: File) => void;
+  onBannerChange?: (file: File) => void;
 }
 
 export function SettingsHeader({
   loggedInUser,
   shouldShowSkeleton,
-  previewUrl,
+  avatarPreviewUrl,
   onAvatarChange,
+  onBannerChange,
 }: ProfileHeaderProps) {
-  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (file && onAvatarChange) onAvatarChange(file);
+  function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const avatarFile = e.target.files?.[0];
+    if (avatarFile && onAvatarChange) onAvatarChange(avatarFile);
+  }
+
+  function handleBannerChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const bannerFile = e.target.files?.[0];
+    if (bannerFile && onBannerChange) onBannerChange(bannerFile);
   }
 
   // Optional: show toast, refetch user, etc.
@@ -62,7 +69,7 @@ export function SettingsHeader({
             >
               <Avatar className="w-30 h-30 transition group-hover:opacity-80">
                 <AvatarImage
-                  src={previewUrl ?? loggedInUser?.profile?.avatarUrl}
+                  src={avatarPreviewUrl ?? loggedInUser?.profile?.avatarUrl}
                   alt={`${loggedInUser?.username} avatar`}
                 />
                 <AvatarFallback>{loggedInUser?.username?.[0]}</AvatarFallback>
@@ -81,7 +88,7 @@ export function SettingsHeader({
               type="file"
               accept="image/*"
               className="hidden"
-              onChange={handleChange}
+              onChange={handleAvatarChange}
             />
           </div>
 
@@ -98,10 +105,24 @@ export function SettingsHeader({
 
         <div className="flex items-center gap-3">
           <>
-            <Button variant="outline">
-              <Wallpaper />
-              Change banner
-            </Button>
+            <div className="relative">
+              <Button
+                variant="outline"
+                onClick={() =>
+                  document.getElementById('banner-upload')?.click()
+                }
+              >
+                <Wallpaper />
+                Change banner
+              </Button>
+              <input
+                id="banner-upload"
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleBannerChange}
+              />
+            </div>
           </>
         </div>
       </div>
