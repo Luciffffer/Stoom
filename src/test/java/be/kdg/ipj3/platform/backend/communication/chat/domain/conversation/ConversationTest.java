@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.communication.chat.domain.conversation;
 
 import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
+import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,7 +39,7 @@ class ConversationTest {
 
             // Assert
             assertNotNull(conversation.getId());
-            assertEquals(ChatType.DIRECT, conversation.getType());
+            assertEquals(ConversationType.DIRECT, conversation.getType());
             assertEquals(2, conversation.getParticipants().size());
             assertTrue(conversation.getParticipants().contains(userA));
             assertTrue(conversation.getParticipants().contains(userB));
@@ -83,7 +84,7 @@ class ConversationTest {
 
             // Assert
             assertNotNull(conversation.getId());
-            assertEquals(ChatType.GROUP, conversation.getType());
+            assertEquals(ConversationType.GROUP, conversation.getType());
             assertEquals(3, conversation.getParticipants().size());
             assertTrue(conversation.getParticipants().containsAll(participants));
             assertNotNull(conversation.getCreated());
@@ -138,7 +139,7 @@ class ConversationTest {
         void constructorShouldThrowWhenParticipantsListIsNull() {
             // Act + Assert
             assertThrows(IllegalArgumentException.class,
-                    () -> new Conversation(convoId, null, ChatType.GROUP, now)
+                    () -> new Conversation(convoId, null, ConversationType.GROUP, now)
             );
         }
 
@@ -146,7 +147,7 @@ class ConversationTest {
         void constructorShouldThrowWhenParticipantsListIsEmpty() {
             // Act + Assert
             assertThrows(IllegalArgumentException.class,
-                    () -> new Conversation(convoId, Collections.emptyList(), ChatType.GROUP, now)
+                    () -> new Conversation(convoId, Collections.emptyList(), ConversationType.GROUP, now)
             );
         }
 
@@ -157,7 +158,7 @@ class ConversationTest {
 
             // Act + Assert
             assertThrows(IllegalArgumentException.class,
-                    () -> new Conversation(convoId, participantsWithDuplicates, ChatType.GROUP, now)
+                    () -> new Conversation(convoId, participantsWithDuplicates, ConversationType.GROUP, now)
             );
         }
 
@@ -167,11 +168,11 @@ class ConversationTest {
             List<UserId> participants = List.of(userA, userB);
 
             // Act
-            Conversation conversation = new Conversation(convoId, participants, ChatType.DIRECT, now);
+            Conversation conversation = new Conversation(convoId, participants, ConversationType.DIRECT, now);
 
             // Assert
             assertNotNull(conversation);
-            assertEquals(ChatType.DIRECT, conversation.getType());
+            assertEquals(ConversationType.DIRECT, conversation.getType());
         }
 
         @Test
@@ -181,7 +182,7 @@ class ConversationTest {
 
             // Act + Assert
             assertThrows(IllegalArgumentException.class,
-                    () -> new Conversation(convoId, participants, ChatType.DIRECT, now)
+                    () -> new Conversation(convoId, participants, ConversationType.DIRECT, now)
             );
         }
 
@@ -192,7 +193,7 @@ class ConversationTest {
 
             // Act + Assert
             assertThrows(IllegalArgumentException.class,
-                    () -> new Conversation(convoId, participants, ChatType.DIRECT, now)
+                    () -> new Conversation(convoId, participants, ConversationType.DIRECT, now)
             );
         }
 
@@ -202,11 +203,11 @@ class ConversationTest {
             List<UserId> participants = List.of(userA, userB, userC);
 
             // Act
-            Conversation conversation = new Conversation(convoId, participants, ChatType.GROUP, now);
+            Conversation conversation = new Conversation(convoId, participants, ConversationType.GROUP, now);
 
             // Assert
             assertNotNull(conversation);
-            assertEquals(ChatType.GROUP, conversation.getType());
+            assertEquals(ConversationType.GROUP, conversation.getType());
         }
 
         @Test
@@ -216,7 +217,7 @@ class ConversationTest {
 
             // Act + Assert
             assertThrows(IllegalArgumentException.class,
-                    () -> new Conversation(convoId, participants, ChatType.GROUP, now)
+                    () -> new Conversation(convoId, participants, ConversationType.GROUP, now)
             );
         }
     }

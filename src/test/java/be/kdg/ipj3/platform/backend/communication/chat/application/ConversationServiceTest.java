@@ -2,9 +2,9 @@ package be.kdg.ipj3.platform.backend.communication.chat.application;
 
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
-import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ChatType;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
-import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationId;
+import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationType;
+import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
 import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,7 +17,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -138,7 +137,7 @@ class ConversationServiceTest {
                     .willReturn(Optional.of(existing));
 
             // Act
-            Conversation result = sut.create(ChatType.DIRECT, List.of(userA, userB));
+            Conversation result = sut.create(ConversationType.DIRECT, List.of(userA, userB));
 
             // Assert
             assertThat(result).isEqualTo(existing);

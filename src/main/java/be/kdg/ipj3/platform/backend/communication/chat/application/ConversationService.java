@@ -1,11 +1,10 @@
 package be.kdg.ipj3.platform.backend.communication.chat.application;
 
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
-import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ChatType;
+import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationType;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
-import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationId;
+import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
-import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageRepository;
 import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
@@ -37,14 +36,20 @@ public class ConversationService {
     }
 
 
-    public Conversation create(ChatType type, List<UserId> participantIds) {
-        if (type == ChatType.DIRECT) {
+    public Conversation create(ConversationType type, List<UserId> participantIds) {
+        if (type == ConversationType.DIRECT) {
             if (participantIds.size() != 2) {
                 throw new IllegalArgumentException("Direct message conversations must have exactly 2 participants.");
             }
             UserId userA = participantIds.get(0);
             UserId userB = participantIds.get(1);
             return createDirectConversation(userA, userB);
+        }
+        if(type == ConversationType.GROUP) {
+            if( participantIds.size() < 3) {
+                throw new IllegalArgumentException("Group chat conversations must have at least 3 participants.");
+            }
+            return createGroupConversation(participantIds);
         }
         throw new UnsupportedOperationException("Conversation type not supported: " + type);
     }
@@ -58,6 +63,12 @@ public class ConversationService {
         }
 
         Conversation conversation = Conversation.createDirectMessage(userA, userB);
+        conversationRepository.save(conversation);
+        return conversation;
+    }
+
+    private Conversation createGroupConversation(List<UserId> participantIds) {
+        Conversation conversation = Conversation.createGroupChat(participantIds);
         conversationRepository.save(conversation);
         return conversation;
     }
