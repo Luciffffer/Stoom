@@ -70,7 +70,7 @@ export function ChatOverview({ onOpenChat }: ChatOverviewProps) {
         <SocialPanelSection title="Messages">
           <ChatList
             conversations={filteredConversations}
-            shouldShowSkeleton={isLoading}
+            shouldShowSkeleton={isLoading || isError}
             loggedInUserId={loggedInUser?.id}
             onChatClick={onOpenChat}
           />
@@ -80,7 +80,7 @@ export function ChatOverview({ onOpenChat }: ChatOverviewProps) {
         <SocialPanelSection title="New message">
           <ChatNewList
             friends={filteredFriends}
-            shouldShowSkeleton={isLoadingFriends}
+            shouldShowSkeleton={isLoadingFriends || isErrorFriends}
           />
         </SocialPanelSection>
       )}

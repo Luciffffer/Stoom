@@ -20,8 +20,15 @@ export function Chat({ conversationId, onNavigateBack }: ChatProps) {
     useConversation(conversationId);
 
   // REST messages (initial)
-  const { messages: restMessages, isLoading: isLoadingMessages } =
-    useConversationMessages(conversationId);
+  // Oldest at the top
+  // Newest at the bottom
+  const {
+    messages: restMessages,
+    hasMore,
+    nexctCursor,
+    fetchOlderMessages,
+    isLoading: isLoadingMessages,
+  } = useConversationMessages(conversationId);
 
   // Connect to websocket for real-time messages
   const { wsMessages, sendMessage, isConnected } = useConversationSocket(
@@ -41,6 +48,13 @@ export function Chat({ conversationId, onNavigateBack }: ChatProps) {
 
   if (!conversation || !loggedInUser) return null;
 
+  // Load older messages when user scrolls near top
+  const loadMoreMessages = () => {
+    console.log('Load More messages');
+    console.log('hasmore:', hasMore);
+    if (hasMore) fetchOlderMessages();
+  };
+
   return (
     <div className="flex flex-col h-full">
       <ChatHeader
@@ -56,6 +70,9 @@ export function Chat({ conversationId, onNavigateBack }: ChatProps) {
         loggedInUser={loggedInUser}
         shouldShowSpinner={!isConnected}
         shouldShowSkeleton={isLoadingMessages}
+        hasMore={hasMore}
+        nextCursor={nexctCursor}
+        loadMoreMessages={loadMoreMessages}
       />
 
       <ChatFooter isLoading={!isConnected} onSendMessage={sendMessage} />

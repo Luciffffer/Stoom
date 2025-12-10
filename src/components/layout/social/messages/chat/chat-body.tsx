@@ -1,4 +1,4 @@
-import { useEffect, useRef, useMemo } from 'react';
+import { useEffect, useRef, useMemo, useState } from 'react';
 import type { Message } from '@/model/chat/message.ts';
 import type { Conversation } from '@/model/chat/conversation.ts';
 import { MessageCard } from '@/components/layout/social/messages/chat/message-card.tsx';
@@ -12,6 +12,9 @@ interface ChatBodyProps {
   loggedInUser: User;
   shouldShowSpinner?: boolean;
   shouldShowSkeleton?: boolean;
+  hasMore?: boolean;
+  nextCursor?: string | null;
+  loadMoreMessages?: () => void;
 }
 
 export function ChatBody({
@@ -20,8 +23,17 @@ export function ChatBody({
   loggedInUser,
   shouldShowSpinner,
   shouldShowSkeleton,
+  nextCursor,
+  hasMore,
+  loadMoreMessages,
 }: ChatBodyProps) {
   const chatBodyRef = useRef<HTMLDivElement>(null);
+
+  // prevent multiple fetch triggers
+  const [isFetchingMore, setIsFetchingMore] = useState(false);
+
+  // restore scroll when older messages load
+  const prevScrollHeight = useRef<number | null>(null);
 
   const groupedMessages = useMemo(() => {
     if (!messages || messages.length === 0) return [];
@@ -29,12 +41,53 @@ export function ChatBody({
     return groupMessages(messages, conversation, loggedInUser);
   }, [messages, conversation, loggedInUser]);
 
-  // Auto-scroll to bottom
+  // Auto-scroll to bottom only on NEW messages, not older fetches
   useEffect(() => {
-    if (chatBodyRef.current) {
-      chatBodyRef.current.scrollTop = chatBodyRef.current.scrollHeight;
+    if (!chatBodyRef.current) return;
+
+    const el = chatBodyRef.current;
+
+    // Auto-scroll to bottom only on new messages
+    if (!prevScrollHeight.current) {
+      el.scrollTop = el.scrollHeight;
+      return;
     }
+
+    // Restore scroll after prepending older messages
+    const previousScrollHeight = prevScrollHeight.current;
+    const scrollDiff = el.scrollHeight - previousScrollHeight;
+    el.scrollTop += scrollDiff;
+
+    prevScrollHeight.current = null;
   }, [groupedMessages]);
+
+  const lastCursorRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const el = chatBodyRef.current;
+    if (!el || !loadMoreMessages || !hasMore) return;
+
+    const handleScroll = () => {
+      if (isFetchingMore) return;
+
+      const nearTop = el.scrollTop < 120;
+      if (!nearTop) return;
+
+      // Prevent fetching with same cursor
+      if (nextCursor && lastCursorRef.current === nextCursor) return;
+
+      setIsFetchingMore(true);
+      prevScrollHeight.current = el.scrollHeight;
+      lastCursorRef.current = nextCursor ?? null;
+
+      Promise.resolve(loadMoreMessages()).finally(() => {
+        setIsFetchingMore(false);
+      });
+    };
+
+    el.addEventListener('scroll', handleScroll);
+    return () => el.removeEventListener('scroll', handleScroll);
+  }, [messages, hasMore, isFetchingMore, loadMoreMessages]);
 
   const renderMessageList = (
     groups: MessageGroup[],
@@ -44,6 +97,15 @@ export function ChatBody({
       ref={chatBodyRef}
       className="flex flex-col h-full gap-4 pr-3 py-4 overflow-y-auto"
     >
+      {hasMore && !isSkeleton && (
+        <button
+          className="text-muted-foreground text-sm"
+          onClick={loadMoreMessages}
+        >
+          Load more
+        </button>
+      )}
+
       {groups.map((group, index) => (
         <MessageCard
           key={isSkeleton ? `skeleton-${index}` : `${group.user.id}-${index}`}
