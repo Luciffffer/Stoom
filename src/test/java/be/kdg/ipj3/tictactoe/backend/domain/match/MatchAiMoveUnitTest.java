@@ -22,7 +22,7 @@ public class MatchAiMoveUnitTest {
         player = SessionId.create();
 
         match = new Match();
-        match.startGame(List.of(player), MatchType.AI);
+        match.startGame(List.of(player), MatchType.AI, "hard");
 
         // Force AI turn
         match._setCurrentPlayerForTest(null);

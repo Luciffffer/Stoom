@@ -21,7 +21,7 @@ class MatchResignUnitTest {
         p1 = SessionId.create();
         p2 = SessionId.create();
 
-        match.startGame(List.of(p1, p2), MatchType.PVP);
+        match.startGame(List.of(p1, p2), MatchType.PVP, null);
         match.clearDomainEvents();
     }
 

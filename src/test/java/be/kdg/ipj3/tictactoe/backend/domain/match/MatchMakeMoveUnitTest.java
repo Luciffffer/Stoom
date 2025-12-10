@@ -46,7 +46,7 @@ public class MatchMakeMoveUnitTest {
             }
         };
 
-        match.startGame(List.of(p1, p2), MatchType.PVP);
+        match.startGame(List.of(p1, p2), MatchType.PVP, null);
 
         // Clear events for clean start
         match.clearDomainEvents();

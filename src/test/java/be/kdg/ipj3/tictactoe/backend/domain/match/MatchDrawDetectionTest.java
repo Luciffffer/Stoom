@@ -40,7 +40,7 @@ public class MatchDrawDetectionTest {
             }
         };
 
-        match.startGame(List.of(p1, p2), MatchType.PVP);
+        match.startGame(List.of(p1, p2), MatchType.PVP, null);
         match.clearDomainEvents();
     }
 

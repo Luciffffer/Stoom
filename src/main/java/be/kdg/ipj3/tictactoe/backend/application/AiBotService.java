@@ -28,6 +28,7 @@ public class AiBotService {
 
     // Validates if the given AI bot ID is supported.
     public boolean isSupported(String aiBotId) {
+        if (aiBotId == null) return false;
         return aiBotRepository.findById(aiBotId).isPresent();
     }
 }

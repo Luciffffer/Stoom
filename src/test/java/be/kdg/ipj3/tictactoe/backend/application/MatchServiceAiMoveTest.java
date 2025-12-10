@@ -45,7 +45,7 @@ public class MatchServiceAiMoveTest {
         Match match = new Match();
         SessionId player = SessionId.create();
 
-        match.startGame(List.of(player), MatchType.AI);
+        match.startGame(List.of(player), MatchType.AI, "hard");
 
         // Force HUMAN turn (human must move first)
         match._setCurrentPlayerForTest(player);
@@ -79,7 +79,7 @@ public class MatchServiceAiMoveTest {
     void aiServiceCallUsesCorrectPayload() {
         Match match = new Match();
         SessionId player = SessionId.create();
-        match.startGame(List.of(player), MatchType.AI);
+        match.startGame(List.of(player), MatchType.AI, "easy");
 
         Session s = mock(Session.class);
         when(s.getSymbol()).thenReturn(Symbol.X);
@@ -99,5 +99,31 @@ public class MatchServiceAiMoveTest {
 
         assertThat(req.getValue().currentPlayer()).isEqualTo(match.getAiSymbol().name());
         assertThat(req.getValue().board()).hasDimensions(3,3);
+        assertThat(req.getValue().difficulty()).isEqualTo("easy");
+    }
+
+    @Test
+    void aiServiceCallUsesDefaultDifficultyWhenNotSet() {
+        Match match = new Match();
+        SessionId player = SessionId.create();
+        match.startGame(List.of(player), MatchType.AI, null); // No difficulty set
+
+        Session s = mock(Session.class);
+        when(s.getSymbol()).thenReturn(Symbol.X);
+
+        when(repo.findById(match.getId())).thenReturn(Optional.of(match));
+        when(sessions.findById(player)).thenReturn(Optional.of(s));
+
+        match._setCurrentPlayerForTest(player);
+
+        when(aiClient.getBestMove(any())).thenReturn(new AiMoveResponse(new int[] { 0, 0 }, null));
+
+        service.playMove(match.getId(), player, 1, 1);
+
+        ArgumentCaptor<AiMoveRequest> req = ArgumentCaptor.forClass(AiMoveRequest.class);
+        verify(aiClient).getBestMove(req.capture());
+
+        // Default to "hard" for backward compatibility
+        assertThat(req.getValue().difficulty()).isEqualTo("hard");
     }
 }
