@@ -42,7 +42,8 @@ export function ChatList({
           return (
             <ChatCard
               key={conversation.id}
-              user={otherParticipant}
+              conversation={conversation}
+              loggedInUserId={loggedInUserId}
               onClick={() => onChatClick?.(conversation.id)}
             />
           );
