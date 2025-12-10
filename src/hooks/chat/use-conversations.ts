@@ -45,21 +45,17 @@ export function useCreateConversation() {
 
 export function useConversationMessages(
   conversationId: string,
-  limit = 10
+  limit = 15
 ): {
   messages: Message[];
   hasMore: boolean;
   fetchOlderMessages: () => Promise<void>;
-  nexctCursor: string | null;
+  nextCursor: string | null;
   isLoading: boolean;
 } {
   const queryClient = useQueryClient();
 
-  const query = useQuery({
-    queryKey: conversationKey.messages(conversationId),
-    queryFn: () => getMessagesByConversationId(conversationId, limit),
-    enabled: !!conversationId,
-  });
+  const query = useQuery(conversationQueries.messages(conversationId, limit));
 
   // Manually fetch older messages
   const fetchOlderMessages = async () => {
@@ -88,7 +84,7 @@ export function useConversationMessages(
   return {
     messages: query.data?.messages ?? [],
     hasMore: query.data?.hasMore ?? false,
-    nexctCursor: query.data?.nextCursor ?? null,
+    nextCursor: query.data?.nextCursor ?? null,
     fetchOlderMessages,
     isLoading: query.isLoading,
   };

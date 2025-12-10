@@ -25,7 +25,7 @@ export function Chat({ conversationId, onNavigateBack }: ChatProps) {
   const {
     messages: restMessages,
     hasMore,
-    nexctCursor,
+    nextCursor,
     fetchOlderMessages,
     isLoading: isLoadingMessages,
   } = useConversationMessages(conversationId);
@@ -50,8 +50,6 @@ export function Chat({ conversationId, onNavigateBack }: ChatProps) {
 
   // Load older messages when user scrolls near top
   const loadMoreMessages = () => {
-    console.log('Load More messages');
-    console.log('hasmore:', hasMore);
     if (hasMore) fetchOlderMessages();
   };
 
@@ -71,7 +69,7 @@ export function Chat({ conversationId, onNavigateBack }: ChatProps) {
         shouldShowSpinner={!isConnected}
         shouldShowSkeleton={isLoadingMessages}
         hasMore={hasMore}
-        nextCursor={nexctCursor}
+        nextCursor={nextCursor}
         loadMoreMessages={loadMoreMessages}
       />
 
