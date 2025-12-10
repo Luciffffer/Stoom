@@ -26,18 +26,19 @@ public record FriendRequestDto(
 ) {
     /**
      * Creates a DTO using the complete details of the sender and the receiver.
-     * @param request The domain FriendRequest entity.
-     * @param sender The User object representing the sender.
+     *
+     * @param request  The domain FriendRequest entity.
+     * @param sender   The User object representing the sender.
      * @param receiver The User object representing the receiver.
      */
     public static FriendRequestDto from(FriendRequest request, User sender, User receiver) {
         return new FriendRequestDto(
                 request.getId().id(),
                 sender.getUserId().id(),
-                sender.getUsername(),
+                sender.getUsername().username(),
                 sender.getProfile().getAvatarPath(),
                 receiver.getUserId().id(),
-                receiver.getUsername(),
+                receiver.getUsername().username(),
                 receiver.getProfile().getAvatarPath(),
                 request.getSentAt(),
                 request.getStatus()

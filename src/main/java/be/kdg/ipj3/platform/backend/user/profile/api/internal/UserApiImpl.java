@@ -4,7 +4,7 @@ import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserView;
 import be.kdg.ipj3.platform.backend.user.profile.application.UserService;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
-import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,9 +30,9 @@ public class UserApiImpl implements UserApi {
         return new UserView(
                 user.getUserId().id(),
                 user.getEmail().email(),
-                user.getUsername(),
-                user.getFirstName(),
-                user.getLastName(),
+                user.getUsername().username(),
+                user.getName().firstName(),
+                user.getName().lastName(),
                 user.getProfile().getAvatarPath()
         );
     }

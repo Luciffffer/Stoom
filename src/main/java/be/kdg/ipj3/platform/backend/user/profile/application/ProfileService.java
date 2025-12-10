@@ -5,7 +5,7 @@ import be.kdg.ipj3.platform.backend.common.application.exception.InvalidFileType
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.profile.application.identity.IdentityProviderSyncService;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
-import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

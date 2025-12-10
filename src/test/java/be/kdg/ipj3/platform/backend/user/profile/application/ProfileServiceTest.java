@@ -5,6 +5,10 @@ import be.kdg.ipj3.platform.backend.common.application.exception.InvalidFileType
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.profile.application.identity.IdentityProviderSyncService;
 import be.kdg.ipj3.platform.backend.user.profile.domain.*;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Email;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Name;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Username;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -46,7 +50,7 @@ class ProfileServiceTest {
         UserId userId = UserId.create();
         String email = "bruno@kdg.be";
 
-        User user = User.create(userId, new Email(email), "brunojs", "Bruno", "User");
+        User user = User.create(userId, new Email(email), new Username("brunojs"), new Name("Bruno", "User"));
 
         MockMultipartFile file = new MockMultipartFile(
                 "avatar",
@@ -81,7 +85,7 @@ class ProfileServiceTest {
         UserId userId = UserId.create();
         String oldAvatarPath = "profiles/1111/avatar.png";
         Profile existingProfile = new Profile(oldAvatarPath, "bio", "banner", Visibility.PUBLIC, Visibility.PUBLIC);
-        User user = new User(userId, new Email("alice@kdg.be"), "alicev", "Alice", "V", existingProfile);
+        User user = new User(userId, new Email("alice@kdg.be"), new Username("alicev"), new Name("Alice", "V"), existingProfile);
 
         MockMultipartFile file = new MockMultipartFile(
                 "avatar",
@@ -148,7 +152,7 @@ class ProfileServiceTest {
         String oldPath = "profiles/3333/avatar.jpg";
 
         Profile profile = new Profile(oldPath, "bio", "banner", Visibility.PUBLIC, Visibility.PUBLIC);
-        User user = new User(userId, new Email("chloe@kdg.be"), "chloeds", "Chloe", "D", profile);
+        User user = new User(userId, new Email("chloe@kdg.be"), new Username("chloeds"), new Name("Chloe", "D"), profile);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
@@ -166,7 +170,7 @@ class ProfileServiceTest {
         UserId userId = UserId.create();
         String email = "bruno@kdg.be";
 
-        User user = User.create(userId, new Email(email), "brunojs", "Bruno", "User");
+        User user = User.create(userId, new Email(email), new Username("brunojs"), new Name("Bruno", "User"));
 
         MockMultipartFile file = new MockMultipartFile(
                 "banner",
@@ -200,7 +204,7 @@ class ProfileServiceTest {
         UserId userId = UserId.create();
         String oldBannerPath = "profiles/1111/banner.png";
         Profile existingProfile = new Profile("avatar", "bio", oldBannerPath, Visibility.PUBLIC, Visibility.PUBLIC);
-        User user = new User(userId, new Email("alice@kdg.be"), "alicev", "Alice", "V", existingProfile);
+        User user = new User(userId, new Email("alice@kdg.be"), new Username("alicev"), new Name("Alice", "V"), existingProfile);
 
         MockMultipartFile file = new MockMultipartFile(
                 "banner",
@@ -266,7 +270,7 @@ class ProfileServiceTest {
         String oldPath = "profiles/3333/banner.jpg";
 
         Profile profile = new Profile("avatar", "bio", oldPath, Visibility.PUBLIC, Visibility.PUBLIC);
-        User user = new User(userId, new Email("chloe@kdg.be"), "chloeds", "Chloe", "D", profile);
+        User user = new User(userId, new Email("chloe@kdg.be"), new Username("chloeds"), new Name("Chloe", "D"), profile);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
@@ -287,7 +291,7 @@ class ProfileServiceTest {
         String oldFirstName = "Old";
         String oldLastName = "Name";
 
-        User user = User.create(userId, new Email(oldEmail), oldUsername, oldFirstName, oldLastName);
+        User user = User.create(userId, new Email(oldEmail), new Username(oldUsername), new Name(oldFirstName, oldLastName));
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
@@ -301,15 +305,15 @@ class ProfileServiceTest {
 
         // Assert
         assertEquals(newEmail, result.getEmail().email());
-        assertEquals(newUsername, result.getUsername());
-        assertEquals(newFirstName, result.getFirstName());
-        assertEquals(newLastName, result.getLastName());
+        assertEquals(newUsername, result.getUsername().username());
+        assertEquals(newFirstName, result.getName().firstName());
+        assertEquals(newLastName, result.getName().lastName());
 
         verify(userRepository).save(argThat(u ->
                 u.getEmail().email().equals(newEmail) &&
-                        u.getUsername().equals(newUsername) &&
-                        u.getFirstName().equals(newFirstName) &&
-                        u.getLastName().equals(newLastName)
+                        u.getUsername().username().equals(newUsername) &&
+                        u.getName().firstName().equals(newFirstName) &&
+                        u.getName().lastName().equals(newLastName)
         ));
         verify(identityProviderSyncService).syncUserWithIdentityProvider(any(User.class));
     }
@@ -323,7 +327,7 @@ class ProfileServiceTest {
         String firstName = "Old";
         String lastName = "Name";
 
-        User user = User.create(userId, new Email(email), username, firstName, lastName);
+        User user = User.create(userId, new Email(email), new Username(username), new Name(firstName, lastName));
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
@@ -332,9 +336,9 @@ class ProfileServiceTest {
 
         // Assert
         assertEquals(email, result.getEmail().email());
-        assertEquals(username, result.getUsername());
-        assertEquals(firstName, result.getFirstName());
-        assertEquals(lastName, result.getLastName());
+        assertEquals(username, result.getUsername().username());
+        assertEquals(firstName, result.getName().firstName());
+        assertEquals(lastName, result.getName().lastName());
 
         verify(userRepository, never()).save(any());
         verify(identityProviderSyncService, never()).syncUserWithIdentityProvider(any());

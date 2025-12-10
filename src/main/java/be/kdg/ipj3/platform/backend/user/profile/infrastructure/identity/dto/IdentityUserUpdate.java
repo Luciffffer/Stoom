@@ -9,6 +9,6 @@ public record IdentityUserUpdate(
         String lastName) {
 
     public static IdentityUserUpdate fromDomain(User user) {
-        return new IdentityUserUpdate(user.getUsername(), user.getEmail().email(), user.getFirstName(), user.getLastName());
+        return new IdentityUserUpdate(user.getUsername().username(), user.getEmail().email(), user.getName().firstName(), user.getName().lastName());
     }
 }

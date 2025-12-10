@@ -1,18 +1,18 @@
 package be.kdg.ipj3.platform.backend.user.profile.application;
 
-import be.kdg.ipj3.platform.backend.common.application.exception.ImageUploadException;
-import be.kdg.ipj3.platform.backend.common.application.exception.InvalidFileTypeException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
-import be.kdg.ipj3.platform.backend.user.profile.domain.*;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Email;
+import be.kdg.ipj3.platform.backend.user.profile.domain.User;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Name;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Username;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -65,7 +65,7 @@ class UserServiceTest {
         var firstName = "Test";
         var lastName = "User";
 
-        User existingUser = User.create(userId, email, username, firstName, lastName);
+        User existingUser = User.create(userId, email, new Username(username), new Name(firstName, lastName));
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));
 
@@ -92,7 +92,7 @@ class UserServiceTest {
         var newLastName = "UserChanged";
 
 
-        User existingUser = User.create(userId, oldEmail, oldUsername, oldFirstName, oldLastName);
+        User existingUser = User.create(userId, oldEmail, new Username(oldUsername), new Name(oldFirstName, oldLastName));
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));
 
@@ -103,9 +103,9 @@ class UserServiceTest {
         verify(userRepository).save(argThat(user ->
                 user.getUserId().equals(userId) &&
                         user.getEmail().equals(newEmail) &&
-                        user.getUsername().equals(newUsername) &&
-                        user.getFirstName().equals(newFirstName) &&
-                        user.getLastName().equals(newLastName
+                        user.getUsername().username().equals(newUsername) &&
+                        user.getName().firstName().equals(newFirstName) &&
+                        user.getName().lastName().equals(newLastName
                         )));
         verifyNoMoreInteractions(userRepository);
     }
@@ -185,7 +185,7 @@ class UserServiceTest {
         var firstName = "Jiri";
         var lastName = "Van Steen";
 
-        User user = User.create(userId, email, username, firstName, lastName);
+        User user = User.create(userId, email, new Username(username), new Name(firstName, lastName));
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
