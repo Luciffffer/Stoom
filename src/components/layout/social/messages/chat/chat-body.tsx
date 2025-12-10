@@ -12,6 +12,10 @@ interface ChatBodyProps {
   loggedInUser: User;
   shouldShowSpinner?: boolean;
   shouldShowSkeleton?: boolean;
+  hasMore?: boolean;
+  nextCursor?: string | null;
+  loadMoreMessages?: () => void;
+  isFetchingMore?: boolean;
 }
 
 export function ChatBody({
@@ -20,8 +24,16 @@ export function ChatBody({
   loggedInUser,
   shouldShowSpinner,
   shouldShowSkeleton,
+  nextCursor,
+  hasMore,
+  loadMoreMessages,
+  isFetchingMore,
 }: ChatBodyProps) {
   const chatBodyRef = useRef<HTMLDivElement>(null);
+
+  // restore scroll when older messages load
+  const prevScrollHeight = useRef<number | null>(null);
+  const lastCursorRef = useRef<string | null>(null);
 
   const groupedMessages = useMemo(() => {
     if (!messages || messages.length === 0) return [];
@@ -29,12 +41,48 @@ export function ChatBody({
     return groupMessages(messages, conversation, loggedInUser);
   }, [messages, conversation, loggedInUser]);
 
-  // Auto-scroll to bottom
-  useEffect(() => {
+  const scrollToBottom = () => {
     if (chatBodyRef.current) {
       chatBodyRef.current.scrollTop = chatBodyRef.current.scrollHeight;
     }
+  };
+
+  useEffect(() => {
+    const el = chatBodyRef.current;
+    if (!el) return;
+
+    // Auto-scroll to bottom only on new messages
+    if (!prevScrollHeight.current) {
+      scrollToBottom();
+      return;
+    }
+
+    // Restore scroll after prepending older messages
+    const diff = el.scrollHeight - prevScrollHeight.current;
+    el.scrollTop += diff;
+    prevScrollHeight.current = null;
   }, [groupedMessages]);
+
+  useEffect(() => {
+    const el = chatBodyRef.current;
+    if (!el || !loadMoreMessages || !hasMore) return;
+
+    const handleScroll = () => {
+      const nearTop = el.scrollTop < 120;
+      if (!nearTop) return;
+
+      // Prevent fetching with same cursor
+      if (nextCursor && lastCursorRef.current === nextCursor) return;
+
+      prevScrollHeight.current = el.scrollHeight;
+      lastCursorRef.current = nextCursor ?? null;
+
+      loadMoreMessages();
+    };
+
+    el.addEventListener('scroll', handleScroll);
+    return () => el.removeEventListener('scroll', handleScroll);
+  }, [messages, hasMore, loadMoreMessages, nextCursor]);
 
   const renderMessageList = (
     groups: MessageGroup[],
@@ -44,6 +92,27 @@ export function ChatBody({
       ref={chatBodyRef}
       className="flex flex-col h-full gap-4 pr-3 py-4 overflow-y-auto"
     >
+      {isFetchingMore && !isSkeleton && (
+        <div className="flex py-3 justify-center">
+          <Spinner className="w-6 h-6 text-muted-foreground" />
+        </div>
+      )}
+
+      {!isFetchingMore &&
+        !isSkeleton &&
+        (hasMore ? (
+          <button
+            className="text-muted-foreground text-sm"
+            onClick={loadMoreMessages}
+          >
+            Load more
+          </button>
+        ) : (
+          <p className="text-muted-foreground mb-4 text-sm text-center">
+            No more messages
+          </p>
+        ))}
+
       {groups.map((group, index) => (
         <MessageCard
           key={isSkeleton ? `skeleton-${index}` : `${group.user.id}-${index}`}
@@ -85,25 +154,7 @@ export function ChatBody({
   return renderMessageList(groupedMessages);
 }
 
-const SKELETON_GROUPS: MessageGroup[] = [
-  {
-    user: { id: 'skel-1', username: 'Loading User A', avatarUrl: '' },
-    messages: [],
-  },
-  {
-    user: { id: 'skel-2', username: 'Loading User B', avatarUrl: '' },
-    messages: [],
-  },
-  {
-    user: { id: 'skel-1', username: 'Loading User A', avatarUrl: '' },
-    messages: [],
-  },
-  {
-    user: { id: 'skel-2', username: 'Loading User B', avatarUrl: '' },
-    messages: [],
-  },
-  {
-    user: { id: 'skel-1', username: 'Loading User A', avatarUrl: '' },
-    messages: [],
-  },
-];
+const SKELETON_GROUPS = Array.from({ length: 5 }, (_, i) => ({
+  user: { id: `skel-${i}`, username: `Loading User ${i + 1}`, avatarUrl: '' },
+  messages: [],
+}));
