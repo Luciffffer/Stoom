@@ -47,7 +47,7 @@ function Play() {
 
   return (
     <div className="px-6">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-9 py-9 min-h-[calc(100vh-4.5rem)]">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-9 py-9 min-h-[calc(100vh-4.5rem)] max-h-[calc(100vh-4.5rem)]">
         <section className="lg:col-span-3 flex justify-center items-center h-full w-full bg-muted rounded-lg">
           {isLoading || isError ? (
             <Skeleton className="w-full h-full" />
@@ -78,11 +78,13 @@ function Play() {
               </Button>
             </div>
           )}
-          {lobby?.conversationId ? (
-            <Chat conversationId={lobby?.conversationId} />
-          ) : (
-            <Skeleton className="w-full h-full"></Skeleton>
-          )}
+          {lobby?.humanPlayers &&
+            lobby?.humanPlayers.length > 1 &&
+            (lobby?.conversationId ? (
+              <Chat conversationId={lobby.conversationId} />
+            ) : (
+              <Skeleton className="w-full h-full" />
+            ))}
         </aside>
       </div>
     </div>

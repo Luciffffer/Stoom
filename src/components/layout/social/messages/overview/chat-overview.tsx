@@ -77,6 +77,7 @@ export function ChatOverview({ onOpenChat }: ChatOverviewProps) {
           <ChatNewList
             friends={filteredFriends}
             shouldShowSkeleton={isLoadingFriends || isErrorFriends}
+            loggedInUserId={loggedInUser?.id}
           />
         </SocialPanelSection>
       )}

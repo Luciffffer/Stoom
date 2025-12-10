@@ -1,0 +1,75 @@
+import { Avatar, AvatarFallback } from '@/components/ui/avatar.tsx';
+import { AvatarImage } from '@radix-ui/react-avatar';
+import type { ChatUser } from '@/model/chat/ChatUser.ts';
+
+interface ChatAvatarProps {
+  otherParticipants: ChatUser[];
+  loggedInUser?: ChatUser;
+  conversationType?: 'DIRECT' | 'GROUP';
+}
+
+export function ChatAvatar({
+  otherParticipants,
+  loggedInUser,
+  conversationType,
+}: ChatAvatarProps) {
+  if (otherParticipants.length === 0) return null;
+
+  const isDirect = conversationType === 'DIRECT';
+  const isGroup = conversationType === 'GROUP';
+
+  const firstParticipant = otherParticipants[0];
+  const secondParticipant = otherParticipants[1];
+
+  return (
+    <div className="w-8 h-8 relative">
+      {/* Direct message */}
+      {isDirect && (
+        <Avatar className="w-8 h-8">
+          <AvatarImage
+            src={firstParticipant.avatarUrl}
+            alt={`${firstParticipant.username} avatar`}
+          />
+          <AvatarFallback>{firstParticipant.username?.[0]}</AvatarFallback>
+        </Avatar>
+      )}
+
+      {/* Group chat with 2 or more other participants */}
+      {isGroup && otherParticipants.length >= 2 && (
+        <>
+          <Avatar className="w-6 h-6 absolute -top-0.5 -left-0.5 outline-3 outline-sidebar rounded-full">
+            <AvatarImage
+              src={firstParticipant.avatarUrl}
+              alt={`${firstParticipant.username} avatar`}
+            />
+            <AvatarFallback>{firstParticipant.username?.[0]}</AvatarFallback>
+          </Avatar>
+          <Avatar className="w-6 h-6 absolute -bottom-0.5 -right-0.5 outline-3 outline-sidebar rounded-full">
+            <AvatarImage
+              src={secondParticipant.avatarUrl}
+              alt={`${secondParticipant.username} avatar`}
+            />
+            <AvatarFallback>{secondParticipant.username?.[0]}</AvatarFallback>
+          </Avatar>
+        </>
+      )}
+
+      {/* Group chat with only 1 other participant */}
+      {isGroup && otherParticipants.length === 1 && loggedInUser && (
+        <>
+          <Avatar className="w-6 h-6 absolute -top-0.5 -left-0.5 outline-3 outline-sidebar rounded-full">
+            <AvatarImage
+              src={firstParticipant.avatarUrl}
+              alt={`${firstParticipant.username} avatar`}
+            />
+            <AvatarFallback>{firstParticipant.username?.[0]}</AvatarFallback>
+          </Avatar>
+          <Avatar className="w-6 h-6 absolute -bottom-0.5 -right-0.5 outline-3 outline-sidebar rounded-full">
+            <AvatarImage src={loggedInUser.avatarUrl} alt={`You avatar`} />
+            <AvatarFallback>{loggedInUser.username?.[0]}</AvatarFallback>
+          </Avatar>
+        </>
+      )}
+    </div>
+  );
+}
