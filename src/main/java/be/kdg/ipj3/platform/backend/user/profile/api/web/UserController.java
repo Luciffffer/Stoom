@@ -1,8 +1,8 @@
-package be.kdg.ipj3.platform.backend.user.profile.api;
+package be.kdg.ipj3.platform.backend.user.profile.api.web;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
+import be.kdg.ipj3.platform.backend.user.profile.api.web.dtos.UserDto;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
-import be.kdg.ipj3.platform.backend.user.profile.api.dtos.UserDto;
 import be.kdg.ipj3.platform.backend.user.profile.application.ProfileService;
 import be.kdg.ipj3.platform.backend.user.profile.application.UserService;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
@@ -24,7 +24,6 @@ public class UserController {
     private final UserService userService;
     private final ProfileService profileService;
     private final PublicFileManager publicFileManager;
-
 
     public UserController(AuthenticatedUserProvider authenticatedUserProvider, UserService userService, ProfileService profileService, PublicFileManager publicFileManager) {
         this.authenticatedUserProvider = authenticatedUserProvider;
@@ -70,6 +69,15 @@ public class UserController {
         final UserId userId = new UserId(authenticatedUserProvider.getUserId());
 
         var user = profileService.updateAvatar(userId, file);
+
+        return ResponseEntity.ok(UserDto.from(user, publicFileManager));
+    }
+
+    @PostMapping("/me/banner")
+    public ResponseEntity<UserDto> updateBanner(@RequestParam("banner") MultipartFile file) {
+        final UserId userId = new UserId(authenticatedUserProvider.getUserId());
+
+        var user = profileService.updateBanner(userId, file);
 
         return ResponseEntity.ok(UserDto.from(user, publicFileManager));
     }

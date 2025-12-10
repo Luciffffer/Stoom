@@ -37,10 +37,13 @@ public class RabbitMQLobbyMessagePublisher {
         var users = event.getPlayerIds().stream()
                 .map(id -> userApi.getUserById(id.id()));
 
-        log.info("Publishing LobbyStartRequestEvent to RabbitMQ for lobbyId: {} with routing key: {}",
-                event.getLobbyId().id(), routingKey);
+        // Get the AI type IDs for games with AI opponents
+        var aiTypeIds = event.getAiTypeIds();
 
-        rabbitTemplate.convertAndSend( // TODO: make actual AI settings be sent
+        log.info("Publishing LobbyStartRequestEvent to RabbitMQ for lobbyId: {} with routing key: {} and AI types: {}",
+                event.getLobbyId().id(), routingKey, aiTypeIds);
+
+        rabbitTemplate.convertAndSend(
                 RabbitMQConstants.LOBBY_EVENTS_EXCHANGE_NAME,
                 routingKey,
                 new LobbyStartRequestMessage(
@@ -50,7 +53,7 @@ public class RabbitMQLobbyMessagePublisher {
                                 user.username(),
                                 user.avatarUrl()
                         )).toList(),
-                        List.of()
+                        aiTypeIds
                 )
         );
     }

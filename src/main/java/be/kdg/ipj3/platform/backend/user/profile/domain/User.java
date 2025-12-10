@@ -78,7 +78,18 @@ public class User {
         this.profile.addProfilePicturePath(filePath);
     }
 
+    public void addBannerPicturePath(String filePath) {
+        if (filePath == null || filePath.isBlank()) {
+            throw new IllegalArgumentException("Banner picture path cannot be empty");
+        }
+        this.profile.addBannerPicturePath(filePath);
+    }
+
     public void removeProfilePicturePath() {
         this.profile.addProfilePicturePath(null);
+    }
+
+    public void removeBannerPicturePath() {
+        this.profile.addBannerPicturePath(null);
     }
 }

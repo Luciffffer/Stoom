@@ -48,6 +48,10 @@ public class GameImageTransferService {
             for (var achievement : game.getAchievements()) {
                 publicFileManager.deleteFile(achievement.iconPath());
             }
+
+            for (var aiBot : game.getSupportedAiBots()) {
+                publicFileManager.deleteFile(aiBot.iconPath());
+            }
         } catch (Exception ex) {
             log.error("Failed to delete current images for game id: {}", game.getGameId().value(), ex);
             throw new ImageTransferException("Failed to delete current images for game id: " + game.getGameId().value());
@@ -84,6 +88,6 @@ public class GameImageTransferService {
     }
 
     public enum ImageType {
-        COVER, BANNER, SCREENSHOT, ACHIEVEMENT_ICON
+        COVER, BANNER, SCREENSHOT, ACHIEVEMENT_ICON, AI_BOT_ICON
     }
 }

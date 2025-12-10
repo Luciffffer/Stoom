@@ -1,11 +1,7 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.application.messaging;
 
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.match.MatchId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.session.SessionId;
-
-import java.util.Map;
+import be.kdg.ipj3.platform.backend.common.domain.match.MatchId;
 
 public interface LobbyMessageEventHandler {
     void handleMatchCreated(

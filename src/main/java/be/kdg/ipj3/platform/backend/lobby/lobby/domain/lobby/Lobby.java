@@ -7,8 +7,7 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStarted
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.AiPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.HumanPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.match.MatchId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.session.SessionId;
+import be.kdg.ipj3.platform.backend.common.domain.match.MatchId;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 import org.springframework.util.Assert;
@@ -132,7 +131,7 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
         aiPlayers.removeIf(p -> p.playerId().equals(playerId));
     }
 
-    public void addAiPlayer(AiPlayer.AiDifficulty difficulty) {
+    public void addAiPlayer(String aiTypeId) {
         if (status != LobbyStatus.PREGAME)
             throw new IllegalStateException("Cannot add AI players to a lobby that has already started");
 
@@ -142,7 +141,7 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
         if (humanPlayers.size() + aiPlayers.size() >= maxPlayers)
             throw new IllegalStateException("Lobby is full");
 
-        aiPlayers.add(new AiPlayer(PlayerId.create(), difficulty));
+        aiPlayers.add(new AiPlayer(PlayerId.create(), aiTypeId));
     }
 
     public void requestStart(PlayerId initiator) {
@@ -159,8 +158,7 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
                 this.id,
                 this.gameId,
                 this.humanPlayers.stream().map(HumanPlayer::getPlayerId).toList(),
-                this.aiPlayers.stream().map(AiPlayer::difficulty).toList()
-        ));
+                this.aiPlayers.stream().map(AiPlayer::aiTypeId).toList()));
     }
 
     public void start(MatchId matchId) {
@@ -244,7 +242,6 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
         }
     }
 
-
     // Getters
 
     // Immutable getter!
@@ -290,15 +287,6 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
 
     public LocalDateTime getLastUpdatedAt() {
         return lastUpdatedAt;
-    }
-
-    public Optional<SessionId> getSessionIdForPlayer(PlayerId playerId) {
-        for (HumanPlayer player : humanPlayers) {
-            if (player.getPlayerId().equals(playerId)) {
-                return Optional.ofNullable(player.getSessionId());
-            }
-        }
-        throw new IllegalArgumentException("Player not found in lobby: " + playerId);
     }
 
     public ConversationId getConversationId() { return conversationId;}

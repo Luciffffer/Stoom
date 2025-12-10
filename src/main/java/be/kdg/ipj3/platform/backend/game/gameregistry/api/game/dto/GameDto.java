@@ -12,10 +12,10 @@ public record GameDto(
         int version,
         GameSpecsDto gameSpecs,
         List<AchievementDto> achievements,
+        List<AiBotDto> supportedAiBots,
         boolean online,
         LocalDateTime updatedAt,
-        String frontendPlayMountUrl,
-        List<AiBotDto> supportedAiBots
+        String frontendPlayMountUrl
 ) {
     public static GameDto fromDomain(
             Game game,
@@ -29,10 +29,12 @@ public record GameDto(
                 game.getAchievements().stream()
                         .map(achievement -> AchievementDto.fromDomain(achievement, publicFileManager))
                         .toList(),
+                game.getSupportedAiBots().stream()
+                        .map(aiBot -> AiBotDto.fromDomain(aiBot, publicFileManager))
+                        .toList(),
                 isOnline,
                 game.getLastUpdatedAt(),
-                game.getFrontendPlayMountUrl(),
-                null
+                game.getFrontendPlayMountUrl()
         );
     }
 }

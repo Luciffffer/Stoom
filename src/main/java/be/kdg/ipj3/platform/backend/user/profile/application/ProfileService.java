@@ -30,7 +30,7 @@ public class ProfileService {
 
     public User updateAvatar(UserId userId, MultipartFile file) {
         log.debug("Updating avatar for user with id {}", userId.id());
-        String filePath = saveFile(userId, file);
+        String filePath = saveFile(userId, file, "avatars/");
 
         User user = findUserOrThrow(userId);
 
@@ -42,6 +42,24 @@ public class ProfileService {
 
         userRepository.save(user);
         log.info("Updated avatar for user with id {}", userId.id());
+        return user;
+    }
+
+
+    public User updateBanner(UserId userId, MultipartFile file) {
+        log.debug("Updating banner for user with id {}", userId.id());
+        String filePath = saveFile(userId, file, "banners/");
+
+        User user = findUserOrThrow(userId);
+
+        if (user.getProfile().getBannerPath() != null && !user.getProfile().getBannerPath().isBlank()) {
+            publicFileManager.deleteFile(user.getProfile().getBannerPath());
+        }
+
+        user.addBannerPicturePath(filePath);
+
+        userRepository.save(user);
+        log.info("Updated banner for user with id {}", userId.id());
         return user;
     }
 
@@ -59,9 +77,24 @@ public class ProfileService {
         return user;
     }
 
-    private String saveFile(final UserId userId, final MultipartFile file) {
+    public User removeBanner(UserId userId) {
+        User user = findUserOrThrow(userId);
+
+        if (user.getProfile().getBannerPath() != null && !user.getProfile().getBannerPath().isBlank()) {
+            publicFileManager.deleteFile(user.getProfile().getBannerPath());
+        }
+
+        user.removeBannerPicturePath();
+
+        userRepository.save(user);
+
+        return user;
+
+    }
+
+    private String saveFile(final UserId userId, final MultipartFile file, final String path) {
         final String contentType = file.getContentType();
-        final String filePath = buildAvatarPath(userId, contentType);
+        final String filePath = buildImagePath(userId, contentType, path);
         try {
             publicFileManager.uploadFile(file.getBytes(), filePath, contentType);
             return filePath;
@@ -76,16 +109,15 @@ public class ProfileService {
         return userRepository.findById(id).orElseThrow(id::notFound);
     }
 
-    private static String buildAvatarPath(UserId userId, String contentType) {
+    private static String buildImagePath(UserId userId, String contentType, String pathPrefix) {
         String extension = getImageFileExtension(contentType);
-        return "avatars/" + userId.id() + extension;
+        return pathPrefix + userId.id() + extension;
     }
 
     private static String getImageFileExtension(String contentType) {
         if (contentType == null) {
             throw new InvalidFileTypeException("No content type provided");
         }
-
         return switch (contentType) {
             case "image/png" -> ".png";
             case "image/jpeg" -> ".jpg";

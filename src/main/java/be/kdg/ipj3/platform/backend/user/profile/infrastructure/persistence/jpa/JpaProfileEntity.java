@@ -38,7 +38,7 @@ public class JpaProfileEntity {
         return new JpaProfileEntity(userId,
                 profile.getAvatarPath(),
                 profile.getBio(),
-                profile.getBannerUrl(),
+                profile.getBannerPath(),
                 profile.getAchievementsVisibility(),
                 profile.getFavouritesVisibility()
         );
