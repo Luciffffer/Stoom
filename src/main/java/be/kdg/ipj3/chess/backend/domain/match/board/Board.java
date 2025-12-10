@@ -131,10 +131,10 @@ public final class Board {
 
     private void applyCastling(Piece[] newSquares, Move move) {
         boolean isKingSide = move.to().index() > move.from().index();
-        int rankOffset = move.from().index(); // 0 (White) or 56 (Black)
+        int rankOffset = move.from().index() % 8; // 0 (White) or 7 (Black)
 
-        int rookFromIndex = isKingSide ? rankOffset + 7 : rankOffset; // h1/h8 or a1/a8
-        int rookToIndex = isKingSide ? rankOffset + 5 : rankOffset + 3; // f1/f8 or d1/d8
+        int rookFromIndex = isKingSide ? rankOffset + 7 * 8 : rankOffset; // h1/h8 or a1/a8
+        int rookToIndex = isKingSide ? rankOffset + 5 * 8 : rankOffset + 3 * 8; // f1/f8 or d1/d8
 
         // Move Rook
         Piece rook = newSquares[rookFromIndex];
@@ -208,7 +208,7 @@ public final class Board {
     private boolean isCastling(Move move, Piece piece) {
         if (piece.type() != Piece.PieceType.KING) return false;
         // King moves 2 squares horizontally
-        return Math.abs(move.from().index() % 8 - move.to().index() % 8) == 2;
+        return Math.abs(move.from().index() / 8 - move.to().index() / 8) == 2;
     }
 
     private boolean isEnPassantCapture(Move move, Piece piece) {

@@ -246,38 +246,9 @@ public class StandardMoveValidator implements MoveValidator {
                 }
             }
             return true;
-//            return switch (piece.type()) {
-//                case PAWN -> {
-//                    validatePawn(board, attackMove, piece);
-//                }
-//                case KNIGHT -> {
-//                    int dCol = Math.abs((from.index() % 8) - (target.index() % 8));
-//                    int dRow = Math.abs((from.index() / 8) - (target.index() / 8));
-//                    yield (dCol == 1 && dRow == 2) || (dCol == 2 && dRow == 1);
-//                }
-//                case BISHOP -> ChessGeometry.isDiagonal(attackMove) && isPathClear(board, attackMove);
-//                case ROOK -> ChessGeometry.isStraight(attackMove) && isPathClear(board, attackMove);
-//                case QUEEN -> (ChessGeometry.isDiagonal(attackMove) || ChessGeometry.isStraight(attackMove))
-//                        && isPathClear(board, attackMove);
-//                case KING -> {
-//                    int dCol = Math.abs((from.index() / 8) - (target.index() / 8));
-//                    int dRow = Math.abs((from.index() % 8) - (target.index() % 8));
-//                    yield dCol <= 1 && dRow <= 1;
-//                }
-//            };
         } catch (IllegalMoveException e) {
             return false;
         }
-    }
-
-    private boolean isPathClear(Board board, Move move) {
-        List<Square> path = ChessGeometry.getPathBetween(move.from(), move.to());
-        for (Square s : path) {
-            if (board.getPieceAt(s).isPresent()) {
-                return false;
-            }
-        }
-        return true;
     }
 
 }
