@@ -21,6 +21,7 @@ export interface Lobby {
   aiPlayers: AiPlayer[];
   maxPlayers: number;
   matchId?: string;
+  conversationId?: string;
 }
 
 export interface CreateLobbyPayload {

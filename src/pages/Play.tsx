@@ -6,6 +6,7 @@ import { usePlay } from '@/hooks/use-play';
 import { useContext, useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { toast } from 'sonner';
+import { Chat } from '@/components/layout/social/messages/chat/chat.tsx';
 
 function Play() {
   const { isAuthenticated, isInitialised } = useContext(securityContext);
@@ -77,7 +78,11 @@ function Play() {
               </Button>
             </div>
           )}
-          <Skeleton className="w-full h-full"></Skeleton>
+          {lobby?.conversationId ? (
+            <Chat conversationId={lobby?.conversationId} />
+          ) : (
+            <Skeleton className="w-full h-full"></Skeleton>
+          )}
         </aside>
       </div>
     </div>

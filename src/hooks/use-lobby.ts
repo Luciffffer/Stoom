@@ -24,7 +24,7 @@ export function useLobby(gameId?: string, enabled = false) {
     error: lobbyError,
   } = useQuery({
     ...lobbyQueries.current(gameId),
-    refetchInterval: 1000,
+    refetchInterval: 3000,
     enabled,
     gcTime: 0,
     staleTime: 0,
@@ -46,7 +46,7 @@ export function useLastLobby(gameId?: string) {
     error: lastLobbyError,
   } = useQuery({
     ...lobbyQueries.last(gameId),
-    refetchInterval: 1000,
+    refetchInterval: 3000,
   });
 
   return {

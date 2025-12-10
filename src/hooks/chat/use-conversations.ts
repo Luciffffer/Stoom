@@ -18,7 +18,7 @@ export function useConversations() {
   };
 }
 
-export function useConversation(id: string) {
+export function useConversation(id?: string) {
   const { data: conversation, ...restQuery } = useQuery(
     conversationQueries.byId(id)
   );

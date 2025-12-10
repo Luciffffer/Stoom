@@ -13,10 +13,10 @@ export const conversationQueries = {
         return getAllConversations();
       },
     }) as const,
-  byId: (id: string) => ({
-    queryKey: conversationKey.byId(id),
+  byId: (id?: string) => ({
+    queryKey: conversationKey.byId(id!),
     queryFn: () => {
-      return getConversationById(id);
+      return getConversationById(id!);
     },
     enabled: !!id,
   }),
