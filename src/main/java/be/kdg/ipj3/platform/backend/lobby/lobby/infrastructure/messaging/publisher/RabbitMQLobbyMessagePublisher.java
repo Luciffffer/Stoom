@@ -53,7 +53,7 @@ public class RabbitMQLobbyMessagePublisher {
                                 user.username(),
                                 user.avatarUrl()
                         )).toList(),
-                        List.of()
+                        aiTypeIds
                 )
         );
     }
