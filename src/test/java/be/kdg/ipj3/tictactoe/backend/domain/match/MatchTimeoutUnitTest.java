@@ -17,7 +17,7 @@ public class MatchTimeoutUnitTest {
         SessionId p1 = SessionId.create();
         SessionId p2 = SessionId.create();
 
-        match.startGame(List.of(p1, p2), MatchType.PVP);
+        match.startGame(List.of(p1, p2), MatchType.PVP, null);
 
         // force turn to p1
         match.switchPlayer(); // ensures both assigned
@@ -41,7 +41,7 @@ public class MatchTimeoutUnitTest {
         SessionId p1 = SessionId.create();
         SessionId p2 = SessionId.create();
 
-        match.startGame(List.of(p1, p2), MatchType.PVP);
+        match.startGame(List.of(p1, p2), MatchType.PVP, null);
 
         match.abandonDueToTimeout(p1);
         match.clearDomainEvents();

@@ -29,7 +29,7 @@ class MatchUnitTest {
         );
 
         // Act
-        match.startGame(sessions, MatchType.PVP);
+        match.startGame(sessions, MatchType.PVP, null);
 
         // Assert
         assert match.getMatchType() == MatchType.PVP;
@@ -66,7 +66,7 @@ class MatchUnitTest {
         List<SessionId> sessions = List.of(SessionId.create());
 
         // Act
-        match.startGame(sessions, MatchType.AI);
+        match.startGame(sessions, MatchType.AI, "hard");
 
         // Assert
         assert match.getMatchType() == MatchType.AI;
@@ -88,11 +88,11 @@ class MatchUnitTest {
     void startGameShouldThrowIfMatchAlreadyStarted() {
         // Arrange
         List<SessionId> sessions = List.of(new SessionId(UUID.randomUUID()));
-        match.startGame(sessions, MatchType.AI);
+        match.startGame(sessions, MatchType.AI, "hard");
 
         // Act & Assert
         assertThrows(IllegalStateException.class, () ->
-                match.startGame(sessions, MatchType.AI)
+                match.startGame(sessions, MatchType.AI, "hard")
         );
     }
 
@@ -103,7 +103,7 @@ class MatchUnitTest {
 
         // Act & Assert
         assertThrows(IllegalArgumentException.class, () ->
-                match.startGame(sessions, MatchType.PVP)
+                match.startGame(sessions, MatchType.PVP, null)
         );
     }
 
@@ -114,7 +114,7 @@ class MatchUnitTest {
 
         // Act & Assert
         assertThrows(IllegalArgumentException.class, () ->
-                match.startGame(sessions, MatchType.PVP)
+                match.startGame(sessions, MatchType.PVP, null)
         );
     }
 
@@ -128,7 +128,7 @@ class MatchUnitTest {
 
         // Act & Assert
         assertThrows(IllegalArgumentException.class, () ->
-                match.startGame(sessions, MatchType.AI)
+                match.startGame(sessions, MatchType.AI, "hard")
         );
     }
 }

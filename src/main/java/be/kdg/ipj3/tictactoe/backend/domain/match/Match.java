@@ -13,7 +13,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-
 @AggregateRoot
 public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.AggregateRoot {
     private final MatchId id;
@@ -24,6 +23,9 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     // Only used for AI matches to know which symbol the AI has because there is no session for ai
     private Symbol aiSymbol;
 
+    // AI difficulty (bot ID) for AI matches
+    private String aiDifficulty;
+
     protected SessionId currentPlayer;
     private LocalDateTime turnStartedAt;
     private LocalDateTime turnEndsAt;
@@ -31,11 +33,12 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     private boolean isOver = false;
     private boolean isDraw = false;
 
-    public Match(MatchId id, Board board, MatchType matchType, Symbol aiSymbol, SessionId currentPlayer, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<SessionId> sessionIdList, SessionId winner, boolean isOver, boolean isDraw) {
+    public Match(MatchId id, Board board, MatchType matchType,Symbol aiSymbol, String aiDifficulty, SessionId currentPlayer, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<SessionId> sessionIdList, SessionId winner, boolean isOver, boolean isDraw) {
         this.board = board;
         this.id = id;
         this.matchType = matchType;
         this.aiSymbol = aiSymbol;
+        this.aiDifficulty = aiDifficulty;
         this.currentPlayer = currentPlayer;
         this.turnEndsAt = turnEndsAt;
         this.turnStartedAt = turnStartedAt;
@@ -50,8 +53,8 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         this.board = new Board(BoardId.create());
     }
 
-
-    public void startGame(List<SessionId> sessions, MatchType matchType) {
+    public void startGame(List<SessionId> sessions, MatchType matchType, String aiDifficulty) {
+        this.aiDifficulty = aiDifficulty;
         if (this.sessionIds.size() > 0) {
             throw new IllegalStateException("Match has already started");
         }
@@ -110,7 +113,6 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         this.turnStartedAt = LocalDateTime.now();
         this.turnEndsAt = this.turnStartedAt.plusSeconds(30);
     }
-
 
     private SessionId peekNextPlayer() {
         if (sessionIds == null || sessionIds.isEmpty()) return null;
@@ -213,9 +215,6 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
             return;
         }
 
-
-
-
         // Draw?
         if (board.isDraw()) {
             this.isOver = true;
@@ -317,6 +316,10 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
 
     public Symbol getAiSymbol() {
         return aiSymbol;
+    }
+
+    public String getAiDifficulty() {
+        return aiDifficulty;
     }
 
     public SessionId getCurrentPlayer() {

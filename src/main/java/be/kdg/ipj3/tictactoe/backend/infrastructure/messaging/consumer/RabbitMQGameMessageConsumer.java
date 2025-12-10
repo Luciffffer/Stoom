@@ -22,14 +22,14 @@ public class RabbitMQGameMessageConsumer {
 
     @RabbitListener(queues = RabbitMQConstants.GAME_QUEUE_NAME)
     void onLobbyStartRequestMessage(LobbyStartRequestMessage message) {
-        log.info("Received LobbyStartRequestMessage for lobbyId: {}", message.lobbyId());
+        log.info("Received LobbyStartRequestMessage for lobbyId: {}, aiPlayers: {}", message.lobbyId(), message.aiPlayers());
         handler.handleLobbyStartRequest(
                 message.lobbyId(),
                 message.players().stream().map(p -> new User(
                         new UserId(p.playerId()),
                         p.username()
                 )).toList(),
-                true
+                message.aiPlayers()
         );
     }
 

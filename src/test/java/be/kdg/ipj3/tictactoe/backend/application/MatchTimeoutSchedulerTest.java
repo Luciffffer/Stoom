@@ -28,7 +28,7 @@ public class MatchTimeoutSchedulerTest {
         Match match = new Match();
         SessionId p1 = SessionId.create();
         SessionId p2 = SessionId.create();
-        match.startGame(List.of(p1, p2), MatchType.PVP);
+        match.startGame(List.of(p1, p2), MatchType.PVP, null);
 
         match._setCurrentPlayerForTest(p1);
         match._setTurnEndsAtForTest(LocalDateTime.now().minusSeconds(5)); // EXPIRED
@@ -61,7 +61,7 @@ public class MatchTimeoutSchedulerTest {
         Match match = new Match();
         SessionId p1 = SessionId.create();
         SessionId p2 = SessionId.create();
-        match.startGame(List.of(p1, p2), MatchType.PVP);
+        match.startGame(List.of(p1, p2), MatchType.PVP, null);
 
         match._setTurnEndsAtForTest(LocalDateTime.now().plusSeconds(20)); // NOT EXPIRED
 

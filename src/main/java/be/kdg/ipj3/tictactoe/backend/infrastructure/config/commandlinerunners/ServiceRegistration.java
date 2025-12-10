@@ -1,8 +1,10 @@
 package be.kdg.ipj3.tictactoe.backend.infrastructure.config.commandlinerunners;
 
 import be.kdg.ipj3.tictactoe.backend.application.AchievementService;
-import be.kdg.ipj3.tictactoe.backend.domain.achievement.Achievement;
+import be.kdg.ipj3.tictactoe.backend.application.AiBotService;
 import be.kdg.ipj3.tictactoe.backend.infrastructure.client.RegistrationClient;
+import be.kdg.ipj3.tictactoe.backend.infrastructure.client.dto.AchievementDto;
+import be.kdg.ipj3.tictactoe.backend.infrastructure.client.dto.AiBotDto;
 import be.kdg.ipj3.tictactoe.backend.infrastructure.client.dto.GameSpecsDto;
 import be.kdg.ipj3.tictactoe.backend.infrastructure.client.dto.RegistrationRequest;
 import org.slf4j.Logger;
@@ -17,11 +19,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-@Order(2) // run after achievements are loaded
+@Order(2) // run after achievements and AI bots are loaded
 public class ServiceRegistration implements CommandLineRunner {
 
     private final RegistrationClient registrationClient;
     private final AchievementService achievementService;
+    private final AiBotService aiBotService;
     private final Logger log = LoggerFactory.getLogger(ServiceRegistration.class);
 
     private static final String GAME_ID = "tictactoe";
@@ -59,9 +62,11 @@ public class ServiceRegistration implements CommandLineRunner {
     );
 
     public ServiceRegistration(RegistrationClient registrationClient,
-                               AchievementService achievementService) {
+                               AchievementService achievementService,
+                               AiBotService aiBotService) {
         this.registrationClient = registrationClient;
         this.achievementService = achievementService;
+        this.aiBotService = aiBotService;
     }
 
     @Override
@@ -78,7 +83,7 @@ public class ServiceRegistration implements CommandLineRunner {
         // Fetch achievements & map
         var achievements = achievementService.getAllAchievements()
                 .stream()
-                .map(a -> new Achievement(
+                .map(a -> new AchievementDto(
                         a.getId(),
                         a.getName(),
                         a.getDescription(),
@@ -86,11 +91,18 @@ public class ServiceRegistration implements CommandLineRunner {
                 ))
                 .toList();
 
-        System.out.println("achievements to register:");
-        for (var a : achievements) {
-            System.out.println(" - " + a.toString());
-        }
+        // Fetch AI bots & map
+        var aiBots = aiBotService.getAllAiBots()
+                .stream()
+                .map(bot -> new AiBotDto(
+                        bot.getId(),
+                        bot.getDifficultyLevel(),
+                        baseUrl + "/" + bot.getIconUrl(),
+                        bot.getDisplayOrder()
+                ))
+                .toList();
 
+        log.info("Registering with {} achievements and {} AI bots", achievements.size(), aiBots.size());
 
         try {
             log.info("Starting registration service...");
@@ -116,6 +128,7 @@ public class ServiceRegistration implements CommandLineRunner {
                             INITIAL_GAME_SPECS.price()
                     ),
                     achievements,
+                    aiBots,
                     frontendMountUrl
             );
             registrationClient.registerService(request);
@@ -128,11 +141,9 @@ public class ServiceRegistration implements CommandLineRunner {
     public static GameSpecsDto getInitialGameSpecs() {
         return INITIAL_GAME_SPECS;
     }
+
     public static String getGameId() {
         return GAME_ID;
     }
-
-
-
 
 }
