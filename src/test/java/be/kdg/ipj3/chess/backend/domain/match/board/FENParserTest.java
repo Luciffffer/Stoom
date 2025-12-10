@@ -111,15 +111,17 @@ class FENParserTest {
 
     @Test
     void parse_shouldParsePiecePlacementCorrectly() {
-        String fen = "r6r/8/8/8/8/8/8/R6R w - - 0 1";
+        String fen = "r6r/8/8/8/4P3/8/8/R6R w - - 0 1";
 
         Board board = FENParser.parse(fen);
         Piece[] squares = board.getSquares();
 
         assertEquals(Piece.PieceType.ROOK, squares[0].type());
         assertEquals(Color.WHITE, squares[0].color());
-        assertEquals(Piece.PieceType.ROOK, squares[56].type());
-        assertEquals(Color.BLACK, squares[56].color());
+        assertEquals(Piece.PieceType.ROOK, squares[63].type());
+        assertEquals(Color.BLACK, squares[63].color());
+        assertEquals(Piece.PieceType.PAWN, squares[35].type());
+        assertEquals(Color.WHITE, squares[35].color());
     }
 
 }

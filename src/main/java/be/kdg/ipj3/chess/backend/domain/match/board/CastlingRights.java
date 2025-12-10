@@ -14,6 +14,30 @@ public record CastlingRights(
         return new CastlingRights(true, true, true, true);
     }
 
+    public CastlingRights removeWhite() {
+        return new CastlingRights(false, false, blackKingside, blackQueenside);
+    }
+
+    public CastlingRights removeBlack() {
+        return new CastlingRights(whiteKingside, whiteQueenside, false, false);
+    }
+
+    public CastlingRights removeWhiteKingSide() {
+        return new CastlingRights(false, whiteQueenside, blackKingside, blackQueenside);
+    }
+
+    public CastlingRights removeWhiteQueenSide() {
+        return new CastlingRights(whiteKingside, false, blackKingside, blackQueenside);
+    }
+
+    public CastlingRights removeBlackKingSide() {
+        return new CastlingRights(whiteKingside, whiteQueenside, false, blackQueenside);
+    }
+
+    public CastlingRights removeBlackQueenSide() {
+        return new CastlingRights(whiteKingside, whiteQueenside, blackKingside, false);
+    }
+
     // Getters
 
     public boolean isEmpty() {
@@ -35,4 +59,5 @@ public record CastlingRights(
     public boolean canBlackCastleQueenSide() {
         return blackQueenside;
     }
+
 }

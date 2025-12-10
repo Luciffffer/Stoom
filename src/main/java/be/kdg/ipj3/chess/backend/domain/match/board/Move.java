@@ -12,6 +12,15 @@ public record Move(
         this(from, to, null);
     }
 
+    public Move {
+        // Validate promotionType
+        if (promotionType != null) {
+            if (promotionType == Piece.PieceType.KING || promotionType == Piece.PieceType.PAWN) {
+                throw new IllegalArgumentException("Invalid promotion piece type: " + promotionType);
+            }
+        }
+    }
+
     public boolean isPromotion() {
         return promotionType != null;
     }

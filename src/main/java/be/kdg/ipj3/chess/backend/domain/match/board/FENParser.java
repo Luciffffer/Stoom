@@ -34,6 +34,7 @@ public class FENParser {
     }
 
     private static Piece[] parsePiecePlacement(String placement) {
+        // 0 = a1, 1 = a2, ..., 7 = a8, 8 = b1, 9 = b2, ..., 63 = h8
         Piece[] squares = new Piece[64];
         String[] ranks = placement.split("/");
 
@@ -44,8 +45,8 @@ public class FENParser {
         // FEN starts at rank 8 down to rank 1
         for (int r = 0; r < 8; r++) {
             String rankStr = ranks[r];
-            int rankIndex = 7 - r; // Convert to 0-based index
-            int fileIndex = 0; // 0 - 7
+            int rankIndex = 7 - r; // Convert to 0-based index (0 = rank 1, 7 = rank 8)
+            int fileIndex = 0; // 0 = a-file, 7 = h-file
 
             for (char c : rankStr.toCharArray()) {
                 if (Character.isDigit(c)) {
@@ -56,7 +57,7 @@ public class FENParser {
                     if (fileIndex > 7) throw new IllegalArgumentException(
                             "Invalid FEN: Too many pieces in rank " + (rankIndex + 1));
 
-                    int squareIndex = rankIndex * 8 + fileIndex;
+                    int squareIndex = fileIndex * 8 + rankIndex;
                     squares[squareIndex] = charToPiece(c);
                     fileIndex++;
                 }
