@@ -12,20 +12,14 @@ public class LobbyStartedEvent extends DomainEvent {
 
     private final LobbyId lobbyId;
     private final GameId gameId;
-    private final List<PlayerId> playerIds;
-    private final List<AiPlayer.AiDifficulty> aiDifficulties;
 
     public LobbyStartedEvent(
             final LobbyId lobbyId,
-            final GameId gameId,
-            final List<PlayerId> playerIds,
-            final List<AiPlayer.AiDifficulty> aiDifficulties
+            final GameId gameId
     ) {
         super();
         this.lobbyId = lobbyId;
         this.gameId = gameId;
-        this.playerIds = playerIds;
-        this.aiDifficulties = aiDifficulties;
     }
 
     public LobbyId getLobbyId() {
@@ -34,13 +28,5 @@ public class LobbyStartedEvent extends DomainEvent {
 
     public GameId getGameId() {
         return gameId;
-    }
-
-    public List<PlayerId> getPlayerIds() {
-        return playerIds;
-    }
-
-    public List<AiPlayer.AiDifficulty> getAiDifficulties() {
-        return aiDifficulties;
     }
 }

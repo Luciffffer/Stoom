@@ -173,9 +173,7 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
 
         addDomainEvent(new LobbyStartedEvent(
                 this.id,
-                this.gameId,
-                this.humanPlayers.stream().map(HumanPlayer::getPlayerId).toList(),
-                this.aiPlayers.stream().map(AiPlayer::difficulty).toList()
+                this.gameId
         ));
     }
 
@@ -216,6 +214,7 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
 
 
     public void addConversation(ConversationId conversationId) {
+        Assert.notNull(conversationId, "conversationId must not be null");
         if(this.conversationId != null) {
             throw new IllegalArgumentException("Conversation already exists for this lobby");
         }

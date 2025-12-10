@@ -16,7 +16,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.util.List;
 import java.util.UUID;
@@ -149,22 +152,23 @@ public class LobbyService {
 
 
     @EventListener
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void handleGameStartedEvent(LobbyStartedEvent event) {
         log.info("Handling LobbyStartedEvent for lobby ID {}", event.getLobbyId());
 
-        List<UUID> userIds = event.getPlayerIds().stream()
-                .map(PlayerId::id)
+        Lobby lobby = lobbyRepository.findById(event.getLobbyId())
+                .orElseThrow(() -> new NotFoundException("Lobby not found for ID: " + event.getLobbyId().id()));
+
+        List<UUID> userIds = lobby.getHumanPlayers().stream()
+                .map(player -> player.getPlayerId().id())
                 .collect(Collectors.toList());
 
         // Create the conversation
         ConversationView conversation = conversationApi.createGroupConversation(userIds);
-
-        // Add the conversation ID to the lobby
-        Lobby lobby = lobbyRepository.findById(event.getLobbyId())
-                .orElseThrow(() -> new NotFoundException("Lobby not found for ID: " + event.getLobbyId().id()));
-
         lobby.addConversation(conversation.id());
         lobbyRepository.save(lobby);
+
         log.info("Added conversation ID {} to lobby ID {}", conversation.id(), event.getLobbyId());
     }
 
