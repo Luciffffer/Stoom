@@ -1,5 +1,5 @@
 import api from '@/lib/api.ts';
-import type { User } from '@/model/user.ts';
+import type { User, UserSettingsData } from '@/model/user.ts';
 
 // Upload a new profile picture for a user
 export async function uploadUserAvatar(file: File): Promise<User> {
@@ -21,5 +21,12 @@ export async function uploadUserBanner(file: File): Promise<User> {
     headers: { 'Content-Type': 'multipart/form-data' },
   });
 
+  return data;
+}
+
+export async function patchUserSettings(
+  settings: UserSettingsData
+): Promise<User> {
+  const { data } = await api.patch<User>(`/users/me`, settings);
   return data;
 }
