@@ -34,9 +34,9 @@ export async function joinLobby(inviteCode: string) {
   return data;
 }
 
-export async function addAiPlayer() {
+export async function addAiPlayer(aiTypeId: string) {
   const { data } = await api.post<Lobby>(`/lobbies/current/ai-player`, {
-    difficulty: 'EASY',
+    aiTypeId,
   });
   return data;
 }

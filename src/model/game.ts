@@ -1,5 +1,12 @@
 import type { Achievement } from './achievement';
 
+export interface AiBot {
+  id: string;
+  difficultyLevel: string;
+  iconUrl: string;
+  displayOrder: number;
+}
+
 export interface GameSpecs {
   title: string;
   description: string;
@@ -18,6 +25,7 @@ export interface Game {
   online: boolean;
   gameSpecs: GameSpecs;
   achievements: Achievement[];
+  supportedAiBots: AiBot[];
   updatedAt: Date;
   frontendPlayMountUrl: string;
 }
