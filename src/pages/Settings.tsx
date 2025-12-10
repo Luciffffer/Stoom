@@ -4,7 +4,7 @@ import { userQueries } from '@/api/queries/user.ts';
 import { ProfileSection } from '@/components/layout/profile/profile-section.tsx';
 import { toast } from 'sonner';
 import { ProfileBanner } from '@/components/layout/profile/profile-banner.tsx';
-import { useContext } from 'react';
+import { useContext, useRef } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
 import { SettingsHeader } from '@/components/layout/settings/settings-header.tsx';
 import { RippleButton } from '@/components/ui/ripple-button.tsx';
@@ -13,8 +13,9 @@ import {
   uploadUserBanner,
 } from '@/services/profile/profileService.ts';
 import type { User, UserSettingsData } from '@/model/user.ts';
-import { useProfileImageUpload } from '@/hooks/use-profile-image-upload.ts';
+import { useProfileImageUpload } from '@/hooks/profile/use-profile-image-upload.ts';
 import { SettingsForm } from '@/components/layout/settings/settings-form.tsx';
+import { useUpdateProfile } from '@/hooks/profile/use-profile.ts';
 
 export default function Settings() {
   const { loggedInUser } = useContext(SecurityContext);
@@ -57,7 +58,44 @@ export default function Settings() {
     selectUrl: (u: User) => u.profile?.bannerUrl ?? null,
   });
 
+  const {
+    updateProfile,
+    isError: isUpdateProfileError,
+    error: updateProfileError,
+  } = useUpdateProfile(userId ?? '');
+
   const isUserLoading = !loggedInUser || isLoading;
+
+  // Reference to the form inside the drawer in FloorForm
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const handleFormSubmit = async (data: UserSettingsData) => {
+    const hasUserDataChanged =
+      user?.username !== data.username ||
+      user?.firstName !== data.firstName ||
+      user?.lastName !== data.lastName ||
+      user?.email !== data.email;
+
+    const hasImageChanges = avatarFile || bannerFile;
+
+    if (!hasUserDataChanged && !hasImageChanges) {
+      toast.info('No changes to save.');
+      return;
+    }
+
+    // Upload images if present
+    if (avatarFile) uploadAvatar();
+    if (bannerFile) uploadBanner();
+
+    // Update profile only if user data changed
+    if (hasUserDataChanged) {
+      updateProfile(data, {
+        onSuccess: () => {
+          toast.success('Profile updated successfully!');
+        },
+      });
+    }
+  };
 
   if (isError) {
     toast.error('Failed to load profile. Please try again later.');
@@ -69,6 +107,13 @@ export default function Settings() {
 
   if (isUploadBannerError) {
     toast.error(`Failed to upload banner: ${uploadBannerError?.message}`);
+  }
+
+  if (isUpdateProfileError) {
+    toast.error(
+      updateProfileError?.message ||
+        'Failed to update profile. Please try again later.'
+    );
   }
 
   return (
@@ -89,24 +134,16 @@ export default function Settings() {
 
         <ProfileSection title={'Profile settings'}>
           <SettingsForm
-            onSubmit={function (userSettings: UserSettingsData): void {
-              throw new Error('Function not implemented.');
-            }}
+            onSubmit={handleFormSubmit}
             user={user!}
+            formRef={formRef}
           />
         </ProfileSection>
 
         <div className="flex flex-wrap items-right justify-end gap-8 py-8">
           <RippleButton
             variant="default"
-            onClick={async () => {
-              if (!avatarFile && !bannerFile) {
-                toast.info('No changes to save');
-                return;
-              }
-              if (avatarFile) uploadAvatar();
-              if (bannerFile) uploadBanner();
-            }}
+            onClick={() => formRef.current?.requestSubmit()}
           >
             Save settings
           </RippleButton>

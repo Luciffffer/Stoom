@@ -10,21 +10,37 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { User, UserSettingsData } from '@/model/user.ts';
 import { useEffect } from 'react';
-import { Button } from '@/components/ui/button.tsx';
+import * as React from 'react';
 
 const formSchema = z.object({
-  username: z.string().min(3).max(20),
-  firstName: z.string().min(2).max(30),
-  lastName: z.string().min(2).max(30),
-  email: z.email().min(5).max(50),
+  username: z
+    .string()
+    .min(3, { message: 'Username must be at least 3 characters.' })
+    .max(20, { message: 'Username cannot exceed 20 characters.' })
+    .regex(/^[a-zA-Z0-9._-]+$/, {
+      message: 'Username can only contain letters, numbers, ., _, -',
+    }),
+  firstName: z
+    .string()
+    .min(2, { message: 'First name must be at least 2 characters.' })
+    .max(30, { message: 'First name cannot exceed 30 characters.' }),
+  lastName: z
+    .string()
+    .min(2, { message: 'Last name must be at least 2 characters.' })
+    .max(30, { message: 'Last name cannot exceed 30 characters.' }),
+  email: z
+    .email({ message: 'Please enter a valid email address.' })
+    .min(5, { message: 'Email must be at least 5 characters.' })
+    .max(50, { message: 'Email cannot exceed 50 characters.' }),
 });
 
 interface SettingsFormProps {
   onSubmit: (userSettings: UserSettingsData) => void;
+  formRef: React.Ref<HTMLFormElement>;
   user: User;
 }
 
-export function SettingsForm({ user, onSubmit }: SettingsFormProps) {
+export function SettingsForm({ user, onSubmit, formRef }: SettingsFormProps) {
   const {
     reset,
     handleSubmit,
@@ -53,7 +69,7 @@ export function SettingsForm({ user, onSubmit }: SettingsFormProps) {
   }, [user, reset]);
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
+    <form ref={formRef} onSubmit={handleSubmit(onSubmit)}>
       <FieldGroup>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-6">
           <Field>
@@ -93,10 +109,6 @@ export function SettingsForm({ user, onSubmit }: SettingsFormProps) {
           </Field>
         </div>
       </FieldGroup>
-
-      <Button type="submit" variant="default" className="mt-8 w-full">
-        Save
-      </Button>
     </form>
   );
 }
