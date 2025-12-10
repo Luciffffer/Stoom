@@ -3,7 +3,7 @@ import securityContext from '@/context/security/security-context';
 import { ShoppingCart } from 'lucide-react';
 import { useContext, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { OrderConfirmationDialog } from '../order/OrderConfirmationDialog';
+import { OrderConfirmationDialog } from '../order/order-confirmation-dialog.tsx';
 import type { Game } from '@/model/game';
 
 interface BuyButtonProps {

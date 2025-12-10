@@ -21,8 +21,8 @@ export default function UserMenu() {
       <DropdownMenuTrigger className="rounded-full focus:outline-none focus-visible:ring-0">
         <Avatar>
           <AvatarImage
-            src="https://github.com/theonelucifer.png"
-            alt="@theonelucifer"
+            src={loggedInUser?.profile?.avatarUrl}
+            alt={`${loggedInUser?.username} avatar`}
           />
           <AvatarFallback>
             {loggedInUser?.username
@@ -38,7 +38,10 @@ export default function UserMenu() {
           <DropdownMenuItem>
             <Link to={`/profile/${loggedInUser?.id}`}>Profile</Link>
           </DropdownMenuItem>
-          <DropdownMenuItem>Settings</DropdownMenuItem>
+          <DropdownMenuItem>
+            {' '}
+            <Link to={`/profile/settings`}>Settings</Link>
+          </DropdownMenuItem>
         </DropdownMenuGroup>
 
         <DropdownMenuSeparator />

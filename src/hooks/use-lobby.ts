@@ -5,7 +5,8 @@ import {
   joinLobby,
   leaveLobby,
   startGame,
-} from '@/services/lobbyService.ts';
+  updatePlayerReadyStatus,
+} from '@/services/lobby/lobbyService.ts';
 import type { CreateLobbyPayload, Lobby } from '@/model/lobby.ts';
 import type { AxiosError } from 'axios';
 import { lobbyKeys } from '@/api/keys/lobby.ts';
@@ -168,5 +169,28 @@ export function useJoinLobby(gameId: string) {
     isJoiningLobby,
     isErrorJoiningLobby,
     joinLobbyError,
+  };
+}
+
+export function useUpdatePlayerReadyStatus(gameId: string) {
+  const queryClient = useQueryClient();
+
+  const {
+    mutate: updateReadyStatusMutation,
+    isPending,
+    isError,
+    error,
+  } = useMutation<Lobby, AxiosError<BackendError>, boolean>({
+    mutationFn: (isReady: boolean) => updatePlayerReadyStatus(isReady),
+    onSuccess: updatedLobby => {
+      queryClient.setQueryData<Lobby>(lobbyKeys.current(gameId), updatedLobby);
+    },
+  });
+
+  return {
+    updateReadyStatusMutation,
+    isPending,
+    isError,
+    error,
   };
 }

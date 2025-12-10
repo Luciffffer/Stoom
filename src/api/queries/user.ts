@@ -1,5 +1,5 @@
 import { userKeys } from '@/api/keys/user.ts';
-import { getUserById } from '@/services/userService.ts';
+import { getUserById } from '@/services/user/userService.ts';
 import type { User } from '@/model/user.ts';
 
 export const userQueries = {

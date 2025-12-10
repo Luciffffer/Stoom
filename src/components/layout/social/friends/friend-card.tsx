@@ -8,6 +8,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu.tsx';
 
@@ -22,7 +23,9 @@ interface FriendCardProps {
   onAccept?: () => void;
   onDecline?: () => void;
   onCancel?: () => void;
-  onRemoveFriend?: () => void};
+  onRemoveFriend?: () => void;
+  onSendMessage?: () => void;
+}
 
 export function FriendCard({
   userId,
@@ -34,10 +37,11 @@ export function FriendCard({
   onDecline,
   onCancel,
   onRemoveFriend,
+  onSendMessage,
 }: FriendCardProps) {
   if (shouldShowSkeleton) {
     return (
-      <div className="flex justify-between items-center w-full">
+      <div className="flex justify-between items-center w-full p-2">
         <div className="flex items-center gap-4">
           <Skeleton className="w-10 h-10 rounded-full bg-muted" />
           <Skeleton className="h-4 w-40 bg-muted rounded" />
@@ -60,7 +64,7 @@ export function FriendCard({
   }
 
   return (
-    <div className="flex justify-between items-center w-full">
+    <div className="flex justify-between items-center w-full p-2">
       <Link to={`/profile/${userId}`} className="flex items-center gap-4 group">
         <Avatar className="w-10 h-10">
           <AvatarImage src={avatarUrl} alt={`${username} avatar`} />
@@ -119,6 +123,10 @@ export function FriendCard({
             </DropdownMenuTrigger>
 
             <DropdownMenuContent className="w-40" align="start">
+              <DropdownMenuItem onClick={onSendMessage}>
+                Send message
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem onClick={onRemoveFriend}>
                 Remove friend
               </DropdownMenuItem>

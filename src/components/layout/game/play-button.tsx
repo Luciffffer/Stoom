@@ -7,6 +7,7 @@ import securityContext from '@/context/security/security-context';
 import { useSearchParams } from 'react-router';
 import { useJoinLobby } from '@/hooks/use-lobby';
 import { toast } from 'sonner';
+import { RippleButton } from '@/components/ui/ripple-button.tsx';
 
 interface PlayButtonProps {
   game?: Game;
@@ -49,7 +50,7 @@ function PlayButton({ game }: PlayButtonProps) {
     <>
       {game && game.online ? (
         <>
-          <Button
+          <RippleButton
             className="sm:w-52 h-12 text-base font-medium w-full transition-colors ml-auto"
             size="lg"
             onClick={handlePlayButtonClicked}
@@ -57,7 +58,7 @@ function PlayButton({ game }: PlayButtonProps) {
           >
             <Play className="w-4! h-4!" />
             Play
-          </Button>
+          </RippleButton>
           <LobbyDialog
             open={isLobbyDialogOpen}
             onOpenChange={setIsLobbyDialogOpen}
