@@ -21,11 +21,13 @@ public class ProfileService {
     private final UserRepository userRepository;
     private final PublicFileManager publicFileManager;
     private static final Logger log = LoggerFactory.getLogger(ProfileService.class);
+    private final KeycloakSyncService keycloakSyncService;
 
 
-    public ProfileService(UserRepository userRepository, PublicFileManager publicFileManager) {
+    public ProfileService(UserRepository userRepository, PublicFileManager publicFileManager, KeycloakSyncService keycloakSyncService) {
         this.userRepository = userRepository;
         this.publicFileManager = publicFileManager;
+        this.keycloakSyncService = keycloakSyncService;
     }
 
     public User updateAvatar(UserId userId, MultipartFile file) {
@@ -60,6 +62,19 @@ public class ProfileService {
 
         userRepository.save(user);
         log.info("Updated banner for user with id {}", userId.id());
+        return user;
+    }
+
+    public User updateUser(UserId userId, String email, String username, String firstName, String lastName) {
+        User user = findUserOrThrow(userId);
+        boolean changed = user.update(email, username, firstName, lastName);
+
+        if (changed) {
+            userRepository.save(user);
+            keycloakSyncService.syncUser(user);
+            log.info("Updated user with id {} to email {}, username {} firstName {}, lastName {}", user.getUserId().id(), email, username, firstName, lastName);
+
+        }
         return user;
     }
 

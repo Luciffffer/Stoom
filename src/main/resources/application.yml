@@ -67,3 +67,9 @@ logging:
     org:
       springframework:
         security: DEBUG
+
+keycloak:
+  server-url: ${KC_SERVER_URL}
+  realm: stoom
+  client-id: stoom-backend
+  client-secret: ${KC_CLIENT_SECRET}
