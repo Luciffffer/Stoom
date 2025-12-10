@@ -1,5 +1,7 @@
-package be.kdg.ipj3.platform.backend.user.profile.infrastructure.keycloak;
+package be.kdg.ipj3.platform.backend.user.profile.infrastructure.identity;
 
+import be.kdg.ipj3.platform.backend.common.infrastructure.exception.IdentityProviderException;
+import be.kdg.ipj3.platform.backend.user.profile.infrastructure.identity.dto.IdentityUserUpdate;
 import org.keycloak.admin.client.Keycloak;
 import org.keycloak.admin.client.resource.RealmResource;
 import org.keycloak.admin.client.resource.UserResource;
@@ -7,11 +9,9 @@ import org.keycloak.admin.client.resource.UsersResource;
 import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-
 
 @Component
-public class KeycloakClient {
+public class KeycloakClient implements IdentityProviderClient {
     private final Keycloak keycloak;
     private final String realm;
 
@@ -20,28 +20,27 @@ public class KeycloakClient {
         this.realm = realm;
     }
 
+    @Override
+    public void updateUser(String identityProviderId, IdentityUserUpdate updates) {
 
-    public void updateUserById(String keycloakId, UserRepresentation updates) {
         RealmResource realmResource = keycloak.realm(realm);
         UsersResource usersResource = realmResource.users();
-        UserResource userResource = usersResource.get(keycloakId);
+        UserResource userResource = usersResource.get(identityProviderId);
 
         UserRepresentation existingUser = userResource.toRepresentation();
 
-
-
-        existingUser.setUsername(updates.getUsername());
-        existingUser.setEmail(updates.getEmail());
-        existingUser.setFirstName(updates.getFirstName());
-        existingUser.setLastName(updates.getLastName());
-        existingUser.setEnabled(updates.isEnabled());
+        existingUser.setUsername(updates.username());
+        existingUser.setEmail(updates.email());
+        existingUser.setFirstName(updates.firstName());
+        existingUser.setLastName(updates.lastName());
 
         try {
             userResource.update(existingUser);
         } catch (jakarta.ws.rs.BadRequestException e) {
-            // Extract the actual error message from Keycloak
             String responseBody = e.getResponse().readEntity(String.class);
-            throw new RuntimeException("Keycloak update failed: " + responseBody, e);
+            throw new IdentityProviderException("Invalid user data: " + responseBody, e);
+        } catch (Exception e) {
+            throw new IdentityProviderException("Failed to update user in Keycloak", e);
         }
     }
 }

@@ -60,7 +60,7 @@ spring:
         location: ${GCP_CREDENTIALS_LOCATION:file:src/main/resources/gcp-credentials.json}
 
 gcs:
-    bucket-name: ${GCS_BUCKET_NAME:stoom-images}
+  bucket-name: ${GCS_BUCKET_NAME:stoom-images}
 
 logging:
   level:
@@ -69,7 +69,6 @@ logging:
         security: DEBUG
 
 keycloak:
-  server-url: ${KC_SERVER_URL}
+  server-url: ${KC_SERVER_URL:http://localhost:8180/}
   realm: stoom
   client-id: stoom-backend
-  client-secret: ${KC_CLIENT_SECRET}

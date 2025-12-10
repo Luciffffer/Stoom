@@ -3,6 +3,7 @@ package be.kdg.ipj3.platform.backend.user.profile.application;
 import be.kdg.ipj3.platform.backend.common.application.exception.ImageUploadException;
 import be.kdg.ipj3.platform.backend.common.application.exception.InvalidFileTypeException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
+import be.kdg.ipj3.platform.backend.user.profile.application.identity.IdentityProviderSyncService;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
@@ -21,13 +22,13 @@ public class ProfileService {
     private final UserRepository userRepository;
     private final PublicFileManager publicFileManager;
     private static final Logger log = LoggerFactory.getLogger(ProfileService.class);
-    private final KeycloakSyncService keycloakSyncService;
+    private final IdentityProviderSyncService identityProviderSyncService;
 
 
-    public ProfileService(UserRepository userRepository, PublicFileManager publicFileManager, KeycloakSyncService keycloakSyncService) {
+    public ProfileService(UserRepository userRepository, PublicFileManager publicFileManager, IdentityProviderSyncService identityProviderSyncService) {
         this.userRepository = userRepository;
         this.publicFileManager = publicFileManager;
-        this.keycloakSyncService = keycloakSyncService;
+        this.identityProviderSyncService = identityProviderSyncService;
     }
 
     public User updateAvatar(UserId userId, MultipartFile file) {
@@ -71,9 +72,8 @@ public class ProfileService {
 
         if (changed) {
             userRepository.save(user);
-            keycloakSyncService.syncUser(user);
+            identityProviderSyncService.syncUserWithIdentityProvider(user);
             log.info("Updated user with id {} to email {}, username {} firstName {}, lastName {}", user.getUserId().id(), email, username, firstName, lastName);
-
         }
         return user;
     }
