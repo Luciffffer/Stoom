@@ -15,6 +15,7 @@ interface ChatBodyProps {
   hasMore?: boolean;
   nextCursor?: string | null;
   loadMoreMessages?: () => void;
+  isFetchingMore?: boolean;
 }
 
 export function ChatBody({
@@ -26,6 +27,7 @@ export function ChatBody({
   nextCursor,
   hasMore,
   loadMoreMessages,
+  isFetchingMore,
 }: ChatBodyProps) {
   const chatBodyRef = useRef<HTMLDivElement>(null);
 
@@ -90,14 +92,26 @@ export function ChatBody({
       ref={chatBodyRef}
       className="flex flex-col h-full gap-4 pr-3 py-4 overflow-y-auto"
     >
-      {hasMore && !isSkeleton && (
-        <button
-          className="text-muted-foreground text-sm"
-          onClick={loadMoreMessages}
-        >
-          Load more
-        </button>
+      {isFetchingMore && !isSkeleton && (
+        <div className="flex py-3 justify-center">
+          <Spinner className="w-6 h-6 text-muted-foreground" />
+        </div>
       )}
+
+      {!isFetchingMore &&
+        !isSkeleton &&
+        (hasMore ? (
+          <button
+            className="text-muted-foreground text-sm"
+            onClick={loadMoreMessages}
+          >
+            Load more
+          </button>
+        ) : (
+          <p className="text-muted-foreground mb-4 text-sm text-center">
+            No more messages
+          </p>
+        ))}
 
       {groups.map((group, index) => (
         <MessageCard

@@ -5,6 +5,7 @@ import { conversationMutations } from '@/api/mutations/conversation.ts';
 import type { MessagesResponse } from '@/model/chat/messagesResponse.tsx';
 import { getMessagesByConversationId } from '@/services/communication/chatService.ts';
 import type { Message } from '@/model/chat/message.ts';
+import { useCallback, useState } from 'react';
 
 export function useConversations() {
   const { data: conversations, ...restQuery } = useQuery(
@@ -52,34 +53,41 @@ export function useConversationMessages(
   fetchOlderMessages: () => Promise<void>;
   nextCursor: string | null;
   isLoading: boolean;
+  isError: boolean;
+  isFetchingMore: boolean;
 } {
   const queryClient = useQueryClient();
+  const [isFetchingMore, setIsFetchingMore] = useState(false);
 
   const query = useQuery(conversationQueries.messages(conversationId, limit));
 
-  // Manually fetch older messages
-  const fetchOlderMessages = async () => {
-    if (!query.data?.nextCursor) return;
-    console.log(
-      'fetchOlderMessages called with cursor:',
-      query.data.nextCursor
+  const fetchOlderMessages = useCallback(async () => {
+    const currentData = queryClient.getQueryData<MessagesResponse>(
+      conversationKey.messages(conversationId)
     );
 
-    const older = await getMessagesByConversationId(
-      conversationId,
-      limit,
-      query.data.nextCursor
-    );
+    if (!currentData?.nextCursor || isFetchingMore) return;
 
-    queryClient.setQueryData<MessagesResponse>(
-      conversationKey.messages(conversationId),
-      currentData => ({
-        messages: [...older.messages, ...(currentData?.messages ?? [])],
-        hasMore: older.hasMore,
-        nextCursor: older.nextCursor,
-      })
-    );
-  };
+    setIsFetchingMore(true);
+    try {
+      const older = await getMessagesByConversationId(
+        conversationId,
+        limit,
+        currentData.nextCursor
+      );
+
+      queryClient.setQueryData<MessagesResponse>(
+        conversationKey.messages(conversationId),
+        prev => ({
+          messages: [...older.messages, ...(prev?.messages ?? [])],
+          hasMore: older.hasMore,
+          nextCursor: older.nextCursor,
+        })
+      );
+    } finally {
+      setIsFetchingMore(false);
+    }
+  }, [conversationId, limit, isFetchingMore, queryClient]);
 
   return {
     messages: query.data?.messages ?? [],
@@ -87,5 +95,7 @@ export function useConversationMessages(
     nextCursor: query.data?.nextCursor ?? null,
     fetchOlderMessages,
     isLoading: query.isLoading,
+    isError: query.isError,
+    isFetchingMore,
   };
 }

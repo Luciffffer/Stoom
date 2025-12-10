@@ -31,18 +31,14 @@ export function ChatOverview({ onOpenChat }: ChatOverviewProps) {
     toast.error('Failed to load friends. Please try again later.');
   }
 
-  if (conversations === undefined || loggedInUser === undefined) {
-    return null;
-  }
-
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  const filteredConversations = conversations.filter(conversation => {
+  const filteredConversations = conversations?.filter(conversation => {
     if (normalizedQuery.length === 0) {
       return true;
     }
     const searchableNames = conversation.participants
-      .filter(p => p.id !== loggedInUser.id)
+      .filter(p => p.id !== loggedInUser?.id)
       .map(p => p.username)
       .filter(name => name && name.length > 0)
       .join(' ');
