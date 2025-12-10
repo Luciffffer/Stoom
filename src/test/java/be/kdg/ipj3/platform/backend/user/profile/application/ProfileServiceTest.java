@@ -3,6 +3,7 @@ package be.kdg.ipj3.platform.backend.user.profile.application;
 import be.kdg.ipj3.platform.backend.common.application.exception.ImageUploadException;
 import be.kdg.ipj3.platform.backend.common.application.exception.InvalidFileTypeException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
+import be.kdg.ipj3.platform.backend.user.profile.application.identity.IdentityProviderSyncService;
 import be.kdg.ipj3.platform.backend.user.profile.domain.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,6 +32,9 @@ class ProfileServiceTest {
 
     @Mock
     private PublicFileManager publicFileManager;
+
+    @Mock
+    private IdentityProviderSyncService identityProviderSyncService;
 
     @InjectMocks
     private ProfileService sut;
@@ -155,7 +159,7 @@ class ProfileServiceTest {
         verify(publicFileManager).deleteFile(oldPath);
         verify(userRepository).save(argThat(u -> u.getProfile().getAvatarPath() == null));
     }
-    
+
     @Test
     void shouldUploadNewBannerWhenUserHasNone() {
         // Arrange
@@ -272,5 +276,67 @@ class ProfileServiceTest {
         // Assert
         verify(publicFileManager).deleteFile(oldPath);
         verify(userRepository).save(argThat(u -> u.getProfile().getBannerPath() == null));
+    }
+
+    @Test
+    void shouldUpdateUserSettingsAndSyncWithKeycloak() {
+        // Arrange
+        UserId userId = UserId.create();
+        String oldEmail = "old@kdg.be";
+        String oldUsername = "oldUser";
+        String oldFirstName = "Old";
+        String oldLastName = "Name";
+
+        User user = User.create(userId, new Email(oldEmail), oldUsername, oldFirstName, oldLastName);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        String newEmail = "new@kdg.be";
+        String newUsername = "neo";
+        String newFirstName = "Neo";
+        String newLastName = "Anderson";
+
+        // Act
+        User result = sut.updateUser(userId, newEmail, newUsername, newFirstName, newLastName);
+
+        // Assert
+        assertEquals(newEmail, result.getEmail().email());
+        assertEquals(newUsername, result.getUsername());
+        assertEquals(newFirstName, result.getFirstName());
+        assertEquals(newLastName, result.getLastName());
+
+        verify(userRepository).save(argThat(u ->
+                u.getEmail().email().equals(newEmail) &&
+                        u.getUsername().equals(newUsername) &&
+                        u.getFirstName().equals(newFirstName) &&
+                        u.getLastName().equals(newLastName)
+        ));
+        verify(identityProviderSyncService).syncUserWithIdentityProvider(any(User.class));
+    }
+
+    @Test
+    void shouldNotUpdateOrSyncKeycloakWhenNoChangesAreMade() {
+        // Arrange
+        UserId userId = UserId.create();
+        String email = "old@kdg.be";
+        String username = "oldUser";
+        String firstName = "Old";
+        String lastName = "Name";
+
+        User user = User.create(userId, new Email(email), username, firstName, lastName);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        // Act
+        User result = sut.updateUser(userId, email, username, firstName, lastName);
+
+        // Assert
+        assertEquals(email, result.getEmail().email());
+        assertEquals(username, result.getUsername());
+        assertEquals(firstName, result.getFirstName());
+        assertEquals(lastName, result.getLastName());
+
+        verify(userRepository, never()).save(any());
+        verify(identityProviderSyncService, never()).syncUserWithIdentityProvider(any());
     }
 }
