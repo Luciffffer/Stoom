@@ -8,6 +8,7 @@ import {
 import { useContext, useMemo } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
 import { useConversationSocket } from '@/hooks/chat/use-conversation-socket.ts';
+import { toast } from 'sonner';
 
 export interface ChatProps {
   conversationId: string;
@@ -20,8 +21,21 @@ export function Chat({ conversationId, onNavigateBack }: ChatProps) {
     useConversation(conversationId);
 
   // REST messages (initial)
-  const { messages: restMessages, isLoading: isLoadingMessages } =
-    useConversationMessages(conversationId);
+  // Oldest at the top
+  // Newest at the bottom
+  const {
+    messages: restMessages,
+    hasMore,
+    nextCursor,
+    fetchOlderMessages,
+    isLoading: isLoadingMessages,
+    isError,
+    isFetchingMore,
+  } = useConversationMessages(conversationId);
+
+  if (isError) {
+    toast.error('Failed to load messages. Please try again later.');
+  }
 
   // Connect to websocket for real-time messages
   const { wsMessages, sendMessage, isConnected } = useConversationSocket(
@@ -41,6 +55,11 @@ export function Chat({ conversationId, onNavigateBack }: ChatProps) {
 
   if (!conversation || !loggedInUser) return null;
 
+  // Load older messages when user scrolls near top
+  const loadMoreMessages = () => {
+    if (hasMore) fetchOlderMessages();
+  };
+
   return (
     <div className="flex flex-col h-full">
       <ChatHeader
@@ -55,7 +74,11 @@ export function Chat({ conversationId, onNavigateBack }: ChatProps) {
         conversation={conversation}
         loggedInUser={loggedInUser}
         shouldShowSpinner={!isConnected}
-        shouldShowSkeleton={isLoadingMessages}
+        shouldShowSkeleton={isLoadingMessages || isError}
+        hasMore={hasMore}
+        nextCursor={nextCursor}
+        loadMoreMessages={loadMoreMessages}
+        isFetchingMore={isFetchingMore}
       />
 
       <ChatFooter isLoading={!isConnected} onSendMessage={sendMessage} />

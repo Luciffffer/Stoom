@@ -20,9 +20,9 @@ export const conversationQueries = {
     },
     enabled: !!id,
   }),
-  messages: (id: string) => ({
+  messages: (id: string, limit: number, cursor?: string) => ({
     queryKey: conversationKey.messages(id),
-    queryFn: () => getMessagesByConversationId(id),
+    queryFn: () => getMessagesByConversationId(id, limit, cursor),
     enabled: !!id,
   }),
 };
