@@ -71,6 +71,13 @@ public class Player {
         return timeRemaining;
     }
 
+    public boolean hasRunOutOfTime() {
+        if (playerType == PlayerType.AI_BOT) {
+            throw new UnsupportedOperationException("AI Bot players do not have a time remaining.");
+        }
+        return timeRemaining.isNegative() || timeRemaining.isZero();
+    }
+
     public boolean isHuman() {
         return this.playerType == PlayerType.HUMAN;
     }

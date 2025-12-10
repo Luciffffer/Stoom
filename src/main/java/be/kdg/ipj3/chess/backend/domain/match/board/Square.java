@@ -20,6 +20,14 @@ public enum Square {
         return index;
     }
 
+    public int getFile() {
+        return index % 8;
+    }
+
+    public int getRank() {
+        return index / 8;
+    }
+
     public static Square fromIndex(int index) {
         return values()[index];
     }

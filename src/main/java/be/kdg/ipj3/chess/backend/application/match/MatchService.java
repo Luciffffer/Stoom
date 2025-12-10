@@ -2,8 +2,11 @@ package be.kdg.ipj3.chess.backend.application.match;
 
 import be.kdg.ipj3.chess.backend.application.auth.GameTicketService;
 import be.kdg.ipj3.chess.backend.domain.exception.NotFoundException;
+import be.kdg.ipj3.chess.backend.domain.match.Match;
 import be.kdg.ipj3.chess.backend.domain.match.MatchId;
 import be.kdg.ipj3.chess.backend.domain.match.MatchRepository;
+import be.kdg.ipj3.chess.backend.domain.match.board.Move;
+import be.kdg.ipj3.chess.backend.domain.match.service.MoveValidator;
 import be.kdg.ipj3.chess.backend.domain.user.UserId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,13 +20,16 @@ public class MatchService {
     private static final Logger log = LoggerFactory.getLogger(MatchService.class);
     private final MatchRepository matches;
     private final GameTicketService tokenService;
+    private final MoveValidator moveValidator;
 
     public MatchService(
             final MatchRepository matches,
-            final GameTicketService tokenService
+            final GameTicketService tokenService,
+            final MoveValidator moveValidator
     ) {
         this.matches = matches;
         this.tokenService = tokenService;
+        this.moveValidator = moveValidator;
     }
 
     public String generateGameTicket(MatchId matchId, UserId userId) {
@@ -45,6 +51,20 @@ public class MatchService {
                         ? 15 * 60 * 1000  // 15 minutes for ongoing matches
                         : 5 * 60 * 1000  // 5 minutes for viewing match that has ended
         );
+    }
+
+    public Match makeMove(
+            final Move move,
+            final MatchId matchId,
+            final UserId userId
+    ) {
+        var match = matches.findById(matchId)
+                .orElseThrow(() -> new NotFoundException("Match with id " + matchId.value() + " not found"));
+
+        match.makeMove(move, userId, moveValidator);
+
+        matches.save(match);
+        return match;
     }
 
 }

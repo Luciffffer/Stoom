@@ -1,7 +1,11 @@
 package be.kdg.ipj3.chess.backend.domain.match;
 
 import be.kdg.ipj3.chess.backend.domain.match.board.Board;
+import be.kdg.ipj3.chess.backend.domain.match.board.Color;
+import be.kdg.ipj3.chess.backend.domain.match.board.Move;
+import be.kdg.ipj3.chess.backend.domain.match.events.MoveMadeEvent;
 import be.kdg.ipj3.chess.backend.domain.match.player.Player;
+import be.kdg.ipj3.chess.backend.domain.match.service.MoveValidator;
 import be.kdg.ipj3.chess.backend.domain.user.UserId;
 import jakarta.persistence.Id;
 import org.jmolecules.ddd.annotation.AggregateRoot;
@@ -77,6 +81,57 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
                 whitePlayer,
                 blackPlayer
         );
+    }
+
+    // Setters & Updaters
+
+    public void makeMove(
+            final Move move,
+            final UserId userId,
+            final MoveValidator moveValidator
+    ) {
+        if (!isOngoing()) {
+            throw new IllegalStateException("Can only make a move in an ongoing match.");
+        }
+
+        if (!hasPlayer(userId)) {
+            throw new IllegalArgumentException("User is not a player in this match.");
+        }
+
+        var movingPlayer = whitePlayer.getUserId().equals(userId) ? whitePlayer : blackPlayer;
+        var playerColor = whitePlayer.getUserId().equals(userId) ? Color.WHITE : Color.BLACK;
+
+        // Validate the move
+        moveValidator.validate(board, move, playerColor);
+
+        // Apply the move
+        board = board.apply(move);
+
+        // Update player clocks
+        Instant now = Instant.now();
+        Duration elapsed = Duration.between(lastMoveAt != null ? lastMoveAt : startedAt, now);
+
+        if (playerColor == Color.WHITE) {
+            whitePlayer.consumeTime(elapsed);
+        } else {
+            blackPlayer.consumeTime(elapsed);
+        }
+
+        // Check for time forfeit
+        if (movingPlayer.hasRunOutOfTime()) {
+            // TODO: Handle time forfeit (end match, declare winner, etc.)
+        }
+
+        lastMoveAt = now;
+
+        // TODO: Update match status with evaluator
+
+        // Send domain event
+        this.addDomainEvent(new MoveMadeEvent(
+                this.id,
+                move,
+                playerColor
+        ));
     }
 
     // Getters

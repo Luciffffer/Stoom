@@ -38,7 +38,7 @@ public class FENGenerator {
             int emptyCount = 0;
 
             for (int file = 0; file < 8; file++) {
-                int squareIndex = (rank * 8) + file;
+                int squareIndex = (file * 8) + rank;
                 Square square = Square.fromIndex(squareIndex);
                 var pieceOpt = board.getPieceAt(square);
 
