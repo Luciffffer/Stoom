@@ -45,7 +45,7 @@ GAMES = [
 ]
 
 START_DATE = datetime(2025, 10, 1, 0, 0, 0)
-END_DATE = START_DATE + timedelta(days=30)
+END_DATE = datetime(2025, 11, 30, 23, 59, 59)  # 2 maanden: oktober en november
 
 USER_TYPES = {
     "power_user": {"count": 15, "login_freq": 0.8, "games_per_day": 5},
@@ -151,7 +151,7 @@ def create_user_logout_event(user: Dict, timestamp: datetime) -> Dict:
     }
 
 
-def create_game_started_event(user: Dict, game: Dict, timestamp: datetime, match_id: str) -> Dict:
+def create_game_started_event(user: Dict, game: Dict, timestamp: datetime, match_id: str, opponent: Dict) -> Dict:
     return {
         "event_type": "game.started",
         "timestamp": timestamp.isoformat() + "Z",
@@ -159,29 +159,29 @@ def create_game_started_event(user: Dict, game: Dict, timestamp: datetime, match
         "game": game,
         "users": [
             {"user": {"id": user["id"]}},
-            {"user": {"id": str(uuid.uuid4())}}
+            {"user": {"id": opponent["id"]}}
         ]
     }
 
 
-def create_game_finished_event(user: Dict, game: Dict, start_time: datetime, end_time: datetime, match_id: str) -> Dict:
+def create_game_finished_event(user: Dict, game: Dict, start_time: datetime, end_time: datetime, match_id: str, opponent: Dict) -> Dict:
     rand = random.random()
     
     if rand < 0.7:
         user_wins = random.choice([True, False])
         users = [
             {"user": {"id": user["id"]}, "result": "win" if user_wins else "lose"},
-            {"user": {"id": str(uuid.uuid4())}, "result": "lose" if user_wins else "win"}
+            {"user": {"id": opponent["id"]}, "result": "lose" if user_wins else "win"}
         ]
     elif rand < 0.9:
         users = [
             {"user": {"id": user["id"]}, "result": "abandoned"},
-            {"user": {"id": str(uuid.uuid4())}, "result": "win"}
+            {"user": {"id": opponent["id"]}, "result": "win"}
         ]
     else:
         users = [
             {"user": {"id": user["id"]}, "result": "draw"},
-            {"user": {"id": str(uuid.uuid4())}, "result": "draw"}
+            {"user": {"id": opponent["id"]}, "result": "draw"}
         ]
     
     return {
@@ -238,46 +238,86 @@ def generate_all_events():
     # Generate daily activity
     current_date = START_DATE
     day_count = 0
+    total_days = (END_DATE - START_DATE).days + 1
     
     while current_date <= END_DATE:
         day_count += 1
         
+        # Zorg dat er altijd minstens 3-5 actieve users zijn per dag
+        active_users_today = []
         for user in users:
+            # Skip als user nog niet geregistreerd is
+            if current_date < user["registration_date"]:
+                continue
             if should_login_today(user, current_date):
-                login_hour = random.randint(8, 23)
-                login_minute = random.randint(0, 59)
-                login_time = current_date.replace(hour=login_hour, minute=login_minute, second=0)
-                
-                login_event = create_user_login_event(user, login_time)
-                publish_event(channel, USER_EXCHANGE, ROUTING_KEYS["user.login"], login_event)
-                stats["logins"] += 1
-                
-                num_games = random.randint(1, max(1, user["games_per_day"]))
-                current_time = login_time
-                
-                for _ in range(num_games):
-                    game = user["favorite_game"] if random.random() < 0.7 else random.choice(GAMES)
-                    match_id = str(uuid.uuid4())
-                    game_duration = get_game_duration(game)
-                    
-                    game_start_event = create_game_started_event(user, game, current_time, match_id)
-                    publish_event(channel, GAME_EXCHANGE, ROUTING_KEYS["game.started"], game_start_event)
-                    stats["games_started"] += 1
-                    
-                    game_end_time = current_time + timedelta(seconds=game_duration)
-                    game_finish_event = create_game_finished_event(user, game, current_time, game_end_time, match_id)
-                    publish_event(channel, GAME_EXCHANGE, ROUTING_KEYS["game.finished"], game_finish_event)
-                    stats["games_finished"] += 1
-                    
-                    current_time = game_end_time + timedelta(minutes=random.randint(1, 10))
-                
-                logout_time = current_time + timedelta(minutes=random.randint(5, 30))
-                logout_event = create_user_logout_event(user, logout_time)
-                publish_event(channel, USER_EXCHANGE, ROUTING_KEYS["user.logout"], logout_event)
-                stats["logouts"] += 1
+                active_users_today.append(user)
         
-        if day_count % 5 == 0:
-            print(f"Processed {day_count}/30 days...")
+        # Als er te weinig actieve users zijn, voeg er random toe
+        if len(active_users_today) < 3:
+            eligible_users = [u for u in users if current_date >= u["registration_date"]]
+            if len(eligible_users) > 0:
+                needed = min(3 - len(active_users_today), len(eligible_users))
+                additional = random.sample(eligible_users, needed)
+                active_users_today.extend(additional)
+        
+        # Genereer events voor alle actieve users
+        for user in active_users_today:
+            # Extra check: user moet geregistreerd zijn
+            if current_date < user["registration_date"]:
+                continue
+            
+            login_hour = random.randint(8, 23)
+            login_minute = random.randint(0, 59)
+            login_time = current_date.replace(hour=login_hour, minute=login_minute, second=0)
+            
+            # Zorg dat login tijd NA registratie is
+            if login_time < user["registration_date"]:
+                login_time = user["registration_date"] + timedelta(hours=random.randint(1, 12))
+            
+            login_event = create_user_login_event(user, login_time)
+            publish_event(channel, USER_EXCHANGE, ROUTING_KEYS["user.login"], login_event)
+            stats["logins"] += 1
+            
+            num_games = random.randint(1, max(1, user["games_per_day"]))
+            current_time = login_time
+            
+            # Alleen geregistreerde users kunnen als opponent
+            eligible_opponents = [u for u in users if u["id"] != user["id"] and current_date >= u["registration_date"]]
+            
+            for _ in range(num_games):
+                # Extra check: game tijd moet NA registratie zijn
+                if current_time < user["registration_date"]:
+                    current_time = user["registration_date"] + timedelta(hours=random.randint(1, 12))
+                
+                if len(eligible_opponents) == 0:
+                    # Geen opponents beschikbaar, skip deze game
+                    break
+                
+                game = user["favorite_game"] if random.random() < 0.7 else random.choice(GAMES)
+                match_id = str(uuid.uuid4())
+                game_duration = get_game_duration(game)
+                
+                # Kies een random opponent uit geregistreerde users
+                opponent = random.choice(eligible_opponents)
+                
+                game_start_event = create_game_started_event(user, game, current_time, match_id, opponent)
+                publish_event(channel, GAME_EXCHANGE, ROUTING_KEYS["game.started"], game_start_event)
+                stats["games_started"] += 1
+                
+                game_end_time = current_time + timedelta(seconds=game_duration)
+                game_finish_event = create_game_finished_event(user, game, current_time, game_end_time, match_id, opponent)
+                publish_event(channel, GAME_EXCHANGE, ROUTING_KEYS["game.finished"], game_finish_event)
+                stats["games_finished"] += 1
+                
+                current_time = game_end_time + timedelta(minutes=random.randint(1, 10))
+            
+            logout_time = current_time + timedelta(minutes=random.randint(5, 30))
+            logout_event = create_user_logout_event(user, logout_time)
+            publish_event(channel, USER_EXCHANGE, ROUTING_KEYS["user.logout"], logout_event)
+            stats["logouts"] += 1
+        
+        if day_count % 10 == 0:
+            print(f"Processed {day_count}/{total_days} days...")
         
         current_date += timedelta(days=1)
     
