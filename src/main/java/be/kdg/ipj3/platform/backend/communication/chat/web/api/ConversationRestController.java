@@ -8,15 +8,20 @@ import be.kdg.ipj3.platform.backend.communication.chat.application.MessageServic
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.Message;
+import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageId;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.ConversationDto;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.MessageDto;
+import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.MessagesResponseDto;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.NewConversationDto;
 import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @RestController
@@ -63,15 +68,30 @@ public class ConversationRestController {
     }
 
     @GetMapping("/{conversationId}/messages")
-    public List<MessageDto> getMessages(@PathVariable UUID conversationId) {
-        final UserId requesterId = new UserId(authenticatedUserProvider.getUserId());
-        List<Message> messages = messageService.getAllMessagesOfConversation(
+    public MessagesResponseDto getMessages(
+            @PathVariable UUID conversationId,
+            @RequestParam(required = false) Optional<UUID> beforeMessageId,
+            @RequestParam(required = false, defaultValue = "20") @Min(1) @Max(100) Integer limit
+    ) {
+        UserId requesterId = new UserId(authenticatedUserProvider.getUserId());
+        List<Message> messages = messageService.getMessagesAsc(
                 requesterId,
-                new ConversationId(conversationId)
+                new ConversationId(conversationId),
+                limit,
+                beforeMessageId.map(MessageId::new)
         );
 
-        return messages.stream().map(MessageDto::from).toList();
+        boolean hasMore = !messages.isEmpty() &&
+                messageService.existsOlderMessage(
+                        new ConversationId(conversationId),
+                        messages.get(0).getId()
+                );
+
+        UUID nextCursor = messages.isEmpty() ? null : messages.get(0).getId().id();
+
+        return new MessagesResponseDto(messages.stream().map(MessageDto::from).toList(), hasMore, nextCursor);
     }
+
 
     @GetMapping()
     public List<ConversationDto> getConversationsOfUser() {
