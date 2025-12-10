@@ -50,7 +50,7 @@ class UserServiceTest {
         verify(userRepository).save(argThat(user ->
                 user.getUserId().equals(userId) &&
                         user.getEmail().equals(email) &&
-                        user.getUsername().equals(username)
+                        user.getUsername().username().equals(username)
         ));
         verifyNoMoreInteractions(userRepository);
     }
