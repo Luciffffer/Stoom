@@ -20,12 +20,17 @@ public record LobbyDto(
         String inviteCode,
         List<HumanPlayerDto> humanPlayers,
         List<AiPlayerDto> aiPlayers,
-        UUID sessionId
+        UUID sessionId,
+        UUID conversationId
 ) {
     public static LobbyDto from(final Lobby lobby, PlayerId currentPlayer) {
         var sessionId = lobby.getSessionIdForPlayer(currentPlayer)
                 .map(SessionId::value)
                 .orElse(null);
+
+        UUID conversationId = (lobby.getConversationId() != null)
+                ? lobby.getConversationId().id()
+                : null;
 
         return new LobbyDto(
                 lobby.getId().id(),
@@ -48,7 +53,8 @@ public record LobbyDto(
                                 ai.difficulty().name()
                         ))
                         .collect(Collectors.toList()),
-                sessionId
+                sessionId,
+                conversationId
         );
     }
 }

@@ -2,16 +2,25 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 
 import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
+import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationApi;
+import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationView;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartRequestEvent;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartedEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.AiPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -19,10 +28,12 @@ public class LobbyService {
     private static final Logger log = LoggerFactory.getLogger(LobbyService.class);
     private final LobbyRepository lobbyRepository;
     private final DomainEventPublisher domainEventPublisher;
+    private final ConversationApi conversationApi;
 
-    public LobbyService(LobbyRepository lobbyRepository, DomainEventPublisher domainEventPublisher) {
+    public LobbyService(LobbyRepository lobbyRepository, DomainEventPublisher domainEventPublisher, ConversationApi conversationApi) {
         this.lobbyRepository = lobbyRepository;
         this.domainEventPublisher = domainEventPublisher;
+        this.conversationApi = conversationApi;
     }
 
     public Lobby createLobby(GameId gameId, LobbyType type, PlayerId hostPlayerId) {
@@ -135,4 +146,26 @@ public class LobbyService {
         log.info("Player {} updated their ready status in lobby {}", playerId, lobby.getId());
         return lobby;
     }
+
+
+    @EventListener
+    public void handleGameStartedEvent(LobbyStartedEvent event) {
+        log.info("Handling LobbyStartedEvent for lobby ID {}", event.getLobbyId());
+
+        List<UUID> userIds = event.getPlayerIds().stream()
+                .map(PlayerId::id)
+                .collect(Collectors.toList());
+
+        // Create the conversation
+        ConversationView conversation = conversationApi.createGroupConversation(userIds);
+
+        // Add the conversation ID to the lobby
+        Lobby lobby = lobbyRepository.findById(event.getLobbyId())
+                .orElseThrow(() -> new NotFoundException("Lobby not found for ID: " + event.getLobbyId().id()));
+
+        lobby.addConversation(conversation.id());
+        lobbyRepository.save(lobby);
+        log.info("Added conversation ID {} to lobby ID {}", conversation.id(), event.getLobbyId());
+    }
+
 }

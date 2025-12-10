@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.persistence.jpa;
 
+import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyId;
@@ -34,6 +35,9 @@ public class JpaLobbyEntity {
 
     @Column(nullable = true)
     private UUID matchId;
+
+    @Column(nullable = true)
+    private UUID conversationId;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
@@ -76,7 +80,8 @@ public class JpaLobbyEntity {
             String inviteCode,
             LobbyStatus lobbyStatus,
 //            UUID hostPlayerId,
-            LocalDateTime lastUpdatedAt
+            LocalDateTime lastUpdatedAt,
+            UUID conversationId
     ) {
         this.id = id;
         this.gameId = gameId;
@@ -90,10 +95,12 @@ public class JpaLobbyEntity {
         this.lobbyStatus = lobbyStatus;
 //        this.hostPlayerId = hostPlayerId;
         this.lastUpdatedAt = lastUpdatedAt;
+        this.conversationId = conversationId;
     }
 
     public static JpaLobbyEntity fromDomain(Lobby lobby) {
         var matchId = lobby.getMatchId() != null ? lobby.getMatchId().value() : null;
+        var conversationId = lobby.getConversationId() != null ? lobby.getConversationId().id() : null;
 
         return new JpaLobbyEntity(
                 lobby.getId().id(),
@@ -111,7 +118,8 @@ public class JpaLobbyEntity {
                 lobby.getInviteCode(),
                 lobby.getStatus(),
 //                lobby.getHost().id(),
-                lobby.getLastUpdatedAt()
+                lobby.getLastUpdatedAt(),
+                conversationId
         );
     }
 
@@ -132,7 +140,8 @@ public class JpaLobbyEntity {
                 inviteCode,
                 lobbyStatus,
 //                new PlayerId(hostPlayerId),
-                lastUpdatedAt
+                lastUpdatedAt,
+                conversationId != null ? new ConversationId(conversationId) : null
         );
     }
 }
