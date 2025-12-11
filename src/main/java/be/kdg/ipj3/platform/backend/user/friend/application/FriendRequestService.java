@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.user.friend.application;
 
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
+import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.friend.application.dtos.FriendRequestDto;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequest;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestId;
@@ -29,13 +30,15 @@ public class FriendRequestService {
     private final FriendRequestRepository friendRequestRepository;
     private final UserRepository userRepository;
     private final FriendshipRepository friendshipRepository;
+    private final PublicFileManager publicFileManager;
 
     private static final Logger log = LoggerFactory.getLogger(FriendRequestService.class);
 
-    public FriendRequestService(FriendRequestRepository friendRequestRepository, UserRepository userRepository, FriendshipRepository friendshipRepository) {
+    public FriendRequestService(FriendRequestRepository friendRequestRepository, UserRepository userRepository, FriendshipRepository friendshipRepository, PublicFileManager publicFileManager) {
         this.friendRequestRepository = friendRequestRepository;
         this.userRepository = userRepository;
         this.friendshipRepository = friendshipRepository;
+        this.publicFileManager = publicFileManager;
     }
 
     /**
@@ -98,8 +101,10 @@ public class FriendRequestService {
                         return null;
                     }
 
-                    // Call the new DTO constructor requiring both users
-                    return FriendRequestDto.from(fs, sender, receiver);
+
+                    String senderAvatarUrl = sender.getProfile().getAvatarPath() != null ? publicFileManager.getPublicUrl(sender.getProfile().getAvatarPath()) : null;
+                    String receiverAvatarUrl =  receiver.getProfile().getAvatarPath() != null ? publicFileManager.getPublicUrl(receiver.getProfile().getAvatarPath()) : null;
+                    return FriendRequestDto.from(fs, sender, receiver, senderAvatarUrl, receiverAvatarUrl);
                 })
                 .filter(Objects::nonNull)
                 .toList();
@@ -136,8 +141,9 @@ public class FriendRequestService {
 
         log.info("Friend request sent between user {} and {}",senderId.id(),receiverId.id());
 
-        // Return the DTO
-        return FriendRequestDto.from(friendRequest, sender, receiver);
+        String senderAvatarUrl = publicFileManager.getPublicUrl(sender.getProfile().getAvatarPath());
+        String receiverAvatarUrl = publicFileManager.getPublicUrl(receiver.getProfile().getAvatarPath());
+        return FriendRequestDto.from(friendRequest, sender, receiver, senderAvatarUrl, receiverAvatarUrl);
 
     }
 

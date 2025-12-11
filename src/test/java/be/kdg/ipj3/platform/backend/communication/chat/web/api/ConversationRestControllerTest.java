@@ -2,7 +2,6 @@ package be.kdg.ipj3.platform.backend.communication.chat.web.api;
 
 
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
-import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.Message;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageId;

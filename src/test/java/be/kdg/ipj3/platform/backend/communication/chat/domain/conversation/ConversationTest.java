@@ -118,9 +118,9 @@ class ConversationTest {
         }
 
         @Test
-        void createGroupChatShouldThrowWhenParticipantsHasOnlyTwoUsers() {
+        void createGroupChatShouldThrowWhenParticipantsHasNoUsers() {
             // Arrange
-            List<UserId> participants = List.of(userA, userB);
+            List<UserId> participants = List.of();
 
             // Act + Assert
             assertThrows(IllegalArgumentException.class,
@@ -211,9 +211,20 @@ class ConversationTest {
         }
 
         @Test
-        void constructorShouldThrowForGroupChatWithTwoParticipants() {
+        void constructorShouldThrowForGroupChatWithOneParticipants() {
             // Arrange
-            List<UserId> participants = List.of(userA, userB);
+            List<UserId> participants = List.of(userA);
+
+            // Act + Assert
+            assertThrows(IllegalArgumentException.class,
+                    () -> new Conversation(convoId, participants, ConversationType.GROUP, now)
+            );
+        }
+
+        @Test
+        void constructorShouldThrowForGroupChatWithNoParticipants() {
+            // Arrange
+            List<UserId> participants = List.of();
 
             // Act + Assert
             assertThrows(IllegalArgumentException.class,

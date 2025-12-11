@@ -170,6 +170,10 @@ public class LobbyService {
         Lobby lobby = lobbyRepository.findById(event.getLobbyId())
                 .orElseThrow(() -> new NotFoundException("Lobby not found for ID: " + event.getLobbyId().id()));
 
+        // Lobbies with 1 human player do not need a conversation
+        if(lobby.getHumanPlayers().size() == 1) {
+            return;
+        }
         List<UUID> userIds = lobby.getHumanPlayers().stream()
                 .map(player -> player.getPlayerId().id())
                 .collect(Collectors.toList());

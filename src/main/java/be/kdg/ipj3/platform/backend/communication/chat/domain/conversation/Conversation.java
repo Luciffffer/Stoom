@@ -36,12 +36,11 @@ public class Conversation {
             throw new IllegalArgumentException("Participants list contains duplicate users.");
         }
 
-        // Validate based on chat type
-        if (participants.size() != 2) {
-            throw new IllegalArgumentException("A conversation must have exactly 2 participants.");
+        if (type == ConversationType.DIRECT && participants.size() != 2) {
+        throw new IllegalArgumentException("A direct conversation must have exactly 2 participants.");
         }
-        if (type == ConversationType.GROUP && participants.size() < 1) {
-            throw new IllegalArgumentException("A group chat must have at least 1 participants.");
+        if (type == ConversationType.GROUP && participants.size() < 2) {
+            throw new IllegalArgumentException("A group chat must have at least 2 participants.");
         }
 
         this.id = id;

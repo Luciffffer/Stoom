@@ -1,5 +1,4 @@
 package be.kdg.ipj3.platform.backend.user.friend.application.dtos;
-
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequest;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestStatus;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
@@ -30,15 +29,15 @@ public record FriendRequestDto(
      * @param sender The User object representing the sender.
      * @param receiver The User object representing the receiver.
      */
-    public static FriendRequestDto from(FriendRequest request, User sender, User receiver) {
+    public static FriendRequestDto from(FriendRequest request, User sender, User receiver, String senderAvatarUrl, String receiverAvatarUrl) {
         return new FriendRequestDto(
                 request.getId().id(),
                 sender.getUserId().id(),
                 sender.getUsername(),
-                sender.getProfile().getAvatarPath(),
+                senderAvatarUrl,
                 receiver.getUserId().id(),
                 receiver.getUsername(),
-                receiver.getProfile().getAvatarPath(),
+                receiverAvatarUrl,
                 request.getSentAt(),
                 request.getStatus()
         );

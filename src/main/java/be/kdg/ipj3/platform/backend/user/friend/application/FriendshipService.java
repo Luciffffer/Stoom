@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.user.friend.application;
 
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
+import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.friend.application.dtos.FriendDto;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipId;
@@ -27,12 +28,15 @@ public class FriendshipService {
 
     private final FriendshipRepository friendshipRepository;
     private final UserRepository userRepository;
+    private final PublicFileManager publicFileManager;
+
 
     private static final Logger log = LoggerFactory.getLogger(FriendshipService.class);
 
-    public FriendshipService(FriendshipRepository friendshipRepository, UserRepository userRepository) {
+    public FriendshipService(FriendshipRepository friendshipRepository, UserRepository userRepository, PublicFileManager publicFileManager) {
         this.friendshipRepository = friendshipRepository;
         this.userRepository = userRepository;
+        this.publicFileManager = publicFileManager;
     }
 
     /**
@@ -73,7 +77,10 @@ public class FriendshipService {
                         log.warn("User with ID {} not found, skipping entry.", fid.id());
                         return null;
                     }
-                    return FriendDto.from(fs, friend);
+
+                    String friendAvatarUrl = friend.getProfile().getAvatarPath() != null ? publicFileManager.getPublicUrl(friend.getProfile().getAvatarPath()) : null;
+
+                    return FriendDto.from(fs, friend, friendAvatarUrl);
                 })
                 .filter(Objects::nonNull)
                 .toList();
