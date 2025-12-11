@@ -18,6 +18,11 @@ spring:
           keycloak:
             token-uri: ${TOKEN_URI:http://localhost:8180/auth/realms/stoom/protocol/openid-connect/token}
 
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/postgres?currentSchema=chess
     username: ${DB_USER:user}
@@ -57,7 +62,7 @@ service:
     baseUrl: ${BASE_URL:http://localhost:8081}
     healthCheckUrl: ${HEALTH_CHECK_URL:http://localhost:8081/actuator/health}
     version: ${VERSION:1}
-    frontendMountUrl: ${FRONTEND_MOUNT_URL:http://localhost:5174/play/chess/match}
+    frontendMountUrl: ${FRONTEND_MOUNT_URL:http://localhost:5174/play/blitz-chess/match}
     url: ${PLATFORM_SERVICE_URL:http://localhost:8080}
 
   ai:

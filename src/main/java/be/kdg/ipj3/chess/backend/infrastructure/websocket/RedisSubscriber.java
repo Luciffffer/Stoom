@@ -24,7 +24,7 @@ public class RedisSubscriber implements  MessageListener {
         try {
             // Deserialize the Redis message payload into StompMessage
             StompMessage stompMessage = objectMapper.readValue(message.getBody(), StompMessage.class);
-            log.info("Received deserialized Redis websocket message: {}", stompMessage);
+            log.info("Received deserialized Redis websocket message: destination {}, payload {}", stompMessage.destination, stompMessage.payload);
 
             // Forward to STOMP clients
             messagingTemplate.convertAndSend(stompMessage.destination, stompMessage.payload);

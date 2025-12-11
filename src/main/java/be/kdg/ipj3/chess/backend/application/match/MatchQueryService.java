@@ -57,6 +57,7 @@ public class MatchQueryService {
             var user = users.findById(player.getUserId())
                     .orElseThrow(() -> new NotFoundException("User with id " + player.getUserId().value() + " not found"));
             return new MatchStateView.PlayerView(
+                    user.getId().value().toString(),
                     user.getDisplayName(),
                     user.getProfilePictureUrl(),
                     false,
@@ -66,6 +67,7 @@ public class MatchQueryService {
             var aiBot = aiBots.findById(player.getAiBotId())
                     .orElseThrow(() -> new NotFoundException("AI Bot with id " + player.getAiBotId().value() + " not found"));
             return new MatchStateView.PlayerView(
+                    aiBot.id().value(),
                     aiBot.difficultyLevel(),
                     URI.create(this.baseUrl + "/" + aiBot.iconPath()),
                     true,

@@ -24,10 +24,10 @@ public class JpaMatchEntity {
 
     // Players
 
-    @OneToMany(mappedBy = "match", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "match", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<JpaHumanPlayerEntity> humanPlayers;
 
-    @OneToMany(mappedBy = "match", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "match", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<JpaAiBotPlayerEntity> aiPlayers;
 
     // Timeline

@@ -19,12 +19,13 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry config) {
-        config.setApplicationDestinationPrefixes("/app");
+        config.setApplicationDestinationPrefixes("/app")
+                .enableSimpleBroker("/queue", "/topic");
     }
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint("/api/ws-chess")
+        registry.addEndpoint("/api/ws")
                 .setAllowedOriginPatterns("http://localhost:5174")
                 .withSockJS();
     }

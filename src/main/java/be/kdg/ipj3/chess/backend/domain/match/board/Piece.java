@@ -24,6 +24,10 @@ public record Piece(
         KING;
 
         public static PieceType fromString(String value) {
+            if (value == null) {
+                return null;
+            }
+
             return switch (value.toUpperCase()) {
                 case "PAWN" -> PAWN;
                 case "KNIGHT" -> KNIGHT;

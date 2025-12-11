@@ -1,11 +1,13 @@
 package be.kdg.ipj3.chess.backend.api.socket;
 
+import be.kdg.ipj3.chess.backend.api.socket.dto.JoinResponse;
 import be.kdg.ipj3.chess.backend.api.socket.dto.MatchStateDto;
 import be.kdg.ipj3.chess.backend.api.socket.dto.MoveRequest;
 import be.kdg.ipj3.chess.backend.application.match.MatchQueryService;
 import be.kdg.ipj3.chess.backend.application.match.MatchService;
 import be.kdg.ipj3.chess.backend.domain.exception.ForbiddenException;
 import be.kdg.ipj3.chess.backend.domain.match.MatchId;
+import be.kdg.ipj3.chess.backend.domain.match.board.Color;
 import be.kdg.ipj3.chess.backend.domain.match.board.Move;
 import be.kdg.ipj3.chess.backend.domain.match.board.Piece;
 import be.kdg.ipj3.chess.backend.domain.match.board.Square;
@@ -16,6 +18,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
+import org.springframework.messaging.simp.annotation.SendToUser;
 import org.springframework.stereotype.Controller;
 
 import java.security.Principal;
@@ -66,9 +69,43 @@ public class MatchController {
         var matchState = matchQueryService.getMatchState(match.getId());
 
         publisher.publish(
-                "/topic/match." + matchId,
+                "/topic/match." + matchId.toString(),
                 MatchStateDto.fromView(matchState)
         );
+    }
+
+    @MessageMapping("/match.join")
+    @SendToUser("/queue/match.join")
+    public JoinResponse joinMatch(
+            Principal principal
+    ) {
+        log.info("User {} is joining a match", principal.getName());
+        MatchPrincipal matchPrincipal = (MatchPrincipal) principal;
+
+        var matchState = matchQueryService.getMatchState(matchPrincipal.matchId());
+        return new JoinResponse(
+                MatchStateDto.fromView(matchState),
+                matchState.whitePlayer().id().equals(matchPrincipal.userId().value().toString())
+                    ? Color.WHITE : Color.BLACK
+        );
+    }
+
+    @MessageMapping("/match.{matchId}.sync")
+    @SendToUser("/queue/match.state")
+    public MatchStateDto synctimer(
+            @DestinationVariable UUID matchId,
+            Principal principal
+    ) {
+        log.info("Received timer sync request from {} to {}", principal.getName(), matchId);
+        MatchPrincipal matchPrincipal = (MatchPrincipal) principal;
+
+        // Ensure the ticket's matchId matches the destination matchId
+        if (!matchPrincipal.matchId().equals(new MatchId(matchId))) {
+            throw new ForbiddenException("Match ID in ticket does not match destination");
+        }
+
+        var matchState = matchQueryService.getMatchState(matchPrincipal.matchId());
+        return MatchStateDto.fromView(matchState);
     }
 
 }

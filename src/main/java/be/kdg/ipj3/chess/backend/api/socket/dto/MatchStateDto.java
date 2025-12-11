@@ -1,6 +1,8 @@
 package be.kdg.ipj3.chess.backend.api.socket.dto;
 
 import be.kdg.ipj3.chess.backend.application.match.query.MatchStateView;
+import be.kdg.ipj3.chess.backend.domain.match.board.Color;
+import be.kdg.ipj3.chess.backend.domain.user.UserId;
 
 import java.util.UUID;
 
@@ -11,7 +13,7 @@ public record MatchStateDto(
         PlayerDto whitePlayer,
         PlayerDto blackPlayer
 ) {
-    public static MatchStateDto fromView(MatchStateView view){
+    public static MatchStateDto fromView(MatchStateView view) {
         return new MatchStateDto(
                 view.matchId().value(),
                 view.fen(),
