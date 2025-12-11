@@ -2,12 +2,14 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Achievement } from '@/model/achievement';
 import { useState } from 'react';
+import AchievementCard from './achievement-card';
 
 interface AchievementsListProps {
   achievements: Achievement[] | null;
+  unlockedAchievementIds?: string[];
 }
 
-function AchievementsList({ achievements }: AchievementsListProps) {
+function AchievementsList({ achievements, unlockedAchievementIds }: AchievementsListProps) {
   const [visibleCount, setVisibleCount] = useState(3);
   const [isAllVisible, setIsAllVisible] = useState(false);
 
@@ -21,6 +23,11 @@ function AchievementsList({ achievements }: AchievementsListProps) {
     setVisibleCount(prevCount => prevCount + 3);
   };
 
+  const isUnlocked = (achievementId: string) => {
+    if (!unlockedAchievementIds) return true;
+    return unlockedAchievementIds.includes(achievementId);
+  };
+
   return (
     <div className="mt-6">
       <h2 className="font-medium text-muted-foreground">Achievements</h2>
@@ -31,22 +38,11 @@ function AchievementsList({ achievements }: AchievementsListProps) {
           ))}
 
         {achievements?.slice(0, visibleCount).map(achievement => (
-          <li
+          <AchievementCard
             key={achievement.id}
-            className="text-card-foreground bg-accent/70 flex items-center p-3 rounded-lg gap-3"
-          >
-            <img
-              src={achievement.iconUrl}
-              alt={achievement.name}
-              className="w-14 h-14"
-            />
-            <div>
-              <h3 className="font-semibold">{achievement.name}</h3>
-              <p className="text-sm text-muted-foreground mt-1">
-                {achievement.description}
-              </p>
-            </div>
-          </li>
+            achievement={achievement}
+            isUnlocked={isUnlocked(achievement.id)}
+          />
         ))}
 
         {!isAllVisible &&
