@@ -16,7 +16,7 @@ public class User {
     private Name name;
     private Profile profile;
 
-    public User(UserId userId, Email email, Username username, Name name, Profile profile) {
+    public User(final UserId userId, final Email email, final Username username, final Name name, final Profile profile) {
         this.userId = userId;
         this.email = email;
         this.name = name;
@@ -25,17 +25,17 @@ public class User {
     }
 
     public static User create(
-            UserId userId,
-            Email email,
-            Username username,
-            Name name
+            final UserId userId,
+            final Email email,
+            final Username username,
+            final Name name
     ) {
 
         Profile profile = Profile.create();
         return new User(userId, email, username, name, profile);
     }
 
-    public boolean update(String email, String username, String firstName, String lastName) {
+    public boolean update(final String email, final String username, final String firstName, final String lastName) {
 
         final Email newEmail = new Email(email);
         final Name newName = new Name(firstName, lastName);
@@ -51,12 +51,17 @@ public class User {
         return true;
     }
 
-    public boolean updateProfile(Visibility profileVisibility) {
-        if (this.profile.getFavouritesVisibility() == profileVisibility) {
-            return false;
+    public boolean updateProfile(final Visibility profileVisibility, final Visibility achievementsVisibility) {
+        boolean updated = false;
+        if (this.profile.getFavouritesVisibility() != profileVisibility) {
+            this.profile.setFavouritesVisibility(profileVisibility);
+            updated = true;
         }
-        this.profile.setFavouritesVisibility(profileVisibility);
-        return true;
+        if (this.profile.getAchievementsVisibility() != achievementsVisibility) {
+            this.profile.setAchievementsVisibility(achievementsVisibility);
+            updated = true;
+        }
+        return updated;
     }
 
     public UserId getUserId() {

@@ -67,10 +67,10 @@ public class ProfileService {
         return user;
     }
 
-    public User updateUser(UserId userId, String email, String username, String firstName, String lastName, Visibility profileVisibility) {
+    public User updateUser(UserId userId, String email, String username, String firstName, String lastName, Visibility profileVisibility, Visibility achievementsVisibility) {
         User user = findUserOrThrow(userId);
         boolean changedUser = user.update(email, username, firstName, lastName);
-        boolean changedProfile = user.updateProfile(profileVisibility);
+        boolean changedProfile = user.updateProfile(profileVisibility, achievementsVisibility);
 
 
         if (changedUser || changedProfile) {
