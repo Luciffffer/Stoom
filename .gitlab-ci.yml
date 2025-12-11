@@ -41,8 +41,6 @@ build-job:
   artifacts:
     paths:
       - build/libs/*.jar
-      - build/classes/java/main/
-      - build/resources/main/
     expire_in: 1 week
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -74,14 +72,11 @@ sonarqube-job:
   cache:
     key: "${CI_JOB_NAME}"
     paths:
+      - .gradle/
       - .sonar/cache
-  dependencies:
-    - build-job
   script:
+    - ./gradlew clean build -x test --no-daemon
     - ./gradlew sonar --no-daemon
-  artifacts:
-    paths:
-      - build/
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
 
