@@ -2,6 +2,14 @@ plugins {
     java
     id("org.springframework.boot") version "3.5.7"
     id("io.spring.dependency-management") version "1.1.7"
+    id("org.sonarqube") version "7.2.0.6526"
+}
+
+sonar {
+    properties {
+        property("sonar.projectKey", "stoom_backend")
+        property("sonar.organization", "stoom")
+    }
 }
 
 group = "be.kdg.ipj3.platform"
