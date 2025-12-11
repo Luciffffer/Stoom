@@ -31,12 +31,10 @@ public class LobbyService {
     private final LobbyRepository lobbyRepository;
     private final DomainEventPublisher domainEventPublisher;
     private final GameApi gameApi;
-    private final ConversationApi conversationApi;
 
-    public LobbyService(LobbyRepository lobbyRepository, DomainEventPublisher domainEventPublisher, GameApi gameApi, ConversationApi conversationApi) {
+    public LobbyService(LobbyRepository lobbyRepository, DomainEventPublisher domainEventPublisher, GameApi gameApi) {
         this.lobbyRepository = lobbyRepository;
         this.domainEventPublisher = domainEventPublisher;
-        this.conversationApi = conversationApi;
         this.gameApi = gameApi;
     }
 
@@ -159,31 +157,4 @@ public class LobbyService {
         log.info("Player {} updated their ready status in lobby {}", playerId, lobby.getId());
         return lobby;
     }
-
-
-    @EventListener
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void handleGameStartedEvent(LobbyStartedEvent event) {
-        log.info("Handling LobbyStartedEvent for lobby ID {}", event.getLobbyId());
-
-        Lobby lobby = lobbyRepository.findById(event.getLobbyId())
-                .orElseThrow(() -> new NotFoundException("Lobby not found for ID: " + event.getLobbyId().id()));
-
-        // Lobbies with 1 human player do not need a conversation
-        if(lobby.getHumanPlayers().size() == 1) {
-            return;
-        }
-        List<UUID> userIds = lobby.getHumanPlayers().stream()
-                .map(player -> player.getPlayerId().id())
-                .collect(Collectors.toList());
-
-        // Create the conversation
-        ConversationView conversation = conversationApi.createGroupConversation(userIds);
-        lobby.addConversation(conversation.id());
-        lobbyRepository.save(lobby);
-
-        log.info("Added conversation ID {} to lobby ID {}", conversation.id(), event.getLobbyId());
-    }
-
 }
