@@ -8,7 +8,11 @@
 
 @layer base {
   body {
-    @apply h-svh max-h-svh overflow-hidden **:max-h-full flex items-center justify-center p-12
-      font-sans **:max-w-full **:h-full;
+    @apply h-svh max-h-svh overflow-hidden **:max-h-full flex items-center justify-center px-12 py-6
+      font-sans **:max-w-full **:h-full bg-white;
+  }
+
+  #root {
+    @apply w-full;
   }
 }
