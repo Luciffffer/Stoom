@@ -8,12 +8,13 @@ import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendReque
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestRepository;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestStatus;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
-import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipId;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipRepository;
-import be.kdg.ipj3.platform.backend.user.profile.domain.Email;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
-import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Name;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Username;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,7 +25,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -70,12 +70,12 @@ class FriendRequestServiceTest {
         kwekId = new UserId(UUID.randomUUID());
 
 
-        alice = User.create(aliceId, new Email("alice@mail.com"), "AliceUser", "Alice", "Anderson");
-        bob = User.create(bobId, new Email("bob@mail.com"), "BobUser", "Bob", "Brown");
-        charlie = User.create(charlieId, new Email("charlie@mail.com"), "CharlieUser", "Charlie", "Clark");
-        kwik = User.create(kwikId, new Email("kwik@gmail.com"), "Kwik", "KwikUser", "duck");
-        kwak = User.create(kwakId, new Email("kwak@gmail.com"), "Kwak", "KwakUser", "duck");
-        kwek = User.create(kwekId, new Email("kwek@gmail.com"), "Kwek", "KwekUser", "duck");
+        alice = User.create(aliceId, new Email("alice@mail.com"), new Username("AliceUser"), new Name("Alice", "Anderson"));
+        bob = User.create(bobId, new Email("bob@mail.com"), new Username("BobUser"), new Name("Bob", "Brown"));
+        charlie = User.create(charlieId, new Email("charlie@mail.com"), new Username("CharlieUser"), new Name("Charlie", "Clark"));
+        kwik = User.create(kwikId, new Email("kwik@gmail.com"), new Username("Kwik"), new Name("KwikUser", "duck"));
+        kwak = User.create(kwakId, new Email("kwak@gmail.com"), new Username("Kwak"), new Name("KwakUser", "duck"));
+        kwek = User.create(kwekId, new Email("kwek@gmail.com"), new Username("Kwek"), new Name("KwekUser", "duck"));
     }
 
     // region getReceivedFriendRequests

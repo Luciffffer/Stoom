@@ -33,10 +33,10 @@ public record FriendRequestDto(
         return new FriendRequestDto(
                 request.getId().id(),
                 sender.getUserId().id(),
-                sender.getUsername(),
+                sender.getUsername().username(),
                 senderAvatarUrl,
                 receiver.getUserId().id(),
-                receiver.getUsername(),
+                receiver.getUsername().username(),
                 receiverAvatarUrl,
                 request.getSentAt(),
                 request.getStatus()

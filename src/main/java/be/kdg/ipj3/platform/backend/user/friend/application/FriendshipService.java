@@ -7,7 +7,7 @@ import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipId;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipRepository;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
-import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

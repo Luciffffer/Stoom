@@ -22,7 +22,7 @@ public record FriendDto(
         return new FriendDto(
                 fs.getId().id(),
                 friend.getUserId().id(),
-                friend.getUsername(),
+                friend.getUsername().username(),
                 avatarUrl,
                 fs.getEstablishedAt()
         );

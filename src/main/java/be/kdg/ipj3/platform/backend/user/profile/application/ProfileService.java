@@ -3,8 +3,9 @@ package be.kdg.ipj3.platform.backend.user.profile.application;
 import be.kdg.ipj3.platform.backend.common.application.exception.ImageUploadException;
 import be.kdg.ipj3.platform.backend.common.application.exception.InvalidFileTypeException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
+import be.kdg.ipj3.platform.backend.user.profile.application.identity.IdentityProviderSyncService;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
-import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,11 +22,13 @@ public class ProfileService {
     private final UserRepository userRepository;
     private final PublicFileManager publicFileManager;
     private static final Logger log = LoggerFactory.getLogger(ProfileService.class);
+    private final IdentityProviderSyncService identityProviderSyncService;
 
 
-    public ProfileService(UserRepository userRepository, PublicFileManager publicFileManager) {
+    public ProfileService(UserRepository userRepository, PublicFileManager publicFileManager, IdentityProviderSyncService identityProviderSyncService) {
         this.userRepository = userRepository;
         this.publicFileManager = publicFileManager;
+        this.identityProviderSyncService = identityProviderSyncService;
     }
 
     public User updateAvatar(UserId userId, MultipartFile file) {
@@ -60,6 +63,18 @@ public class ProfileService {
 
         userRepository.save(user);
         log.info("Updated banner for user with id {}", userId.id());
+        return user;
+    }
+
+    public User updateUser(UserId userId, String email, String username, String firstName, String lastName) {
+        User user = findUserOrThrow(userId);
+        boolean changed = user.update(email, username, firstName, lastName);
+
+        if (changed) {
+            userRepository.save(user);
+            identityProviderSyncService.syncUserWithIdentityProvider(user);
+            log.info("Updated user with id {} to email {}, username {} firstName {}, lastName {}", user.getUserId().id(), email, username, firstName, lastName);
+        }
         return user;
     }
 

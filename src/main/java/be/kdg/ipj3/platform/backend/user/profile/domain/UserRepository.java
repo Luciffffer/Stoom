@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.user.profile.domain;
 
-import java.util.Collection;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
+
 import java.util.List;
 import java.util.Optional;
 

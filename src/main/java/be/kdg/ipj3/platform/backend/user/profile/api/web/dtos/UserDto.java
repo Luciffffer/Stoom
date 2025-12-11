@@ -22,9 +22,9 @@ public record UserDto(
         return new UserDto(
                 user.getUserId().id(),
                 user.getEmail().email(),
-                user.getUsername(),
-                user.getFirstName(),
-                user.getLastName(),
+                user.getUsername().username(),
+                user.getName().firstName(),
+                user.getName().lastName(),
                 ProfileDto.from(profile, publicFileManager)
         );
     }

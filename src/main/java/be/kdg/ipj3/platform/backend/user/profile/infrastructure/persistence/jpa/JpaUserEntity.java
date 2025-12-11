@@ -1,8 +1,10 @@
 package be.kdg.ipj3.platform.backend.user.profile.infrastructure.persistence.jpa;
 
-import be.kdg.ipj3.platform.backend.user.profile.domain.Email;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Email;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Name;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
-import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Username;
 import jakarta.persistence.*;
 
 import java.util.UUID;
@@ -41,9 +43,9 @@ public class JpaUserEntity {
         JpaUserEntity jpaUserEntity = new JpaUserEntity(
                 user.getUserId().id(),
                 user.getEmail().email(),
-                user.getUsername(),
-                user.getFirstName(),
-                user.getLastName()
+                user.getUsername().username(),
+                user.getName().firstName(),
+                user.getName().lastName()
         );
 
         JpaProfileEntity jpaProfileEntity = JpaProfileEntity.fromDomain(
@@ -59,9 +61,8 @@ public class JpaUserEntity {
         return new User(
                 new UserId(this.id),
                 new Email(this.email),
-                this.username,
-                this.firstName,
-                this.lastName,
+                new Username(this.username),
+                new Name(this.firstName, this.lastName),
                 this.profile.toDomain()
         );
     }
