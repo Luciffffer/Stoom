@@ -201,14 +201,19 @@ function Lobby() {
                     <LoadingLobbyPlayerCard key={`empty-${i}`} />
                   ))}
 
-                  {aiPlayers?.map(player => (
-                    <LobbyPlayerCard
-                      key={player.playerId}
-                      imageUrl="/img/robot.jpg"
-                      name="AI"
-                      ready={true}
-                    />
-                  ))}
+                  {aiPlayers?.map(player => {
+                    const aiBot = game?.supportedAiBots.find(
+                      bot => bot.id === player.aiTypeId
+                    );
+                    return (
+                      <LobbyPlayerCard
+                        key={player.playerId}
+                        imageUrl={aiBot?.iconUrl ?? "/img/robot.jpg"}
+                        name={aiBot?.difficultyLevel ?? "AI"}
+                        ready={true}
+                      />
+                    );
+                  })}
                 </>
               )}
             </div>

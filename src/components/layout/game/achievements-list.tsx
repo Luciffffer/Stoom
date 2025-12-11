@@ -1,13 +1,15 @@
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Achievement } from '@/model/achievement';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import AchievementCard from './achievement-card';
 
 interface AchievementsListProps {
   achievements: Achievement[] | null;
+  unlockedAchievementIds?: string[];
 }
 
-function AchievementsList({ achievements }: AchievementsListProps) {
+function AchievementsList({ achievements, unlockedAchievementIds }: AchievementsListProps) {
   const [visibleCount, setVisibleCount] = useState(3);
   const [isAllVisible, setIsAllVisible] = useState(false);
 
@@ -21,32 +23,36 @@ function AchievementsList({ achievements }: AchievementsListProps) {
     setVisibleCount(prevCount => prevCount + 3);
   };
 
+  const isUnlocked = (achievementId: string) => {
+    if (!unlockedAchievementIds) return true;
+    return unlockedAchievementIds.includes(achievementId);
+  };
+
+  const sortedAchievements = useMemo(() => {
+    if (!achievements) return null;
+    return [...achievements].sort((a, b) => {
+      const aUnlocked = !unlockedAchievementIds || unlockedAchievementIds.includes(a.id);
+      const bUnlocked = !unlockedAchievementIds || unlockedAchievementIds.includes(b.id);
+      if (aUnlocked === bUnlocked) return 0;
+      return aUnlocked ? -1 : 1;
+    });
+  }, [achievements, unlockedAchievementIds]);
+
   return (
     <div className="mt-6">
       <h2 className="font-medium text-muted-foreground">Achievements</h2>
       <ul className="flex flex-col gap-3 mt-3">
-        {!achievements &&
+        {!sortedAchievements &&
           Array.from({ length: 3 }).map((_, index) => (
             <Skeleton key={index} className="h-24 w-full rounded-lg" />
           ))}
 
-        {achievements?.slice(0, visibleCount).map(achievement => (
-          <li
+        {sortedAchievements?.slice(0, visibleCount).map(achievement => (
+          <AchievementCard
             key={achievement.id}
-            className="text-card-foreground bg-accent/70 flex items-center p-3 rounded-lg gap-3"
-          >
-            <img
-              src={achievement.iconUrl}
-              alt={achievement.name}
-              className="w-14 h-14"
-            />
-            <div>
-              <h3 className="font-semibold">{achievement.name}</h3>
-              <p className="text-sm text-muted-foreground mt-1">
-                {achievement.description}
-              </p>
-            </div>
-          </li>
+            achievement={achievement}
+            isUnlocked={isUnlocked(achievement.id)}
+          />
         ))}
 
         {!isAllVisible &&

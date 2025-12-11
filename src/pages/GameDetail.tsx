@@ -1,10 +1,11 @@
 import { gameQueries } from '@/api/queries/game';
+import { achievementQueries } from '@/api/queries/achievement';
 import ImageSelect from '@/components/layout/image-select';
 import { toSentenceCase } from '@/lib/strings';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { useContext } from 'react';
+import { useContext, useMemo } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
 import AchievementsList from '@/components/layout/game/achievements-list';
 import { BuyButton } from '@/components/layout/game/buy-button';
@@ -21,12 +22,25 @@ function GameDetail() {
     refetch: refetchGame,
   } = useQuery(gameQueries.byId(id!));
 
-  const { isAuthenticated } = useContext(SecurityContext);
+  const { isAuthenticated, loggedInUser } = useContext(SecurityContext);
 
   const { data: ownership } = useQuery({
     ...gameQueries.ownership(id!),
     enabled: isAuthenticated(),
   });
+
+  const { data: userAchievements } = useQuery({
+    ...achievementQueries.byUserId(loggedInUser?.id ?? ''),
+    enabled: !!loggedInUser?.id,
+  });
+
+  // Filter user achievements to only include those from the current game
+  const unlockedAchievementIds = useMemo(() => {
+    if (!userAchievements || !id) return undefined;
+    return userAchievements
+      .filter(ua => ua.gameId === id)
+      .map(ua => ua.achievementId);
+  }, [userAchievements, id]);
 
   if (isError) {
     toast.error('Failed to load game details. Please try again later.');
@@ -120,6 +134,7 @@ function GameDetail() {
             )}
             <AchievementsList
               achievements={!isError ? game?.achievements || null : null}
+              unlockedAchievementIds={unlockedAchievementIds}
             />
           </aside>
         </section>
