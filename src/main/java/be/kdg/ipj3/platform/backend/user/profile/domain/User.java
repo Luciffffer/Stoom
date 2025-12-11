@@ -2,7 +2,7 @@ package be.kdg.ipj3.platform.backend.user.profile.domain;
 
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Name;
-import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Username;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;

@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.api;
 
 import be.kdg.ipj3.platform.backend.game.internalapi.GameApi;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameRepository;
 import org.springframework.stereotype.Service;
 

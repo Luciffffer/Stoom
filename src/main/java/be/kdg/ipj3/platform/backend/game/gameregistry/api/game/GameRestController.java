@@ -6,7 +6,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrat
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegistryService;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.health.GameHealthCheckService;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.common.infrastructure.idempotency.IdempotencyStore;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameQuery;
 import com.fasterxml.jackson.databind.ObjectMapper;

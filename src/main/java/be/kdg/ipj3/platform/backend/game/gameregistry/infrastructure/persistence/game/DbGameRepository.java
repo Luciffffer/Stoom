@@ -3,6 +3,7 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistenc
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.*;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.game.jpa.JpaGameEntity;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.game.jpa.JpaGameRepository;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.jpa.domain.Specification;

@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.user.profile.infrastructure.persistence;
 
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
-import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
 import be.kdg.ipj3.platform.backend.user.profile.infrastructure.persistence.jpa.JpaUserEntity;
 import be.kdg.ipj3.platform.backend.user.profile.infrastructure.persistence.jpa.JpaUserRepository;

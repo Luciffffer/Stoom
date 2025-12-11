@@ -3,7 +3,7 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.application.achievement;
 
 import be.kdg.ipj3.messages.AchievementUnlockedMessage;
 import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;

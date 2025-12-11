@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.user.profile.domain.user;
+package be.kdg.ipj3.platform.backend.user.internalapi;
 
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import org.jmolecules.ddd.annotation.ValueObject;

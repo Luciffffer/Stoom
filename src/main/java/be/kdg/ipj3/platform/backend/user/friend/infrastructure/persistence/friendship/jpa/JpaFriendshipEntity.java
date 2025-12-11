@@ -2,7 +2,7 @@ package be.kdg.ipj3.platform.backend.user.friend.infrastructure.persistence.frie
 
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipId;
-import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.UUID;

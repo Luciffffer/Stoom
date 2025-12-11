@@ -9,6 +9,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Ac
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.aibot.AiBot;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.aibot.AiBotId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.health.GameHealthRepository;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
