@@ -144,6 +144,10 @@ export default function SecurityContextProvider({
     handleLogout();
   }
 
+  function accountManagement() {
+    keycloak.accountManagement();
+  }
+
   function isAuthenticated() {
     return !!keycloak.token && !isExpired(keycloak.token);
   }
@@ -161,6 +165,7 @@ export default function SecurityContextProvider({
         login,
         logout,
         getAccessToken,
+        changePassword: accountManagement,
       }}
     >
       {children}

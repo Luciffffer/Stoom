@@ -20,6 +20,8 @@ export default function Settings() {
   const { loggedInUser } = useContext(SecurityContext);
   const userId = loggedInUser?.id;
 
+  const { changePassword } = useContext(SecurityContext);
+
   const {
     data: user,
     isLoading,
@@ -139,6 +141,10 @@ export default function Settings() {
         />
 
         <div className="flex flex-wrap items-right justify-end gap-8 py-8">
+          <RippleButton variant="outline" onClick={() => changePassword()}>
+            Change password
+          </RippleButton>
+
           <RippleButton
             variant="default"
             onClick={() => formRef.current?.requestSubmit()}

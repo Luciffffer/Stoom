@@ -8,6 +8,7 @@ export type SecurityContext = {
   login: () => void;
   logout: () => void;
   getAccessToken: () => string | undefined;
+  changePassword: () => void; //
 };
 
 export default createContext<SecurityContext>({
@@ -17,4 +18,5 @@ export default createContext<SecurityContext>({
   login: () => {},
   logout: () => {},
   getAccessToken: () => undefined,
+  changePassword: () => {},
 });
