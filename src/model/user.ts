@@ -13,6 +13,7 @@ export type UserSettingsData = {
   username: string;
   firstName: string;
   lastName: string;
+  favouritesVisibility: 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
 };
 
 export type Profile = {
@@ -20,5 +21,5 @@ export type Profile = {
   bio: string;
   bannerUrl: string;
   achievementsVisibility: 'PUBLIC' | 'PRIVATE';
-  favouritesVisibility: 'PUBLIC' | 'PRIVATE';
+  favouritesVisibility: 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
 };
