@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persistence.conversation;
 
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
-import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationId;
+import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
 import be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persistence.conversation.jpa.JpaConversationEntity;
 import be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persistence.conversation.jpa.JpaConversationRepository;

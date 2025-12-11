@@ -1,9 +1,10 @@
 package be.kdg.ipj3.platform.backend.user.profile.application;
 
-import be.kdg.ipj3.platform.backend.user.profile.domain.Email;
-import be.kdg.ipj3.platform.backend.user.profile.domain.User;
-import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
-import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
+import be.kdg.ipj3.platform.backend.user.profile.domain.*;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Email;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Name;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Username;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -50,9 +51,7 @@ public class UserService {
     private User create(final UserId userId, final String email, final String username, final String firstName, final String lastName) {
         log.debug("Creating user with id {} and email {}, username {}", userId.id(), email, username);
         Assert.hasText(username, "Username must not be empty");
-        Assert.hasText(firstName, "First name must not be empty");
-        Assert.hasText(lastName, "Last name must not be empty");
-        var newUser = User.create(userId, new Email(email), username, firstName, lastName);
+        var newUser = User.create(userId, new Email(email), new Username(username), new Name(firstName, lastName));
         save(newUser);
 
         log.info("Created new user with id {} and email {}, username {}", userId.id(), email, username);

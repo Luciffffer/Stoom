@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.user.profile.infrastructure.persistence.jpa;
 
-import be.kdg.ipj3.platform.backend.user.profile.domain.*;
+import be.kdg.ipj3.platform.backend.user.profile.domain.Profile;
+import be.kdg.ipj3.platform.backend.user.profile.domain.Visibility;
 import jakarta.persistence.*;
 
 import java.util.UUID;

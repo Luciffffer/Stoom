@@ -1,8 +1,8 @@
 package be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persistence.conversation.jpa;
 
-import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ChatType;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
-import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationId;
+import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationType;
+import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
 import jakarta.persistence.*;
 
@@ -27,14 +27,14 @@ public class JpaConversationEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private ChatType type;
+    private ConversationType type;
 
     @Column(nullable = false)
     private LocalDateTime created;
 
     protected JpaConversationEntity() {} // Required by JPA
 
-    public JpaConversationEntity(UUID id, List<UUID> participantUserIds, ChatType type, LocalDateTime created ) {
+    public JpaConversationEntity(UUID id, List<UUID> participantUserIds, ConversationType type, LocalDateTime created ) {
 
         this.created = created;
         this.id = id;

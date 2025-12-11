@@ -1,12 +1,13 @@
 package be.kdg.ipj3.platform.backend.user.profile.api.web;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
+import be.kdg.ipj3.platform.backend.user.profile.api.web.dtos.EditUserDto;
 import be.kdg.ipj3.platform.backend.user.profile.api.web.dtos.UserDto;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.profile.application.ProfileService;
 import be.kdg.ipj3.platform.backend.user.profile.application.UserService;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
-import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -78,6 +79,21 @@ public class UserController {
         final UserId userId = new UserId(authenticatedUserProvider.getUserId());
 
         var user = profileService.updateBanner(userId, file);
+
+        return ResponseEntity.ok(UserDto.from(user, publicFileManager));
+    }
+
+    @PatchMapping("/me")
+    public ResponseEntity<UserDto> updateUser(@RequestBody EditUserDto editUserDto) {
+        final UserId userId = new UserId(authenticatedUserProvider.getUserId());
+
+        var user = profileService.updateUser(
+                userId,
+                editUserDto.email(),
+                editUserDto.username(),
+                editUserDto.firstName(),
+                editUserDto.lastName()
+        );
 
         return ResponseEntity.ok(UserDto.from(user, publicFileManager));
     }

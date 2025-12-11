@@ -1,5 +1,5 @@
 package be.kdg.ipj3.platform.backend.communication.chat.domain.message;
-import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationId;
+import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 

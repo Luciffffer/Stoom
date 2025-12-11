@@ -2,7 +2,6 @@ package be.kdg.ipj3.platform.backend.communication.chat.web.api;
 
 
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
-import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.Message;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageId;
@@ -26,26 +25,18 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.wiremock.spring.ConfigureWireMock;
 import org.wiremock.spring.EnableWireMock;
-
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(properties = {
-        "spring.rabbitmq.listener.simple.auto-startup=false",
-        "spring.rabbitmq.listener.direct.auto-startup=false",
-        "spring.modulith.events.amqp.enabled=false"
-})
+@SpringBootTest
 @AutoConfigureMockMvc
 @EnableWireMock(
         @ConfigureWireMock(
-                port = 8089
+                port = 8090
         )
 )
 class ConversationRestControllerIntegrationTest {

@@ -6,7 +6,7 @@ import be.kdg.ipj3.platform.backend.communication.chat.application.ConversationM
 import be.kdg.ipj3.platform.backend.communication.chat.application.ConversationService;
 import be.kdg.ipj3.platform.backend.communication.chat.application.MessageService;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
-import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationId;
+import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.Message;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageId;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.ConversationDto;

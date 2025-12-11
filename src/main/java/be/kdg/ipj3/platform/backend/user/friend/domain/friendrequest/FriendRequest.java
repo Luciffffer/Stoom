@@ -1,7 +1,6 @@
 package be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest;
 
-import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
-import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 
 import java.time.LocalDateTime;

@@ -2,9 +2,9 @@ package be.kdg.ipj3.platform.backend.communication.chat.application;
 
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
-import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ChatType;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
-import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationId;
+import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationType;
+import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
 import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,7 +17,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -32,13 +31,14 @@ class ConversationServiceTest {
 
     private UserId userA;
     private UserId userB;
+    private UserId userC;
     private ConversationId conversationId;
 
     @BeforeEach
     void setUp() {
         userA = UserId.create();
-        userA = UserId.create();
         userB = UserId.create();
+        userC = UserId.create();
         conversationId = ConversationId.create();
     }
 
@@ -123,7 +123,7 @@ class ConversationServiceTest {
             given(conversationRepository.findDirectBetween(userA, userB)).willReturn(Optional.empty());
 
             // Act
-            Conversation conversation = sut.create(ChatType.DIRECT, List.of(userA, userB));
+            Conversation conversation = sut.create(ConversationType.DIRECT, List.of(userA, userB));
 
             // Assert
             assertThat(conversation).isNotNull();
@@ -138,7 +138,7 @@ class ConversationServiceTest {
                     .willReturn(Optional.of(existing));
 
             // Act
-            Conversation result = sut.create(ChatType.DIRECT, List.of(userA, userB));
+            Conversation result = sut.create(ConversationType.DIRECT, List.of(userA, userB));
 
             // Assert
             assertThat(result).isEqualTo(existing);
@@ -148,15 +148,29 @@ class ConversationServiceTest {
         @Test
         void shouldThrowWhenDirectConversationHasNotTwoParticipants() {
             // Arrange + Act + Assert
-            assertThatThrownBy(() -> sut.create(ChatType.DIRECT, List.of(userA)))
+            assertThatThrownBy(() -> sut.create(ConversationType.DIRECT, List.of(userA)))
                     .isInstanceOf(IllegalArgumentException.class);
         }
 
         @Test
-        void shouldThrowWhenUnsupportedType() {
+        void shouldCreateGroupConversation() {
+            // Arrange
+            List<UserId> participants = List.of(userA, userB, userC);
+
+            // Act
+            Conversation groupConversation = sut.create(ConversationType.GROUP, participants);
+
+            // Assert
+            assertThat(groupConversation).isNotNull();
+            verify(conversationRepository).save(groupConversation);
+        }
+
+        @Test
+        void shouldThrowWhenGroupHasLessThanOneParticipants() {
             // Arrange + Act + Assert
-            assertThatThrownBy(() -> sut.create(ChatType.GROUP, List.of(userA, userB)))
-                    .isInstanceOf(UnsupportedOperationException.class);
+            assertThatThrownBy(() -> sut.create(ConversationType.GROUP, List.of()))
+                    .isInstanceOf(IllegalArgumentException.class);
         }
     }
+
 }

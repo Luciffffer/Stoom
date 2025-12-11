@@ -3,6 +3,7 @@ package be.kdg.ipj3.platform.backend.common.api;
 import be.kdg.ipj3.platform.backend.common.application.exception.ImageUploadException;
 import be.kdg.ipj3.platform.backend.common.application.exception.InvalidFileTypeException;
 import be.kdg.ipj3.platform.backend.common.domain.exception.*;
+import be.kdg.ipj3.platform.backend.common.infrastructure.exception.IdentityProviderException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
@@ -89,6 +90,16 @@ public class ErrorHandling {
         ErrorResponse errorResponse = new ErrorResponse(ex.getMessage());
         return ResponseEntity.status(400).body(errorResponse);
     }
+
+    @ExceptionHandler(IdentityProviderException.class)
+    public ResponseEntity<ErrorResponse> handleIdentityProviderException(final IdentityProviderException ex) {
+        log.error("Identity provider error: {}", ex.getMessage(), ex);
+        ErrorResponse errorResponse = new ErrorResponse(
+                "Failed to update user in identity provider. Please try again later."
+        );
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(errorResponse);
+    }
+
 
     public record ErrorResponse(String message, LocalDateTime timestamp) {
         public ErrorResponse(String message) {
