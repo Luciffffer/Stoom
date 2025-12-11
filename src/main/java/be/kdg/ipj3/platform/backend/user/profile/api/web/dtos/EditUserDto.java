@@ -7,6 +7,7 @@ public record EditUserDto(
         String username,
         String firstName,
         String lastName,
-        Visibility favouritesVisibility
+        Visibility favouritesVisibility,
+        Visibility achievementsVisibility
 ) {
 }

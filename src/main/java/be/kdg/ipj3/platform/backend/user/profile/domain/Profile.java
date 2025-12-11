@@ -24,7 +24,7 @@ public class Profile {
         return new Profile("", "", "", Visibility.PUBLIC, Visibility.PUBLIC);
     }
 
-    public static Profile create(String avatarUrl, String bio, String bannerUrl) {
+    public static Profile create(final String avatarUrl, final String bio, final String bannerUrl) {
         return new Profile(avatarUrl, bio, bannerUrl, Visibility.PUBLIC, Visibility.PUBLIC);
     }
 
@@ -57,7 +57,11 @@ public class Profile {
         this.bannerPath = filePath;
     }
 
-    public void setFavouritesVisibility(Visibility profileVisibility) {
+    public void setFavouritesVisibility(final Visibility profileVisibility) {
         this.favouritesVisibility = profileVisibility;
+    }
+
+    public void setAchievementsVisibility(final Visibility achievementsVisibility) {
+        this.achievementsVisibility = achievementsVisibility;
     }
 }
