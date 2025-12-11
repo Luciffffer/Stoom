@@ -18,7 +18,6 @@ cache:
     - .gradle/
     - build/
 
-
 .gradle-job-template:
   image: $DEFAULT_GRADLE_JDK_IMAGE
   before_script:
@@ -74,14 +73,15 @@ sonarqube-job:
     key: "${CI_JOB_NAME}"
     paths:
       - .sonar/cache
+  dependencies:
+    - build-job
   script:
-    - ./gradlew clean build -x test --no-daemon
     - ./gradlew sonar --no-daemon
   artifacts:
     paths:
       - build/
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
 
 docker-job:
   stage: docker
