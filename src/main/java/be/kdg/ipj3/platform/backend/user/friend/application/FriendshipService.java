@@ -104,6 +104,12 @@ public class FriendshipService {
         friendshipRepository.delete(friendship);
     }
 
+    public boolean existsBetweenUsers(UserId userAId, UserId userBId) {
+        Friendship friendship = friendshipRepository.findFriendshipBetweenUsers(userAId, userBId)
+                .orElse(null);
+        return friendship != null;
+    }
+
     public void save(final Friendship friendship) {
         friendshipRepository.save(friendship);
     }

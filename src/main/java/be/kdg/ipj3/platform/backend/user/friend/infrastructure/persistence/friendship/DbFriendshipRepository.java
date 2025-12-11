@@ -50,6 +50,12 @@ public class DbFriendshipRepository implements FriendshipRepository {
     }
 
     @Override
+    public Optional<Friendship> findFriendshipBetweenUsers(UserId userA, UserId userB) {
+        return jpaFriendshipRepository.findFriendshipBetweenUsers(userA.id(), userB.id())
+                .map(JpaFriendshipEntity::toDomain);
+    }
+
+    @Override
     public void delete(Friendship friendship) {
         jpaFriendshipRepository.deleteById(friendship.getId().id());
     }

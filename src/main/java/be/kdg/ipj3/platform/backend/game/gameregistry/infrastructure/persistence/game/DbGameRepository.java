@@ -51,6 +51,23 @@ public class DbGameRepository implements GameRepository {
     }
 
     @Override
+    public List<Game> findAllByIds(List<GameId> gameIds) {
+        log.debug("Finding games by ids: {}", gameIds);
+        try {
+            List<String> ids = gameIds.stream()
+                    .map(GameId::value)
+                    .toList();
+            return jpaGameRepository.findAllById(ids)
+                    .stream()
+                    .map(JpaGameEntity::toDomain)
+                    .toList();
+        } catch (Exception e) {
+            log.error("Error finding games by ids: {}", gameIds, e);
+            throw e;
+        }
+    }
+
+    @Override
     public List<Game> findByQuery(GameQuery query) {
         Specification<JpaGameEntity> spec = Specification.unrestricted();
 
