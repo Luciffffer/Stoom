@@ -18,12 +18,12 @@ public record FriendDto(
         String avatarUrl,
         LocalDateTime since
 ) {
-    public static FriendDto from(Friendship fs, User friend) {
+    public static FriendDto from(Friendship fs, User friend, String avatarUrl) {
         return new FriendDto(
                 fs.getId().id(),
                 friend.getUserId().id(),
                 friend.getUsername().username(),
-                friend.getProfile().getAvatarPath(),
+                avatarUrl,
                 fs.getEstablishedAt()
         );
     }

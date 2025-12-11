@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.communication.chat.domain.conversation;
 
 import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
+import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 
 import java.time.LocalDateTime;
@@ -12,9 +13,10 @@ import java.util.List;
  */
 @AggregateRoot
 public class Conversation {
+
     private final ConversationId id;
     private final List<UserId> participants;
-    private final ChatType type;
+    private final ConversationType type;
     private final LocalDateTime created;
 
 
@@ -24,7 +26,7 @@ public class Conversation {
      * Creates a new Conversation. This constructor checks that the list of participants
      * matches the rules for the given chat type.
      */
-    public Conversation(ConversationId id, List<UserId> participants, ChatType type, LocalDateTime created) {
+    public Conversation(ConversationId id, List<UserId> participants, ConversationType type, LocalDateTime created) {
         if (participants == null || participants.isEmpty()) {
             throw new IllegalArgumentException("Participants list cannot be empty.");
         }
@@ -34,12 +36,11 @@ public class Conversation {
             throw new IllegalArgumentException("Participants list contains duplicate users.");
         }
 
-        // Validate based on chat type
-        if (type == ChatType.DIRECT && participants.size() != 2) {
-            throw new IllegalArgumentException("A direct message must have exactly 2 participants.");
+        if (type == ConversationType.DIRECT && participants.size() != 2) {
+        throw new IllegalArgumentException("A direct conversation must have exactly 2 participants.");
         }
-        if (type == ChatType.GROUP && participants.size() < 3) {
-            throw new IllegalArgumentException("A group chat must have at least 3 participants.");
+        if (type == ConversationType.GROUP && participants.size() < 2) {
+            throw new IllegalArgumentException("A group chat must have at least 2 participants.");
         }
 
         this.id = id;
@@ -59,7 +60,7 @@ public class Conversation {
         return new Conversation(
                 ConversationId.create(),
                 List.of(userA, userB),
-                ChatType.DIRECT,
+                ConversationType.DIRECT,
                 LocalDateTime.now()
         );
     }
@@ -71,7 +72,7 @@ public class Conversation {
         return new Conversation(
                 ConversationId.create(),
                 participants,
-                ChatType.GROUP,
+                ConversationType.GROUP,
                 LocalDateTime.now()
         );
     }
@@ -92,7 +93,7 @@ public class Conversation {
         return participants;
     }
 
-    public ChatType getType() {
+    public ConversationType getType() {
         return type;
     }
 }

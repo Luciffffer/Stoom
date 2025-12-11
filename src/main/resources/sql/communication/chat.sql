@@ -1,6 +1,7 @@
 INSERT INTO conversations (id, created, type) VALUES
                                                   ('6fbea283-551f-4485-bdf5-0e39d5f0db5d', NOW(), 'DIRECT'), -- Jiri & Siebe
-                                                  ('22222222-2222-2222-2222-222222222222', NOW(), 'DIRECT'); -- Jiri & Tim
+                                                  ('22222222-2222-2222-2222-222222222222', NOW(), 'DIRECT'), -- Jiri & Tim
+                                                  ('1a321cff-b5e2-4a32-b3d6-8fc70e9a4790', NOW(), 'GROUP'); -- Jiri & Tim & Siebe
 
 
 INSERT INTO conversation_participants (conversation_id, user_id) VALUES
@@ -10,7 +11,12 @@ INSERT INTO conversation_participants (conversation_id, user_id) VALUES
 
                                                                      -- Conversation Jiri & Tim
                                                                      ('22222222-2222-2222-2222-222222222222', '25307410-8a9e-4a34-a846-c14ea1c40fda'), -- Jiri
-                                                                     ('22222222-2222-2222-2222-222222222222', 'c9b44fcb-47c6-4fc3-8bd2-445701d232c7'); -- Tim
+                                                                     ('22222222-2222-2222-2222-222222222222', 'c9b44fcb-47c6-4fc3-8bd2-445701d232c7'), -- Tim
+
+                                                                     -- Conversation Jiri & Tim & siebe
+                                                                     ('1a321cff-b5e2-4a32-b3d6-8fc70e9a4790', '25307410-8a9e-4a34-a846-c14ea1c40fda'), -- Jiri
+                                                                     ('1a321cff-b5e2-4a32-b3d6-8fc70e9a4790', 'c9b44fcb-47c6-4fc3-8bd2-445701d232c7'), -- Tim
+                                                                     ('1a321cff-b5e2-4a32-b3d6-8fc70e9a4790', '21c3f2fe-5a0e-407a-be8a-d6227ce13d0f'); -- Siebe
 
 
 INSERT INTO messages (id, conversation_id, sender_user_id, sent_at, content) VALUES

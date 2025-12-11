@@ -34,19 +34,24 @@ public class RabbitMQLobbyMessageConsumer {
 
         var payload = messageConverter.fromMessage(message);
 
-        switch (payload) {
-            case GameMatchCreatedMessage msg -> {
-                this.onMatchCreatedMessage((GameMatchCreatedMessage) payload);
+        try{
+            switch (payload) {
+                case GameMatchCreatedMessage msg -> {
+                    this.onMatchCreatedMessage((GameMatchCreatedMessage) payload);
+                }
+                case GameMatchCreationErrorMessage msg -> {
+                    this.onMatchCreationErrorMessage((GameMatchCreationErrorMessage) payload);
+                }
+                case GameFinishedMessage msg -> {
+                    this.onMatchFinishedMessage((GameFinishedMessage) payload);
+                }
+                default -> {
+                    log.error("Unknown message type: {}", payload.getClass().getName());
+                }
             }
-            case GameMatchCreationErrorMessage msg -> {
-                this.onMatchCreationErrorMessage((GameMatchCreationErrorMessage) payload);
-            }
-            case GameFinishedMessage msg -> {
-                this.onMatchFinishedMessage((GameFinishedMessage) payload);
-            }
-            default -> {
-                log.error("Unknown message type: {}", payload.getClass().getName());
-            }
+        }
+        catch (Exception e) {
+            log.error("Error handling lobby message: {}", payload, e);
         }
     }
 

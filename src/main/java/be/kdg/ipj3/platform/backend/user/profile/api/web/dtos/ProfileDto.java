@@ -15,6 +15,7 @@ public record ProfileDto(
 
     public static ProfileDto from(Profile profile, PublicFileManager publicFileManager) {
 
+
         String avatar;
         if (profile.getAvatarPath() == null || profile.getAvatarPath().isEmpty()) {
             avatar = "https://img.icons8.com/nolan/1200/user-default.jpg";

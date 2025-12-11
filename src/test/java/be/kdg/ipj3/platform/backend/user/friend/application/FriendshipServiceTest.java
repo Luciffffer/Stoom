@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.user.friend.application;
 
+import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.friend.application.dtos.FriendDto;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipId;
@@ -31,6 +32,8 @@ class FriendshipServiceTest {
 
     @Mock private FriendshipRepository friendshipRepository;
     @Mock private UserRepository userRepository;
+    @Mock private PublicFileManager publicFileManager;
+
 
     @InjectMocks private FriendshipService sut;
 

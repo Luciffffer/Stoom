@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.application.messaging;
 
+import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
 import be.kdg.ipj3.platform.backend.common.domain.match.MatchId;
@@ -14,9 +15,11 @@ public class LobbyMessageEventHandlerImpl implements LobbyMessageEventHandler {
 
     private static final Logger log = LoggerFactory.getLogger(LobbyMessageEventHandlerImpl.class);
     private final LobbyRepository lobbies;
+    private final DomainEventPublisher domainEventPublisher;
 
-    public LobbyMessageEventHandlerImpl(LobbyRepository lobbies) {
+    public LobbyMessageEventHandlerImpl(LobbyRepository lobbies, DomainEventPublisher domainEventPublisher) {
         this.lobbies = lobbies;
+        this.domainEventPublisher = domainEventPublisher;
     }
 
     @Override
@@ -37,6 +40,7 @@ public class LobbyMessageEventHandlerImpl implements LobbyMessageEventHandler {
 
         // Start lobby
         lobby.start(matchId);
+        domainEventPublisher.publishEvents(lobby);
 
         // Save lobby
         lobbies.save(lobby);

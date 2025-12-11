@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.user.friend.application;
 
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
+import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.friend.application.dtos.FriendRequestDto;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequest;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestId;
@@ -41,6 +42,7 @@ class FriendRequestServiceTest {
     @Mock private FriendRequestRepository friendRequestRepository;
     @Mock private UserRepository userRepository;
     @Mock private FriendshipRepository friendshipRepository;
+    @Mock private PublicFileManager publicFileManager;
 
     @InjectMocks private FriendRequestService sut;
 

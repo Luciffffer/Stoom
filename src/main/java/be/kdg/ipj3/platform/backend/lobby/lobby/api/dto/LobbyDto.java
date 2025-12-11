@@ -18,10 +18,15 @@ public record LobbyDto(
         LobbyStatus status,
         String inviteCode,
         List<HumanPlayerDto> humanPlayers,
-        List<AiPlayerDto> aiPlayers
+        List<AiPlayerDto> aiPlayers,
+        UUID conversationId
 ) {
     public static LobbyDto from(final Lobby lobby) {
         var matchId = lobby.getMatchId() != null ? lobby.getMatchId().value() : null;
+
+        UUID conversationId = (lobby.getConversationId() != null)
+                ? lobby.getConversationId().id()
+                : null;
 
         return new LobbyDto(
                 lobby.getId().id(),
@@ -44,6 +49,9 @@ public record LobbyDto(
                                 ai.playerId().id(),
                                 ai.aiTypeId()
                         ))
-                        .collect(Collectors.toList()));
+                        .collect(Collectors.toList()),
+                conversationId
+        );
+
     }
 }

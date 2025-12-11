@@ -1,7 +1,9 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby;
 
+import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartRequestEvent;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartedEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.AiPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.HumanPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
@@ -33,6 +35,8 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
 
     private LocalDateTime lastUpdatedAt;
 
+    private ConversationId conversationId;
+
     public Lobby(
             LobbyId id,
             GameId gameId,
@@ -44,7 +48,8 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
             List<AiPlayer> aiPlayers,
             String inviteCode,
             LobbyStatus status,
-            LocalDateTime lastUpdatedAt
+            LocalDateTime lastUpdatedAt,
+            ConversationId conversationId
     ) {
         Assert.notNull(id, "id must not be null");
         Assert.notNull(gameId, "gameId must not be null");
@@ -64,6 +69,7 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
         this.inviteCode = inviteCode;
         this.status = status;
         this.lastUpdatedAt = lastUpdatedAt;
+        this.conversationId = conversationId;
     }
 
     public static Lobby create(
@@ -92,7 +98,8 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
                 new ArrayList<>(),
                 inviteCode,
                 LobbyStatus.PREGAME,
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                null
         );
     }
 
@@ -166,6 +173,11 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
         this.matchId = matchId;
         this.status = LobbyStatus.INGAME;
         this.lastUpdatedAt = LocalDateTime.now();
+
+        addDomainEvent(new LobbyStartedEvent(
+                this.id,
+                this.gameId
+        ));
     }
 
     public void markAsFinished() {
@@ -201,6 +213,15 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
         this.lastUpdatedAt = LocalDateTime.now();
 
         startGameIfAllPlayersReady(playerId);
+    }
+
+
+    public void addConversation(ConversationId conversationId) {
+        Assert.notNull(conversationId, "conversationId must not be null");
+        if(this.conversationId != null) {
+            throw new IllegalArgumentException("Conversation already exists for this lobby");
+        }
+        this.conversationId = conversationId;
     }
 
     private void validateReadyChangeAllowed() {
@@ -272,4 +293,6 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
     public LocalDateTime getLastUpdatedAt() {
         return lastUpdatedAt;
     }
+
+    public ConversationId getConversationId() { return conversationId;}
 }

@@ -1,5 +1,4 @@
 package be.kdg.ipj3.platform.backend.user.friend.application.dtos;
-
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequest;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestStatus;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
@@ -26,20 +25,19 @@ public record FriendRequestDto(
 ) {
     /**
      * Creates a DTO using the complete details of the sender and the receiver.
-     *
-     * @param request  The domain FriendRequest entity.
-     * @param sender   The User object representing the sender.
+     * @param request The domain FriendRequest entity.
+     * @param sender The User object representing the sender.
      * @param receiver The User object representing the receiver.
      */
-    public static FriendRequestDto from(FriendRequest request, User sender, User receiver) {
+    public static FriendRequestDto from(FriendRequest request, User sender, User receiver, String senderAvatarUrl, String receiverAvatarUrl) {
         return new FriendRequestDto(
                 request.getId().id(),
                 sender.getUserId().id(),
                 sender.getUsername().username(),
-                sender.getProfile().getAvatarPath(),
+                senderAvatarUrl,
                 receiver.getUserId().id(),
                 receiver.getUsername().username(),
-                receiver.getProfile().getAvatarPath(),
+                receiverAvatarUrl,
                 request.getSentAt(),
                 request.getStatus()
         );
