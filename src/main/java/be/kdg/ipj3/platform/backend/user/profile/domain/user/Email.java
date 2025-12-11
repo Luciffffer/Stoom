@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.user.profile.domain;
+package be.kdg.ipj3.platform.backend.user.profile.domain.user;
 
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.util.Assert;

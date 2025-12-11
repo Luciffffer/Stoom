@@ -1,7 +1,6 @@
 package be.kdg.ipj3.platform.backend.user.friend.domain.friendship;
 
-import be.kdg.ipj3.platform.backend.user.profile.domain.User;
-import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
 import java.util.List;
 import java.util.Optional;
 

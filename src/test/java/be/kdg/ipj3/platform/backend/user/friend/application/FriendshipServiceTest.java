@@ -4,10 +4,12 @@ import be.kdg.ipj3.platform.backend.user.friend.application.dtos.FriendDto;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipId;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipRepository;
-import be.kdg.ipj3.platform.backend.user.profile.domain.Email;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
-import be.kdg.ipj3.platform.backend.user.profile.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Name;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Username;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -54,7 +56,7 @@ class FriendshipServiceTest {
                 now
         );
 
-        User friend = User.create(friendId, new Email("friend@mail.com"), "friendUser", "Friend", "Foster");
+        User friend = User.create(friendId, new Email("friend@mail.com"), new Username("friendUser"), new Name("Friend", "Foster"));
 
         given(friendshipRepository.findAllByUserId(requesterId))
                 .willReturn(List.of(friendship));

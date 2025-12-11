@@ -1,5 +1,9 @@
 package be.kdg.ipj3.platform.backend.user.profile.domain;
 
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Email;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Name;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Username;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 
@@ -8,16 +12,14 @@ public class User {
     @Identity
     private final UserId userId;
     private Email email;
-    private String username;
-    private String firstName;
-    private String lastName;
+    private Username username;
+    private Name name;
     private Profile profile;
 
-    public User(UserId userId, Email email, String username, String firstName, String lastName, Profile profile) {
+    public User(UserId userId, Email email, Username username, Name name, Profile profile) {
         this.userId = userId;
         this.email = email;
-        this.firstName = firstName;
-        this.lastName = lastName;
+        this.name = name;
         this.username = username;
         this.profile = profile;
     }
@@ -25,25 +27,27 @@ public class User {
     public static User create(
             UserId userId,
             Email email,
-            String username,
-            String firstName,
-            String lastName
+            Username username,
+            Name name
     ) {
+
         Profile profile = Profile.create();
-        return new User(userId, email, username, firstName, lastName, profile);
+        return new User(userId, email, username, name, profile);
     }
 
     public boolean update(String email, String username, String firstName, String lastName) {
-        final Email newEmail = new Email(email);
 
-        if (this.email.equals(newEmail) && this.username.equals(username) && this.firstName.equals(firstName) && this.lastName.equals(lastName)) {
+        final Email newEmail = new Email(email);
+        final Name newName = new Name(firstName, lastName);
+        final Username newUsername = new Username(username);
+
+        if (this.email.equals(newEmail) && this.username.equals(newUsername) && this.name.equals(newName)) {
             return false;
         }
 
         this.email = newEmail;
-        this.username = username;
-        this.firstName = firstName;
-        this.lastName = lastName;
+        this.username = newUsername;
+        this.name = newName;
         return true;
     }
 
@@ -55,7 +59,7 @@ public class User {
         return email;
     }
 
-    public String getUsername() {
+    public Username getUsername() {
         return username;
     }
 
@@ -63,12 +67,8 @@ public class User {
         return profile;
     }
 
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
+    public Name getName() {
+        return name;
     }
 
     public void addProfilePicturePath(String filePath) {
