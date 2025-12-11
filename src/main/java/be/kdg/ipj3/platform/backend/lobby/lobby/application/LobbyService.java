@@ -129,6 +129,11 @@ public class LobbyService {
                     return new NotFoundException("No lobby found with the provided invite code");
                 });
 
+        if (lobbyRepository.findLobbyByPlayerId(playerId).isPresent()) {
+            log.warn("Player {} is already in a lobby", playerId);
+            throw new IllegalStateException("Player is already in a lobby");
+        }
+
         lobby.addPlayer(playerId);
         lobbyRepository.save(lobby);
         log.info("Player {} has joined lobby {}", playerId, lobby.getId());
