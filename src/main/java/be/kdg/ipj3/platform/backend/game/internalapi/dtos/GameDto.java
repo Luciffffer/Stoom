@@ -1,15 +1,12 @@
-package be.kdg.ipj3.platform.backend.game.internalapi;
+package be.kdg.ipj3.platform.backend.game.internalapi.dtos;
 
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
-import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.AchievementDto;
-import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.AiBotDto;
-import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameSpecsDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
-public record GameView(
+public record GameDto(
         String id,
         int version,
         GameSpecsDto gameSpecs,
@@ -19,12 +16,12 @@ public record GameView(
         LocalDateTime updatedAt,
         String frontendPlayMountUrl
 ) {
-    public static GameView fromDomain(
+    public static GameDto fromDomain(
             Game game,
             boolean isOnline,
             PublicFileManager publicFileManager
     ) {
-        return new GameView(
+        return new GameDto(
                 game.getGameId().value(),
                 game.getVersion(),
                 GameSpecsDto.fromDomain(game.getGameInformation(), publicFileManager),

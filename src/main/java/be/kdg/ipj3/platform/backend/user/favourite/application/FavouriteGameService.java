@@ -3,7 +3,7 @@ package be.kdg.ipj3.platform.backend.user.favourite.application;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameRepository;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameApi;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameView;
+import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameDto;
 import be.kdg.ipj3.platform.backend.user.favourite.domain.FavouriteGame;
 import be.kdg.ipj3.platform.backend.user.favourite.domain.FavouriteGameId;
 import be.kdg.ipj3.platform.backend.user.favourite.domain.FavouriteGameRepository;
@@ -51,7 +51,7 @@ public class FavouriteGameService {
         favouriteGameRepository.delete(favouriteGame);
     }
 
-    public List<GameView> getFavouriteGamesForUser(UserId requestedUserId, UserId authenticatedUserId) {
+    public List<GameDto> getFavouriteGamesForUser(UserId requestedUserId, UserId authenticatedUserId) {
         // Check visibility
         User user = userService.getById(requestedUserId);
         Visibility visibility = user.getProfile().getFavouritesVisibility();

@@ -7,7 +7,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameApi;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameRepository;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameView;
+import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameDto;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -39,13 +39,14 @@ public class GameApiImpl implements GameApi {
     }
 
     @Override
-    public List<GameView> getGamesByIds(List<GameId> gameIds) {
+    public List<GameDto> getGamesByIds(List<GameId> gameIds) {
         List<Game> games = gameRepository.findAllByIds(gameIds);
-        return games.stream()
-                .map(game -> {
-                    boolean isOnline = healthChecks.isGameOnline(game.getGameId());
-                    return GameView.fromDomain(game, isOnline, publicFileManager);
-                })
+        return games
+                .stream()
+                .map(game -> GameDto.fromDomain(
+                        game,
+                        healthChecks.isGameOnline(game.getGameId()),
+                        publicFileManager))
                 .toList();
     }
 

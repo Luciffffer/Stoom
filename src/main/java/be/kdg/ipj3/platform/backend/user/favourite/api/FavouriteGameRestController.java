@@ -3,7 +3,7 @@ package be.kdg.ipj3.platform.backend.user.favourite.api;
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameView;
+import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameDto;
 import be.kdg.ipj3.platform.backend.user.favourite.application.FavouriteGameService;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.springframework.http.ResponseEntity;
@@ -25,9 +25,9 @@ public class FavouriteGameRestController {
     }
 
     @GetMapping
-    public ResponseEntity<List<GameView>> getFavouriteGames(@PathVariable("userId") UUID userId) {
+    public ResponseEntity<List<GameDto>> getFavouriteGames(@PathVariable("userId") UUID userId) {
         UserId authenticatedUserId = new UserId(authenticatedUserProvider.getUserId());
-        List<GameView> favourites = favouriteGameService.getFavouriteGamesForUser(new UserId(userId), authenticatedUserId);
+        List<GameDto> favourites = favouriteGameService.getFavouriteGamesForUser(new UserId(userId), authenticatedUserId);
         return ResponseEntity.ok(favourites);
     }
 

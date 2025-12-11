@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "friend_requests")
+@Table(name = "favourite_games")
 public class JpaFavouriteGameEntity {
     @Id
     private UUID id;

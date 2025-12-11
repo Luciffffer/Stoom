@@ -1,7 +1,6 @@
 package be.kdg.ipj3.platform.backend.user.favourite.domain;
 
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
-import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequest;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 
 import java.util.List;

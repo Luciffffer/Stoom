@@ -1,5 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.internalapi;
 
+import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameDto;
+
 import java.util.List;
 
 /**
@@ -17,5 +19,5 @@ public interface GameApi {
      */
     boolean isValidAiTypeId(String gameId, String aiTypeId);
 
-    List<GameView> getGamesByIds(List<GameId> gameIds);
+    List<GameDto> getGamesByIds(List<GameId> gameIds);
 }
