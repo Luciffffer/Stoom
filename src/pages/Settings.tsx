@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { userQueries } from '@/api/queries/user.ts';
 
-import { ProfileSection } from '@/components/layout/profile/profile-section.tsx';
 import { toast } from 'sonner';
 import { ProfileBanner } from '@/components/layout/profile/profile-banner.tsx';
 import { useContext, useRef } from 'react';
@@ -74,8 +73,8 @@ export default function Settings() {
       user?.username !== data.username ||
       user?.firstName !== data.firstName ||
       user?.lastName !== data.lastName ||
-      user?.email !== data.email;
-
+      user?.email !== data.email ||
+      user?.profile?.favouritesVisibility !== data.favouritesVisibility;
     const hasImageChanges = avatarFile || bannerFile;
 
     if (!hasUserDataChanged && !hasImageChanges) {
@@ -132,13 +131,11 @@ export default function Settings() {
           onBannerChange={handleBannerChange}
         />
 
-        <ProfileSection title={'Profile settings'}>
-          <SettingsForm
-            onSubmit={handleFormSubmit}
-            user={user!}
-            formRef={formRef}
-          />
-        </ProfileSection>
+        <SettingsForm
+          onSubmit={handleFormSubmit}
+          user={user!}
+          formRef={formRef}
+        />
 
         <div className="flex flex-wrap items-right justify-end gap-8 py-8">
           <RippleButton
