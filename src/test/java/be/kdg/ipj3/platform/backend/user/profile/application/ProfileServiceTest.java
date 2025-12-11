@@ -299,21 +299,24 @@ class ProfileServiceTest {
         String newUsername = "neo";
         String newFirstName = "Neo";
         String newLastName = "Anderson";
+        Visibility newVisibility = Visibility.PRIVATE;
 
         // Act
-        User result = sut.updateUser(userId, newEmail, newUsername, newFirstName, newLastName);
+        User result = sut.updateUser(userId, newEmail, newUsername, newFirstName, newLastName, Visibility.PRIVATE);
 
         // Assert
         assertEquals(newEmail, result.getEmail().email());
         assertEquals(newUsername, result.getUsername().username());
         assertEquals(newFirstName, result.getName().firstName());
         assertEquals(newLastName, result.getName().lastName());
+        assertEquals(newVisibility, result.getProfile().getFavouritesVisibility());
 
         verify(userRepository).save(argThat(u ->
                 u.getEmail().email().equals(newEmail) &&
                         u.getUsername().username().equals(newUsername) &&
                         u.getName().firstName().equals(newFirstName) &&
-                        u.getName().lastName().equals(newLastName)
+                        u.getName().lastName().equals(newLastName) &&
+                        u.getProfile().getFavouritesVisibility() == newVisibility
         ));
         verify(identityProviderSyncService).syncUserWithIdentityProvider(any(User.class));
     }
@@ -332,9 +335,100 @@ class ProfileServiceTest {
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         // Act
-        User result = sut.updateUser(userId, email, username, firstName, lastName);
+        User result = sut.updateUser(userId, email, username, firstName, lastName, Visibility.PUBLIC);
 
         // Assert
+        assertEquals(email, result.getEmail().email());
+        assertEquals(username, result.getUsername().username());
+        assertEquals(firstName, result.getName().firstName());
+        assertEquals(lastName, result.getName().lastName());
+
+        verify(userRepository, never()).save(any());
+        verify(identityProviderSyncService, never()).syncUserWithIdentityProvider(any());
+    }
+
+    @Test
+    void shouldToggleFavoriteListOnlyAndNotCallKeycloak() {
+        // Arrange
+        UserId userId = UserId.create();
+        String email = "old@kdg.be";
+        String username = "oldUser";
+        String firstName = "Old";
+        String lastName = "Name";
+        // Favourite visibility is always public initially
+        User user = User.create(userId, new Email(email), new Username(username), new Name(firstName, lastName));
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        // Act
+        User result = sut.updateUser(userId, email, username, firstName, lastName, Visibility.PRIVATE);
+
+        // Assert
+        assertEquals(email, result.getEmail().email());
+        assertEquals(username, result.getUsername().username());
+        assertEquals(firstName, result.getName().firstName());
+        assertEquals(lastName, result.getName().lastName());
+        assertEquals(Visibility.PRIVATE, result.getProfile().getFavouritesVisibility());
+
+        verify(userRepository).save(argThat(u -> u.getProfile().getFavouritesVisibility() == Visibility.PRIVATE));
+        verify(identityProviderSyncService, never()).syncUserWithIdentityProvider(any());
+    }
+
+    @Test
+    void shouldUpdateOtherSettingsAlongWithFavoriteToggleAndSyncKeycloak() {
+        // Arrange
+        UserId userId = UserId.create();
+        String oldEmail = "old@kdg.be";
+        String oldUsername = "oldUser";
+        String oldFirstName = "Old";
+        String oldLastName = "Name";
+
+        User user = User.create(userId, new Email(oldEmail), new Username(oldUsername), new Name(oldFirstName, oldLastName));
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        String newEmail = "new@kdg.be";
+        String newUsername = "neo";
+        String newFirstName = "Neo";
+        String newLastName = "Anderson";
+
+        // Act
+        User result = sut.updateUser(userId, newEmail, newUsername, newFirstName, newLastName, Visibility.PUBLIC);
+
+        // Assert
+        assertEquals(newEmail, result.getEmail().email());
+        assertEquals(newUsername, result.getUsername().username());
+        assertEquals(newFirstName, result.getName().firstName());
+        assertEquals(newLastName, result.getName().lastName());
+        assertEquals(Visibility.PUBLIC, result.getProfile().getFavouritesVisibility());
+
+        verify(userRepository).save(argThat(u ->
+                u.getEmail().email().equals(newEmail) &&
+                        u.getUsername().username().equals(newUsername) &&
+                        u.getName().firstName().equals(newFirstName) &&
+                        u.getName().lastName().equals(newLastName) &&
+                        u.getProfile().getFavouritesVisibility() == Visibility.PUBLIC
+        ));
+        verify(identityProviderSyncService).syncUserWithIdentityProvider(any(User.class));
+    }
+
+    @Test
+    void shouldNotChangeWhenSubmittingSameValuesIncludingFavoriteToggle() {
+        // Arrange
+        UserId userId = UserId.create();
+        String email = "old@kdg.be";
+        String username = "oldUser";
+        String firstName = "Old";
+        String lastName = "Name";
+
+        // Favourite visibility is always public initially
+        User user = User.create(userId, new Email(email), new Username(username), new Name(firstName, lastName));
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        // Act:
+        User result = sut.updateUser(userId, email, username, firstName, lastName, Visibility.PUBLIC);
+
+        // Assert:
         assertEquals(email, result.getEmail().email());
         assertEquals(username, result.getUsername().username());
         assertEquals(firstName, result.getName().firstName());
