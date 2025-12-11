@@ -1,0 +1,94 @@
+import { Client } from "@stomp/stompjs";
+import { useEffect, useRef, useState } from "react";
+import SockJS from "sockjs-client";
+import type { MatchState } from "../models/match-state";
+import type { Move } from "../models/move";
+
+interface JoinResponse {
+  matchState: MatchState;
+  yourColor: 'WHITE' | 'BLACK';
+}
+
+interface UsePlayOptions {
+  ticket: string;
+}
+
+export function usePlay({ ticket }: UsePlayOptions) {
+  const [matchState, setMatchState] = useState<MatchState | null>(null);
+  const [color, setColor] = useState<'WHITE' | 'BLACK' | null>(null);
+  const clientRef = useRef<Client | null>(null);
+
+  useEffect(() => {
+    const client = new Client({
+      webSocketFactory: () => new SockJS("/api/play/blitz-chess/ws"),
+      reconnectDelay: 1000,
+      connectHeaders: {
+        ticket
+      },
+      onConnect: () => {
+        console.log("Connected to WebSocket");
+        
+        client.subscribe('/user/queue/match.state', (message) => {
+          const joinResponse: JoinResponse = JSON.parse(message.body);
+          setMatchState(joinResponse.matchState);
+          setColor(joinResponse.yourColor);
+        });
+
+        client.publish({
+          destination: '/app/match.join'
+        });
+
+        client.subscribe('/user/queue/errors', (message) => {
+          console.error("Error message from server:", message.body);
+        });
+      },
+      onStompError: (frame) => {
+        console.error('STOMP error:', frame);
+      }
+    });
+
+    client.activate();
+    clientRef.current = client;
+
+    return () => {
+      client.deactivate();
+    };
+  }, [ticket]);
+
+  useEffect(() => {
+    if (matchState?.matchId && clientRef.current?.connected) {
+      console.log("Subscribing to: ", `/topic/match.${matchState.matchId}`);
+
+      const subscription = clientRef.current.subscribe(
+        `/topic/match.${matchState.matchId}`,
+        (message) => {
+          const updatedState = JSON.parse(message.body);
+          console.log("Received match update:", updatedState);
+          setMatchState(updatedState);
+        }
+      );
+
+      return () => {
+        subscription.unsubscribe();
+      };
+    }
+  }, [matchState?.matchId]);
+
+  const publishMove = (move: Move) => {
+    if (matchState?.matchId && clientRef.current?.connected) {
+      console.log("Publishing move:", move);
+      clientRef.current.publish({
+        destination: `/app/match.${matchState.matchId}.move`,
+        body: JSON.stringify(move)
+      });
+    } else {
+      console.warn("Cannot publish move: client not connected or matchId not available");
+    }
+  };
+
+  return {
+    matchState,
+    color,
+    publishMove
+  };
+}

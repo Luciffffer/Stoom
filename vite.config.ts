@@ -6,6 +6,9 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   base: '/play/blitz-chess/',
+  define: {
+    global: 'window'
+  },
   server: {
     port: 5174,
     proxy: {
