@@ -1,4 +1,4 @@
-package be.kdg.ipj3.chess.backend.api;
+package be.kdg.ipj3.chess.backend.api.rest;
 
 import be.kdg.ipj3.chess.backend.domain.exception.*;
 import org.slf4j.Logger;

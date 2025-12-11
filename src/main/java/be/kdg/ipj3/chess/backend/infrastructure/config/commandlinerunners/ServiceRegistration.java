@@ -134,6 +134,7 @@ public class ServiceRegistration implements CommandLineRunner {
     public static GameSpecsDto getInitialGameSpecs() {
         return INITIAL_GAME_SPECS;
     }
+
     public static String getGameId() {
         return GAME_ID;
     }

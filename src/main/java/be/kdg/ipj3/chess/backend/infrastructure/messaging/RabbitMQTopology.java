@@ -28,7 +28,7 @@ public class RabbitMQTopology {
         return BindingBuilder
                 .bind(gameQueue())
                 .to(lobbyExchange())
-                .with("lobby.chess.start-request");
+                .with("lobby.blitz-chess.start-request");
     }
 
 }
