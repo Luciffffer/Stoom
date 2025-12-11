@@ -36,6 +36,7 @@ const formSchema = z.object({
     .min(5, { message: 'Email must be at least 5 characters.' })
     .max(50, { message: 'Email cannot exceed 50 characters.' }),
   favouritesVisibility: z.enum(['PUBLIC', 'FRIENDS', 'PRIVATE']),
+  achievementsVisibility: z.enum(['PUBLIC', 'FRIENDS', 'PRIVATE']),
 });
 
 interface SettingsFormProps {
@@ -60,6 +61,7 @@ export function SettingsForm({ user, onSubmit, formRef }: SettingsFormProps) {
       lastName: '',
       email: '',
       favouritesVisibility: 'PUBLIC',
+      achievementsVisibility: 'PUBLIC',
     },
   });
 
@@ -71,6 +73,7 @@ export function SettingsForm({ user, onSubmit, formRef }: SettingsFormProps) {
         lastName: user.lastName,
         email: user.email,
         favouritesVisibility: user.profile?.favouritesVisibility,
+        achievementsVisibility: user.profile?.achievementsVisibility,
       });
     }
   }, [user, reset]);
@@ -80,16 +83,6 @@ export function SettingsForm({ user, onSubmit, formRef }: SettingsFormProps) {
       <FieldGroup>
         <ProfileSection title={'Profile settings'}>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-6">
-            <Field>
-              <FieldLabel htmlFor="username">Username</FieldLabel>
-              <Input
-                {...register('username')}
-                id="username"
-                placeholder="Username"
-              />
-              <FieldError>{errors.username?.message}</FieldError>
-            </Field>
-
             <Field>
               <FieldLabel htmlFor="firstName">First Name</FieldLabel>
               <Input
@@ -111,6 +104,16 @@ export function SettingsForm({ user, onSubmit, formRef }: SettingsFormProps) {
             </Field>
 
             <Field>
+              <FieldLabel htmlFor="username">Username</FieldLabel>
+              <Input
+                {...register('username')}
+                id="username"
+                placeholder="Username"
+              />
+              <FieldError>{errors.username?.message}</FieldError>
+            </Field>
+
+            <Field>
               <FieldLabel htmlFor="email">Email</FieldLabel>
               <Input {...register('email')} id="email" placeholder="Email" />
               <FieldError>{errors.email?.message}</FieldError>
@@ -123,7 +126,7 @@ export function SettingsForm({ user, onSubmit, formRef }: SettingsFormProps) {
               render={({ field }) => (
                 <Field>
                   <div className="flex items-center justify-between">
-                    <FieldLabel>Favourites list visibility</FieldLabel>
+                    <FieldLabel>Favourite games visibility</FieldLabel>
                     <ToggleGroup
                       type="single"
                       variant="outline"
@@ -138,7 +141,36 @@ export function SettingsForm({ user, onSubmit, formRef }: SettingsFormProps) {
                   </div>
 
                   <FieldDescription>
-                    Choose who can see your favourites list.
+                    Choose who can see your favourite games on your profile.
+                  </FieldDescription>
+                  <FieldError>
+                    {errors.favouritesVisibility?.message}
+                  </FieldError>
+                </Field>
+              )}
+            />
+            <Controller
+              control={control}
+              name="achievementsVisibility"
+              render={({ field }) => (
+                <Field>
+                  <div className="flex items-center justify-between">
+                    <FieldLabel>Achievements visibility</FieldLabel>
+                    <ToggleGroup
+                      type="single"
+                      variant="outline"
+                      size="sm"
+                      value={field.value}
+                      onValueChange={value => value && field.onChange(value)}
+                    >
+                      <ToggleGroupItem value="PUBLIC">Public</ToggleGroupItem>
+                      <ToggleGroupItem value="FRIENDS">Friends</ToggleGroupItem>
+                      <ToggleGroupItem value="PRIVATE">Private</ToggleGroupItem>
+                    </ToggleGroup>
+                  </div>
+
+                  <FieldDescription>
+                    Choose who can see your achievements on on your profile.
                   </FieldDescription>
                   <FieldError>
                     {errors.favouritesVisibility?.message}

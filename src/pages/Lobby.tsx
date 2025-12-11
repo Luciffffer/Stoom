@@ -137,7 +137,7 @@ function Lobby() {
         <section className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-7 gap-12 lg:gap-6 ">
           <div className="lg:col-span-7">
             <div className="flex items justify-between gap-6">
-              {isLoading || isError || !lobby ? (
+              {isLoading || !lobby ? (
                 <>
                   <Skeleton className="h-10 w-52" />
                   <Skeleton className="h-10 w-40" />
@@ -154,7 +154,7 @@ function Lobby() {
               )}
 
               <div className="flex justify-end gap-6">
-                {isLoading || isError ? (
+                {isLoading ? (
                   <Skeleton className="h-9 w-28" />
                 ) : (
                   <RippleButton
@@ -208,8 +208,8 @@ function Lobby() {
                     return (
                       <LobbyPlayerCard
                         key={player.playerId}
-                        imageUrl={aiBot?.iconUrl ?? "/img/robot.jpg"}
-                        name={aiBot?.difficultyLevel ?? "AI"}
+                        imageUrl={aiBot?.iconUrl ?? '/img/robot.jpg'}
+                        name={aiBot?.difficultyLevel ?? 'AI'}
                         ready={true}
                       />
                     );
@@ -219,7 +219,7 @@ function Lobby() {
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-8 py-8">
-              {isLoading || isError || !lobby ? (
+              {isLoading || !lobby ? (
                 <>
                   <Skeleton className="h-10 w-28" />
                   <Skeleton className="h-10 w-28" />

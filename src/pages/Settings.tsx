@@ -74,7 +74,8 @@ export default function Settings() {
       user?.firstName !== data.firstName ||
       user?.lastName !== data.lastName ||
       user?.email !== data.email ||
-      user?.profile?.favouritesVisibility !== data.favouritesVisibility;
+      user?.profile?.favouritesVisibility !== data.favouritesVisibility ||
+      user?.profile?.achievementsVisibility !== data.achievementsVisibility;
     const hasImageChanges = avatarFile || bannerFile;
 
     if (!hasUserDataChanged && !hasImageChanges) {
