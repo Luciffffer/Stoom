@@ -10,16 +10,16 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/achievements")
-public class AchievementRestController {
+@RequestMapping("/api/users/{userId}/achievements")
+public class UserAchievementRestController {
 
     private final AchievementService achievementService;
 
-    public AchievementRestController(AchievementService achievementService) {
+    public UserAchievementRestController(AchievementService achievementService) {
         this.achievementService = achievementService;
     }
 
-    @GetMapping("/users/{userId}")
+    @GetMapping
     public ResponseEntity<List<UserAchievementDto>> getUserAchievements(
             @PathVariable UUID userId
     ) {

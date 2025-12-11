@@ -40,7 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.modulith.events.amqp.enabled=false"
 })
 @AutoConfigureMockMvc
-class AchievementRestControllerTest {
+class UserAchievementRestControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
