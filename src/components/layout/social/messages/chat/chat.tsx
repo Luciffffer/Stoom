@@ -12,7 +12,7 @@ import { toast } from 'sonner';
 
 export interface ChatProps {
   conversationId: string;
-  onNavigateBack: () => void;
+  onNavigateBack?: () => void;
 }
 export function Chat({ conversationId, onNavigateBack }: ChatProps) {
   const { loggedInUser } = useContext(SecurityContext);
@@ -65,7 +65,7 @@ export function Chat({ conversationId, onNavigateBack }: ChatProps) {
       <ChatHeader
         conversation={conversation}
         loggedInUserId={loggedInUser.id}
-        onNavigateBack={onNavigateBack}
+        onNavigateBack={onNavigateBack ? onNavigateBack : undefined}
         shouldShowSkeleton={isLoadingConversation}
       />
 

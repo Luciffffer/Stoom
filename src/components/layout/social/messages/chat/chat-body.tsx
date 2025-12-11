@@ -90,7 +90,7 @@ export function ChatBody({
   ) => (
     <div
       ref={chatBodyRef}
-      className="flex flex-col h-full gap-4 pr-3 py-4 overflow-y-auto"
+      className="flex flex-col h-full gap-4 pr-3 py-4 overflow-y-auto "
     >
       {isFetchingMore && !isSkeleton && (
         <div className="flex py-3 justify-center">
