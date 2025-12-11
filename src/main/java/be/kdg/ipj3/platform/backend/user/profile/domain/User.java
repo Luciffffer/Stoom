@@ -51,6 +51,14 @@ public class User {
         return true;
     }
 
+    public boolean updateProfile(Visibility profileVisibility) {
+        if (this.profile.getFavouritesVisibility() == profileVisibility) {
+            return false;
+        }
+        this.profile.setFavouritesVisibility(profileVisibility);
+        return true;
+    }
+
     public UserId getUserId() {
         return userId;
     }
@@ -92,4 +100,5 @@ public class User {
     public void removeBannerPicturePath() {
         this.profile.addBannerPicturePath(null);
     }
+
 }

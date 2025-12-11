@@ -56,4 +56,8 @@ public class Profile {
     public void addBannerPicturePath(String filePath) {
         this.bannerPath = filePath;
     }
+
+    public void setFavouritesVisibility(Visibility profileVisibility) {
+        this.favouritesVisibility = profileVisibility;
+    }
 }
