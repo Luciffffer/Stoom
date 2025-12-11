@@ -7,6 +7,7 @@ public class RabbitMQConstants {
 
     // Routing keys
     public static final String GAME_FINISHED_KEY = "game.finished";
+    public static final String ACHIEVEMENT_UNLOCKED_KEY = "achievement.unlocked";
 
     // Queues (<consumer>.<purpose>)
     public static final String ACHIEVEMENTS_QUEUE = "analytics.game";

@@ -1,5 +1,6 @@
 package be.kdg.ipj3.tictactoe.backend.infrastructure.messaging.publisher;
 
+import be.kdg.ipj3.messages.AchievementUnlockedMessage;
 import be.kdg.ipj3.messages.GameFinishedMessage;
 import be.kdg.ipj3.messages.GameMatchCreatedMessage;
 import be.kdg.ipj3.messages.GameMatchCreationErrorMessage;
@@ -9,7 +10,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
-
 
 @Component
 public class RabbitMQGameEventPublisher implements GameEventPublisher {
@@ -51,5 +51,15 @@ public class RabbitMQGameEventPublisher implements GameEventPublisher {
         );
 
         log.info("Published GameMatchCreated event to RabbitMQ: {}", message);
+    }
+
+    @Override
+    public void publishAchievementUnlocked(AchievementUnlockedMessage message) {
+        rabbitTemplate.convertAndSend(
+                RabbitMQConstants.GAME_EVENTS_EXCHANGE_NAME,
+                RabbitMQConstants.ACHIEVEMENT_UNLOCKED_KEY,
+                message);
+
+        log.info("Published AchievementUnlocked event to RabbitMQ: {}", message);
     }
 }
