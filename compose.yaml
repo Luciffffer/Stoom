@@ -108,7 +108,7 @@ services:
         ELASTIC_VERSION: ${ELASTIC_VERSION:-8.15.1}
     volumes:
       - ../data-analytics/elasticsearch/config/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro,Z
-      - elasticsearch:/usr/share/elasticsearch/data:Z
+      - ./elasticsearch/data:/usr/share/elasticsearch/data:Z
     ports:
       - "9200:9200"
       - "9300:9300"
@@ -128,6 +128,7 @@ services:
         ELASTIC_VERSION: ${ELASTIC_VERSION:-8.15.1}
     volumes:
       - ../data-analytics/kibana/config/kibana.yml:/usr/share/kibana/config/kibana.yml:ro,Z
+      - ./kibana/data:/usr/share/kibana/data:Z
     ports:
       - "5601:5601"
     networks:
@@ -140,6 +141,3 @@ networks:
   backend:
     name: stoom_network
     driver: bridge
-
-volumes:
-  elasticsearch:
