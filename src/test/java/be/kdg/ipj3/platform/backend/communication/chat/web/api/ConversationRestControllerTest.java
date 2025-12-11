@@ -36,7 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @EnableWireMock(
         @ConfigureWireMock(
-                port = 8089
+                port = 8090
         )
 )
 class ConversationRestControllerIntegrationTest {
