@@ -41,6 +41,8 @@ build-job:
   artifacts:
     paths:
       - build/libs/*.jar
+      - build/classes/java/main/
+      - build/resources/main/
     expire_in: 1 week
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
