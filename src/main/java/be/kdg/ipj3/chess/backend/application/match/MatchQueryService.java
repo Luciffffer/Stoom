@@ -1,0 +1,77 @@
+package be.kdg.ipj3.chess.backend.application.match;
+
+import be.kdg.ipj3.chess.backend.application.match.query.MatchStateView;
+import be.kdg.ipj3.chess.backend.domain.aibot.AiBotRepository;
+import be.kdg.ipj3.chess.backend.domain.exception.NotFoundException;
+import be.kdg.ipj3.chess.backend.domain.match.MatchId;
+import be.kdg.ipj3.chess.backend.domain.match.MatchRepository;
+import be.kdg.ipj3.chess.backend.domain.match.board.FENGenerator;
+import be.kdg.ipj3.chess.backend.domain.match.player.Player;
+import be.kdg.ipj3.chess.backend.domain.user.UserRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import java.net.URI;
+
+@Service
+public class MatchQueryService {
+
+    private final MatchRepository matches;
+    private final UserRepository users;
+    private final AiBotRepository aiBots;
+
+    @Value("${service.registration.baseUrl}")
+    private String baseUrl;
+
+    public MatchQueryService(
+            final MatchRepository matches,
+            final UserRepository users,
+            final AiBotRepository aiBots
+    ) {
+        this.matches = matches;
+        this.users = users;
+        this.aiBots = aiBots;
+    }
+
+    public MatchStateView getMatchState(MatchId matchId) {
+        var match = matches.findById(matchId)
+                .orElseThrow(() -> new NotFoundException("Match with id " + matchId.value() + " not found"));
+
+        var fen = FENGenerator.generate(match.getBoard());
+
+        var whitePlayerView = getPlayerView(match.getWhitePlayer());
+        var blackPlayerView = getPlayerView(match.getBlackPlayer());
+
+        return new MatchStateView(
+                match.getId(),
+                fen,
+                "ON_GOING",
+                whitePlayerView,
+                blackPlayerView
+        );
+
+    }
+
+    private MatchStateView.PlayerView getPlayerView(Player player) {
+        if (player.isHuman()) {
+            var user = users.findById(player.getUserId())
+                    .orElseThrow(() -> new NotFoundException("User with id " + player.getUserId().value() + " not found"));
+            return new MatchStateView.PlayerView(
+                    user.getDisplayName(),
+                    user.getProfilePictureUrl(),
+                    false,
+                    player.getTimeRemaining().getSeconds()
+            );
+        } else {
+            var aiBot = aiBots.findById(player.getAiBotId())
+                    .orElseThrow(() -> new NotFoundException("AI Bot with id " + player.getAiBotId().value() + " not found"));
+            return new MatchStateView.PlayerView(
+                    aiBot.difficultyLevel(),
+                    URI.create(this.baseUrl + "/" + aiBot.iconPath()),
+                    true,
+                    0
+            );
+        }
+    }
+
+}

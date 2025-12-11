@@ -1,4 +1,4 @@
-package be.kdg.ipj3.chess.backend.api.match;
+package be.kdg.ipj3.chess.backend.api.rest.match;
 
 import be.kdg.ipj3.chess.backend.application.auth.GameTicketService;
 import be.kdg.ipj3.chess.backend.application.match.MatchService;

@@ -1,4 +1,4 @@
-package be.kdg.ipj3.chess.backend.api.match.dto;
+package be.kdg.ipj3.chess.backend.api.rest.match.dto;
 
 import java.util.UUID;
 

@@ -1,0 +1,74 @@
+package be.kdg.ipj3.chess.backend.api.socket;
+
+import be.kdg.ipj3.chess.backend.api.socket.dto.MatchStateDto;
+import be.kdg.ipj3.chess.backend.api.socket.dto.MoveRequest;
+import be.kdg.ipj3.chess.backend.application.match.MatchQueryService;
+import be.kdg.ipj3.chess.backend.application.match.MatchService;
+import be.kdg.ipj3.chess.backend.domain.exception.ForbiddenException;
+import be.kdg.ipj3.chess.backend.domain.match.MatchId;
+import be.kdg.ipj3.chess.backend.domain.match.board.Move;
+import be.kdg.ipj3.chess.backend.domain.match.board.Piece;
+import be.kdg.ipj3.chess.backend.domain.match.board.Square;
+import be.kdg.ipj3.chess.backend.infrastructure.config.websocket.MatchPrincipal;
+import be.kdg.ipj3.chess.backend.infrastructure.websocket.WebSocketMessagePublisher;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.messaging.handler.annotation.DestinationVariable;
+import org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.messaging.handler.annotation.Payload;
+import org.springframework.stereotype.Controller;
+
+import java.security.Principal;
+import java.util.UUID;
+
+@Controller
+public class MatchController {
+
+    private static final Logger log = LoggerFactory.getLogger(MatchController.class);
+    private final MatchService matches;
+    private final MatchQueryService matchQueryService;
+    private final WebSocketMessagePublisher publisher;
+
+    public MatchController(
+            final MatchService matches,
+            final MatchQueryService matchQueryService,
+            final WebSocketMessagePublisher publisher
+    ) {
+        this.matches = matches;
+        this.matchQueryService = matchQueryService;
+        this.publisher = publisher;
+    }
+
+    @MessageMapping("/match.{matchId}.move")
+    public void makeMove(
+            @DestinationVariable UUID matchId,
+            @Payload MoveRequest moveRequest,
+            Principal principal
+    ) {
+        log.info("Received move request from {} to {}", principal.getName(), matchId);
+        MatchPrincipal matchPrincipal = (MatchPrincipal) principal;
+
+        // Ensure the ticket's matchId matches the destination matchId
+        if (!matchPrincipal.matchId().equals(new MatchId(matchId))) {
+            throw new ForbiddenException("Match ID in ticket does not match destination");
+        }
+
+        var match = matches.makeMove(
+                new Move(
+                        Square.fromString(moveRequest.from()),
+                        Square.fromString(moveRequest.to()),
+                        Piece.PieceType.fromString(moveRequest.promotion())
+                ),
+                matchPrincipal.matchId(),
+                matchPrincipal.userId()
+        );
+
+        var matchState = matchQueryService.getMatchState(match.getId());
+
+        publisher.publish(
+                "/topic/match." + matchId,
+                MatchStateDto.fromView(matchState)
+        );
+    }
+
+}
