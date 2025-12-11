@@ -16,6 +16,5 @@ public interface JpaAchievementAssignmentRepository extends JpaRepository<JpaAch
             UUID userId
     );
 
-
-
+    List<JpaAchievementAssignmentEntity> findByUserId(UUID userId);
 }

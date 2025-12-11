@@ -9,6 +9,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.achievement.jpa.JpaAchievementAssignmentRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -37,5 +38,12 @@ public class DbAchievementAssignmentRepository implements AchievementAssignmentR
                 .map(JpaAchievementAssignmentEntity::toDomain);
     }
 
-
+    @Override
+    public List<AchievementAssignment> findByUserId(UserId userId) {
+        return this.jpaAchievementAssignmentRepository
+                .findByUserId(userId.id())
+                .stream()
+                .map(JpaAchievementAssignmentEntity::toDomain)
+                .toList();
+    }
 }
