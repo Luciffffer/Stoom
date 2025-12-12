@@ -4,5 +4,5 @@ import java.util.UUID;
 
 public record AiPlayerDto(
         UUID playerId,
-        String difficulty
+        String aiTypeId
 ) { }

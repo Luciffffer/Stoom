@@ -7,6 +7,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.Achieve
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.exception.AchievementNotInGameException;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
 import org.apache.logging.log4j.LogManager;
@@ -14,6 +15,7 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class AchievementService {
@@ -53,5 +55,21 @@ public class AchievementService {
         log.info("Assigning achievement with id {} to user with id {}", achievementId.value(), userId.id());
         achievementAssignmentRepository.save(achievementAssignment);
         return achievementAssignment;
+    }
+
+    public List<UserAchievementDto> getAchievementAssignmentsOfUser(UserId userId) {
+        List<AchievementAssignment> assignments = achievementAssignmentRepository.findByUserId(userId);
+
+        return assignments.stream()
+                .map(assignment -> {
+                    Game game = gameRegistryService.getById(assignment.getGameId());
+                    Achievement achievement = game.getAchievements().stream()
+                            .filter(a -> a.id().equals(assignment.getAchievementId()))
+                            .findFirst()
+                            .orElseThrow(() -> new IllegalStateException(
+                                    "Achievement not found for assignment: " + assignment.getAchievementId().value()));
+                    return UserAchievementDto.from(assignment, achievement);
+                })
+                .toList();
     }
 }

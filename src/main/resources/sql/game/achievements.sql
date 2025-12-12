@@ -15,5 +15,9 @@ INSERT INTO platform.achievements (description, achievement_id, game_id, icon_pa
 
 INSERT INTO platform.achievements_assignments (unlocked_at, user_id, achievement_id, game_id) VALUES ('2025-11-29 10:30:00', '25307410-8a9e-4a34-a846-c14ea1c40fda', 'first-draw', 'tictactoe');
 INSERT INTO platform.achievements_assignments (unlocked_at, user_id, achievement_id, game_id) VALUES ('2025-11-29 10:30:00', '25307410-8a9e-4a34-a846-c14ea1c40fda', 'feet-lover', 'tictactoe');
-INSERT INTO platform.achievements_assignments (unlocked_at, user_id, achievement_id, game_id) VALUES ('2025-11-29 10:30:00', 'c9b44fcb-47c6-4fc3-8bd2-445701d232c7', 'first-victory', 'tictactoe');
+--INSERT INTO platform.achievements_assignments (unlocked_at, user_id, achievement_id, game_id) VALUES ('2025-11-29 10:30:00', 'c9b44fcb-47c6-4fc3-8bd2-445701d232c7', 'first-victory', 'tictactoe');
+
+INSERT INTO platform.achievements_assignments (unlocked_at, user_id, achievement_id, game_id) VALUES ('2025-11-29 10:30:00', '21c3f2fe-5a0e-407a-be8a-d6227ce13d0f', 'first-game', 'tictactoe'); -- Siebe
+INSERT INTO platform.achievements_assignments (unlocked_at, user_id, achievement_id, game_id) VALUES ('2025-11-29 10:30:00', '21c3f2fe-5a0e-407a-be8a-d6227ce13d0f', 'first-victory', 'tictactoe'); -- Siebe
+
 
