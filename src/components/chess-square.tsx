@@ -27,7 +27,7 @@ function ChessSquare({
   return (
     <div
       className={`w-full h-full flex items-center justify-center aspect-square relative
-        text-gray-500 p-2
+        text-gray-500
         ${isDark ? 'bg-[#559A48]' : 'bg-[#DAEAD7]'}`}
       style={{
         gridRow: displayRow + 1,
@@ -63,7 +63,7 @@ function ChessSquare({
           )}
           <img
             src={getPieceImage(piece)}
-            className="z-10 pointer-events-none"
+            className="z-10 pointer-events-none h-[80%] w-[80%]"
             alt={`${piece.color}${piece.type}`}
           />
         </>
