@@ -3,7 +3,7 @@ export type LobbyStatus = 'PREGAME' | 'INGAME' | 'ENDED' | 'START_REQUESTED';
 
 export interface AiPlayer {
   playerId: string;
-  difficulty: string;
+  aiTypeId: string;
 }
 
 export interface HumanPlayer {

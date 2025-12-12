@@ -208,7 +208,7 @@ export default function Lobby() {
 
                   {aiPlayers?.map(player => {
                     const aiBot = game?.supportedAiBots.find(
-                      bot => bot.id === player.difficulty
+                      bot => bot.id === player.aiTypeId
                     );
                     return (
                       <LobbyPlayerCard
