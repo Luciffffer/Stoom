@@ -21,6 +21,6 @@ export type Profile = {
   avatarUrl: string;
   bio: string;
   bannerUrl: string;
-  achievementsVisibility: 'PUBLIC' | 'PRIVATE';
+  achievementsVisibility: 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
   favouritesVisibility: 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
 };

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { userQueries } from '@/api/queries/user.ts';
 
 import { ProfileSection } from '@/components/layout/profile/profile-section.tsx';
+import { ProfileAchievementsSection } from '@/components/layout/profile/profile-achievements-section.tsx';
 import { toast } from 'sonner';
 import { ProfileBanner } from '@/components/layout/profile/profile-banner.tsx';
 import { ProfileHeader } from '@/components/layout/profile/profile-header.tsx';
@@ -32,7 +33,7 @@ export default function Profile() {
           shouldShowSkeleton={isLoading}
         />
         <ProfileSection title={'Favourite games'}></ProfileSection>
-        <ProfileSection title={'Achievements'} />
+        <ProfileAchievementsSection user={user} isLoading={isLoading} />
       </div>
     </div>
   );
