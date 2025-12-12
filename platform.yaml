@@ -8,6 +8,7 @@ services:
         # Keycloak
       - JWK_SET_URI=${JWK_SET_URI}
       - TOKEN_URI=${TOKEN_URI}
+      - KC_SERVER_URL=http://keycloak:8180/auth/
       - CLIENT_SECRET=${PLATFORM_CLIENT_SECRET}
 
         # Redis

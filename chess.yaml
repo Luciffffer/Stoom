@@ -1,0 +1,60 @@
+name: stoom-chess
+
+services:
+  blitz-chess-backend:
+    container_name: blitz-chess-backend
+    image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/chess/backend:latest
+
+    environment:
+        # Keycloak
+      - JWK_SET_URI=${JWK_SET_URI}
+      - TOKEN_URI=${TOKEN_URI}
+      - CLIENT_SECRET=${CHESS_CLIENT_SECRET}
+
+        # Redis
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+
+        # Postgres
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_USER=${DB_USER}
+      - DB_PASS=${DB_PASS}
+      - SQL_INIT_MODE=always
+      - DDL_AUTO=create
+      - DEFER_DATASOURCE_INIT=true
+
+        # RabbitMQ
+      - RABBIT_HOST=${RABBIT_HOST}
+      - RABBIT_PORT=${RABBIT_PORT}
+      - RABBIT_USER=${RABBIT_USER}
+      - RABBIT_PASS=${RABBIT_PASS}
+
+        # Registration
+      - BASE_URL=http://blitz-chess-backend:8081
+      - HEALTH_CHECK_URL=http://blitz-chess-backend:8081/actuator/health
+      - PLATFORM_SERVICE_URL=http://platform-backend:8080
+      - FRONTEND_MOUNT_URL=http://localhost:80/play/blitz-chess/match
+      - VERSION=2
+
+        # AI Service
+      - AI_SERVICE_URL=http://ai-service:8000
+    env_file:
+      - .env
+    networks:
+      - backend
+
+  blitz-chess-frontend:
+    container_name: blitz-chess-frontend
+    image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/chess/frontend:latest
+    env_file:
+      - .env
+    depends_on:
+      - blitz-chess-backend
+    networks:
+      - backend
+
+networks:
+  backend:
+    external: true
+    name: stoom_network
