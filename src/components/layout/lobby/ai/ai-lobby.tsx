@@ -7,9 +7,10 @@ import {
 import { useAddAiPlayer } from '@/hooks/use-lobby.ts';
 import type { Game } from '@/model/game.ts';
 import { useState, useMemo } from 'react';
-import { Button } from '@/components/ui/button.tsx';
 import { AiBotPicker } from '@/components/layout/lobby/ai/difficulty-picker.tsx';
 import { useNavigate } from 'react-router';
+import { toast } from 'sonner';
+import { RippleButton } from '@/components/ui/ripple-button.tsx';
 
 interface AILobbyProps {
   game: Game;
@@ -30,6 +31,14 @@ export function AILobby({ game }: AILobbyProps) {
     sortedBots[0]?.id ?? ''
   );
 
+  const handleConfirmOpponent = () => {
+    addAiPlayerMutation(selectedBotId, {
+      onSuccess: () => navigate(`/games/${game.id}/lobby`),
+      onError: () =>
+        toast.error('Failed to add AI opponent. Please try again.'),
+    });
+  };
+
   return (
     <>
       <DialogHeader>
@@ -46,15 +55,9 @@ export function AILobby({ game }: AILobbyProps) {
         />
       </DialogDescription>
       <DialogFooter>
-        <Button
-          className="w-full"
-          onClick={() => {
-            addAiPlayerMutation(selectedBotId);
-            navigate(`/games/${game.id}/lobby`);
-          }}
-        >
+        <RippleButton className="w-full" onClick={handleConfirmOpponent}>
           Confirm opponent
-        </Button>
+        </RippleButton>
       </DialogFooter>
     </>
   );

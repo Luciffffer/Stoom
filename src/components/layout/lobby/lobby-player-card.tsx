@@ -22,9 +22,10 @@ export function LobbyPlayerCard({
         />
         <AvatarFallback>{name.at(0)}</AvatarFallback>
       </Avatar>
-      <p className="text-primary-foreground text-2xl max-w-[120px] text-center break-words">
+      <p className="text-primary-foreground text-lg max-w-[120px] text-center truncate">
         {name}
       </p>
+
       <Badge variant={ready ? 'default' : 'secondary'}>
         {ready ? <Check /> : <X />}
         {ready ? 'Ready' : 'Not ready'}
