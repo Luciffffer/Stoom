@@ -24,8 +24,9 @@ import { gameQueries } from '@/api/queries/game.ts';
 import { useContext, useEffect } from 'react';
 import securityContext from '@/context/security/security-context.ts';
 import { Skeleton } from '@/components/ui/skeleton.tsx';
+import { Spinner } from '@/components/ui/spinner.tsx';
 
-function Lobby() {
+export default function Lobby() {
   const { id } = useParams();
 
   const [searchParams] = useSearchParams();
@@ -83,6 +84,15 @@ function Lobby() {
     [lobbyCode, isAuthenticated, joinLobbyMutation] // run effect if lobbyCode changes or auth status changes
   );
 
+  const navigate = useNavigate();
+
+  const handleLeaveLobby = () => {
+    leaveLobbyMutation(undefined, {
+      onSuccess: () => navigate(`/games/${id}`),
+      onError: () => toast.error('Failed to leave lobby. Please try again.'),
+    });
+  };
+
   const handleCopyInvite = async () => {
     if (!lobby?.inviteCode) return;
 
@@ -96,8 +106,6 @@ function Lobby() {
       toast.error('Failed to copy invite');
     }
   };
-
-  const navigate = useNavigate();
 
   if (isError) {
     toast.error('Failed to load game details. Please try again later.');
@@ -136,7 +144,7 @@ function Lobby() {
       <div className="px-6 mt-9 pb-24">
         <section className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-7 gap-12 lg:gap-6 ">
           <div className="lg:col-span-7">
-            <div className="flex items justify-between gap-6">
+            <div className="grid grid-cols-3 items-center gap-6 w-full">
               {isLoading || !lobby ? (
                 <>
                   <Skeleton className="h-10 w-52" />
@@ -147,7 +155,7 @@ function Lobby() {
                   <h1 className="text-3xl font-bold">
                     {toSentenceCase(lobby?.type || '')} lobby
                   </h1>
-                  <h1 className="text-3xl font-bold">
+                  <h1 className="text-3xl font-bold text-center">
                     {toSentenceCase(game?.id || '')}
                   </h1>
                 </>
@@ -159,12 +167,9 @@ function Lobby() {
                 ) : (
                   <RippleButton
                     variant="destructive"
-                    onClick={() => {
-                      leaveLobbyMutation();
-                      navigate(`/games/${id}`);
-                    }}
+                    onClick={handleLeaveLobby}
+                    disabled={lobby?.status != 'PREGAME'}
                   >
-                    {' '}
                     Leave lobby
                   </RippleButton>
                 )}
@@ -203,7 +208,7 @@ function Lobby() {
 
                   {aiPlayers?.map(player => {
                     const aiBot = game?.supportedAiBots.find(
-                      bot => bot.id === player.aiTypeId
+                      bot => bot.id === player.difficulty
                     );
                     return (
                       <LobbyPlayerCard
@@ -249,6 +254,16 @@ function Lobby() {
                   )}
                 </>
               )}
+              {lobby?.status === 'START_REQUESTED' && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="flex items-center gap-3"
+                >
+                  <Spinner className="w-8 h-8 text-primary" />
+                  <span className="text-sm">Loading game…</span>
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -256,5 +271,3 @@ function Lobby() {
     </>
   );
 }
-
-export default Lobby;
