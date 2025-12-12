@@ -124,7 +124,7 @@ export function ProfileAchievementsSection({
             <h3 className="text-lg text-muted-foreground mb-3">
               {group.gameName}
             </h3>
-            <ul className="flex flex-wrap gap-3">
+            <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {group.achievements.map(achievement => (
                 <AchievementCard
                   key={achievement.id}
