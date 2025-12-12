@@ -6,11 +6,15 @@ interface ChessSquareProps {
   isDark: boolean;
   isSelected: boolean;
   isPossibleMove: boolean;
+  isDragging: boolean;
   displayRow: number;
   displayCol: number;
   actualRank: number;
   actualFile: string;
   onClick: () => void;
+  onDragStart: () => void;
+  onDragEnd: () => void;
+  onDrop: () => void;
 }
 
 function ChessSquare({
@@ -18,12 +22,25 @@ function ChessSquare({
   isDark,
   isSelected,
   isPossibleMove,
+  isDragging,
   displayRow,
   displayCol,
   actualRank,
   actualFile,
   onClick,
+  onDragStart,
+  onDragEnd,
+  onDrop,
 }: ChessSquareProps) {
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault(); // Required to allow dropping
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    onDrop();
+  };
+
   return (
     <div
       className={`w-full h-full flex items-center justify-center aspect-square relative
@@ -34,6 +51,8 @@ function ChessSquare({
         gridColumn: displayCol + 1,
       }}
       onClick={onClick}
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
     >
       {isSelected && (
         <div
@@ -63,8 +82,12 @@ function ChessSquare({
           )}
           <img
             src={getPieceImage(piece)}
-            className="z-10 pointer-events-none h-[80%] w-[80%]"
+            className={`z-10 h-[80%] w-[80%] cursor-grab active:cursor-grabbing
+              ${isDragging ? 'opacity-50' : 'opacity-100'}`}
             alt={`${piece.color}${piece.type}`}
+            draggable
+            onDragStart={onDragStart}
+            onDragEnd={onDragEnd}
           />
         </>
       )}
