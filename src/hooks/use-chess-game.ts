@@ -13,7 +13,6 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
   const [possibleMoves, setPossibleMoves] = useState<Square[]>([]);
 
-  // Update game when matchState changes
   useEffect(() => {
     if (matchState?.fen) {
       const newGame = new Chess(matchState.fen);
@@ -24,19 +23,15 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
     }
   }, [matchState?.fen]);
 
-  const makeMove = (move: { from: Square; to: Square; promotion?: string }) => {
+  const makeMove = (from: Square, to: Square, promotion?: string) => {
     const newGame = new Chess(game.fen());
 
     try {
-      const result = newGame.move(move);
+      const result = newGame.move({ from, to, promotion });
 
       if (result) {
         if (onMove) {
-          onMove({
-            from: move.from,
-            to: move.to,
-            promotion: move.promotion,
-          });
+          onMove({ from, to, promotion });
         }
 
         setGame(newGame);
@@ -59,30 +54,39 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
     }
 
     if (selectedSquare) {
-      const moveSuccess = makeMove({
-        from: selectedSquare,
-        to: square,
-        promotion: undefined,
-      });
-
+      const moveSuccess = makeMove(selectedSquare, square);
       if (moveSuccess) return;
     }
 
     const piece = game.get(square);
-    if (
-      piece &&
-      piece.color === game.turn() &&
-      piece.color === playerColor
-    ) {
+    if (piece && piece.color === game.turn() && piece.color === playerColor) {
       setSelectedSquare(square);
-
       const moves = game.moves({ square, verbose: true });
-      const destinations = moves.map(m => m.to);
-      setPossibleMoves(destinations);
+      setPossibleMoves(moves.map(m => m.to));
     } else {
       setSelectedSquare(null);
       setPossibleMoves([]);
     }
+  };
+
+  const handleDragStart = (square: Square) => {
+    const moves = game.moves({ square, verbose: true });
+    setPossibleMoves(moves.map(m => m.to));
+    setSelectedSquare(square);
+  };
+
+  const handleDragEnd = (from: Square | null, to: Square | null) => {
+    if (from && to && possibleMoves.includes(to)) {
+      makeMove(from, to);
+    } else {
+      setSelectedSquare(null);
+      setPossibleMoves([]);
+    }
+  };
+
+  const canDrag = (square: Square, playerColor: 'w' | 'b') => {
+    const piece = game.get(square);
+    return piece !== null && piece?.color === game.turn() && piece.color === playerColor;
   };
 
   return {
@@ -90,5 +94,8 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
     selectedSquare,
     possibleMoves,
     handleSquareClick,
+    handleDragStart,
+    handleDragEnd,
+    canDrag,
   };
 }
