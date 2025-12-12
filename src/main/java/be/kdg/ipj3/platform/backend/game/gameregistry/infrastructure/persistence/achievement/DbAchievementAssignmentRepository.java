@@ -34,16 +34,21 @@ public class DbAchievementAssignmentRepository implements AchievementAssignmentR
             UserId userId
     ) {
         return this.jpaAchievementAssignmentRepository
-                .findById_AchievementIdAndId_GameIdAndUserId(achievementId.value(), gameId.value(), userId.id())
+                .findById_AchievementIdAndId_GameIdAndId_UserId(achievementId.value(), gameId.value(), userId.id())
                 .map(JpaAchievementAssignmentEntity::toDomain);
     }
 
     @Override
     public List<AchievementAssignment> findByUserId(UserId userId) {
         return this.jpaAchievementAssignmentRepository
-                .findByUserId(userId.id())
+                .findById_UserId(userId.id())
                 .stream()
                 .map(JpaAchievementAssignmentEntity::toDomain)
                 .toList();
+    }
+
+    @Override
+    public void deleteByUserId(UserId userId) {
+        this.jpaAchievementAssignmentRepository.deleteById_UserId(userId.id());
     }
 }

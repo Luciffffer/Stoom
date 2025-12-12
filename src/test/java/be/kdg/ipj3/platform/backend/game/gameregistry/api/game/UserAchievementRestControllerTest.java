@@ -11,6 +11,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformatio
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.game.DbGameRepository;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
 import com.google.cloud.storage.Storage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,12 +35,15 @@ import java.util.Set;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import org.springframework.transaction.annotation.Transactional;
+
 @SpringBootTest(properties = {
         "spring.rabbitmq.listener.simple.auto-startup=false",
         "spring.rabbitmq.listener.direct.auto-startup=false",
         "spring.modulith.events.amqp.enabled=false"
 })
 @AutoConfigureMockMvc
+@Transactional
 class UserAchievementRestControllerTest {
 
     @Autowired
@@ -59,6 +63,9 @@ class UserAchievementRestControllerTest {
 
     @MockitoBean
     private OAuth2AuthorizedClientService authorizedClientService;
+
+    @MockitoBean
+    private UserApi userApi;
 
     private Game testGame;
     private UserId testUserId;
@@ -103,6 +110,7 @@ class UserAchievementRestControllerTest {
 
     @AfterEach
     void tearDown() {
+        achievementAssignmentRepository.deleteByUserId(testUserId);
         gameRepository.delete(testGame);
     }
 
@@ -118,7 +126,7 @@ class UserAchievementRestControllerTest {
         achievementAssignmentRepository.save(assignment);
 
         // When & Then
-        mockMvc.perform(get("/api/achievements/users/{userId}", testUserId.id())
+        mockMvc.perform(get("/api/users/{userId}/achievements", testUserId.id())
                         .with(SecurityMockMvcRequestPostProcessors.jwt()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
@@ -137,7 +145,7 @@ class UserAchievementRestControllerTest {
         UserId userWithNoAchievements = UserId.create();
 
         // When & Then
-        mockMvc.perform(get("/api/achievements/users/{userId}", userWithNoAchievements.id())
+        mockMvc.perform(get("/api/users/{userId}/achievements", userWithNoAchievements.id())
                         .with(SecurityMockMvcRequestPostProcessors.jwt()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
@@ -162,7 +170,7 @@ class UserAchievementRestControllerTest {
                 unlockedAt2));
 
         // When & Then
-        mockMvc.perform(get("/api/achievements/users/{userId}", testUserId.id())
+        mockMvc.perform(get("/api/users/{userId}/achievements", testUserId.id())
                         .with(SecurityMockMvcRequestPostProcessors.jwt()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())

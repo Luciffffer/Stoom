@@ -17,4 +17,6 @@ public interface AchievementAssignmentRepository {
     );
 
     List<AchievementAssignment> findByUserId(UserId userId);
+
+    void deleteByUserId(UserId userId);
 }
