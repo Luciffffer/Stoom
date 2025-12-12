@@ -1,6 +1,7 @@
 package be.kdg.ipj3.tictactoe.backend.application.eventlistener;
 
 import be.kdg.ipj3.messages.GameFinishedMessage;
+import be.kdg.ipj3.tictactoe.backend.application.AchievementEvaluator;
 import be.kdg.ipj3.tictactoe.backend.application.SessionService;
 import be.kdg.ipj3.tictactoe.backend.domain.UserId;
 import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
@@ -32,13 +33,14 @@ public class MatchEventListener {
 
     private final GameEventPublisher gameEventPublisher;
     private final SessionService sessionService;
+    private final AchievementEvaluator achievementEvaluator;
     private static final Logger log = LoggerFactory.getLogger(MatchEventListener.class);
 
-    public MatchEventListener(GameEventPublisher gameEventPublisher, SessionService sessionService) {
+    public MatchEventListener(GameEventPublisher gameEventPublisher, SessionService sessionService, AchievementEvaluator achievementEvaluator) {
         this.gameEventPublisher = gameEventPublisher;
         this.sessionService = sessionService;
+        this.achievementEvaluator = achievementEvaluator;
     }
-
 
     // region EventListeners
 
@@ -47,10 +49,12 @@ public class MatchEventListener {
     public void handleGameDraw(DrawEvent event) {
         log.info("DrawEvent received for Match ID: {}", event.getMatchId());
 
-        List<UUID> userIds = event.getSessionIds()
+        List<UserId> userIdObjects = event.getSessionIds()
                 .stream()
-                .map(id -> sessionService.getSessionById(id).getUserId().id())
+                .map(id -> sessionService.getSessionById(id).getUserId())
                 .toList();
+
+        List<UUID> userIds = userIdObjects.stream().map(UserId::id).toList();
 
         List<GameFinishedMessage.UserResult> results =
                 userIds.stream()
@@ -58,6 +62,11 @@ public class MatchEventListener {
                         .toList();
 
         publishFinishedGame(event.getMatchId().id(), "game.draw", results);
+
+        // Evaluate achievements for all players
+        for (UserId userId : userIdObjects) {
+            achievementEvaluator.evaluateAndPublishAchievements(userId, "draw");
+        }
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -74,6 +83,14 @@ public class MatchEventListener {
         );
 
         publishFinishedGame(event.getMatchId().id(), "game.finished", results);
+
+        // Evaluate achievements for human players only
+        if (winner != null) {
+            achievementEvaluator.evaluateAndPublishAchievements(new UserId(winner), "win");
+        }
+        if (loser != null) {
+            achievementEvaluator.evaluateAndPublishAchievements(new UserId(loser), "lose");
+        }
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -90,6 +107,14 @@ public class MatchEventListener {
         );
 
         publishFinishedGame(event.getMatchId().id(), "game.finished", results);
+
+        // Evaluate achievements for human players only
+        if (winner != null) {
+            achievementEvaluator.evaluateAndPublishAchievements(new UserId(winner), "win");
+        }
+        if (abandoned != null) {
+            achievementEvaluator.evaluateAndPublishAchievements(new UserId(abandoned), "abandoned");
+        }
     }
 
     // endregion
