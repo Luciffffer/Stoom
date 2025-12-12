@@ -4,6 +4,7 @@ public class RabbitMQConstants {
     // Exchanges
     public static final String GAME_EVENTS_EXCHANGE_NAME = "game.events";
     public static final String LOBBY_EVENTS_EXCHANGE_NAME = "lobby.events";
+    public static final String ACHIEVEMENT_EVENTS_EXCHANGE_NAME = "achievement.events";
 
     // Routing keys
     public static final String GAME_FINISHED_KEY = "game.finished";

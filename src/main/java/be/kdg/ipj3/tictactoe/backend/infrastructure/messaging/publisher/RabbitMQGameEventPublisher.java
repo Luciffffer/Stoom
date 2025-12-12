@@ -56,7 +56,7 @@ public class RabbitMQGameEventPublisher implements GameEventPublisher {
     @Override
     public void publishAchievementUnlocked(AchievementUnlockedMessage message) {
         rabbitTemplate.convertAndSend(
-                RabbitMQConstants.GAME_EVENTS_EXCHANGE_NAME,
+                RabbitMQConstants.ACHIEVEMENT_EVENTS_EXCHANGE_NAME,
                 RabbitMQConstants.ACHIEVEMENT_UNLOCKED_KEY,
                 message);
 
