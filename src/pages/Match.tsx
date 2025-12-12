@@ -14,10 +14,23 @@ function MatchPage() {
     color === 'WHITE' ? matchState?.whitePlayer : matchState?.blackPlayer;
 
   return (
-    <div className="flex flex-col w-full gap-9">
-      <PlayerDisplay player={topPlayer || null} />
-      <Chessboard onMove={publishMove} matchState={matchState} color={color} />
-      <PlayerDisplay player={bottomPlayer || null} />
+    <div className="flex flex-col w-full gap-9 h-full">
+      {!matchState && (
+        <div className="flex justify-center items-center">
+          Loading match state...
+        </div>
+      )}
+      {matchState && (
+        <>
+          <PlayerDisplay player={topPlayer || null} />
+          <Chessboard
+            onMove={publishMove}
+            matchState={matchState}
+            color={color}
+          />
+          <PlayerDisplay player={bottomPlayer || null} />
+        </>
+      )}
     </div>
   );
 }

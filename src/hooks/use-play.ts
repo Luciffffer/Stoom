@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import SockJS from "sockjs-client";
 import type { MatchState } from "../models/match-state";
 import type { Move } from "../models/move";
+import { toast } from "sonner";
 
 interface JoinResponse {
   matchState: MatchState;
@@ -28,7 +29,7 @@ export function usePlay({ ticket }: UsePlayOptions) {
       onConnect: () => {
         console.log("Connected to WebSocket");
         
-        client.subscribe('/user/queue/match.state', (message) => {
+        client.subscribe('/user/queue/match.join', (message) => {
           const joinResponse: JoinResponse = JSON.parse(message.body);
           setMatchState(joinResponse.matchState);
           setColor(joinResponse.yourColor);
@@ -40,10 +41,12 @@ export function usePlay({ ticket }: UsePlayOptions) {
 
         client.subscribe('/user/queue/errors', (message) => {
           console.error("Error message from server:", message.body);
+          toast.error(`Error: ${message.body}`);
         });
       },
       onStompError: (frame) => {
         console.error('STOMP error:', frame);
+        toast.error(`Connection refused. Please check your ticket and try again.`);
       }
     });
 
