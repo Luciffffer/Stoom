@@ -3,10 +3,12 @@ import { useMemo, useContext } from 'react';
 import { achievementQueries } from '@/api/queries/achievement';
 import { gameQueries } from '@/api/queries/game';
 import AchievementCard from '@/components/layout/game/achievement-card';
+import { AchievementProgressDialog } from '@/components/layout/profile/achievement-progress-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import SecurityContext from '@/context/security/security-context';
 import type { User } from '@/model/user';
 import type { Achievement } from '@/model/achievement';
+import type { Game } from '@/model/game';
 
 interface ProfileAchievementsSectionProps {
   user: User | undefined;
@@ -14,9 +16,9 @@ interface ProfileAchievementsSectionProps {
 }
 
 interface GameAchievementGroup {
-  gameId: string;
-  gameName: string;
-  achievements: Achievement[];
+  game: Game;
+  unlockedAchievements: Achievement[];
+  unlockedAchievementIds: string[];
 }
 
 export function ProfileAchievementsSection({
@@ -58,9 +60,9 @@ export function ProfileAchievementsSection({
 
       if (!groupMap.has(ua.gameId)) {
         groupMap.set(ua.gameId, {
-          gameId: ua.gameId,
-          gameName: game.gameSpecs.title,
-          achievements: [],
+          game,
+          unlockedAchievements: [],
+          unlockedAchievementIds: [],
         });
       }
 
@@ -68,7 +70,9 @@ export function ProfileAchievementsSection({
         a => a.id === ua.achievementId
       );
       if (achievement) {
-        groupMap.get(ua.gameId)!.achievements.push(achievement);
+        const group = groupMap.get(ua.gameId)!;
+        group.unlockedAchievements.push(achievement);
+        group.unlockedAchievementIds.push(achievement.id);
       }
     }
 
@@ -120,12 +124,17 @@ export function ProfileAchievementsSection({
       <h2 className="text-2xl text-accent-foreground mb-3">Achievements</h2>
       <div className="flex flex-col gap-6">
         {achievementGroups.map(group => (
-          <div key={group.gameId}>
-            <h3 className="text-lg text-muted-foreground mb-3">
-              {group.gameName}
-            </h3>
+          <div key={group.game.id}>
+            <AchievementProgressDialog
+              game={group.game}
+              unlockedAchievementIds={group.unlockedAchievementIds}
+            >
+              <h3 className="text-xl text-muted-foreground mb-3 cursor-pointer hover:text-foreground transition-colors">
+                {group.game.gameSpecs.title}
+              </h3>
+            </AchievementProgressDialog>
             <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {group.achievements.map(achievement => (
+              {group.unlockedAchievements.map(achievement => (
                 <AchievementCard
                   key={achievement.id}
                   achievement={achievement}

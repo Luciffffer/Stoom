@@ -41,20 +41,22 @@ export function AchievementProgressDialog({
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="max-w-lg max-h-[80vh] flex flex-col">
         <DialogHeader className="text-center">
-          <DialogTitle className="text-xl">{game.gameSpecs.title}</DialogTitle>
-          <div className="flex items-center justify-center gap-2 mt-2">
+          <DialogTitle className="text-2xl text-center">
+            {game.gameSpecs.title}
+          </DialogTitle>
+          <div className="relative mt-2">
             <Progress
               value={unlockedCount}
               max={totalAchievements}
-              className="flex-1"
+              className="h-4"
             />
-            <span className="text-sm text-muted-foreground whitespace-nowrap">
+            <span className="absolute inset-0 flex items-center justify-center text-xs font-medium text-primary-foreground">
               {unlockedCount}/{totalAchievements}
             </span>
           </div>
         </DialogHeader>
 
-        <ul className="flex flex-col gap-3 overflow-y-auto pr-2">
+        <ul className="flex flex-col gap-3 overflow-y-auto pr-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-muted [&::-webkit-scrollbar-thumb]:rounded-full">
           {sortedAchievements.map(achievement => (
             <AchievementCard
               key={achievement.id}
