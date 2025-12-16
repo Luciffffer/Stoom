@@ -61,7 +61,7 @@ export default function SecurityContextProvider({
     return undefined;
   }, [backendUser, tokenUserId, tokenRoles]);
 
-  const handleTokenUpdate = useCallback(() => {
+  const handleTokenUpdate = useCallback(async () => {
     if (!keycloak.idTokenParsed || !keycloak.tokenParsed) return;
 
     const id = keycloak.idTokenParsed.sub;
@@ -92,13 +92,13 @@ export default function SecurityContextProvider({
         });
 
         if (!mounted) return;
-        setIsInitialised(true);
 
         if (authenticated) {
           addAccessTokenToAuthHeader(keycloak.token);
-          handleTokenUpdate();
+          await handleTokenUpdate();
         }
-      } catch {
+        setIsInitialised(true);
+      } catch (error) {
         if (!mounted) return;
         setIsInitialised(true);
       }

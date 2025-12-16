@@ -25,6 +25,8 @@ function BuyButton({ game, isLoadingGame, refetchGame }: BuyButtonProps) {
     setIsOrderDialogOpen(true);
   }
 
+  const canShowDialog = loggedInUser && game;
+
   return (
     <>
       <Button
@@ -36,14 +38,16 @@ function BuyButton({ game, isLoadingGame, refetchGame }: BuyButtonProps) {
         <ShoppingCart className="w-4 h-4" />
         Buy Now
       </Button>
-      <OrderConfirmationDialog
-        isOpen={isOrderDialogOpen}
-        setIsOpen={setIsOrderDialogOpen}
-        loggedInUser={loggedInUser!}
-        game={game!}
-        orderId={orderId ?? undefined}
-        shouldShowSkeleton={isLoadingGame}
-      />
+      {canShowDialog && (
+        <OrderConfirmationDialog
+          isOpen={isOrderDialogOpen}
+          setIsOpen={setIsOrderDialogOpen}
+          loggedInUser={loggedInUser}
+          game={game}
+          orderId={orderId ?? undefined}
+          shouldShowSkeleton={isLoadingGame}
+        />
+      )}
     </>
   );
 }
