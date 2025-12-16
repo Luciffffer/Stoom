@@ -13,7 +13,7 @@ export const gameQueries = {
     },
   }),
 
-  byId: (id: string, enabled: boolean): UseQueryOptions<Game> => ({
+  byId: (id: string, enabled?: boolean): UseQueryOptions<Game> => ({
     queryKey: gameKeys.byId(id),
     queryFn: async (): Promise<Game> => {
       const { data } = await api.get<Game>(`/games/${id}`);
