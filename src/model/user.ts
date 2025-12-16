@@ -13,12 +13,14 @@ export type UserSettingsData = {
   username: string;
   firstName: string;
   lastName: string;
+  favouritesVisibility: 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
+  achievementsVisibility: 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
 };
 
 export type Profile = {
   avatarUrl: string;
   bio: string;
   bannerUrl: string;
-  achievementsVisibility: 'PUBLIC' | 'PRIVATE';
-  favouritesVisibility: 'PUBLIC' | 'PRIVATE';
+  achievementsVisibility: 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
+  favouritesVisibility: 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
 };

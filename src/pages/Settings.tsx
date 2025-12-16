@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { userQueries } from '@/api/queries/user.ts';
 
-import { ProfileSection } from '@/components/layout/profile/profile-section.tsx';
 import { toast } from 'sonner';
 import { ProfileBanner } from '@/components/layout/profile/profile-banner.tsx';
 import { useContext, useRef } from 'react';
@@ -20,6 +19,8 @@ import { useUpdateProfile } from '@/hooks/profile/use-profile.ts';
 export default function Settings() {
   const { loggedInUser } = useContext(SecurityContext);
   const userId = loggedInUser?.id;
+
+  const { changePassword } = useContext(SecurityContext);
 
   const {
     data: user,
@@ -74,8 +75,9 @@ export default function Settings() {
       user?.username !== data.username ||
       user?.firstName !== data.firstName ||
       user?.lastName !== data.lastName ||
-      user?.email !== data.email;
-
+      user?.email !== data.email ||
+      user?.profile?.favouritesVisibility !== data.favouritesVisibility ||
+      user?.profile?.achievementsVisibility !== data.achievementsVisibility;
     const hasImageChanges = avatarFile || bannerFile;
 
     if (!hasUserDataChanged && !hasImageChanges) {
@@ -132,15 +134,17 @@ export default function Settings() {
           onBannerChange={handleBannerChange}
         />
 
-        <ProfileSection title={'Profile settings'}>
-          <SettingsForm
-            onSubmit={handleFormSubmit}
-            user={user!}
-            formRef={formRef}
-          />
-        </ProfileSection>
+        <SettingsForm
+          onSubmit={handleFormSubmit}
+          user={user!}
+          formRef={formRef}
+        />
 
         <div className="flex flex-wrap items-right justify-end gap-8 py-8">
+          <RippleButton variant="outline" onClick={() => changePassword()}>
+            Change password
+          </RippleButton>
+
           <RippleButton
             variant="default"
             onClick={() => formRef.current?.requestSubmit()}

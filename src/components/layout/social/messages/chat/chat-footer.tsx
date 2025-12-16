@@ -48,8 +48,8 @@ export function ChatFooter({ isLoading, onSendMessage }: ChatFooterProps) {
           value={message}
           onChange={e => setMessage(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Send message (Shift + Enter for new line)"
-          className="pr-12 min-h-[40px] max-h-40 resize-none overflow-y-auto w-full"
+          placeholder="Send message"
+          className="pr-12 min-h-[40px] py-3 max-h-40 resize-none overflow-y-auto w-full"
           rows={1}
         />
         <Button

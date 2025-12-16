@@ -12,15 +12,17 @@ export interface HumanPlayer {
 }
 
 export interface Lobby {
-  id: string;
+  lobbyId: string;
+  matchId?: string;
   gameId: string;
   type: LobbyType;
+  errorMessage?: string;
+  maxPlayers: number;
   status: LobbyStatus;
   inviteCode: string;
   humanPlayers: HumanPlayer[];
   aiPlayers: AiPlayer[];
-  maxPlayers: number;
-  matchId?: string;
+  conversationId?: string;
 }
 
 export interface CreateLobbyPayload {

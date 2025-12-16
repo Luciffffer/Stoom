@@ -11,12 +11,7 @@ interface ChatNewListProps {
 export function ChatNewList({ friends, shouldShowSkeleton }: ChatNewListProps) {
   const { handleSendMessage } = useSendMessage();
   const skeletons = Array.from({ length: 8 }).map((_, index) => (
-    <ChatCard
-      key={index}
-      shouldShowSkeleton={true}
-      user={[]}
-      onClick={() => {}}
-    />
+    <ChatCard key={index} shouldShowSkeleton={true} onClick={() => {}} />
   ));
   if (shouldShowSkeleton) {
     return <div className="flex flex-col gap-1">{skeletons}</div>;

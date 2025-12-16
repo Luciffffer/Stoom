@@ -1,7 +1,7 @@
-import { Label } from "@/components/ui/label";
-import {RadioGroup, RadioGroupItem} from "@/components/ui/radio-group.tsx";
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group.tsx';
 import type { AiBot } from '@/model/game.ts';
-import {useId} from "react";
+import { useId } from 'react';
 
 interface Props {
   bots: AiBot[];
@@ -17,7 +17,7 @@ export function AiBotPicker({ bots, selectedBotId, onBotChange }: Props) {
 
   return (
     <RadioGroup
-      className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full px-5 pb-6"
+      className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full pb-6"
       value={selectedBotId}
       onValueChange={onBotChange}
     >
@@ -36,11 +36,11 @@ export function AiBotPicker({ bots, selectedBotId, onBotChange }: Props) {
               <img
                 src={bot.iconUrl}
                 alt={bot.difficultyLevel}
-                className="h-8 w-8 object-contain"
+                className="h-12 w-12 object-contain rounded-md"
               />
               <Label
                 htmlFor={`${id}-${bot.id}`}
-                className="text-base font-semibold cursor-pointer"
+                className="text-s font-semibold cursor-pointer block w-full truncate text-center"
               >
                 {bot.difficultyLevel}
               </Label>
