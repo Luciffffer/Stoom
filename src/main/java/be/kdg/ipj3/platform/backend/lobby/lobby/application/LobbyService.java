@@ -2,9 +2,11 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 
 import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
+import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketMessagePublisher;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameApi;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationApi;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationView;
+import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.LobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
@@ -31,6 +33,7 @@ public class LobbyService {
     private final LobbyRepository lobbyRepository;
     private final DomainEventPublisher domainEventPublisher;
     private final GameApi gameApi;
+
 
     public LobbyService(LobbyRepository lobbyRepository, DomainEventPublisher domainEventPublisher, GameApi gameApi) {
         this.lobbyRepository = lobbyRepository;
@@ -92,8 +95,8 @@ public class LobbyService {
             log.info("Lobby {} has been deleted as it has no more players", lobby.getId());
             return;
         }
-
         lobbyRepository.save(lobby);
+        domainEventPublisher.publishEvents(lobby);
         log.info("Player {} has left the lobby {}", playerId, lobby.getId());
     }
 
@@ -123,6 +126,8 @@ public class LobbyService {
         lobby.addAiPlayer(aiTypeId);
 
         lobbyRepository.save(lobby);
+        //TODO: check if this is needed or not
+        domainEventPublisher.publishEvents(lobby);
         log.info("AI player with type {} added to lobby {}", aiTypeId, lobby.getId());
 
         return lobby;
@@ -143,8 +148,8 @@ public class LobbyService {
 
         lobby.addPlayer(playerId);
         lobbyRepository.save(lobby);
+        domainEventPublisher.publishEvents(lobby);
         log.info("Player {} has joined lobby {}", playerId, lobby.getId());
-
         return lobby;
     }
 
@@ -154,7 +159,6 @@ public class LobbyService {
         lobby.updatePlayerReadyStatus(playerId, ready);
         lobbyRepository.save(lobby);
         domainEventPublisher.publishEvents(lobby);
-        log.info("Player {} updated their ready status in lobby {}", playerId, lobby.getId());
         return lobby;
     }
 }

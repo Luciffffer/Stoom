@@ -61,7 +61,7 @@ public class LobbyMergeService {
                 .collect(Collectors.toCollection(ArrayList::new));
 
         if (remaining.isEmpty()) {
-            log.debug("No eligible lobbies to merge for game {}", lobbiesForGame.getFirst().getGameId().id());
+            log.debug("No eligible lobbies to merge for game {}", lobbiesForGame.get(0).getGameId().id());
             return;
         }
 
@@ -71,11 +71,17 @@ public class LobbyMergeService {
 
             for (int j = i + 1; j < remaining.size(); j++) {
                 Lobby next = remaining.get(j);
+                boolean mergedFromNext = false;
 
                 while (!next.getHumanPlayers().isEmpty() && base.getHumanPlayers().size() < base.getMaxPlayers()) {
                     base.addPlayer(next.getHumanPlayers().getFirst().getPlayerId());
-                    next.removePlayer(next.getHumanPlayers().getFirst().getPlayerId());
+                    next.removePlayer(next.getHumanPlayers().get(0).getPlayerId());
                     modified = true;
+                    mergedFromNext = true;
+                }
+
+                if (mergedFromNext) {
+                    next.markAsMergedIntoDifferentLobby(base.getId());
                 }
 
                 if (next.getHumanPlayers().isEmpty()) {
