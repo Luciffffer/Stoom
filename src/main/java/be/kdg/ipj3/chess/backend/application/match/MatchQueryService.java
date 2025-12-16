@@ -45,7 +45,8 @@ public class MatchQueryService {
         return new MatchStateView(
                 match.getId(),
                 fen,
-                "ON_GOING",
+                match.getStatus(),
+                match.getResult(),
                 whitePlayerView,
                 blackPlayerView
         );

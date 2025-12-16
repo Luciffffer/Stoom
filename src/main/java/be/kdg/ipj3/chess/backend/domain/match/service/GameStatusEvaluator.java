@@ -1,5 +1,6 @@
 //package be.kdg.ipj3.chess.backend.domain.match.service;
 //
+//import be.kdg.ipj3.chess.backend.domain.match.MatchStatus;
 //import be.kdg.ipj3.chess.backend.domain.match.board.Board;
 //import be.kdg.ipj3.chess.backend.domain.match.board.Color;
 //
@@ -7,5 +8,5 @@
 //    /**
 //     * Returns the new status of the match based on the board state.
 //     */
-//    MatchStatus evaluate(Board board, Color turnColor);
+//    MatchStatus evaluate(Board board, Color nextToMove);
 //}

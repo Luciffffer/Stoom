@@ -1,6 +1,7 @@
 package be.kdg.ipj3.chess.backend.application.match;
 
 import be.kdg.ipj3.chess.backend.application.auth.GameTicketService;
+import be.kdg.ipj3.chess.backend.domain.DomainEventPublisher;
 import be.kdg.ipj3.chess.backend.domain.exception.NotFoundException;
 import be.kdg.ipj3.chess.backend.domain.match.Match;
 import be.kdg.ipj3.chess.backend.domain.match.MatchId;
@@ -21,15 +22,18 @@ public class MatchService {
     private final MatchRepository matches;
     private final GameTicketService tokenService;
     private final MoveValidator moveValidator;
+    private final DomainEventPublisher publisher;
 
     public MatchService(
             final MatchRepository matches,
             final GameTicketService tokenService,
-            final MoveValidator moveValidator
+            final MoveValidator moveValidator,
+            final DomainEventPublisher publisher
     ) {
         this.matches = matches;
         this.tokenService = tokenService;
         this.moveValidator = moveValidator;
+        this.publisher = publisher;
     }
 
     public String generateGameTicket(MatchId matchId, UserId userId) {
@@ -64,6 +68,21 @@ public class MatchService {
         match.makeMove(move, userId, moveValidator);
 
         matches.save(match);
+        publisher.publishEvents(match);
+        return match;
+    }
+
+    public Match resignMatch(
+            final MatchId matchId,
+            final UserId userId
+    ) {
+        var match = matches.findById(matchId)
+                .orElseThrow(() -> new NotFoundException("Match with id " + matchId.value() + " not found"));
+
+        match.resign(userId);
+
+        matches.save(match);
+        publisher.publishEvents(match);
         return match;
     }
 
