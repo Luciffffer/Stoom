@@ -15,7 +15,7 @@ interface PlayButtonProps {
 function PlayButton({ game }: PlayButtonProps) {
   const { isAuthenticated } = useContext(securityContext);
 
-  const { lobby, isLoading: isLoadingLobby } = useLobby(game?.id, true);
+  const { lobby } = useLobby(game?.id, true);
   const navigate = useNavigate();
 
   const [isPlayGameDialogOpen, setIsPlayGameDialogOpen] = useState(false);
