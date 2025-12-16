@@ -2,7 +2,10 @@ package be.kdg.ipj3.chess.backend.domain.match;
 
 import be.kdg.ipj3.chess.backend.domain.match.board.Board;
 import be.kdg.ipj3.chess.backend.domain.match.board.Color;
+import be.kdg.ipj3.chess.backend.domain.match.board.FENGenerator;
 import be.kdg.ipj3.chess.backend.domain.match.board.Move;
+import be.kdg.ipj3.chess.backend.domain.match.events.MatchFinishedEvent;
+import be.kdg.ipj3.chess.backend.domain.match.events.MatchStartedEvent;
 import be.kdg.ipj3.chess.backend.domain.match.events.MoveMadeEvent;
 import be.kdg.ipj3.chess.backend.domain.match.player.Player;
 import be.kdg.ipj3.chess.backend.domain.match.service.MoveValidator;
@@ -30,7 +33,10 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
     private Player whitePlayer;
     private Player blackPlayer;
 
-    // Timeline
+    // State
+    private MatchStatus status;
+    private MatchResult result;
+
     private Instant startedAt;
     private Instant lastMoveAt;
     private Instant endedAt;
@@ -40,6 +46,8 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
             final Board board,
             final Player whitePlayer,
             final Player blackPlayer,
+            final MatchStatus status,
+            final MatchResult result,
             final Instant startedAt,
             final Instant lastMoveAt,
             final Instant endedAt
@@ -48,6 +56,8 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
         this.board = board;
         this.whitePlayer = whitePlayer;
         this.blackPlayer = blackPlayer;
+        this.status = status;
+        this.result = result;
         this.startedAt = startedAt;
         this.lastMoveAt = lastMoveAt;
         this.endedAt = endedAt;
@@ -59,7 +69,17 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
             final Player whitePlayer,
             final Player blackPlayer
     ) {
-        this(id, board, whitePlayer, blackPlayer, Instant.now(), null, null);
+        this(
+                id,
+                board,
+                whitePlayer,
+                blackPlayer,
+                MatchStatus.IN_PROGRESS,
+                null,
+                Instant.now(),
+                null,
+                null
+        );
     }
 
     public static Match start(
@@ -75,12 +95,15 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
         final Player whitePlayer = shuffledPlayers.get(0).resetForMatch(BLITZ_TIME_CONTROL);
         final Player blackPlayer = shuffledPlayers.get(1).resetForMatch(BLITZ_TIME_CONTROL);
 
-        return new Match(
+        var match = new Match(
                 id,
                 Board.initialPosition(),
                 whitePlayer,
                 blackPlayer
         );
+
+        match.addDomainEvent(new MatchStartedEvent(id));
+        return match;
     }
 
     // Setters & Updaters
@@ -90,16 +113,10 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
             final UserId userId,
             final MoveValidator moveValidator
     ) {
-        if (!isOngoing()) {
-            throw new IllegalStateException("Can only make a move in an ongoing match.");
-        }
+        verifyOngoing();
 
-        if (!hasPlayer(userId)) {
-            throw new IllegalArgumentException("User is not a player in this match.");
-        }
-
-        var movingPlayer = whitePlayer.getUserId().equals(userId) ? whitePlayer : blackPlayer;
-        var playerColor = whitePlayer.getUserId().equals(userId) ? Color.WHITE : Color.BLACK;
+        var player = this.getHumanPlayer(userId);
+        var playerColor = player.equals(whitePlayer) ? Color.WHITE : Color.BLACK;
 
         // Validate the move
         moveValidator.validate(board, move, playerColor);
@@ -118,7 +135,7 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
         }
 
         // Check for time forfeit
-        if (movingPlayer.hasRunOutOfTime()) {
+        if (player.hasRunOutOfTime()) {
             // TODO: Handle time forfeit (end match, declare winner, etc.)
         }
 
@@ -131,6 +148,74 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
                 this.id,
                 move,
                 playerColor
+        ));
+    }
+
+    public void makeAiMove(
+            final Move move,
+            final MoveValidator moveValidator
+    ) {
+        verifyOngoing();
+
+        // Validate the move
+        moveValidator.validate(board, move, board.getToMove());
+
+        // Apply the move
+        board = board.apply(move);
+
+        lastMoveAt = Instant.now();
+
+        this.addDomainEvent(new MoveMadeEvent(
+                this.id,
+                move,
+                board.getToMove().opposite()
+        ));
+    }
+
+    public void resign(
+            final UserId userId
+    ) {
+        verifyOngoing();
+        var player = this.getHumanPlayer(userId);
+        var winner = player.equals(whitePlayer) ? Color.WHITE : Color.BLACK;
+
+        finishMatch(MatchResult.winner(
+                winner,
+                TerminationReason.RESIGNATION
+        ));
+    }
+
+    public void checkmate(
+            final Color winner
+    ) {
+        verifyOngoing();
+        finishMatch(MatchResult.winner(
+                winner,
+                TerminationReason.CHECKMATE
+        ));
+    }
+
+    public void stalemate() {
+        verifyOngoing();
+        finishMatch(MatchResult.draw(
+                TerminationReason.STALEMATE
+        ));
+    }
+
+    public void abort() {
+        verifyOngoing();
+        finishMatch(MatchResult.draw(TerminationReason.SERVER_ERROR));
+    }
+
+    private void finishMatch(MatchResult result) {
+        this.status = MatchStatus.FINISHED;
+        this.result = result;
+        this.endedAt = Instant.now();
+
+        this.addDomainEvent(new MatchFinishedEvent(
+                this.id,
+                this.result,
+                FENGenerator.generate(this.board)
         ));
     }
 
@@ -150,6 +235,14 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
 
     public Player getBlackPlayer() {
         return blackPlayer;
+    }
+
+    public MatchStatus getStatus() {
+        return status;
+    }
+
+    public MatchResult getResult() {
+        return result;
     }
 
     public Instant getStartedAt() {
@@ -176,8 +269,25 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
         return false;
     }
 
+    public Player getHumanPlayer(UserId userId) {
+        if (whitePlayer.isHuman() && whitePlayer.getUserId().equals(userId)) {
+            return whitePlayer;
+        }
+
+        if (blackPlayer.isHuman() && blackPlayer.getUserId().equals(userId)) {
+            return blackPlayer;
+        }
+
+        throw new IllegalArgumentException("User is not a player in this match.");
+    }
+
     public boolean isOngoing() {
-        return endedAt == null;
+        return status == MatchStatus.IN_PROGRESS;
+    }
+
+    public Player getNextToMovePlayer() {
+        var nextColor = board.getToMove();
+        return nextColor == Color.WHITE ? whitePlayer : blackPlayer;
     }
 
     // Helpers
@@ -200,6 +310,12 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
         // Validate players are not both AI
         if (players.get(0).isAi() && players.get(1).isAi()) {
             throw new IllegalArgumentException("At least one player must be human.");
+        }
+    }
+
+    private void verifyOngoing() {
+        if (!isOngoing()) {
+            throw new IllegalStateException("Match is not ongoing.");
         }
     }
 

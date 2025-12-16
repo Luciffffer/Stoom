@@ -1,5 +1,6 @@
 package be.kdg.ipj3.chess.backend.infrastructure.messaging.publisher;
 
+import be.kdg.ipj3.chess.backend.domain.match.events.MatchFinishedEvent;
 import be.kdg.ipj3.messages.GameFinishedMessage;
 import be.kdg.ipj3.messages.GameMatchCreatedMessage;
 import be.kdg.ipj3.messages.GameMatchCreationErrorMessage;
@@ -8,6 +9,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionalEventListener;
+
+import java.util.List;
 
 
 @Component
@@ -51,4 +55,26 @@ public class RabbitMQGameEventPublisher implements GameEventPublisher {
 
         log.info("Published GameMatchCreated event to RabbitMQ: {}", message);
     }
+
+    // --- Domain Event Propagators ---
+
+    @TransactionalEventListener
+    public void onMatchEnded(MatchFinishedEvent event) {
+        var message = new GameFinishedMessage(
+                "lol",
+                event.getMatchId().value(),
+                event.getOccurredOn(),
+                new GameFinishedMessage.Game(
+                    "blitz-chess",
+                    "Blitz Chess",
+                        List.of("strategy")
+                ),
+                null,
+                null,
+                null
+        );
+
+        publishGameFinished(message);
+    }
+
 }

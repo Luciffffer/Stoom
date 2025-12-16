@@ -2,6 +2,7 @@ package be.kdg.ipj3.chess.backend.application.messaging;
 
 import be.kdg.ipj3.chess.backend.application.messaging.dto.HumanPlayerDto;
 import be.kdg.ipj3.chess.backend.application.user.UserService;
+import be.kdg.ipj3.chess.backend.domain.DomainEventPublisher;
 import be.kdg.ipj3.chess.backend.domain.aibot.AiBotId;
 import be.kdg.ipj3.chess.backend.domain.lobby.LobbyId;
 import be.kdg.ipj3.chess.backend.domain.match.Match;
@@ -42,11 +43,14 @@ class GameQueueMessageEventHandlerImplTest {
     @Mock
     private GameEventPublisher publisher;
 
+    @Mock
+    private DomainEventPublisher domainEventPublisher;
+
     private GameQueueMessageEventHandlerImpl handler;
 
     @BeforeEach
     void setUp() {
-        handler = new GameQueueMessageEventHandlerImpl(userService, matchRepository, publisher);
+        handler = new GameQueueMessageEventHandlerImpl(userService, matchRepository, publisher, domainEventPublisher);
     }
 
     @Test

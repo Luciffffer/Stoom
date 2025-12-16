@@ -2,6 +2,7 @@ package be.kdg.ipj3.chess.backend.application.messaging;
 
 import be.kdg.ipj3.chess.backend.application.messaging.dto.HumanPlayerDto;
 import be.kdg.ipj3.chess.backend.application.user.UserService;
+import be.kdg.ipj3.chess.backend.domain.DomainEventPublisher;
 import be.kdg.ipj3.chess.backend.domain.aibot.AiBotId;
 import be.kdg.ipj3.chess.backend.domain.lobby.LobbyId;
 import be.kdg.ipj3.chess.backend.domain.match.Match;
@@ -27,15 +28,18 @@ public class GameQueueMessageEventHandlerImpl implements GameQueueMessageEventHa
     private final UserService userService;
     private final MatchRepository matches;
     private final GameEventPublisher publisher;
+    private final DomainEventPublisher domainEventPublisher;
 
     public GameQueueMessageEventHandlerImpl(
             final UserService userService,
             final MatchRepository matches,
-            GameEventPublisher publisher
+            final GameEventPublisher publisher,
+            final DomainEventPublisher domainEventPublisher
     ) {
         this.userService = userService;
         this.matches = matches;
         this.publisher = publisher;
+        this.domainEventPublisher = domainEventPublisher;
     }
 
     @Override
@@ -62,10 +66,12 @@ public class GameQueueMessageEventHandlerImpl implements GameQueueMessageEventHa
             }
 
             // Create players
+            log.debug("Human players: {}", humanPlayerIds);
             var humanPlayers = humanPlayerIds.stream()
                     .map(Player::human)
                     .toList();
 
+            log.debug("AI players: {}", aiBotIds);
             var aiPlayers = aiBotIds.stream()
                     .map(Player::aiBot)
                     .toList();
@@ -80,6 +86,7 @@ public class GameQueueMessageEventHandlerImpl implements GameQueueMessageEventHa
             );
 
             matches.save(match);
+            domainEventPublisher.publishEvents(match);
 
             publisher.publishMatchCreated(
                     new GameMatchCreatedMessage(

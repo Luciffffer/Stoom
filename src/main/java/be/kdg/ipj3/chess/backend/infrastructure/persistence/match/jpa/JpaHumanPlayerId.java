@@ -3,6 +3,7 @@ package be.kdg.ipj3.chess.backend.infrastructure.persistence.match.jpa;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
+import java.util.Objects;
 import java.util.UUID;
 
 @Embeddable
@@ -32,4 +33,17 @@ public class JpaHumanPlayerId {
         return userId;
     }
 
+    // Equals and hashCode
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        JpaHumanPlayerId that = (JpaHumanPlayerId) o;
+        return Objects.equals(matchId, that.matchId) && Objects.equals(userId, that.userId);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(matchId, userId);
+    }
 }

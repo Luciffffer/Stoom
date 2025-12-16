@@ -2,6 +2,7 @@ package be.kdg.ipj3.chess.backend.infrastructure.persistence.match.jpa;
 
 import be.kdg.ipj3.chess.backend.domain.match.Match;
 import be.kdg.ipj3.chess.backend.domain.match.MatchId;
+import be.kdg.ipj3.chess.backend.domain.match.MatchStatus;
 import be.kdg.ipj3.chess.backend.domain.match.board.Board;
 import be.kdg.ipj3.chess.backend.domain.match.player.Player;
 import be.kdg.ipj3.chess.backend.infrastructure.persistence.match.BoardFenConverter;
@@ -30,7 +31,13 @@ public class JpaMatchEntity {
     @OneToMany(mappedBy = "match", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<JpaAiBotPlayerEntity> aiPlayers;
 
-    // Timeline
+    // State
+
+    @Enumerated(EnumType.STRING)
+    private MatchStatus status;
+
+    @Embedded
+    private JpaMatchResultEmbeddable result;
 
     @Column(nullable = false)
     private Instant startedAt;
@@ -46,12 +53,16 @@ public class JpaMatchEntity {
     public JpaMatchEntity(
         final UUID id,
         final Board board,
+        final MatchStatus status,
+        final JpaMatchResultEmbeddable result,
         final Instant startedAt,
         final Instant lastMoveAt,
         final Instant endedAt
     ) {
         this.id = id;
         this.board = board;
+        this.status = status;
+        this.result = result;
         this.startedAt = startedAt;
         this.lastMoveAt = lastMoveAt;
         this.endedAt = endedAt;
@@ -81,6 +92,8 @@ public class JpaMatchEntity {
         var entity = new JpaMatchEntity(
             match.getId().value(),
             match.getBoard(),
+            match.getStatus(),
+            match.getResult() == null ? null : JpaMatchResultEmbeddable.fromDomain(match.getResult()),
             match.getStartedAt(),
             match.getLastMoveAt(),
             match.getEndedAt()
@@ -136,6 +149,8 @@ public class JpaMatchEntity {
             this.board,
             whitePlayer,
             blackPlayer,
+            this.status,
+            this.result == null ? null : this.result.toDomain(),
             this.startedAt,
             this.lastMoveAt,
             this.endedAt

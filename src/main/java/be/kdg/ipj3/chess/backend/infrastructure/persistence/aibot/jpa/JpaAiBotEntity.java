@@ -41,7 +41,7 @@ public class JpaAiBotEntity {
 
     public static JpaAiBotEntity fromDomain(AiBot aiBot) {
         return new JpaAiBotEntity(
-                aiBot.id().toString(),
+                aiBot.id().value(),
                 aiBot.difficultyLevel(),
                 aiBot.iconPath(),
                 aiBot.order()

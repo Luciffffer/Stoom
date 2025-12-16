@@ -71,5 +71,21 @@ service:
   jwt:
     secret: ${JWT_SECRET:at-least-32-characters-long-secret-key-for-hs256}
 
+resilience4j:
+  circuitbreaker:
+    instances:
+      aiPlayerService:
+        register-health-indicator: true
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        minimum-number-of-calls: 5
+  retry:
+    instances:
+      aiPlayerService:
+        max-attempts: 3
+        wait-duration: 500ms
+
 server:
   port: ${SERVER_PORT:8081}

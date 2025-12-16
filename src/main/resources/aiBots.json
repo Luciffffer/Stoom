@@ -4,5 +4,23 @@
     "difficultyLevel": "Easy",
     "iconPath": "ai-bots/easy_bot_icon.png",
     "order": 1
-  }
+  },
+  {
+    "id": "medium",
+    "difficultyLevel": "Medium",
+    "iconPath": "ai-bots/medium.png",
+    "order": 2
+  },
+  {
+    "id": "hard",
+    "difficultyLevel": "Hard",
+    "iconPath": "ai-bots/hard.png",
+    "order": 3
+  },
+    {
+        "id": "impossible",
+        "difficultyLevel": "Impossible",
+        "iconPath": "ai-bots/impossible.png",
+        "order": 4
+    }
 ]

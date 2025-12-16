@@ -30,16 +30,13 @@ public class MatchController {
     private static final Logger log = LoggerFactory.getLogger(MatchController.class);
     private final MatchService matches;
     private final MatchQueryService matchQueryService;
-    private final WebSocketMessagePublisher publisher;
 
     public MatchController(
             final MatchService matches,
-            final MatchQueryService matchQueryService,
-            final WebSocketMessagePublisher publisher
+            final MatchQueryService matchQueryService
     ) {
         this.matches = matches;
         this.matchQueryService = matchQueryService;
-        this.publisher = publisher;
     }
 
     @MessageMapping("/match.{matchId}.move")
@@ -56,7 +53,7 @@ public class MatchController {
             throw new ForbiddenException("Match ID in ticket does not match destination");
         }
 
-        var match = matches.makeMove(
+        matches.makeMove(
                 new Move(
                         Square.fromString(moveRequest.from()),
                         Square.fromString(moveRequest.to()),
@@ -65,12 +62,24 @@ public class MatchController {
                 matchPrincipal.matchId(),
                 matchPrincipal.userId()
         );
+    }
 
-        var matchState = matchQueryService.getMatchState(match.getId());
+    @MessageMapping("/match.{matchId}.resign")
+    public void resignMatch(
+            @DestinationVariable UUID matchId,
+            Principal principal
+    ) {
+        log.info("Received resign request from {} to {}", principal.getName(), matchId);
+        MatchPrincipal matchPrincipal = (MatchPrincipal) principal;
 
-        publisher.publish(
-                "/topic/match." + matchId.toString(),
-                MatchStateDto.fromView(matchState)
+        // Ensure the ticket's matchId matches the destination matchId
+        if (!matchPrincipal.matchId().equals(new MatchId(matchId))) {
+            throw new ForbiddenException("Match ID in ticket does not match destination");
+        }
+
+        matches.resignMatch(
+                matchPrincipal.matchId(),
+                matchPrincipal.userId()
         );
     }
 
