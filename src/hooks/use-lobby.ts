@@ -4,7 +4,6 @@ import {
   addLobby,
   joinLobby,
   leaveLobby,
-  startGame,
   updatePlayerReadyStatus,
 } from '@/services/lobby/lobbyService.ts';
 import type { CreateLobbyPayload, Lobby } from '@/model/lobby.ts';
@@ -24,10 +23,7 @@ export function useLobby(gameId?: string, enabled = false) {
     error: lobbyError,
   } = useQuery({
     ...lobbyQueries.current(gameId),
-    refetchInterval: 1000,
     enabled,
-    gcTime: 0,
-    staleTime: 0,
   });
 
   return {
@@ -101,29 +97,6 @@ export function useLeaveLobby(gameId: string) {
     isLeavingLobby,
     isErrorLeavingLobby,
     leaveLobbyError,
-  };
-}
-
-export function useStartGame(gameId: string) {
-  const queryClient = useQueryClient();
-  const {
-    mutate: startGameMutation,
-    isPending: isStartingGame,
-    isError: isErrorStartingGame,
-    error: startGameError,
-  } = useMutation<Lobby, AxiosError<BackendError>>({
-    mutationFn: () => startGame(),
-    onSuccess: updatedLobby => {
-      // update the lobby in cache
-      queryClient.setQueryData<Lobby>(lobbyKeys.current(gameId), updatedLobby);
-    },
-  });
-
-  return {
-    startGameMutation,
-    isStartingGame,
-    isErrorStartingGame,
-    startGameError,
   };
 }
 

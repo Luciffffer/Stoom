@@ -1,49 +1,35 @@
 import { Button } from '@/components/ui/button';
 import type { Game } from '@/model/game';
 import { Play, WifiOff } from 'lucide-react';
-import { LobbyDialog } from '../lobby/lobby-dialog';
-import { useContext, useEffect, useState } from 'react';
+import { PlayGameDialog } from '../lobby/play-game-dialog.tsx';
+import { useContext, useState } from 'react';
 import securityContext from '@/context/security/security-context';
-import { useSearchParams } from 'react-router';
-import { useJoinLobby } from '@/hooks/use-lobby';
-import { toast } from 'sonner';
 import { RippleButton } from '@/components/ui/ripple-button.tsx';
+import { useLobby } from '@/hooks/use-lobby.ts';
+import { useNavigate } from 'react-router';
 
 interface PlayButtonProps {
   game?: Game;
 }
 
 function PlayButton({ game }: PlayButtonProps) {
-  const [searchParams] = useSearchParams();
   const { isAuthenticated } = useContext(securityContext);
 
-  const { joinLobbyMutation, isErrorJoiningLobby, joinLobbyError } =
-    useJoinLobby(game ? game.id : '');
+  const { lobby, isLoading: isLoadingLobby } = useLobby(game?.id, true);
+  const navigate = useNavigate();
 
-  const lobbyCode = searchParams.get('lobby'); // Check for ?lobby=CODE
-  const [isLobbyDialogOpen, setIsLobbyDialogOpen] = useState(false);
-
-  if (isErrorJoiningLobby) {
-    toast.error(`${joinLobbyError?.response?.data.message}`);
-  }
-
-  useEffect(
-    () => {
-      if (lobbyCode && isAuthenticated()) {
-        console.log('Joining lobby with code:', lobbyCode);
-
-        // Open the lobby dialog on the next tick to ensure proper rendering
-        setTimeout(() => {
-          joinLobbyMutation(lobbyCode);
-          setIsLobbyDialogOpen(true);
-        }, 0);
-      }
-    },
-    [lobbyCode, isAuthenticated, joinLobbyMutation] // run effect if lobbyCode changes or auth status changes
-  );
+  const [isPlayGameDialogOpen, setIsPlayGameDialogOpen] = useState(false);
 
   function handlePlayButtonClicked() {
-    setIsLobbyDialogOpen(true);
+    if (lobby) {
+      if (lobby?.status === 'INGAME') {
+        navigate(`/games/${game?.id}/play`);
+        return;
+      }
+      navigate(`/games/${game?.id}/lobby`);
+      return;
+    }
+    setIsPlayGameDialogOpen(true);
   }
 
   return (
@@ -59,9 +45,9 @@ function PlayButton({ game }: PlayButtonProps) {
             <Play className="w-4! h-4!" />
             Play
           </RippleButton>
-          <LobbyDialog
-            open={isLobbyDialogOpen}
-            onOpenChange={setIsLobbyDialogOpen}
+          <PlayGameDialog
+            open={isPlayGameDialogOpen}
+            onOpenChange={setIsPlayGameDialogOpen}
             game={game}
           />
         </>

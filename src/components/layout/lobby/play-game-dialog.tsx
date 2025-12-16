@@ -13,7 +13,7 @@ interface DialogDemoProps {
   game: Game;
 }
 
-export function LobbyDialog({ open, onOpenChange, game }: DialogDemoProps) {
+export function PlayGameDialog({ open, onOpenChange, game }: DialogDemoProps) {
   const { lobby, isError } = useLobby(game.id, open);
 
   const { leaveLobbyMutation } = useLeaveLobby(game.id);
@@ -24,11 +24,6 @@ export function LobbyDialog({ open, onOpenChange, game }: DialogDemoProps) {
     }
     onOpenChange(false);
   };
-
-  if (open && lobby?.status === 'INGAME') {
-    // redirect to play session
-    return <Navigate to={`/games/${game.id}/play`} />;
-  }
 
   // Only redirect to lobby page if not an AI lobby in PREGAME (still selecting difficulty)
   if (open && lobby && !(lobby.type === 'AI' && lobby.status === 'PREGAME')) {
