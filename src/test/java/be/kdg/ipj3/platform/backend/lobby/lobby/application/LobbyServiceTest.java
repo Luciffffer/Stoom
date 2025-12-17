@@ -71,7 +71,7 @@ class LobbyServiceTest {
         assertThat(privateLobby.getType()).isEqualTo(LobbyType.PRIVATE);
         assertThat(privateLobby.getInviteCode()).isNotNull();
         assertThat(privateLobby.getHumanPlayers())
-                .extracting(player -> player.getPlayerId())
+                .extracting(HumanPlayer::getPlayerId)
                 .containsExactly(host);
     }
 
@@ -85,7 +85,7 @@ class LobbyServiceTest {
         assertThat(aiLobby).isNotNull();
         assertThat(aiLobby.getType()).isEqualTo(LobbyType.AI);
         assertThat(aiLobby.getHumanPlayers())
-                .extracting(player -> player.getPlayerId())
+                .extracting(HumanPlayer::getPlayerId)
                 .containsExactly(host);
     }
 
@@ -135,7 +135,7 @@ class LobbyServiceTest {
                 .hasMessage("Lobby is full");
 
         assertThat(lobby.getHumanPlayers())
-                .extracting(player -> player.getPlayerId())
+                .extracting(HumanPlayer::getPlayerId)
                 .containsExactly(host);
     }
 
@@ -183,7 +183,7 @@ class LobbyServiceTest {
         when(lobbyRepository.findLobbyByPlayerId(host)).thenReturn(java.util.Optional.of(lobby));
 
         // Act
-        sut.leaveLobby(host);
+        sut.removePlayer(host);
 
         // Assert
         assertThat(lobby.getHumanPlayers())
@@ -202,7 +202,7 @@ class LobbyServiceTest {
         when(lobbyRepository.findLobbyByPlayerId(host)).thenReturn(java.util.Optional.of(lobby));
 
         // Act
-        sut.leaveLobby(host);
+        sut.removePlayer(host);
 
         // Assert
         assertThat(lobby.getHumanPlayers()).isEmpty();
@@ -217,7 +217,7 @@ class LobbyServiceTest {
         when(lobbyRepository.findLobbyByPlayerId(player)).thenReturn(java.util.Optional.empty());
 
         // Act & Assert
-        assertThatThrownBy(() -> sut.leaveLobby(player))
+        assertThatThrownBy(() -> sut.removePlayer(player))
                 .isInstanceOf(NotFoundException.class)
                 .hasMessage("Player is not in a lobby");
     }
@@ -235,7 +235,7 @@ class LobbyServiceTest {
         when(lobbyRepository.findLobbyByPlayerId(host)).thenReturn(java.util.Optional.of(lobby));
 
         // Act & Assert
-        assertThatThrownBy(() -> sut.leaveLobby(host))
+        assertThatThrownBy(() -> sut.removePlayer(host))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Cannot leave a lobby that has already started");
     }
@@ -256,7 +256,7 @@ class LobbyServiceTest {
         assertThat(createdLobby).isNotNull();
         assertThat(createdLobby.getType()).isEqualTo(LobbyType.PRIVATE);
         assertThat(createdLobby.getHumanPlayers())
-                .extracting(player -> player.getPlayerId())
+                .extracting(HumanPlayer::getPlayerId)
                 .containsExactly(host);
         assertThat(createdLobby.getInviteCode()).isNotNull();
 
@@ -299,7 +299,7 @@ class LobbyServiceTest {
                 .thenReturn(Optional.empty());
 
         // Act
-        Lobby result = sut.joinLobbyByInviteCode("ABCD1234", player);
+        Lobby result = sut.addPlayerByInviteCode("ABCD1234", player);
 
         // Assert
         assertThat(result).isNotNull();
@@ -326,7 +326,7 @@ class LobbyServiceTest {
                 .thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThatThrownBy(() -> sut.joinLobbyByInviteCode("WXYZ5678", player))
+        assertThatThrownBy(() -> sut.addPlayerByInviteCode("WXYZ5678", player))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Lobby is full");
 
@@ -342,7 +342,7 @@ class LobbyServiceTest {
                 .thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThatThrownBy(() -> sut.joinLobbyByInviteCode("INVALIDCODE", player))
+        assertThatThrownBy(() -> sut.addPlayerByInviteCode("INVALIDCODE", player))
                 .isInstanceOf(NotFoundException.class)
                 .hasMessage("No lobby found with the provided invite code");
     }
@@ -364,7 +364,7 @@ class LobbyServiceTest {
                 .thenReturn(Optional.of(existingLobby));
 
         // Act & Assert
-        assertThatThrownBy(() -> sut.joinLobbyByInviteCode("ABCD1234", player))
+        assertThatThrownBy(() -> sut.addPlayerByInviteCode("ABCD1234", player))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Player is already in a lobby");
 
@@ -388,7 +388,7 @@ class LobbyServiceTest {
                 .thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThatThrownBy(() -> sut.joinLobbyByInviteCode("ABCD1234", player))
+        assertThatThrownBy(() -> sut.addPlayerByInviteCode("ABCD1234", player))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Cannot join a lobby that has already started");
 
@@ -412,7 +412,7 @@ class LobbyServiceTest {
 
         // Assert
         assertThat(result.getAiPlayers()).hasSize(1);
-        assertThat(result.getAiPlayers().get(0).aiTypeId()).isEqualTo("easy");
+        assertThat(result.getAiPlayers().getFirst().aiTypeId()).isEqualTo("easy");
         verify(lobbyRepository).save(lobby);
         verify(gameApi).isValidAiTypeId("tictactoe", "easy");
     }

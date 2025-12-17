@@ -2,8 +2,10 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby;
 
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyMergedEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartRequestEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartedEvent;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyUpdatedEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.AiPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.HumanPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
@@ -126,15 +128,22 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
         if (type == LobbyType.AI) throw new IllegalStateException("Cannot add players to an AI lobby");
 
         humanPlayers.add(new HumanPlayer(playerId));
+        addDomainEvent(new LobbyUpdatedEvent(this.id));
+
     }
 
     public void removePlayer(PlayerId playerId) {
         if (status != LobbyStatus.PREGAME)
             throw new IllegalStateException("Cannot leave a lobby that has already started");
 
-        humanPlayers.removeIf(p -> p.getPlayerId().equals(playerId));
-        aiPlayers.removeIf(p -> p.playerId().equals(playerId));
+        boolean humanRemoved = humanPlayers.removeIf(p -> p.getPlayerId().equals(playerId));
+        boolean aiRemoved = aiPlayers.removeIf(p -> p.playerId().equals(playerId));
+
+        if (humanRemoved || aiRemoved) {
+            addDomainEvent(new LobbyUpdatedEvent(this.id));
+        }
     }
+
 
     public void addAiPlayer(String aiTypeId) {
         if (status != LobbyStatus.PREGAME)
@@ -147,6 +156,8 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
             throw new IllegalStateException("Lobby is full");
 
         aiPlayers.add(new AiPlayer(PlayerId.create(), aiTypeId));
+
+        addDomainEvent(new LobbyUpdatedEvent(this.id));
     }
 
     public void requestStart(PlayerId initiator) {
@@ -164,6 +175,9 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
                 this.gameId,
                 this.humanPlayers.stream().map(HumanPlayer::getPlayerId).toList(),
                 this.aiPlayers.stream().map(AiPlayer::aiTypeId).toList()));
+
+        addDomainEvent(new LobbyUpdatedEvent(this.id));
+
     }
 
     public void start(MatchId matchId) {
@@ -186,12 +200,26 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
 
         this.status = LobbyStatus.ENDED;
         this.lastUpdatedAt = LocalDateTime.now();
+
+        addDomainEvent(new LobbyUpdatedEvent(this.id));
     }
 
     public void markAsError(String errorMessage) {
         this.status = LobbyStatus.ERROR;
         this.errorMessage = errorMessage;
         this.lastUpdatedAt = LocalDateTime.now();
+
+        addDomainEvent(new LobbyUpdatedEvent(this.id));
+    }
+
+    public void markAsMergedIntoDifferentLobby(LobbyId targetLobbyId) {
+        if (status == LobbyStatus.ENDED)
+            throw new IllegalStateException("Cannot merge an ended lobby");
+
+        this.status = LobbyStatus.MERGED;
+        this.lastUpdatedAt = LocalDateTime.now();
+
+        addDomainEvent(new LobbyMergedEvent(this.id, targetLobbyId));
     }
 
     public void updatePlayerReadyStatus(PlayerId playerId, boolean isReady) {
@@ -212,13 +240,15 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
         human.setReady(isReady);
         this.lastUpdatedAt = LocalDateTime.now();
 
+        addDomainEvent(new LobbyUpdatedEvent(this.id));
+
         startGameIfAllPlayersReady(playerId);
     }
 
 
     public void addConversation(ConversationId conversationId) {
         Assert.notNull(conversationId, "conversationId must not be null");
-        if(this.conversationId != null) {
+        if (this.conversationId != null) {
             throw new IllegalArgumentException("Conversation already exists for this lobby");
         }
         this.conversationId = conversationId;
@@ -294,5 +324,7 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
         return lastUpdatedAt;
     }
 
-    public ConversationId getConversationId() { return conversationId;}
+    public ConversationId getConversationId() {
+        return conversationId;
+    }
 }

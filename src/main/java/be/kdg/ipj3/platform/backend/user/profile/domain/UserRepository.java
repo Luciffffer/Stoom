@@ -10,4 +10,5 @@ public interface UserRepository {
     List<User> findAllByIdIn(List<UserId> userIds);
     void save(User user);
     List<User> findAllById(List<UserId> userIds);
+    void deleteAll();
 }

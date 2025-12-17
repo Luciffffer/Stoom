@@ -5,5 +5,6 @@ public enum LobbyStatus {
     START_REQUESTED,
     INGAME,
     ENDED,
-    ERROR
+    ERROR,
+    MERGED
 }
