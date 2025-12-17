@@ -47,7 +47,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 })
 @AutoConfigureMockMvc
 @EnableWireMock(@ConfigureWireMock(port = 8090))
-class LobbyWebSocketTest {
+class LobbyWebSocketIntegrationTest {
 
     @Autowired
     private LobbyRepository lobbyRepository;
