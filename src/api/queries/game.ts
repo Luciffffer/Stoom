@@ -5,7 +5,7 @@ import { doesUserOwnGame } from '@/services/order/orderService.ts';
 import type { UseQueryOptions } from '@tanstack/react-query';
 
 export const gameQueries = {
-  all: () : UseQueryOptions<Game[]> => ({
+  all: (): UseQueryOptions<Game[]> => ({
     queryKey: gameKeys.all,
     queryFn: async (): Promise<Game[]> => {
       const { data } = await api.get<Game[]>('/games');
@@ -13,12 +13,13 @@ export const gameQueries = {
     },
   }),
 
-  byId: (id: string): UseQueryOptions<Game> => ({
+  byId: (id: string, enabled?: boolean): UseQueryOptions<Game> => ({
     queryKey: gameKeys.byId(id),
     queryFn: async (): Promise<Game> => {
       const { data } = await api.get<Game>(`/games/${id}`);
       return data;
     },
+    enabled: enabled,
   }),
 
   search: (params: {

@@ -15,23 +15,24 @@ import { useParams } from 'react-router';
 function GameDetail() {
   const { id } = useParams();
 
+  const { isAuthenticated, loggedInUser, isInitialised } =
+    useContext(SecurityContext);
+
   const {
     data: game,
     isLoading,
     isError,
     refetch: refetchGame,
-  } = useQuery(gameQueries.byId(id!));
-
-  const { isAuthenticated, loggedInUser } = useContext(SecurityContext);
+  } = useQuery(gameQueries.byId(id!, isInitialised));
 
   const { data: ownership } = useQuery({
     ...gameQueries.ownership(id!),
-    enabled: isAuthenticated(),
+    enabled: isInitialised && isAuthenticated(),
   });
 
   const { data: userAchievements } = useQuery({
     ...achievementQueries.byUserId(loggedInUser?.id ?? ''),
-    enabled: !!loggedInUser?.id,
+    enabled: isInitialised && !!loggedInUser?.id,
   });
 
   // Filter user achievements to only include those from the current game
