@@ -25,6 +25,7 @@ import { useContext, useEffect } from 'react';
 import securityContext from '@/context/security/security-context.ts';
 import { Skeleton } from '@/components/ui/skeleton.tsx';
 import { Spinner } from '@/components/ui/spinner.tsx';
+import { useLobbySocket } from '@/hooks/use-lobby-socket.ts';
 
 export default function Lobby() {
   const { id } = useParams();
@@ -68,6 +69,11 @@ export default function Lobby() {
     ]) ?? []
   );
 
+  const { isConnected } = useLobbySocket({
+    lobbyId: lobby?.lobbyId,
+    gameId: game?.id,
+  });
+
   const lobbyCode = searchParams.get('lobby'); // Check for ?lobby=CODE
 
   useEffect(
@@ -85,6 +91,13 @@ export default function Lobby() {
   );
 
   const navigate = useNavigate();
+
+  // useEffect(() => {
+  //   if (!isLoading && isAuthenticated() && !lobbyCode && !lobby) {
+  //     toast.error('No lobby found. Please join a lobby to continue.');
+  //     navigate(`/games/${id}`);
+  //   }
+  // }, [isLoading, isAuthenticated, lobbyCode, lobby, navigate, id]);
 
   const handleLeaveLobby = () => {
     leaveLobbyMutation(undefined, {
@@ -110,6 +123,15 @@ export default function Lobby() {
   if (isError) {
     toast.error('Failed to load game details. Please try again later.');
   }
+
+  // Show reconnecting toast if disconnected
+  useEffect(() => {
+    if (!isConnected && lobby?.lobbyId) {
+      toast.loading('Reconnecting to lobby...', { id: 'lobby-connection' });
+    } else {
+      toast.dismiss('lobby-connection');
+    }
+  }, [isConnected, lobby?.lobbyId]);
 
   if (isErrorJoiningLobby) {
     toast.error(
