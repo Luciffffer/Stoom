@@ -193,13 +193,19 @@ class LobbyWebSocketIntegrationTest {
         boolean messageReceived = latch.await(5, TimeUnit.SECONDS);
         assertThat(messageReceived).isTrue();
 
-        StompMessage message = receivedMessages.getFirst();
-        LobbyDto lobbyDto = objectMapper.convertValue(message.payload, LobbyDto.class);
-        assertThat(lobbyDto.humanPlayers())
-                .filteredOn(p -> p.playerId().equals(player1.id()))
-                .first()
-                .extracting("isReady")
-                .isEqualTo(true);
+        await()
+                .atMost(5, TimeUnit.SECONDS)
+                .untilAsserted(() -> {
+                    StompMessage message = receivedMessages.getLast();
+                    LobbyDto lobbyDto =
+                            objectMapper.convertValue(message.payload, LobbyDto.class);
+
+                    assertThat(lobbyDto.humanPlayers())
+                            .filteredOn(p -> p.playerId().equals(player1.id()))
+                            .first()
+                            .extracting("isReady")
+                            .isEqualTo(true);
+                });
     }
 
     @Test
