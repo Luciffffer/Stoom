@@ -40,6 +40,7 @@ import java.util.concurrent.TimeUnit;
 
 import static be.kdg.ipj3.platform.backend.common.infrastructure.config.websockets.WebSocketConstants.WEBSOCKET_CHANNEL;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 @SpringBootTest(properties = {
         "spring.jpa.hibernate.ddl-auto=create-drop",
@@ -225,11 +226,15 @@ class LobbyWebSocketIntegrationTest {
         boolean messageReceived = latch.await(5, TimeUnit.SECONDS);
         assertThat(messageReceived).isTrue();
 
-        // ToDo: test how many messages were received?
-        StompMessage message = receivedMessages.getFirst();
-        LobbyDto lobbyDto = objectMapper.convertValue(message.payload, LobbyDto.class);
-        assertThat(lobbyDto.status()).isEqualTo(LobbyStatus.START_REQUESTED);
-        assertThat(lobbyDto.humanPlayers()).allMatch(p -> (Boolean) p.isReady());
+        await()
+                .atMost(5, TimeUnit.SECONDS)
+                .untilAsserted(() -> {
+                    StompMessage message = receivedMessages.getLast();
+                    LobbyDto lobbyDto = objectMapper.convertValue(message.payload, LobbyDto.class);
+
+                    assertThat(lobbyDto.status()).isEqualTo(LobbyStatus.START_REQUESTED);
+                    assertThat(lobbyDto.humanPlayers()).allMatch(p -> (Boolean) p.isReady());
+                });
     }
 
     @Test
