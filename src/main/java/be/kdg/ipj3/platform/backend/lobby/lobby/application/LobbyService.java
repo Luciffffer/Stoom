@@ -2,29 +2,16 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 
 import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
-import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketMessagePublisher;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameApi;
-import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationApi;
-import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationView;
-import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.LobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartedEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
-
-import java.util.List;
-import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -84,7 +71,7 @@ public class LobbyService {
                 });
     }
 
-    public void leaveLobby(PlayerId playerId) {
+    public void removePlayer(PlayerId playerId) {
 
         log.debug("Player {} is leaving their lobby", playerId);
         Lobby lobby = getLobbyByPlayerId(playerId);
@@ -133,7 +120,7 @@ public class LobbyService {
         return lobby;
     }
 
-    public Lobby joinLobbyByInviteCode(String inviteCode, PlayerId playerId) {
+    public Lobby addPlayerByInviteCode(String inviteCode, PlayerId playerId) {
         log.debug("Player {} is attempting to join lobby with invite code {}", playerId, inviteCode);
         Lobby lobby = lobbyRepository.findLobbyByInviteCode(inviteCode)
                 .orElseThrow(() -> {

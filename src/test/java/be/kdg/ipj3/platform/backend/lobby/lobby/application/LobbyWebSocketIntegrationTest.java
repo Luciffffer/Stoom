@@ -1,0 +1,286 @@
+package be.kdg.ipj3.platform.backend.lobby.lobby.application;
+
+import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.StompMessage;
+import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketTopics;
+import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.LobbyDto;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyStatus;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.User;
+import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Email;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Name;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.user.Username;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.cloud.storage.Storage;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.redis.connection.MessageListener;
+import org.springframework.data.redis.listener.ChannelTopic;
+import org.springframework.data.redis.listener.RedisMessageListenerContainer;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.wiremock.spring.ConfigureWireMock;
+import org.wiremock.spring.EnableWireMock;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+import static be.kdg.ipj3.platform.backend.common.infrastructure.config.websockets.WebSocketConstants.WEBSOCKET_CHANNEL;
+import static org.assertj.core.api.Assertions.assertThat;
+
+@SpringBootTest(properties = {
+        "spring.jpa.hibernate.ddl-auto=create-drop",
+        "spring.rabbitmq.listener.simple.auto-startup=false"
+})
+@AutoConfigureMockMvc
+@EnableWireMock(@ConfigureWireMock(port = 8090))
+class LobbyWebSocketTest {
+
+    @Autowired
+    private LobbyRepository lobbyRepository;
+
+    @Autowired
+    private LobbyService lobbyService;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private RedisMessageListenerContainer redisMessageListenerContainer;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @MockitoBean
+    private Storage storage;
+
+    @MockitoBean
+    private ClientRegistrationRepository clientRegistrationRepository;
+
+    @MockitoBean
+    private OAuth2AuthorizedClientService authorizedClientService;
+
+    private final List<StompMessage> receivedMessages = new ArrayList<>();
+    private CountDownLatch latch;
+
+    @BeforeEach
+    void setUp() {
+        receivedMessages.clear();
+        latch = new CountDownLatch(1);
+
+        MessageListener listener = (message, pattern) -> {
+            try {
+                StompMessage stompMessage = objectMapper.readValue(message.getBody(), StompMessage.class);
+                receivedMessages.add(stompMessage);
+                latch.countDown();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        };
+
+        redisMessageListenerContainer.addMessageListener(listener, new ChannelTopic(WEBSOCKET_CHANNEL));
+    }
+
+    @AfterEach
+    void cleanup() {
+        lobbyRepository.deleteAll();
+        userRepository.deleteAll();
+    }
+
+    private PlayerId createPlayerWithUser() {
+        UserId userId = UserId.create();
+        User user = User.create(
+                userId,
+                new Email("player" + userId.id() + "@test.com"),
+                new Username("player" + userId.id().toString().substring(0, 8)),
+                new Name("Test", "User")
+        );
+        userRepository.save(user);
+        return new PlayerId(userId.id());
+    }
+
+    @Test
+    void shouldPublishWebSocketMessageWhenPlayerJoinsLobby() throws Exception {
+        // Arrange
+        var gameId = new GameId("game-1");
+        var host = createPlayerWithUser();
+        var newPlayer = createPlayerWithUser();
+
+        Lobby lobby = lobbyService.createLobby(gameId, LobbyType.PRIVATE, host);
+
+        // Act
+
+        lobbyService.addPlayerByInviteCode(lobby.getInviteCode(), newPlayer);
+
+        // Assert
+
+        boolean messageReceived = latch.await(5, TimeUnit.SECONDS);
+        assertThat(messageReceived).isTrue();
+        assertThat(receivedMessages).isNotEmpty();
+
+        StompMessage message = receivedMessages.getFirst();
+        assertThat(message.destination).isEqualTo(WebSocketTopics.lobby(lobby.getId().id()));
+
+        LobbyDto lobbyDto = objectMapper.convertValue(message.payload, LobbyDto.class);
+        assertThat(lobbyDto.humanPlayers()).hasSize(2);
+        assertThat(lobbyDto.status()).isEqualTo(LobbyStatus.PREGAME);
+    }
+
+    @Test
+    void shouldPublishWebSocketMessageWhenPlayerLeavesLobby() throws Exception {
+        // Arrange
+
+        var gameId = new GameId("game-1");
+        var player1 = createPlayerWithUser();
+        var player2 = createPlayerWithUser();
+
+        Lobby lobby = lobbyService.createLobby(gameId, LobbyType.PRIVATE, player1);
+        lobbyService.addPlayerByInviteCode(lobby.getInviteCode(), player2);
+
+        receivedMessages.clear();
+        latch = new CountDownLatch(1);
+
+        // Act
+
+        lobbyService.removePlayer(player2);
+
+        // Assert
+
+        boolean messagesReceived = latch.await(5, TimeUnit.SECONDS);
+        assertThat(messagesReceived).isTrue();
+        assertThat(receivedMessages).hasSize(1);
+
+        StompMessage message = receivedMessages.getFirst();
+        LobbyDto lobbyDto = objectMapper.convertValue(message.payload, LobbyDto.class);
+        assertThat(lobbyDto.humanPlayers()).hasSize(1);
+    }
+
+    @Test
+    void shouldPublishWebSocketMessageWhenPlayerTogglesReady() throws Exception {
+
+        // Assert
+
+        var gameId = new GameId("game-1");
+        var player1 = createPlayerWithUser();
+        var player2 = createPlayerWithUser();
+
+        Lobby lobby = lobbyService.createLobby(gameId, LobbyType.PRIVATE, player1);
+        lobbyService.addPlayerByInviteCode(lobby.getInviteCode(), player2);
+
+        receivedMessages.clear();
+        latch = new CountDownLatch(1);
+
+        // Act
+
+        lobbyService.updatePlayerReadyStatus(player1, true);
+
+        // Assert
+
+        boolean messageReceived = latch.await(5, TimeUnit.SECONDS);
+        assertThat(messageReceived).isTrue();
+
+        StompMessage message = receivedMessages.getFirst();
+        LobbyDto lobbyDto = objectMapper.convertValue(message.payload, LobbyDto.class);
+        assertThat(lobbyDto.humanPlayers())
+                .filteredOn(p -> p.playerId().equals(player1.id()))
+                .first()
+                .extracting("isReady")
+                .isEqualTo(true);
+    }
+
+    @Test
+    void shouldPublishWebSocketMessageWhenAllPlayersReady() throws Exception {
+        // Arrange
+        latch = new CountDownLatch(2);
+
+        var gameId = new GameId("game-1");
+        var player1 = createPlayerWithUser();
+        var player2 = createPlayerWithUser();
+
+        Lobby lobby = lobbyService.createLobby(gameId, LobbyType.PRIVATE, player1);
+        lobbyService.addPlayerByInviteCode(lobby.getInviteCode(), player2);
+        lobbyService.updatePlayerReadyStatus(player1, true);
+
+        receivedMessages.clear();
+        latch = new CountDownLatch(1);
+
+        // Act
+        lobbyService.updatePlayerReadyStatus(player2, true);
+
+        // Assert
+
+        boolean messageReceived = latch.await(5, TimeUnit.SECONDS);
+        assertThat(messageReceived).isTrue();
+
+        // ToDo: test how many messages were received?
+        StompMessage message = receivedMessages.getFirst();
+        LobbyDto lobbyDto = objectMapper.convertValue(message.payload, LobbyDto.class);
+        assertThat(lobbyDto.status()).isEqualTo(LobbyStatus.START_REQUESTED);
+        assertThat(lobbyDto.humanPlayers()).allMatch(p -> (Boolean) p.isReady());
+    }
+
+    @Test
+    void shouldPublishWebSocketMessageToCorrectLobbyTopic() throws Exception {
+        // Arrange
+
+        var gameId = new GameId("game-1");
+        var player = createPlayerWithUser();
+
+        Lobby lobby = lobbyService.createLobby(gameId, LobbyType.PRIVATE, player);
+
+        UUID expectedLobbyId = lobby.getId().id();
+
+        // Act
+
+        lobbyService.addPlayerByInviteCode(lobby.getInviteCode(), createPlayerWithUser());
+
+        // Arrange
+
+        boolean messageReceived = latch.await(5, TimeUnit.SECONDS);
+        assertThat(messageReceived).isTrue();
+
+        StompMessage message = receivedMessages.getFirst();
+        assertThat(message.destination).isEqualTo(WebSocketTopics.lobby(expectedLobbyId));
+    }
+
+    @Test
+    void shouldHandleMultipleSimultaneousLobbyUpdates() throws Exception {
+        // Arrange
+        latch = new CountDownLatch(2);
+
+        var gameId = new GameId("game-1");
+        var lobby1 = lobbyService.createLobby(gameId, LobbyType.PRIVATE, createPlayerWithUser());
+        var lobby2 = lobbyService.createLobby(gameId, LobbyType.PRIVATE, createPlayerWithUser());
+
+        // Act
+
+        lobbyService.addPlayerByInviteCode(lobby1.getInviteCode(), createPlayerWithUser());
+        lobbyService.addPlayerByInviteCode(lobby2.getInviteCode(), createPlayerWithUser());
+
+        // Assert
+
+        boolean messagesReceived = latch.await(5, TimeUnit.SECONDS);
+        assertThat(messagesReceived).isTrue();
+        assertThat(receivedMessages).hasSize(2);
+
+        assertThat(receivedMessages)
+                .extracting("destination")
+                .containsExactlyInAnyOrder(
+                        WebSocketTopics.lobby(lobby1.getId().id()),
+                        WebSocketTopics.lobby(lobby2.getId().id())
+                );
+    }
+}

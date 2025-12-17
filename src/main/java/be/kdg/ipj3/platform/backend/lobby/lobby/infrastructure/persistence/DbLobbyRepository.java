@@ -62,6 +62,11 @@ public class DbLobbyRepository implements LobbyRepository {
     }
 
     @Override
+    public void deleteAll() {
+        jpaLobbyRepository.deleteAll();
+    }
+
+    @Override
     public Optional<Lobby> findByMatchId(MatchId matchId) {
         return jpaLobbyRepository.findByMatchId(matchId.value())
                 .map(JpaLobbyEntity::toDomain);

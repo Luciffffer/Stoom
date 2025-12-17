@@ -3,6 +3,7 @@ package be.kdg.ipj3.platform.backend.communication.chat.web.websockets;
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.RedisWebSocketMessagePublisher;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketMessagePublisher;
+import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketTopics;
 import be.kdg.ipj3.platform.backend.communication.chat.application.MessageService;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.Message;
@@ -29,7 +30,7 @@ public class ConversationController {
     private final WebSocketMessagePublisher messagePublisher;
 
 
-    public ConversationController(AuthenticatedUserProvider authenticatedUserProvider, MessageService messageService, RedisWebSocketMessagePublisher messagePublisher) {
+    public ConversationController(MessageService messageService, RedisWebSocketMessagePublisher messagePublisher) {
         this.messageService = messageService;
         this.messagePublisher = messagePublisher;
     }
@@ -49,8 +50,7 @@ public class ConversationController {
         Message message = messageService.addMessageToConversation(newMessage.content(), new UserId(userId), new ConversationId(conversationId));
         MessageDto messageDto = MessageDto.from(message);
 
-        String topic = "/topic/conversation." + conversationId;
-        messagePublisher.publish(topic, messageDto);
+        messagePublisher.publish(WebSocketTopics.conversation(conversationId), messageDto);
 
     }
 }
