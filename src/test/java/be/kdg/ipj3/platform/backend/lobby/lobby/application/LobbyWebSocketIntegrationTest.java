@@ -46,7 +46,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         "spring.rabbitmq.listener.simple.auto-startup=false"
 })
 @AutoConfigureMockMvc
-@EnableWireMock(@ConfigureWireMock(port = 8090))
+@EnableWireMock(@ConfigureWireMock(port = 0))
 class LobbyWebSocketIntegrationTest {
 
     @Autowired
