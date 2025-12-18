@@ -14,12 +14,14 @@ public record GameDto(
         List<AiBotDto> supportedAiBots,
         boolean online,
         LocalDateTime updatedAt,
-        String frontendPlayMountUrl
+        String frontendPlayMountUrl,
+        boolean isFavourite
 ) {
     public static GameDto fromDomain(
             Game game,
             boolean isOnline,
-            PublicFileManager publicFileManager
+            PublicFileManager publicFileManager,
+            boolean isFavourite
     ) {
         return new GameDto(
                 game.getGameId().value(),
@@ -33,7 +35,8 @@ public record GameDto(
                         .toList(),
                 isOnline,
                 game.getLastUpdatedAt(),
-                game.getFrontendPlayMountUrl()
+                game.getFrontendPlayMountUrl(),
+                isFavourite
         );
     }
 }

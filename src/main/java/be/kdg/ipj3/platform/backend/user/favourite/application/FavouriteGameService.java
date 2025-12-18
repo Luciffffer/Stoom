@@ -12,6 +12,8 @@ import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.application.UserService;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.Visibility;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,10 +23,12 @@ import java.util.List;
 @Transactional
 public class FavouriteGameService {
 
+    private static final Logger log = LogManager.getLogger(FavouriteGameService.class);
     private final FavouriteGameRepository favouriteGameRepository;
     private final UserService userService;
     private final FriendshipService friendshipService;
     private final GameApi gameApi;
+
 
     public FavouriteGameService(FavouriteGameRepository favouriteGameRepository, UserService userService, FriendshipService friendshipService, GameApi gameApi) {
         this.favouriteGameRepository = favouriteGameRepository;
@@ -49,6 +53,20 @@ public class FavouriteGameService {
                 .orElseThrow(() -> new IllegalArgumentException("Favourite not found"));
 
         favouriteGameRepository.delete(favouriteGame);
+    }
+
+
+    public List<GameId> getFavouriteGameIdsForUser(UserId userId) {
+        return favouriteGameRepository.findAllByUserId(userId)
+                .stream()
+                .map(FavouriteGame::getGameId)
+                .toList();
+    }
+
+    public boolean hasGameAsFavourite(UserId userId, GameId gameId) {
+        boolean result = favouriteGameRepository.findByGameIdAndUserId(gameId, userId).isPresent();
+        log.info("User {} has game {} as favourite: {}", userId.id(), gameId.value(), result);
+        return result;
     }
 
     public List<GameDto> getFavouriteGamesForUser(UserId requestedUserId, UserId authenticatedUserId) {

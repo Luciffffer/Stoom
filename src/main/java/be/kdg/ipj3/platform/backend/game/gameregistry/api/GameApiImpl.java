@@ -46,7 +46,7 @@ public class GameApiImpl implements GameApi {
                 .map(game -> GameDto.fromDomain(
                         game,
                         healthChecks.isGameOnline(game.getGameId()),
-                        publicFileManager))
+                        publicFileManager, true))
                 .toList();
     }
 
