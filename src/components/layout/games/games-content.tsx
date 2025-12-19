@@ -39,9 +39,9 @@ function GamesContent() {
     games: favouriteGames,
     isLoading: isLoadingFavourites,
     isError: isErrorFavourites,
-  } = useFavouriteGames(loggedInUser?.id);
+  } = useFavouriteGames(loggedInUser?.id, !!loggedInUser?.id);
 
-  if (isError) {
+  if (isError || isErrorFavourites) {
     toast.error('Failed to load games. Please try again later.');
   }
 

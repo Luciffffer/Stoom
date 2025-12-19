@@ -5,43 +5,55 @@ import GameCard from './game-card';
 
 interface FavouriteGameListProps {
   games: Game[] | null;
+  isPrivate?: boolean;
+  showTitle?: boolean;
   shouldShowSkeleton: boolean;
 }
 
 function FavouriteGameList({
-  games: games,
+  games,
+  isPrivate = false,
+  showTitle = true,
   shouldShowSkeleton,
 }: FavouriteGameListProps) {
-  if (!games || games.length === 0) {
-    return null;
-  }
   return (
     <section className="max-w-7xl mx-auto">
-      <div className="flex justify-between items-center mb-3">
-        <div className="flex gap-3 items-center text-muted-foreground uppercase font-medium">
-          <Columns3 className="aspect-square w-5" />
+      {showTitle && (
+        <div className="flex gap-3 items-center text-muted-foreground uppercase font-medium mb-3">
+          <Columns3 className="w-5 aspect-square" />
           <h1>Favourite Games</h1>
         </div>
-      </div>
+      )}
+
       <ul className="grid grid-cols-4 gap-3">
+        {/* Loading Skeleton */}
         {shouldShowSkeleton &&
-          Array.from({ length: 8 }).map((_, index) => (
+          Array.from({ length: 4 }).map((_, index) => (
             <li key={index}>
-              <Skeleton className="bg-muted rounded-lg aspect-video"></Skeleton>
+              <Skeleton className="bg-muted rounded-lg aspect-video" />
             </li>
           ))}
 
-        {!shouldShowSkeleton && games?.length === 0 && (
-          <p className="text-center col-span-4 text-muted-foreground py-32">
-            No games found.
+        {/* Private state */}
+        {!shouldShowSkeleton && isPrivate && (
+          <p className="col-span-4 text-center text-muted-foreground py-32">
+            This user’s favourite games are private.
           </p>
         )}
 
+        {/* Empty state */}
+        {!shouldShowSkeleton && !isPrivate && games?.length === 0 && (
+          <p className="col-span-4 text-center text-muted-foreground py-32">
+            No favourite games found.
+          </p>
+        )}
+
+        {/* Games list */}
         {!shouldShowSkeleton &&
-          games &&
-          games.map(game => (
+          !isPrivate &&
+          games?.map(game => (
             <li key={game.id}>
-              <GameCard game={game} key={game.id} />
+              <GameCard game={game} />
             </li>
           ))}
       </ul>

@@ -5,6 +5,8 @@ import {
   unmarkAsFavourite,
 } from '@/services/favourite/favouriteService.ts';
 import { favouriteQueries } from '@/api/queries/favourite.ts';
+import axios from 'axios';
+import type { Game } from '@/model/game.ts';
 
 export function useMarkAsFavourite() {
   const queryClient = useQueryClient();
@@ -39,11 +41,36 @@ export function useUnmarkAsFavourite() {
   });
 }
 
-export function useFavouriteGames(userId?: string) {
-  const { data: games, ...restQuery } = useQuery(favouriteQueries.all(userId));
+export function useFavouriteGames(userId?: string, enabled: boolean = true) {
+  const {
+    data: games,
+    error,
+    isError,
+    isLoading,
+    ...rest
+  } = useQuery<Game[], Error>({
+    ...favouriteQueries.all(userId),
+    retry: (_, error) => {
+      // don't retry if 400 or 403 (private)
+      if (axios.isAxiosError(error)) {
+        const status = error.response?.status;
+        return status !== 400 && status !== 403;
+      }
+      return true;
+    },
+    enabled: enabled,
+  });
+
+  const isPrivate =
+    isError &&
+    axios.isAxiosError(error) &&
+    (error.response?.status === 400 || error.response?.status === 403);
 
   return {
-    ...restQuery,
-    games,
+    games: isPrivate ? [] : games, // empty array for private
+    isLoading,
+    isError: isError && !isPrivate, // only treat real errors as error
+    isPrivate,
+    ...rest,
   };
 }
