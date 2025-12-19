@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 
+import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
@@ -20,9 +21,11 @@ import java.util.stream.Collectors;
 public class LobbyMergeService {
     private static final Logger log = LoggerFactory.getLogger(LobbyMergeService.class);
     private final LobbyRepository lobbyRepository;
+    private final DomainEventPublisher domainEventPublisher;
 
-    public LobbyMergeService(LobbyRepository lobbyRepository) {
+    public LobbyMergeService(LobbyRepository lobbyRepository, DomainEventPublisher domainEventPublisher) {
         this.lobbyRepository = lobbyRepository;
+        this.domainEventPublisher = domainEventPublisher;
     }
 
     @Scheduled(fixedDelay = 2000)
@@ -61,7 +64,7 @@ public class LobbyMergeService {
                 .collect(Collectors.toCollection(ArrayList::new));
 
         if (remaining.isEmpty()) {
-            log.debug("No eligible lobbies to merge for game {}", lobbiesForGame.getFirst().getGameId().id());
+            log.debug("No eligible lobbies to merge for game {}", lobbiesForGame.get(0).getGameId().id());
             return;
         }
 
@@ -79,7 +82,9 @@ public class LobbyMergeService {
                 }
 
                 if (next.getHumanPlayers().isEmpty()) {
+                    next.markAsMergedIntoDifferentLobby(base.getId());
                     lobbyRepository.delete(next);
+                    domainEventPublisher.publishEvents(next);
                     remaining.remove(j);
                     j--;
                     modified = true;
@@ -92,6 +97,7 @@ public class LobbyMergeService {
 
             if (modified) {
                 lobbyRepository.save(base);
+                domainEventPublisher.publishEvents(base);
             }
         }
     }

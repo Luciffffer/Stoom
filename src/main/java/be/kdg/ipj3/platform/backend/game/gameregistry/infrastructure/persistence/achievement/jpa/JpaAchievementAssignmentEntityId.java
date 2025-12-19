@@ -3,23 +3,26 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistenc
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
+import java.io.Serializable;
+import java.util.UUID;
+
 @Embeddable
-public class JpaAchievementAssignmentEntityId {
+public class JpaAchievementAssignmentEntityId implements Serializable {
     @Column(name = "game_id", nullable = false)
     private String gameId;
 
     @Column(name = "achievement_id", nullable = false)
     private String achievementId;
 
+    @Column(name = "user_id", nullable = false)
+    private UUID userId;
+
     protected JpaAchievementAssignmentEntityId() { } // For JPA
 
-    public JpaAchievementAssignmentEntityId(String achievementId, String gameId) {
+    public JpaAchievementAssignmentEntityId(String achievementId, String gameId, UUID userId) {
         this.gameId = gameId;
         this.achievementId = achievementId;
-    }
-
-    public void setGameId(String gameId) {
-        this.gameId = gameId;
+        this.userId = userId;
     }
 
     public String getAchievementId() {
@@ -27,6 +30,8 @@ public class JpaAchievementAssignmentEntityId {
     }
 
     public String getGameId() { return gameId; }
+
+    public UUID getUserId() { return userId; }
 
     @Override
     public boolean equals(Object o) {
@@ -36,13 +41,15 @@ public class JpaAchievementAssignmentEntityId {
         JpaAchievementAssignmentEntityId that = (JpaAchievementAssignmentEntityId) o;
 
         if (!gameId.equals(that.gameId)) return false;
-        return achievementId.equals(that.achievementId);
+        if (!achievementId.equals(that.achievementId)) return false;
+        return userId.equals(that.userId);
     }
 
     @Override
     public int hashCode() {
         int result = gameId.hashCode();
         result = 31 * result + achievementId.hashCode();
+        result = 31 * result + userId.hashCode();
         return result;
     }
 }

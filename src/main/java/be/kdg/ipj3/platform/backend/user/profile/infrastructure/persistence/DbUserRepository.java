@@ -24,7 +24,7 @@ public class DbUserRepository implements UserRepository {
 
     @Override
     public Optional<User> findById(UserId userId) {
-        log.debug("Finding user with id {}" , userId.id());
+        log.debug("Finding user with id {}", userId.id());
         try {
             return jpaUserRepository.findById(userId.id())
                     .map(JpaUserEntity::toDomain);
@@ -47,11 +47,11 @@ public class DbUserRepository implements UserRepository {
 
     @Override
     public void save(User user) {
-        log.debug("Saving user with id {}" , user.getUserId().id());
+        log.debug("Saving user with id {}", user.getUserId().id());
         var entity = JpaUserEntity.fromDomain(user);
         log.debug("Converted user to JPA entity: {}", entity);
         jpaUserRepository.save(entity);
-        log.debug("User with id {} saved successfully" , user.getUserId().id());
+        log.debug("User with id {} saved successfully", user.getUserId().id());
     }
 
     @Override
@@ -60,5 +60,12 @@ public class DbUserRepository implements UserRepository {
                         userIds.stream().map(UserId::id).toList()).stream()
                 .map(JpaUserEntity::toDomain)
                 .toList();
+    }
+
+    @Override
+    public void deleteAll() {
+        log.debug("Deleting all users from the repository");
+        jpaUserRepository.deleteAll();
+        log.debug("All users deleted successfully");
     }
 }

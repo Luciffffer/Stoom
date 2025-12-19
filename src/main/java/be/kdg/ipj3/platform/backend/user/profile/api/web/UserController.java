@@ -92,7 +92,9 @@ public class UserController {
                 editUserDto.email(),
                 editUserDto.username(),
                 editUserDto.firstName(),
-                editUserDto.lastName()
+                editUserDto.lastName(),
+                editUserDto.favouritesVisibility(),
+                editUserDto.achievementsVisibility()
         );
 
         return ResponseEntity.ok(UserDto.from(user, publicFileManager));

@@ -64,7 +64,7 @@ public class LobbyController {
     public ResponseEntity<Void> leaveLobby() {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
-        lobbyService.leaveLobby(playerId);
+        lobbyService.removePlayer(playerId);
         return ResponseEntity.noContent().build();
     }
 
@@ -90,7 +90,7 @@ public class LobbyController {
     public ResponseEntity<LobbyDto> joinLobby(@RequestParam String inviteCode) {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
-        final Lobby lobby = lobbyService.joinLobbyByInviteCode(inviteCode, playerId);
+        final Lobby lobby = lobbyService.addPlayerByInviteCode(inviteCode, playerId);
 
         return ResponseEntity.ok(LobbyDto.from(lobby));
     }

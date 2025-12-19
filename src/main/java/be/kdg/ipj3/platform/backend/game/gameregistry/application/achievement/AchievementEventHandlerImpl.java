@@ -31,7 +31,7 @@ public class AchievementEventHandlerImpl implements AchievementEventHandler{
                     message.unlockedAt()
             );
         } catch (Exception e) {
-            log.warn("Cannot assign achievement:", e.getMessage());
+            log.warn("Cannot assign achievement {}", e.getMessage());
             throw new AmqpRejectAndDontRequeueException("Processing failed", e);
         }
     }

@@ -17,9 +17,6 @@ public class JpaAchievementAssignmentEntity {
     private JpaAchievementAssignmentEntityId id;
 
     @Column(nullable = false)
-    private UUID userId;
-
-    @Column(nullable = false)
     private LocalDateTime unlockedAt;
 
     protected JpaAchievementAssignmentEntity() { } // For JPA
@@ -30,8 +27,7 @@ public class JpaAchievementAssignmentEntity {
             UUID userId,
             LocalDateTime unlockedAt
     ) {
-        this.id = new JpaAchievementAssignmentEntityId(achievementId, gameId);
-        this.userId = userId;
+        this.id = new JpaAchievementAssignmentEntityId(achievementId, gameId, userId);
         this.unlockedAt = unlockedAt;
     }
 
@@ -48,8 +44,23 @@ public class JpaAchievementAssignmentEntity {
         return new AchievementAssignment(
                 new AchievementId(this.id.getAchievementId()),
                 new GameId(this.id.getGameId()),
-                new UserId(this.userId),
+                new UserId(this.id.getUserId()),
                 this.unlockedAt
         );
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (o == null || getClass() != o.getClass())
+            return false;
+        JpaAchievementAssignmentEntity that = (JpaAchievementAssignmentEntity) o;
+        return id.equals(that.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id.hashCode();
     }
 }

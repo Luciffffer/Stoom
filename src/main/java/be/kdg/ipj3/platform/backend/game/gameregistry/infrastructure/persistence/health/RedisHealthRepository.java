@@ -73,21 +73,22 @@ public class RedisHealthRepository implements GameHealthRepository {
     public List<GameHealthCheckTask> getGamesRequiringHealthCheck() {
         long twoMinutesAgo = System.currentTimeMillis() - (2 * 60 * 1000);
 
-        Set<String> tasks = redisTemplate.opsForZSet().rangeByScore(
+        Set<String> gameIds = redisTemplate.opsForZSet().rangeByScore(
                 GAMES_TO_CHECK_KEY,
                 0,
                 twoMinutesAgo
         );
 
-        if (tasks == null || tasks.isEmpty()) {
+        if (gameIds == null || gameIds.isEmpty()) {
             return List.of();
         }
 
-        return tasks.stream()
-                .map(task -> {
-                    String[] parts = task.split(":", 2);
-                    return new GameHealthCheckTask(parts[0], parts[1]);
+        return gameIds.stream()
+                .map(gameId -> {
+                    String healthUrl = (String) redisTemplate.opsForHash().get(HEALTH_URL_KEY, gameId);
+                    return new GameHealthCheckTask(gameId, healthUrl);
                 })
+                .filter(task -> task.healthCheckUrl() != null)
                 .toList();
     }
 

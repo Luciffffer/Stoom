@@ -6,6 +6,7 @@ import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManage
 import be.kdg.ipj3.platform.backend.user.profile.application.identity.IdentityProviderSyncService;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.Visibility;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -66,14 +67,21 @@ public class ProfileService {
         return user;
     }
 
-    public User updateUser(UserId userId, String email, String username, String firstName, String lastName) {
+    public User updateUser(UserId userId, String email, String username, String firstName, String lastName, Visibility profileVisibility, Visibility achievementsVisibility) {
         User user = findUserOrThrow(userId);
-        boolean changed = user.update(email, username, firstName, lastName);
+        boolean changedUser = user.update(email, username, firstName, lastName);
+        boolean changedProfile = user.updateProfile(profileVisibility, achievementsVisibility);
 
-        if (changed) {
+
+        if (changedUser || changedProfile) {
             userRepository.save(user);
             identityProviderSyncService.syncUserWithIdentityProvider(user);
             log.info("Updated user with id {} to email {}, username {} firstName {}, lastName {}", user.getUserId().id(), email, username, firstName, lastName);
+        }
+
+        if (changedUser) {
+            identityProviderSyncService.syncUserWithIdentityProvider(user);
+
         }
         return user;
     }
