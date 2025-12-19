@@ -38,6 +38,12 @@ public class FavouriteGameService {
     }
 
     public FavouriteGame markAsFavourite(GameId gameId, UserId userId) {
+
+        // check if not already marked as favourite
+        if (favouriteGameRepository.findByGameIdAndUserId(gameId, userId).isPresent()) {
+            throw new IllegalArgumentException("Game is already marked as favourite");
+        }
+
         FavouriteGame favouriteGame = FavouriteGame.create(
                 FavouriteGameId.create(),
                 gameId,

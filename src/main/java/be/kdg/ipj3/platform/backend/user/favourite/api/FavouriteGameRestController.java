@@ -4,6 +4,7 @@ import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvide
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameDto;
+import be.kdg.ipj3.platform.backend.user.favourite.api.dtos.NewFavouriteDto;
 import be.kdg.ipj3.platform.backend.user.favourite.application.FavouriteGameService;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.springframework.http.ResponseEntity;
@@ -32,10 +33,10 @@ public class FavouriteGameRestController {
     }
 
 
-    @PostMapping("/{gameId}")
+    @PostMapping()
     public ResponseEntity<Void> markAsFavourite(
             @PathVariable("userId") UUID userId,
-            @PathVariable("gameId") String gameId
+            @RequestBody NewFavouriteDto newFavouriteDto
     ) {
         UserId authenticatedUserId = new UserId(authenticatedUserProvider.getUserId());
 
@@ -43,7 +44,7 @@ public class FavouriteGameRestController {
             throw new ForbiddenException("You can only mark favourites for your own user account.");
         }
 
-        favouriteGameService.markAsFavourite(new GameId(gameId), authenticatedUserId);
+        favouriteGameService.markAsFavourite(new GameId(newFavouriteDto.gameId()), authenticatedUserId);
         return ResponseEntity.ok().build();
     }
 
