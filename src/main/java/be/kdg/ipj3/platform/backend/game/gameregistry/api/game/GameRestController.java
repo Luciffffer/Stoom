@@ -14,6 +14,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameQuery;
 import be.kdg.ipj3.platform.backend.user.internalapi.FavouriteGameApi;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import feign.Request;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,7 +40,6 @@ public class GameRestController {
     private final GameHealthCheckService healthChecks;
     private final AuthenticatedUserProvider authenticatedUserProvider;
 
-    private final FavouriteGameApi favouriteGameApi;
 
     private static final Logger log = LoggerFactory.getLogger(GameRestController.class);
 
@@ -48,7 +48,7 @@ public class GameRestController {
             IdempotencyStore idempotencyStore,
             ObjectMapper objectMapper,
             PublicFileManager publicFileManager,
-            GameHealthCheckService healthChecks, AuthenticatedUserProvider authenticatedUserProvider, FavouriteGameApi favouriteGameApi
+            GameHealthCheckService healthChecks, AuthenticatedUserProvider authenticatedUserProvider
     ) {
         this.games = games;
         this.idempotencyStore = idempotencyStore;
@@ -56,7 +56,6 @@ public class GameRestController {
         this.publicFileManager = publicFileManager;
         this.healthChecks = healthChecks;
         this.authenticatedUserProvider = authenticatedUserProvider;
-        this.favouriteGameApi = favouriteGameApi;
     }
 
     @PostMapping("/register")
@@ -96,11 +95,7 @@ public class GameRestController {
                 .orElse(null);
 
         // Fetch favourites once if user is logged in
-        var favouriteIds = userId != null
-                ? Set.copyOf(favouriteGameApi.getFavouriteGameIdsForUser(userId).stream()
-                .map(GameId::value)
-                .toList())
-                : Set.<String>of();
+        var favouriteIds = games.getFavoriteGameIdsForUser(userId);
 
         // Map to DTOs
         var dtos = gamesList.stream()
@@ -120,7 +115,8 @@ public class GameRestController {
     public ResponseEntity<List<GameDto>> searchGames(
             @RequestParam(required = false) String query,
             @RequestParam(required = false) List<String> category,
-            @RequestParam(defaultValue = "NEWEST") String sort
+            @RequestParam(defaultValue = "NEWEST") String sort,
+            @RequestParam(required = false) boolean favouriteCategory
     ) {
         var searchTerm = query != null && !query.isBlank()
                 ? Optional.of(query)
@@ -139,26 +135,25 @@ public class GameRestController {
             default -> GameQuery.SortOrder.NEWEST;
         };
 
-        var gameQuery = new GameQuery(
-                searchTerm,
-                categorySet,
-                sortOrder
-        );
-
-        // Fetch all games
-        var gamesList = games.searchGames(gameQuery);
-
         // Get user ID if authenticated
         var userId = Optional.ofNullable(authenticatedUserProvider.getUserIdNullSafe())
                 .map(UserId::new)
                 .orElse(null);
 
-        // Fetch favourites once if user is logged in
-        var favouriteIds = userId != null
-                ? Set.copyOf(favouriteGameApi.getFavouriteGameIdsForUser(userId).stream()
-                .map(GameId::value)
-                .toList())
-                : Set.<String>of();
+        var favouriteIds = games.getFavoriteGameIdsForUser(userId);
+
+
+        var gameQuery = new GameQuery(
+                searchTerm,
+                categorySet,
+                sortOrder,
+                favouriteCategory,
+                favouriteIds
+        );
+
+        // Fetch all games
+        var gamesList = games.searchGames(gameQuery);
+
 
         // Map to DTOs
         var dtos = gamesList.stream()
@@ -178,10 +173,11 @@ public class GameRestController {
         var id = new GameId(gameId);
         var game = games.getById(id);
 
-        boolean isFavourite = Optional.ofNullable(authenticatedUserProvider.getUserIdNullSafe())
+        var userId = Optional.ofNullable(authenticatedUserProvider.getUserIdNullSafe())
                 .map(UserId::new)
-                .map(userId -> favouriteGameApi.isGameFavouriteForUser(userId, id))
-                .orElse(false);
+                .orElse(null);
+
+        boolean isFavourite = games.isGameFavouriteForUser(userId, id);
 
         return ResponseEntity.ok(GameDto.fromDomain(
                 game,

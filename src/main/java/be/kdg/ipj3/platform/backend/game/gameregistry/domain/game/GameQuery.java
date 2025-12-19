@@ -8,7 +8,9 @@ import java.util.Set;
 public record GameQuery(
         Optional<String> searchTerm,
         Set<Category> categories,
-        SortOrder sortOrder
+        SortOrder sortOrder,
+        boolean favouriteCategory,
+        Set<String> favouriteGameIds
 ) {
     public enum SortOrder {
         TITLE_ASC,
@@ -21,5 +23,7 @@ public record GameQuery(
         searchTerm = searchTerm == null ? Optional.empty() : searchTerm;
         categories = categories == null ? Collections.emptySet() : categories;
         sortOrder = sortOrder == null ? SortOrder.NEWEST : sortOrder;
+        favouriteCategory = favouriteCategory;
+        favouriteGameIds = favouriteGameIds == null ? Collections.emptySet() : favouriteGameIds;
     }
 }
