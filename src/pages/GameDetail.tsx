@@ -113,7 +113,9 @@ function GameDetail() {
                   />
                 )}
 
-                <FavouriteButton game={game} />
+                {isAuthenticated() && (
+                  <FavouriteButton game={game} key={game?.id} />
+                )}
               </div>
             </div>
             <div className="mt-12 md:mt-6 text-muted-foreground">

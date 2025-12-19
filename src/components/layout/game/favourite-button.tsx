@@ -1,5 +1,5 @@
 import type { Game } from '@/model/game';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useState } from 'react';
 import securityContext from '@/context/security/security-context';
 import { Button } from '@/components/ui/button.tsx';
 import { cn } from '@/lib/utils.ts';
@@ -21,26 +21,16 @@ function FavouriteButton({ game }: FavouriteButtonProps) {
 
   const [isFavourite, setIsFavourite] = useState(!!game?.isFavourite);
 
-  useEffect(() => {
-    setIsFavourite(!!game?.isFavourite);
-  }, [game]);
-
-  const {
-    mutate: markAsFavourite,
-    isPending: isMarking,
-    isError: markError,
-  } = useMarkAsFavourite();
-  const {
-    mutate: unmarkAsFavourite,
-    isPending: isUnmarking,
-    isError: unmarkError,
-  } = useUnmarkAsFavourite();
+  const { mutate: markAsFavourite, isPending: isMarking } =
+    useMarkAsFavourite();
+  const { mutate: unmarkAsFavourite, isPending: isUnmarking } =
+    useUnmarkAsFavourite();
 
   const isLoading = isMarking || isUnmarking;
 
   const toggleFavourite = () => {
     if (!isAuthenticated() || !game || !loggedInUser?.id) return;
-
+    console.log('test');
     if (!isFavourite) {
       markAsFavourite(
         { userId: loggedInUser.id, gameId: game.id },
