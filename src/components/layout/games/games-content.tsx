@@ -67,7 +67,7 @@ function GamesContent() {
         }
       />
 
-      <CategoriesList />
+      <CategoriesList loggedInUser={loggedInUser} />
 
       <GameList
         allGames={[...onlineGames, ...offlineGames]}

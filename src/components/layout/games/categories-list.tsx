@@ -13,8 +13,13 @@ import { toSentenceCase } from '@/lib/strings';
 import { useQuery } from '@tanstack/react-query';
 import { Blocks, Check, HeartIcon } from 'lucide-react';
 import { toast } from 'sonner';
+import type { User } from '@/model/user.ts';
 
-function CategoriesList() {
+interface CategoriesListProps {
+  loggedInUser?: User;
+}
+
+function CategoriesList({ loggedInUser }: CategoriesListProps) {
   const {
     data: categories,
     isLoading,
@@ -63,20 +68,22 @@ function CategoriesList() {
               </CarouselItem>
             ))}
 
-          <CarouselItem key={'favourites'} className="basis-42">
-            <Button
-              variant="outline"
-              className={`rounded-full w-full h-9 ${
-                favourites ? 'border-primary/50!' : ''
-              }`}
-              onClick={() => setFavourites(!favourites)}
-              aria-checked={favourites}
-            >
-              {favourites && <Check />}
-              <HeartIcon className="text-destructive" />
-              {toSentenceCase('favourites')}
-            </Button>
-          </CarouselItem>
+          {loggedInUser && (
+            <CarouselItem key={'favourites'} className="basis-42">
+              <Button
+                variant="outline"
+                className={`rounded-full w-full h-9 ${
+                  favourites ? 'border-primary/50!' : ''
+                }`}
+                onClick={() => setFavourites(!favourites)}
+                aria-checked={favourites}
+              >
+                {favourites && <Check />}
+                <HeartIcon className="text-destructive" />
+                {toSentenceCase('favourites')}
+              </Button>
+            </CarouselItem>
+          )}
 
           {sortedCategories &&
             sortedCategories.map(category => {
