@@ -53,6 +53,7 @@ export default function Profile() {
         <ProfileSection title={'Favourite games'}>
           <FavouriteGameList
             games={favouriteGames ?? null}
+            showTitle={false}
             isPrivate={
               isPrivateFavourites ||
               user?.profile?.favouritesVisibility === 'PRIVATE' ||
