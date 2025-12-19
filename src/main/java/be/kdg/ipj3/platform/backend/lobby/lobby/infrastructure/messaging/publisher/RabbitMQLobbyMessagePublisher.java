@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.messaging.publisher;
 
 import be.kdg.ipj3.messages.LobbyStartRequestMessage;
+import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartRequestEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.messaging.RabbitMQConstants;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
@@ -18,13 +19,16 @@ public class RabbitMQLobbyMessagePublisher {
     private static final Logger log = LoggerFactory.getLogger(RabbitMQLobbyMessagePublisher.class);
     private final RabbitTemplate rabbitTemplate;
     private final UserApi userApi;
+    private final PublicFileManager publicFileManager;
 
     public RabbitMQLobbyMessagePublisher(
             RabbitTemplate rabbitTemplate,
-            UserApi userApi
+            UserApi userApi,
+            PublicFileManager publicFileManager
     ) {
         this.rabbitTemplate = rabbitTemplate;
         this.userApi = userApi;
+        this.publicFileManager = publicFileManager;
     }
 
     // Domain event listeners
@@ -51,7 +55,7 @@ public class RabbitMQLobbyMessagePublisher {
                         users.map(user -> new LobbyStartRequestMessage.PlayerDto(
                                 user.id(),
                                 user.username(),
-                                user.avatarUrl()
+                                user.avatarUrl().isBlank() ? null : publicFileManager.getPublicUrl(user.avatarUrl())
                         )).toList(),
                         aiTypeIds
                 )

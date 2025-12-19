@@ -38,8 +38,13 @@ public class GCSPublicFileManager implements PublicFileManager {
     }
 
     public void deleteFile(String fileName) {
-        BlobId blobId = BlobId.of(config.getBucketName(), fileName);
-        storage.delete(blobId);
+        try {
+            BlobId blobId = BlobId.of(config.getBucketName(), fileName);
+            storage.delete(blobId);
+        } catch (Exception ex) {
+            log.error("Error deleting file: {}", fileName, ex);
+            // Ignore deletion errors, other process cleanup can handle it
+        }
     }
 
     public String getPublicUrl(String objectPath) {
