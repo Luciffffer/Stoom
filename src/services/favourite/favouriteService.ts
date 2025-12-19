@@ -17,7 +17,7 @@ export function unmarkAsFavourite(
   return api.delete(`/users/${userId}/favourites/${gameId}`);
 }
 
-export function getAllFavouriteGamesOfUser(userId: string): Promise<Game[]> {
+export function getAllFavouriteGamesOfUser(userId?: string): Promise<Game[]> {
   return api
     .get<Game[]>(`/users/${userId}/favourites`)
     .then(response => response.data);
