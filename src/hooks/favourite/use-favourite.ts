@@ -1,9 +1,10 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { gameKeys } from '@/api/keys/game';
 import {
   markAsFavourite,
   unmarkAsFavourite,
 } from '@/services/favourite/favouriteService.ts';
+import { favouriteQueries } from '@/api/queries/favourite.ts';
 
 export function useMarkAsFavourite() {
   const queryClient = useQueryClient();
@@ -36,4 +37,13 @@ export function useUnmarkAsFavourite() {
       queryClient.invalidateQueries({ queryKey: gameKeys.all });
     },
   });
+}
+
+export function useFavouriteGames(userId?: string) {
+  const { data: games, ...restQuery } = useQuery(favouriteQueries.all(userId));
+
+  return {
+    ...restQuery,
+    games,
+  };
 }
