@@ -1,0 +1,82 @@
+package be.kdg.ipj3.platform.backend.common.application.email;
+
+import com.sendgrid.*;
+import com.sendgrid.helpers.mail.Mail;
+import com.sendgrid.helpers.mail.objects.Email;
+import com.sendgrid.helpers.mail.objects.Personalization;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.springframework.context.annotation.Profile;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Component;
+
+
+import org.springframework.beans.factory.annotation.Value;
+
+import java.util.concurrent.CompletableFuture;
+
+@Component
+@Profile("sendgrid")
+public class SendGridEmailSender implements EmailSender {
+
+
+    private static final Logger log = LogManager.getLogger(SendGridEmailSender.class);
+    private final String apiKey;
+    private final String senderEmail;
+
+    public SendGridEmailSender(
+            @Value("${email.sendgrid.api-key}") String apiKey,
+            @Value("${email.sender-email}") String senderEmail
+    ) {
+        this.apiKey = apiKey;
+        this.senderEmail = senderEmail;
+    }
+
+    @Async
+    @Override
+    public CompletableFuture<Boolean> sendSingleTemplateEmailAsync(
+            String to,
+            String templateId,
+            Object dynamicData,
+            String bcc
+    ) {
+        try {
+            SendGrid client = new SendGrid(apiKey);
+
+            Email from = new Email(senderEmail, senderEmail);
+            Email toEmail = new Email(to);
+
+            Mail mail = new Mail();
+            mail.setFrom(from);
+            mail.setTemplateId(templateId);
+
+            Personalization personalization = new Personalization();
+            personalization.addTo(toEmail);
+
+            if (bcc != null && !bcc.isBlank()) {
+                personalization.addBcc(new Email(bcc));
+            }
+
+            // dynamic template data
+            mail.addPersonalization(personalization);
+            mail.personalization.get(0)
+                    .addDynamicTemplateData("data", dynamicData);
+
+            Request request = new Request();
+            request.setMethod(Method.POST);
+            request.setEndpoint("mail/send");
+            request.setBody(mail.build());
+
+            Response response = client.api(request);
+
+            return CompletableFuture.completedFuture(
+                    response.getStatusCode() >= 200 && response.getStatusCode() < 300
+            );
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            log.error("Failed to send email via SendGrid", e);
+            return CompletableFuture.completedFuture(false);
+        }
+    }
+}
