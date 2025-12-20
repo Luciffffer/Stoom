@@ -1,0 +1,64 @@
+import { Skeleton } from '@/components/ui/skeleton';
+import type { Game } from '@/model/game';
+import { Columns3 } from 'lucide-react';
+import GameCard from './game-card';
+
+interface FavouriteGameListProps {
+  games: Game[] | null;
+  isPrivate?: boolean;
+  showTitle?: boolean;
+  shouldShowSkeleton: boolean;
+}
+
+function FavouriteGameList({
+  games,
+  isPrivate = false,
+  showTitle = true,
+  shouldShowSkeleton,
+}: FavouriteGameListProps) {
+  return (
+    <section className="max-w-7xl mx-auto">
+      {showTitle && (
+        <div className="flex gap-3 items-center text-muted-foreground uppercase font-medium mb-3">
+          <Columns3 className="w-5 aspect-square" />
+          <h1>Favourite Games</h1>
+        </div>
+      )}
+
+      <ul className="grid grid-cols-4 gap-3">
+        {/* Loading Skeleton */}
+        {shouldShowSkeleton &&
+          Array.from({ length: 4 }).map((_, index) => (
+            <li key={index}>
+              <Skeleton className="bg-muted rounded-lg aspect-video" />
+            </li>
+          ))}
+
+        {/* Private state */}
+        {!shouldShowSkeleton && isPrivate && (
+          <p className="col-span-4 text-center text-muted-foreground py-32">
+            This user’s favourite games are private.
+          </p>
+        )}
+
+        {/* Empty state */}
+        {!shouldShowSkeleton && !isPrivate && games?.length === 0 && (
+          <p className="col-span-4 text-center text-muted-foreground py-32">
+            No favourite games found.
+          </p>
+        )}
+
+        {/* Games list */}
+        {!shouldShowSkeleton &&
+          !isPrivate &&
+          games?.map(game => (
+            <li key={game.id}>
+              <GameCard game={game} />
+            </li>
+          ))}
+      </ul>
+    </section>
+  );
+}
+
+export default FavouriteGameList;

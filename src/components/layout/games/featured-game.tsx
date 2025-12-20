@@ -2,8 +2,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useGameFilter } from '@/context/game-filter/hook';
 import { toSentenceCase } from '@/lib/strings';
 import type { Game } from '@/model/game';
-import { LayoutDashboard } from 'lucide-react';
+import { HeartIcon, LayoutDashboard } from 'lucide-react';
 import { Link } from 'react-router';
+import { Badge } from '@/components/ui/badge.tsx';
 
 interface FeaturedGameProps {
   game: Game | null;
@@ -53,6 +54,16 @@ function FeaturedGame({ game, shouldShowSkeleton }: FeaturedGameProps) {
               alt={game.gameSpecs.title}
               className="bg-muted"
             />
+            {game.isFavourite && (
+              <>
+                <Badge
+                  className="absolute top-3 left-3 h-9 w-9"
+                  variant="destructive"
+                >
+                  <HeartIcon className="w-6! h-6!" />
+                </Badge>
+              </>
+            )}
             <ul className="absolute left-3 bottom-3 max-w-full flex gap-3 flex-wrap">
               {game.gameSpecs.categories.slice(0, 3).map(category => (
                 <li

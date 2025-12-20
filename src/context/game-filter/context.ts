@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext } from 'react';
 
 export interface GameFilterContext {
   selectedCategories: string[];
@@ -8,6 +8,10 @@ export interface GameFilterContext {
   setSearchQuery: (query: string) => void;
   sortOption: string;
   setSortOption: (option: string) => void;
+  favourites: boolean;
+  setFavourites: (favourites: boolean) => void;
 }
 
-export const GameFilterContext = createContext<GameFilterContext | undefined>(undefined);
+export const GameFilterContext = createContext<GameFilterContext | undefined>(
+  undefined
+);

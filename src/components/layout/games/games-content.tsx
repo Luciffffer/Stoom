@@ -6,23 +6,42 @@ import GameList from './game-list';
 import { useGameFilter } from '@/context/game-filter';
 import CategoriesList from './categories-list';
 import GameSearch from './game-search';
+import { useContext } from 'react';
+import SecurityContext from '@/context/security/security-context.ts';
+import { useFavouriteGames } from '@/hooks/favourite/use-favourite.ts';
+import FavouriteGameList from '@/components/layout/games/favourite-game-list.tsx';
 
 function GamesContent() {
-  const { selectedCategories, searchQuery, sortOption } = useGameFilter();
+  const { selectedCategories, searchQuery, sortOption, favourites } =
+    useGameFilter();
+
+  const { isInitialised, loggedInUser } = useContext(SecurityContext);
 
   const {
     data: games,
     isLoading,
     isError,
   } = useQuery(
-    gameQueries.search({
-      query: searchQuery,
-      categories: selectedCategories,
-      sort: sortOption,
-    })
+    gameQueries.search(
+      {
+        query: searchQuery,
+        categories: selectedCategories,
+        sort: sortOption,
+        favouriteCategory: favourites,
+      },
+      {
+        enabled: isInitialised,
+      }
+    )
   );
 
-  if (isError) {
+  const {
+    games: favouriteGames,
+    isLoading: isLoadingFavourites,
+    isError: isErrorFavourites,
+  } = useFavouriteGames(loggedInUser?.id, !!loggedInUser?.id);
+
+  if (isError || isErrorFavourites) {
     toast.error('Failed to load games. Please try again later.');
   }
 
@@ -38,14 +57,21 @@ function GamesContent() {
 
       <FeaturedGame
         game={onlineGames[0] ?? null}
-        shouldShowSkeleton={isLoading || isError}
+        shouldShowSkeleton={isLoading || isError || !isInitialised}
       />
 
-      <CategoriesList />
+      <FavouriteGameList
+        games={favouriteGames ?? null}
+        shouldShowSkeleton={
+          isLoadingFavourites || isErrorFavourites || !isInitialised
+        }
+      />
+
+      <CategoriesList loggedInUser={loggedInUser} />
 
       <GameList
         allGames={[...onlineGames, ...offlineGames]}
-        shouldShowSkeleton={isLoading || isError}
+        shouldShowSkeleton={isLoading || isError || !isInitialised}
       />
     </div>
   );

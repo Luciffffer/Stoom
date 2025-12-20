@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import type { Game } from '@/model/game';
-import { WifiOff } from 'lucide-react';
+import { HeartIcon, WifiOff } from 'lucide-react';
 import { Link } from 'react-router';
 
 interface GameCardProps {
@@ -26,6 +26,16 @@ function GameCard({ game, variant = 'default' }: GameCardProps) {
           <WifiOff />
           Offline
         </Badge>
+      )}
+      {game.isFavourite && (
+        <>
+          <Badge
+            className="absolute top-3 left-3 h-7 w-7"
+            variant="destructive"
+          >
+            <HeartIcon className="w-10! h-10!" />
+          </Badge>
+        </>
       )}
       <div
         className="bg-background/70 absolute w-full h-full top-full left-0 transition-all

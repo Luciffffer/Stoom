@@ -22,16 +22,21 @@ export const gameQueries = {
     enabled: enabled,
   }),
 
-  search: (params: {
-    query?: string;
-    categories?: string[];
-    sort?: string;
-  }): UseQueryOptions<Game[]> => ({
+  search: (
+    params: {
+      query?: string;
+      categories?: string[];
+      sort?: string;
+      favouriteCategory?: boolean;
+    },
+    options?: { enabled?: boolean }
+  ): UseQueryOptions<Game[]> => ({
     queryKey: gameKeys.search(params),
     queryFn: async (): Promise<Game[]> => {
       const { data } = await api.get<Game[]>('/games/search', { params });
       return data;
     },
+    enabled: options?.enabled ?? true,
   }),
 
   ownership: (gameId: string) => ({

@@ -50,7 +50,7 @@ function GameList({ allGames: games, shouldShowSkeleton }: GameListProps) {
           games &&
           games.map(game => (
             <li key={game.id}>
-              <GameCard game={game} />
+              <GameCard game={game} key={game.id} />
             </li>
           ))}
       </ul>

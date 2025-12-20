@@ -8,6 +8,7 @@ export function GameFilterProvider({ children }: PropsWithChildren) {
   const selectedCategories = searchParams.getAll('category');
   const searchQuery = searchParams.get('search') || '';
   const sortOption = searchParams.get('sort') || '';
+  const favourites = searchParams.get('favourites') === 'true';
 
   const updateParams = (updates: Record<string, string | string[] | null>) => {
     setSearchParams(prev => {
@@ -48,6 +49,10 @@ export function GameFilterProvider({ children }: PropsWithChildren) {
     updateParams({ sort: option });
   };
 
+  const setFavourites = (favourites: boolean) => {
+    updateParams({ favourites: favourites ? 'true' : null });
+  };
+
   const clearFilters = () => {
     setSearchParams(new URLSearchParams());
   };
@@ -62,6 +67,8 @@ export function GameFilterProvider({ children }: PropsWithChildren) {
         setSearchQuery,
         sortOption,
         setSortOption,
+        favourites,
+        setFavourites,
       }}
     >
       {children}

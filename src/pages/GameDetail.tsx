@@ -11,6 +11,7 @@ import AchievementsList from '@/components/layout/game/achievements-list';
 import { BuyButton } from '@/components/layout/game/buy-button';
 import PlayButton from '@/components/layout/game/play-button';
 import { useParams } from 'react-router';
+import FavouriteButton from '@/components/layout/game/favourite-button.tsx';
 
 function GameDetail() {
   const { id } = useParams();
@@ -99,17 +100,23 @@ function GameDetail() {
 
               {(isLoading || isError) && <Skeleton className="h-12 w-52" />}
 
-              {game && ownership?.owns ? (
-                // --- PLAY BUTTON ---
-                <PlayButton game={game} />
-              ) : (
-                // --- BUY NOW BUTTON ---
-                <BuyButton
-                  refetchGame={refetchGame}
-                  game={game}
-                  isLoadingGame={isLoading}
-                />
-              )}
+              <div className="flex items-center gap-2">
+                {game && ownership?.owns ? (
+                  // --- PLAY BUTTON ---
+                  <PlayButton game={game} />
+                ) : (
+                  // --- BUY NOW BUTTON ---
+                  <BuyButton
+                    refetchGame={refetchGame}
+                    game={game}
+                    isLoadingGame={isLoading}
+                  />
+                )}
+
+                {isAuthenticated() && (
+                  <FavouriteButton game={game} key={game?.id} />
+                )}
+              </div>
             </div>
             <div className="mt-12 md:mt-6 text-muted-foreground">
               {isLoading || isError ? (

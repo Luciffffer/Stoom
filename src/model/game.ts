@@ -28,4 +28,5 @@ export interface Game {
   supportedAiBots: AiBot[];
   updatedAt: Date;
   frontendPlayMountUrl: string;
+  isFavourite?: boolean;
 }

@@ -11,17 +11,23 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useGameFilter } from '@/context/game-filter/hook';
 import { toSentenceCase } from '@/lib/strings';
 import { useQuery } from '@tanstack/react-query';
-import { Blocks, Check } from 'lucide-react';
+import { Blocks, Check, HeartIcon } from 'lucide-react';
 import { toast } from 'sonner';
+import type { User } from '@/model/user.ts';
 
-function CategoriesList() {
+interface CategoriesListProps {
+  loggedInUser?: User;
+}
+
+function CategoriesList({ loggedInUser }: CategoriesListProps) {
   const {
     data: categories,
     isLoading,
     isError,
   } = useQuery(categoryQueries.all());
 
-  const { selectedCategories, toggleCategory } = useGameFilter();
+  const { selectedCategories, toggleCategory, favourites, setFavourites } =
+    useGameFilter();
 
   if (isError) {
     return toast.error('Failed to load categories. Please try again later.');
@@ -61,6 +67,23 @@ function CategoriesList() {
                 <Skeleton className="bg-muted h-9 rounded-full"></Skeleton>
               </CarouselItem>
             ))}
+
+          {loggedInUser && (
+            <CarouselItem key={'favourites'} className="basis-42">
+              <Button
+                variant="outline"
+                className={`rounded-full w-full h-9 ${
+                  favourites ? 'border-primary/50!' : ''
+                }`}
+                onClick={() => setFavourites(!favourites)}
+                aria-checked={favourites}
+              >
+                {favourites && <Check />}
+                <HeartIcon className="text-destructive" />
+                {toSentenceCase('favourites')}
+              </Button>
+            </CarouselItem>
+          )}
 
           {sortedCategories &&
             sortedCategories.map(category => {
