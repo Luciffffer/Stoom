@@ -1,0 +1,67 @@
+package be.kdg.ipj3.platform.backend.game.order.application;
+
+import be.kdg.ipj3.platform.backend.game.order.application.dtos.CheckoutSessionDto;
+import be.kdg.ipj3.platform.backend.game.order.domain.Order;
+import be.kdg.ipj3.platform.backend.game.order.domain.exception.PaymentException;
+import com.stripe.exception.StripeException;
+import com.stripe.param.checkout.SessionCreateParams;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Value;
+
+import com.stripe.model.checkout.Session;
+import org.springframework.stereotype.Service;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
+@Service
+public class StripePaymentService implements PaymentProvider {
+    private static final Logger log = LogManager.getLogger(StripePaymentService.class);
+    @Value("${app.frontend-base-url}")
+    private String baseUrl;
+
+    @Override
+    public CheckoutSessionDto createCheckoutSession(Order order) throws PaymentException {
+        String successUrl = baseUrl + "/games/" + URLEncoder.encode(order.getGameId().toString(), StandardCharsets.UTF_8)
+                + "?orderId=" + URLEncoder.encode(order.getId().toString(), StandardCharsets.UTF_8);
+
+        String cancelUrl = baseUrl + "/games/" + URLEncoder.encode(order.getGameId().toString(), StandardCharsets.UTF_8)
+                + "?orderId=" + URLEncoder.encode(order.getId().toString(), StandardCharsets.UTF_8);
+
+        // Only one line item since your Order has a single price/game
+        SessionCreateParams.LineItem lineItem = SessionCreateParams.LineItem.builder()
+                .setQuantity(1L)
+                .setPriceData(SessionCreateParams.LineItem.PriceData.builder()
+                        .setCurrency("eur")
+                        .setUnitAmount(order.getPriceAtPurchase().toCents()) // price in cents
+                        .setProductData(SessionCreateParams.LineItem.PriceData.ProductData.builder()
+                                .setName(order.getGameId().toString()) // or a proper game name
+                                .build())
+                        .build())
+                .build();
+
+        // Build session params
+        SessionCreateParams params = SessionCreateParams.builder()
+                .setMode(SessionCreateParams.Mode.PAYMENT)
+                .setSuccessUrl(successUrl)
+                .setCancelUrl(cancelUrl)
+                .putMetadata("orderId", order.getId().toString())
+                .addLineItem(lineItem)
+                .build();
+
+        // Create Stripe session
+        Session session;
+        try{
+            session = Session.create(params);
+        }
+        catch (StripeException e){
+            log.error("Error creating Stripe session for order " + order.getId(), e);
+            throw new PaymentException("Failed to create payment session", e);
+        }
+
+        // Return URL for frontend
+        return new CheckoutSessionDto(session.getUrl());
+    }
+
+}

@@ -31,7 +31,7 @@ spring:
   sql:
     init:
       mode: ${SQL_INIT_MODE:never}
-      data-locations: classpath:sql/user/friend.sql, classpath:sql/user/user.sql, classpath:sql/game/orders.sql, classpath:sql/communication/chat.sql
+      data-locations: classpath:sql/user/friend.sql, classpath:sql/user/user.sql, classpath:sql/game/game.sql, classpath:sql/game/achievements.sql, classpath:sql/game/ai_bots.sql, classpath:sql/game/orders.sql, classpath:sql/communication/chat.sql
 
   jpa:
     hibernate:
@@ -58,6 +58,10 @@ spring:
       credentials:
         location: ${GCP_CREDENTIALS_LOCATION:file:src/main/resources/gcp-credentials.json}
 
+
+app:
+  frontend-base-url: ${APP_BASE_URL:http://localhost:5173}  # frontend base url
+
 gcs:
   bucket-name: ${GCS_BUCKET_NAME:stoom-images}
 
@@ -79,3 +83,8 @@ email:
     api-key: ${SENDGRID_API_KEY:}   # empty string fallback
     templates:
       order-confirmation: ${SENDGRID_ORDER_CONFIRMATION_TEMPLATE_ID:}
+
+
+stripe:
+  secret-key=${STRIPE_SECRET_KEY:}
+
