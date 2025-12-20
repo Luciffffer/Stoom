@@ -91,6 +91,8 @@ dependencies {
 
     implementation("org.keycloak:keycloak-admin-client:26.0.7")
 
+    implementation("com.sendgrid:sendgrid-java:4.4.1")
+
     // Custom integration events library
     implementation("be.kdg.ipj3:integration-events:1.0-SNAPSHOT")
 }

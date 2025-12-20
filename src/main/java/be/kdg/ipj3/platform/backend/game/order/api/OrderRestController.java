@@ -41,7 +41,7 @@ public class OrderRestController {
     public OrderDto getOrderById(@PathVariable UUID orderId) {
         final UserId authenticatedUserId = new UserId(authenticatedUserProvider.getUserId());
 
-        Order order = orderService.GetOrderOfUser(new OrderId(orderId), authenticatedUserId);
+        Order order = orderService.getOrderOfUser(new OrderId(orderId), authenticatedUserId);
 
         return OrderDto.from(order);
     }
