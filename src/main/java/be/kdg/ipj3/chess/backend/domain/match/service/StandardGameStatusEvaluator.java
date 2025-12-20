@@ -23,7 +23,7 @@
 //    public MatchStatus evaluate(Board board, Color nextToMove) {
 //        // 1. Check for Insufficient Material (Automatic Draw)
 //        if (isInsufficientMaterial(board)) {
-//            return MatchStatus.DRAW;
+//            return MatchStatus.FINISHED;
 //        }
 //
 //        // 2. Check if the player has ANY legal moves
@@ -93,7 +93,7 @@
 //        return moves;
 //    }
 //
-//     --- Helpers ---
+////  --- Helpers ---
 //
 //    private boolean isInsufficientMaterial(Board board) {
 //        int whitePower = 0;

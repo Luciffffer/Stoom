@@ -3,19 +3,18 @@ package be.kdg.ipj3.chess.backend.application.match.query;
 import be.kdg.ipj3.chess.backend.domain.match.MatchId;
 import be.kdg.ipj3.chess.backend.domain.match.MatchResult;
 import be.kdg.ipj3.chess.backend.domain.match.MatchStatus;
-import be.kdg.ipj3.chess.backend.domain.user.UserId;
 
 import java.net.URI;
 
-public record MatchStateView(
+public record MatchStateDto(
     MatchId matchId,
     String fen,
     MatchStatus status,
     MatchResult matchResult,
-    PlayerView whitePlayer,
-    PlayerView blackPlayer
+    PlayerDto whitePlayer,
+    PlayerDto blackPlayer
 ) {
-    public record PlayerView(
+    public record PlayerDto(
             String id,
             String displayName,
             URI profilePictureUrl,

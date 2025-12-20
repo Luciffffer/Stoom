@@ -28,22 +28,26 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
     private final MatchId id;
 
     private Board board;
+    private final List<MoveRecord> moveHistory;
+    private final List<Long> repetitionHistory;
 
     // Players
-    private Player whitePlayer;
-    private Player blackPlayer;
+    private final Player whitePlayer;
+    private final Player blackPlayer;
 
     // State
     private MatchStatus status;
     private MatchResult result;
 
-    private Instant startedAt;
+    private final Instant startedAt;
     private Instant lastMoveAt;
     private Instant endedAt;
 
     public Match(
             final MatchId id,
             final Board board,
+            final List<MoveRecord> moveHistory,
+            final List<Long> repetitionHistory,
             final Player whitePlayer,
             final Player blackPlayer,
             final MatchStatus status,
@@ -54,6 +58,8 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
     ) {
         this.id = id;
         this.board = board;
+        this.moveHistory = moveHistory != null ? new ArrayList<>(moveHistory) : new ArrayList<>();
+        this.repetitionHistory = repetitionHistory != null ? new ArrayList<>(repetitionHistory) : new ArrayList<>();
         this.whitePlayer = whitePlayer;
         this.blackPlayer = blackPlayer;
         this.status = status;
@@ -72,6 +78,8 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
         this(
                 id,
                 board,
+                new ArrayList<>(),
+                new ArrayList<>(),
                 whitePlayer,
                 blackPlayer,
                 MatchStatus.IN_PROGRESS,
@@ -124,6 +132,9 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
         // Apply the move
         board = board.apply(move);
 
+        // Update history
+        updateMatchHistory(move, playerColor);
+
         // Update player clocks
         Instant now = Instant.now();
         Duration elapsed = Duration.between(lastMoveAt != null ? lastMoveAt : startedAt, now);
@@ -162,6 +173,9 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
 
         // Apply the move
         board = board.apply(move);
+
+        // Update history
+        updateMatchHistory(move, board.getToMove().opposite());
 
         lastMoveAt = Instant.now();
 
@@ -229,6 +243,14 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
         return board;
     }
 
+    public List<MoveRecord> getMoveHistory() {
+        return Collections.unmodifiableList(moveHistory);
+    }
+
+    public List<Long> getRepetitionHistory() {
+        return Collections.unmodifiableList(repetitionHistory);
+    }
+
     public Player getWhitePlayer() {
         return whitePlayer;
     }
@@ -290,6 +312,13 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
         return nextColor == Color.WHITE ? whitePlayer : blackPlayer;
     }
 
+    public MoveRecord getLastMoveRecord() {
+        if (moveHistory.isEmpty()) {
+            return null;
+        }
+        return moveHistory.getLast();
+    }
+
     // Helpers
 
     private static void validatePlayers(List<Player> players) {
@@ -317,6 +346,21 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
         if (!isOngoing()) {
             throw new IllegalStateException("Match is not ongoing.");
         }
+    }
+
+    private void updateMatchHistory(Move move, Color colorMoved) {
+        long positionHash = ZobristCalculator.calculate(this.board);
+
+        int occurrences = Collections.frequency(repetitionHistory, positionHash);
+        if (occurrences >= 2) {
+            finishMatch(MatchResult.draw(
+                    TerminationReason.THREEFOLD_REPETITION
+            ));
+        }
+
+        this.repetitionHistory.add(positionHash);
+
+        this.moveHistory.add(new MoveRecord(move, colorMoved, moveHistory.size() / 2 + 1));
     }
 
 }

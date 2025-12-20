@@ -28,6 +28,7 @@ public class UserService {
         if (user.isPresent()) {
             var existingUser = user.get();
             existingUser.updateData(displayName, profilePictureUrl);
+            users.save(existingUser);
             return existingUser;
         } else {
             var newUser = new User(

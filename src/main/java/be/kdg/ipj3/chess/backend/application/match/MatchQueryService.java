@@ -1,6 +1,6 @@
 package be.kdg.ipj3.chess.backend.application.match;
 
-import be.kdg.ipj3.chess.backend.application.match.query.MatchStateView;
+import be.kdg.ipj3.chess.backend.application.match.query.MatchStateDto;
 import be.kdg.ipj3.chess.backend.domain.aibot.AiBotRepository;
 import be.kdg.ipj3.chess.backend.domain.exception.NotFoundException;
 import be.kdg.ipj3.chess.backend.domain.match.MatchId;
@@ -33,7 +33,7 @@ public class MatchQueryService {
         this.aiBots = aiBots;
     }
 
-    public MatchStateView getMatchState(MatchId matchId) {
+    public MatchStateDto getMatchState(MatchId matchId) {
         var match = matches.findById(matchId)
                 .orElseThrow(() -> new NotFoundException("Match with id " + matchId.value() + " not found"));
 
@@ -42,7 +42,7 @@ public class MatchQueryService {
         var whitePlayerView = getPlayerView(match.getWhitePlayer());
         var blackPlayerView = getPlayerView(match.getBlackPlayer());
 
-        return new MatchStateView(
+        return new MatchStateDto(
                 match.getId(),
                 fen,
                 match.getStatus(),
@@ -53,11 +53,11 @@ public class MatchQueryService {
 
     }
 
-    private MatchStateView.PlayerView getPlayerView(Player player) {
+    private MatchStateDto.PlayerDto getPlayerView(Player player) {
         if (player.isHuman()) {
             var user = users.findById(player.getUserId())
                     .orElseThrow(() -> new NotFoundException("User with id " + player.getUserId().value() + " not found"));
-            return new MatchStateView.PlayerView(
+            return new MatchStateDto.PlayerDto(
                     user.getId().value().toString(),
                     user.getDisplayName(),
                     user.getProfilePictureUrl(),
@@ -67,7 +67,7 @@ public class MatchQueryService {
         } else {
             var aiBot = aiBots.findById(player.getAiBotId())
                     .orElseThrow(() -> new NotFoundException("AI Bot with id " + player.getAiBotId().value() + " not found"));
-            return new MatchStateView.PlayerView(
+            return new MatchStateDto.PlayerDto(
                     aiBot.id().value(),
                     aiBot.difficultyLevel(),
                     URI.create(this.baseUrl + "/" + aiBot.iconPath()),
