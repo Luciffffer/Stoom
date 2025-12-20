@@ -1,7 +1,6 @@
 package be.kdg.ipj3.platform.backend.game.order.api;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
-import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.game.order.api.dtos.CreateOrderDto;
@@ -9,7 +8,6 @@ import be.kdg.ipj3.platform.backend.game.order.api.dtos.OrderDto;
 import be.kdg.ipj3.platform.backend.game.order.application.OrderService;
 import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderId;
-import be.kdg.ipj3.platform.backend.user.friend.application.dtos.FriendDto;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -43,7 +41,7 @@ public class OrderRestController {
     public OrderDto getOrderById(@PathVariable UUID orderId) {
         final UserId authenticatedUserId = new UserId(authenticatedUserProvider.getUserId());
 
-        Order order = orderService.GetOrderOfUser(new OrderId(orderId), authenticatedUserId);
+        Order order = orderService.getOrderOfUser(new OrderId(orderId), authenticatedUserId);
 
         return OrderDto.from(order);
     }
