@@ -85,6 +85,9 @@ email:
       order-confirmation: ${SENDGRID_ORDER_CONFIRMATION_TEMPLATE_ID:}
 
 
-stripe:
-  secret-key=${STRIPE_SECRET_KEY:}
+
+payment:
+  stripe:
+    secret-key: ${STRIPE_SECRET_KEY:}
+  provider: ${PAYMENT_PROVIDER_ENABLED:enabled} # enabled or disabled
 

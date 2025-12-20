@@ -22,7 +22,7 @@ public class StripeConfig {
             log.error("Stripe secret key is not set! Please check your configuration. (see docs/stripe_setup.md)");
         }
         else{
-            log.info("Stripe initialized with secret key.", secretKey);
+            log.info("Stripe initialized with secret key.");
         }
     }
 }

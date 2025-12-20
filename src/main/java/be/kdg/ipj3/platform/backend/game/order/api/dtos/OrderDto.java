@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.game.order.application.dtos;
+package be.kdg.ipj3.platform.backend.game.order.api.dtos;
 
 import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderStatus;

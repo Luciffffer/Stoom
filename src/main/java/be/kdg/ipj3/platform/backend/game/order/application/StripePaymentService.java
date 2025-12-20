@@ -10,12 +10,19 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
 
 import com.stripe.model.checkout.Session;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 @Service
+@ConditionalOnProperty(
+        name = "payment.provider",
+        havingValue = "enabled",
+        matchIfMissing = true
+)
 public class StripePaymentService implements PaymentProvider {
     private static final Logger log = LogManager.getLogger(StripePaymentService.class);
     @Value("${app.frontend-base-url}")
