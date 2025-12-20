@@ -9,8 +9,8 @@ import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegistryService;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.game.order.application.dtos.CheckoutSessionDto;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.order.domain.*;
 import be.kdg.ipj3.platform.backend.game.order.domain.exception.UserAlreadyOwnsGameException;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
@@ -231,10 +231,23 @@ class OrderServiceTest {
 
         // Mock game and its information
         GameInformation gameInfo = mock(GameInformation.class);
+        GameInformation.ImageAssets imageAssets = mock(GameInformation.ImageAssets.class);
         when(gameInfo.price()).thenReturn(expectedPrice);
         when(gameInfo.title()).thenReturn("Test Game");
+        when(gameInfo.description()).thenReturn("Test Description");
+        when(gameInfo.imageAssets()).thenReturn(imageAssets);
+        when(imageAssets.coverImagePath()).thenReturn("cover.jpg");
         when(exampleGame.getGameInformation()).thenReturn(gameInfo);
         when(gameRegistryService.getById(gameId)).thenReturn(exampleGame);
+
+        // Mock user for email
+        when(exampleUser.email()).thenReturn("test@example.com");
+        when(exampleUser.firstName()).thenReturn("John");
+        when(exampleUser.lastName()).thenReturn("Doe");
+        when(userApi.getUserById(any(UUID.class))).thenReturn(exampleUser);
+
+        // Mock file manager
+        when(publicFileManager.getPublicUrl(anyString())).thenReturn("http://example.com/cover.jpg");
 
         when(orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID))
                 .thenReturn(List.of());
@@ -247,7 +260,7 @@ class OrderServiceTest {
         sut.create(userId, gameId);
 
         // Assert
-        verify(orderRepository).save(argThat(order ->
+        verify(orderRepository, atLeastOnce()).save(argThat(order ->
                 order.getUserId().equals(userId)
                         && order.getGameId().equals(gameId)
                         && order.getPriceAtPurchase().equals(expectedPrice)

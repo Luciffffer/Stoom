@@ -8,6 +8,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.*;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.health.GameHealthRepository;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.client.GameClient;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.client.dto.GameTicketDto;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.order.application.OrderService;
 import feign.FeignException;
 import feign.Request;
@@ -32,7 +33,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;

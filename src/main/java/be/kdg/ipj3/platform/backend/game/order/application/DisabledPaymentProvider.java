@@ -30,7 +30,7 @@ public class DisabledPaymentProvider implements PaymentProvider {
     private String baseUrl;
 
     public DisabledPaymentProvider(PaymentConfig paymentConfig) {
-        this.baseUrl = paymentConfig.getBaseUrl();
+        this.baseUrl = paymentConfig.getFrontendBaseUrl();
     }
 
     @Override

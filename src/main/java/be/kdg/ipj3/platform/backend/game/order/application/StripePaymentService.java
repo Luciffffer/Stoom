@@ -31,7 +31,7 @@ public class StripePaymentService implements PaymentProvider {
     private final String baseUrl;
 
     public StripePaymentService(PaymentConfig paymentConfig) {
-        this.baseUrl = paymentConfig.getBaseUrl();
+        this.baseUrl = paymentConfig.getFrontendBaseUrl();
     }
 
 

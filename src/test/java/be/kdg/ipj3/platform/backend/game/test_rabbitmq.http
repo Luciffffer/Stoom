@@ -17,9 +17,9 @@ Authorization: Basic dXNlcjpwYXNzd29yZA==
 Content-Type: application/json
 
 {
-"properties": {},
-"routing_key": "achievement.unlocked",
-"payload": "{\"achievementId\":\"first-game\",\"userId\":\"21c3f2fe-5a0e-407a-be8a-d6227ce13d0f\",\"gameId\":\"tictactoe\",\"unlockedAt\":\"2025-11-29T10:30:00\"}",  "payload_encoding": "string"
+  "properties": {},
+  "routing_key": "achievement.unlocked",
+  "payload": "{\"achievementId\":\"first-game\",\"userId\":\"21c3f2fe-5a0e-407a-be8a-d6227ce13d0f\",\"gameId\":\"tictactoe\",\"unlockedAt\":\"2025-11-29T10:30:00\"}",  "payload_encoding": "string"
 }
 
 ### Publish achievement.unlocked Event

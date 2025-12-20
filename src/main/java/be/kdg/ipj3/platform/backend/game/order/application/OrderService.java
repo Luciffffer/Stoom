@@ -1,6 +1,8 @@
 package be.kdg.ipj3.platform.backend.game.order.application;
 
+import be.kdg.ipj3.platform.backend.common.application.email.EmailSender;
 import be.kdg.ipj3.platform.backend.common.application.email.EmailService;
+import be.kdg.ipj3.platform.backend.common.application.email.SendGridTemplateProperties;
 import be.kdg.ipj3.platform.backend.common.application.email.TemplateData.OrderConfirmationTemplateData;
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
@@ -10,8 +12,8 @@ import be.kdg.ipj3.platform.backend.game.common.domain.Money;
 import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegistryService;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.game.order.application.dtos.CheckoutSessionDto;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderId;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderRepository;
@@ -39,7 +41,6 @@ public class OrderService {
 
 
 
-
     public OrderService(EmailService emailService, GameRegistryService gameRegistryService, OrderRepository orderRepository, UserApi userApi, PublicFileManager publicFileManager, PaymentProvider paymentProvider, PaymentConfig paymentConfig) {
         this.emailService = emailService;
         this.gameRegistryService = gameRegistryService;
@@ -61,6 +62,7 @@ public class OrderService {
         return order;
 
     }
+
     public List<Order> findByUserId(UserId userId){
         return orderRepository.findByUserId(userId);
     }

@@ -3,6 +3,7 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistenc
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.*;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.game.jpa.JpaGameEntity;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.game.jpa.JpaGameRepository;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.jpa.domain.Specification;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public class DbGameRepository implements GameRepository {
@@ -50,6 +52,23 @@ public class DbGameRepository implements GameRepository {
     }
 
     @Override
+    public List<Game> findAllByIds(List<GameId> gameIds) {
+        log.debug("Finding games by ids: {}", gameIds);
+        try {
+            List<String> ids = gameIds.stream()
+                    .map(GameId::value)
+                    .toList();
+            return jpaGameRepository.findAllById(ids)
+                    .stream()
+                    .map(JpaGameEntity::toDomain)
+                    .toList();
+        } catch (Exception e) {
+            log.error("Error finding games by ids: {}", gameIds, e);
+            throw e;
+        }
+    }
+
+    @Override
     public List<Game> findByQuery(GameQuery query) {
         Specification<JpaGameEntity> spec = Specification.unrestricted();
 
@@ -75,6 +94,19 @@ public class DbGameRepository implements GameRepository {
             });
         }
 
+
+        // Filter by favourite games (only if enabled)
+        if (query.favouriteCategory()) {
+            Set<String> favouriteGameIds = query.favouriteGameIds();
+            spec = spec.and((root, cq, cb) -> {
+                if (favouriteGameIds.isEmpty()) {
+                    return cb.disjunction();
+                }
+                return root.get("id").in(favouriteGameIds);
+            });
+        }
+
+
         // Sort
         spec = spec.and((root, cq, cb) -> {
             switch (query.sortOrder()) {
@@ -93,6 +125,8 @@ public class DbGameRepository implements GameRepository {
             }
             return cb.conjunction();
         });
+
+
 
         log.debug("Finding games by query: {}", query);
         try {

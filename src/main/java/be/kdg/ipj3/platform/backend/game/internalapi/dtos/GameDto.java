@@ -1,8 +1,7 @@
-package be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto;
+package be.kdg.ipj3.platform.backend.game.internalapi.dtos;
 
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
-import org.springframework.expression.spel.ast.NullLiteral;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,12 +14,14 @@ public record GameDto(
         List<AiBotDto> supportedAiBots,
         boolean online,
         LocalDateTime updatedAt,
-        String frontendPlayMountUrl
+        String frontendPlayMountUrl,
+        boolean isFavourite
 ) {
     public static GameDto fromDomain(
             Game game,
             boolean isOnline,
-            PublicFileManager publicFileManager
+            PublicFileManager publicFileManager,
+            boolean isFavourite
     ) {
         return new GameDto(
                 game.getGameId().value(),
@@ -34,7 +35,8 @@ public record GameDto(
                         .toList(),
                 isOnline,
                 game.getLastUpdatedAt(),
-                game.getFrontendPlayMountUrl()
+                game.getFrontendPlayMountUrl(),
+                isFavourite
         );
     }
 }

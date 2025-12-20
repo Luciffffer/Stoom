@@ -5,7 +5,7 @@ import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipId;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipRepository;
 import be.kdg.ipj3.platform.backend.user.friend.infrastructure.persistence.friendship.jpa.JpaFriendshipEntity;
 import be.kdg.ipj3.platform.backend.user.friend.infrastructure.persistence.friendship.jpa.JpaFriendshipRepository;
-import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
@@ -46,6 +46,12 @@ public class DbFriendshipRepository implements FriendshipRepository {
     @Override
     public Optional<Friendship> findById(FriendshipId id) {
         return jpaFriendshipRepository.findById(id.id())
+                .map(JpaFriendshipEntity::toDomain);
+    }
+
+    @Override
+    public Optional<Friendship> findFriendshipBetweenUsers(UserId userA, UserId userB) {
+        return jpaFriendshipRepository.findFriendshipBetweenUsers(userA.id(), userB.id())
                 .map(JpaFriendshipEntity::toDomain);
     }
 

@@ -30,6 +30,7 @@ public class RabbitMQAchievementEventConsumer {
     ))
     public void onAchievementUnlockedEventReceived(AchievementUnlockedMessage message, @Header("amqp_receivedRoutingKey") String routingKey) {
 
+
         log.info("RabbitMQ: Received a message on queue {} with routing key {}: {}",
                 RabbitMQConstants.ACHIEVEMENTS_QUEUE,
                 routingKey,
