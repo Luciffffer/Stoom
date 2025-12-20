@@ -5,5 +5,5 @@ import be.kdg.ipj3.platform.backend.game.order.domain.exception.PaymentException
 
 
 public interface PaymentProvider {
-   CheckoutSessionDto createCheckoutSession(Order order) throws PaymentException;
+   CheckoutSessionDto createCheckoutSession(Order order, String gameTitle) throws PaymentException;
 }

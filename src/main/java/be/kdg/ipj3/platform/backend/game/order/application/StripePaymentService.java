@@ -22,21 +22,20 @@ public class StripePaymentService implements PaymentProvider {
     private String baseUrl;
 
     @Override
-    public CheckoutSessionDto createCheckoutSession(Order order) throws PaymentException {
-        String successUrl = baseUrl + "/games/" + URLEncoder.encode(order.getGameId().toString(), StandardCharsets.UTF_8)
-                + "?orderId=" + URLEncoder.encode(order.getId().toString(), StandardCharsets.UTF_8);
+    public CheckoutSessionDto createCheckoutSession(Order order, String gameTitle) throws PaymentException {
+        String successUrl = baseUrl + "/games/" + URLEncoder.encode(order.getGameId().value().toString(), StandardCharsets.UTF_8)
+                + "?orderId=" + URLEncoder.encode(order.getId().id().toString(), StandardCharsets.UTF_8);
 
         String cancelUrl = baseUrl + "/games/" + URLEncoder.encode(order.getGameId().toString(), StandardCharsets.UTF_8)
                 + "?orderId=" + URLEncoder.encode(order.getId().toString(), StandardCharsets.UTF_8);
 
-        // Only one line item since your Order has a single price/game
         SessionCreateParams.LineItem lineItem = SessionCreateParams.LineItem.builder()
                 .setQuantity(1L)
                 .setPriceData(SessionCreateParams.LineItem.PriceData.builder()
                         .setCurrency("eur")
                         .setUnitAmount(order.getPriceAtPurchase().toCents()) // price in cents
                         .setProductData(SessionCreateParams.LineItem.PriceData.ProductData.builder()
-                                .setName(order.getGameId().toString()) // or a proper game name
+                                .setName(gameTitle) // or a proper game name
                                 .build())
                         .build())
                 .build();
