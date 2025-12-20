@@ -79,10 +79,6 @@ public class ProfileService {
             log.info("Updated user with id {} to email {}, username {} firstName {}, lastName {}", user.getUserId().id(), email, username, firstName, lastName);
         }
 
-        if (changedUser) {
-            identityProviderSyncService.syncUserWithIdentityProvider(user);
-
-        }
         return user;
     }
 
