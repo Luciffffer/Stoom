@@ -12,7 +12,6 @@ public class EmailService {
     private final EmailSender emailSender;
     private final SendGridTemplateProperties templates;
 
-
     public EmailService(
             EmailSender emailSender,
             SendGridTemplateProperties templates
