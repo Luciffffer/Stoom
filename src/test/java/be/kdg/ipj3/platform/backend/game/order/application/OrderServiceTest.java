@@ -10,6 +10,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegis
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.order.application.dtos.CheckoutSessionDto;
 import be.kdg.ipj3.platform.backend.game.order.domain.*;
 import be.kdg.ipj3.platform.backend.game.order.domain.exception.UserAlreadyOwnsGameException;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
@@ -40,6 +41,7 @@ class OrderServiceTest {
     @Mock private UserApi userApi;
     @Mock private EmailService emailService;
     @Mock private PublicFileManager publicFileManager;
+    @Mock private PaymentProvider paymentProvider;
 
     @InjectMocks private OrderService sut;
 
@@ -164,43 +166,29 @@ class OrderServiceTest {
     void createShouldSaveAndReturnOrder() {
         // Arrange
         Money expectedPrice = Money.of(50);
+        String checkoutUrl = "https://checkout.example.com/session123";
+        CheckoutSessionDto sessionDto = new CheckoutSessionDto(checkoutUrl);
 
         // Mock game and its information
         GameInformation gameInfo = mock(GameInformation.class);
-        GameInformation.ImageAssets imageAssets = mock(GameInformation.ImageAssets.class);
         when(gameInfo.price()).thenReturn(expectedPrice);
         when(gameInfo.title()).thenReturn("Test Game");
-        when(gameInfo.description()).thenReturn("Test Description");
-        when(gameInfo.imageAssets()).thenReturn(imageAssets);
-        when(imageAssets.coverImagePath()).thenReturn("cover.jpg");
         when(exampleGame.getGameInformation()).thenReturn(gameInfo);
         when(gameRegistryService.getById(gameId)).thenReturn(exampleGame);
-
-        // Mock user for email
-        when(exampleUser.email()).thenReturn("test@example.com");
-        when(exampleUser.firstName()).thenReturn("John");
-        when(exampleUser.lastName()).thenReturn("Doe");
-        when(userApi.getUserById(any(UUID.class))).thenReturn(exampleUser);
-
-        // Mock file manager
-        when(publicFileManager.getPublicUrl(anyString())).thenReturn("http://example.com/cover.jpg");
 
         when(orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID))
                 .thenReturn(List.of());
 
-        // Mock repository behavior for save and findById
-        doAnswer(invocation -> {
-            Order order = invocation.getArgument(0);
-            when(orderRepository.findById(order.getId())).thenReturn(Optional.of(order));
-            return null;
-        }).when(orderRepository).save(any(Order.class));
+        // Mock payment provider
+        when(paymentProvider.createCheckoutSession(any(Order.class), eq("Test Game")))
+                .thenReturn(sessionDto);
 
         // Act
         Order result = sut.create(userId, gameId);
 
         // Assert
         ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
-        verify(orderRepository, atLeastOnce()).save(captor.capture());
+        verify(orderRepository).save(captor.capture());
         Order saved = captor.getValue();
 
         assertThat(result).isNotNull();
@@ -208,8 +196,8 @@ class OrderServiceTest {
         assertThat(saved.getGameId()).isEqualTo(gameId);
         assertThat(saved.getPriceAtPurchase()).isEqualTo(expectedPrice);
 
-        // Verify email was sent
-        verify(emailService).sendOrderConfirmation(eq("test@example.com"), any());
+        // Verify payment provider was called
+        verify(paymentProvider).createCheckoutSession(any(Order.class), eq("Test Game"));
     }
 
     @Test
@@ -231,52 +219,65 @@ class OrderServiceTest {
 
         // Verify save was never called since exception was thrown
         verify(orderRepository, never()).save(any());
+        verify(paymentProvider, never()).createCheckoutSession(any(), any());
     }
 
     @Test
     void createShouldUsePriceFromGame() {
         // Arrange
         Money expectedPrice = Money.of(50);
+        String checkoutUrl = "https://checkout.example.com/session123";
+        CheckoutSessionDto sessionDto = new CheckoutSessionDto(checkoutUrl);
 
         // Mock game and its information
         GameInformation gameInfo = mock(GameInformation.class);
-        GameInformation.ImageAssets imageAssets = mock(GameInformation.ImageAssets.class);
         when(gameInfo.price()).thenReturn(expectedPrice);
         when(gameInfo.title()).thenReturn("Test Game");
-        when(gameInfo.description()).thenReturn("Test Description");
-        when(gameInfo.imageAssets()).thenReturn(imageAssets);
-        when(imageAssets.coverImagePath()).thenReturn("cover.jpg");
         when(exampleGame.getGameInformation()).thenReturn(gameInfo);
         when(gameRegistryService.getById(gameId)).thenReturn(exampleGame);
-
-        // Mock user for email
-        when(exampleUser.email()).thenReturn("test@example.com");
-        when(exampleUser.firstName()).thenReturn("John");
-        when(exampleUser.lastName()).thenReturn("Doe");
-        when(userApi.getUserById(any(UUID.class))).thenReturn(exampleUser);
-
-        // Mock file manager
-        when(publicFileManager.getPublicUrl(anyString())).thenReturn("http://example.com/cover.jpg");
 
         when(orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID))
                 .thenReturn(List.of());
 
-        // Mock repository behavior for save and findById
-        doAnswer(invocation -> {
-            Order order = invocation.getArgument(0);
-            when(orderRepository.findById(order.getId())).thenReturn(Optional.of(order));
-            return null;
-        }).when(orderRepository).save(any(Order.class));
+        // Mock payment provider
+        when(paymentProvider.createCheckoutSession(any(Order.class), eq("Test Game")))
+                .thenReturn(sessionDto);
 
         // Act
         sut.create(userId, gameId);
 
         // Assert
-        verify(orderRepository, atLeastOnce()).save(argThat(order ->
+        verify(orderRepository).save(argThat(order ->
                 order.getUserId().equals(userId)
                         && order.getGameId().equals(gameId)
                         && order.getPriceAtPurchase().equals(expectedPrice)
         ));
+    }
+
+    @Test
+    void createShouldNotSaveOrderWhenPaymentProviderFails() {
+        // Arrange
+        Money expectedPrice = Money.of(50);
+
+        // Mock game and its information
+        GameInformation gameInfo = mock(GameInformation.class);
+        when(gameInfo.price()).thenReturn(expectedPrice);
+        when(gameInfo.title()).thenReturn("Test Game");
+        when(exampleGame.getGameInformation()).thenReturn(gameInfo);
+        when(gameRegistryService.getById(gameId)).thenReturn(exampleGame);
+
+        when(orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID))
+                .thenReturn(List.of());
+
+        // Mock payment provider to throw exception
+        when(paymentProvider.createCheckoutSession(any(Order.class), eq("Test Game")))
+                .thenThrow(new RuntimeException("Payment provider error"));
+
+        // Act & Assert
+        assertThrows(RuntimeException.class, () -> sut.create(userId, gameId));
+
+        // Verify save was never called since payment provider failed
+        verify(orderRepository, never()).save(any());
     }
 
     // endregion
