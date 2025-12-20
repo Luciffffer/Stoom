@@ -24,6 +24,7 @@ interface OrderConfirmationDialogProps {
   game: Game;
   orderId?: string;
   shouldShowSkeleton: boolean;
+  removeOrderIdFromUrl(): void;
 }
 
 export function OrderConfirmationDialog({
@@ -33,6 +34,7 @@ export function OrderConfirmationDialog({
   game,
   orderId,
   shouldShowSkeleton,
+  removeOrderIdFromUrl,
 }: OrderConfirmationDialogProps) {
   const {
     data: order,
@@ -47,6 +49,14 @@ export function OrderConfirmationDialog({
   // if (order && order.status != 'PENDING') {
   //   disableCheckout = true;
   // }
+
+  const onClose = () => {
+    setIsOpen(false);
+    console.log('closed dialog, order status:', order?.status);
+    if (order?.status === 'PAID') {
+      removeOrderIdFromUrl();
+    }
+  };
 
   const {
     createOrder,
@@ -74,7 +84,7 @@ export function OrderConfirmationDialog({
 
   if (shouldShowSkeleton || isLoadingOrder || isErrorOrder) {
     return (
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <Dialog open={isOpen} onOpenChange={onClose}>
         <VisuallyHidden>
           <DialogHeader>
             <DialogTitle>Order summmary</DialogTitle>
@@ -103,7 +113,7 @@ export function OrderConfirmationDialog({
     );
   }
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={onClose}>
       <form>
         <DialogContent className="w-full max-w-[calc(100%-2rem)] sm:max-w-md md:max-w-200 lg:max-w-240 xl:max-w-300 overflow-y-scroll max-h-screen ">
           {order?.status && <OrderConfirmationMessage status={order?.status} />}

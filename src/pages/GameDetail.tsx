@@ -5,13 +5,14 @@ import { toSentenceCase } from '@/lib/strings';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { useContext, useMemo } from 'react';
+import { useContext, useMemo, useState } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
 import AchievementsList from '@/components/layout/game/achievements-list';
 import { BuyButton } from '@/components/layout/game/buy-button';
 import PlayButton from '@/components/layout/game/play-button';
-import { useParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import FavouriteButton from '@/components/layout/game/favourite-button.tsx';
+import { OrderConfirmationDialog } from '@/components/layout/order/order-confirmation-dialog.tsx';
 
 function GameDetail() {
   const { id } = useParams();
@@ -25,6 +26,12 @@ function GameDetail() {
     isError,
     refetch: refetchGame,
   } = useQuery(gameQueries.byId(id!, isInitialised));
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const orderId = searchParams.get('orderId');
+  const [isOrderDialogOpen, setIsOrderDialogOpen] = useState(orderId != null);
+  const canShowDialog = loggedInUser && game;
 
   const { data: ownership } = useQuery({
     ...gameQueries.ownership(id!),
@@ -110,6 +117,25 @@ function GameDetail() {
                     refetchGame={refetchGame}
                     game={game}
                     isLoadingGame={isLoading}
+                    isOrderDialogOpen={isOrderDialogOpen}
+                    setIsOrderDialogOpen={setIsOrderDialogOpen}
+                  />
+                )}
+
+                {canShowDialog && (
+                  <OrderConfirmationDialog
+                    isOpen={isOrderDialogOpen}
+                    setIsOpen={setIsOrderDialogOpen}
+                    loggedInUser={loggedInUser}
+                    game={game}
+                    orderId={orderId ?? undefined}
+                    shouldShowSkeleton={isLoading}
+                    removeOrderIdFromUrl={() => {
+                      // Remove orderId so it does not reopen the dialog on refresh
+                      const newParams = new URLSearchParams(searchParams);
+                      newParams.delete('orderId');
+                      setSearchParams(newParams, { replace: true });
+                    }}
                   />
                 )}
 
