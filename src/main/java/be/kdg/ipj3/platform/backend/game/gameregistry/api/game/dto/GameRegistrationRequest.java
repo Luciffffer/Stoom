@@ -1,5 +1,8 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto;
 
+import be.kdg.ipj3.platform.backend.game.internalapi.dtos.AchievementDto;
+import be.kdg.ipj3.platform.backend.game.internalapi.dtos.AiBotDto;
+import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameSpecsDto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;

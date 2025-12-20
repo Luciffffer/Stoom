@@ -1,14 +1,13 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.api.game;
 
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
-import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.AchievementDto;
-import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.*;
-import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.AiBotDto;
+import be.kdg.ipj3.platform.backend.game.internalapi.dtos.AchievementDto;
+import be.kdg.ipj3.platform.backend.game.internalapi.dtos.AiBotDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrationRequest;
-import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameSpecsDto;
+import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameSpecsDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
@@ -23,8 +22,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;

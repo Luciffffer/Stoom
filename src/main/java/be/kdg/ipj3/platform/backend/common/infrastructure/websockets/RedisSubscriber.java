@@ -30,6 +30,7 @@ public class RedisSubscriber implements  MessageListener {
             messagingTemplate.convertAndSend(stompMessage.destination, stompMessage.payload);
         } catch (Exception e) {
             log.error("Failed to deserialize Redis message: {}", new String(message.getBody()), e);
+
         }
     }
 }

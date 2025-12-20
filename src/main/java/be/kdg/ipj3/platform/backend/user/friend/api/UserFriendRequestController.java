@@ -4,7 +4,7 @@ import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvide
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.user.friend.application.FriendRequestService;
 import be.kdg.ipj3.platform.backend.user.friend.application.dtos.FriendRequestDto;
-import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
