@@ -87,6 +87,7 @@ email:
 payment:
   stripe:
     secret-key: ${STRIPE_SECRET_KEY:}
+    webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
   provider: ${PAYMENT_PROVIDER_ENABLED:enabled} # enabled or disabled
   frontend-base-url: ${APP_BASE_URL:http://localhost:5173}  # frontend base url
 

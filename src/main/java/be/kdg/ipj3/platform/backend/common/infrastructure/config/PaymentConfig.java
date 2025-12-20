@@ -23,12 +23,11 @@ public class PaymentConfig {
         this.provider = provider;
     }
 
-    public String getBaseUrl() {
+    public String getFrontendBaseUrl() {
         return frontendBaseUrl;
     }
-    public void setBaseUrl(String baseUrl) {
-        this.frontendBaseUrl = baseUrl;
+
+    public void setFrontendBaseUrl(String frontendBaseUrl) {
+        this.frontendBaseUrl = frontendBaseUrl;
     }
-
-
 }
