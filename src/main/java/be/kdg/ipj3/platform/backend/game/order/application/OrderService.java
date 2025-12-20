@@ -4,6 +4,7 @@ import be.kdg.ipj3.platform.backend.common.application.email.EmailService;
 import be.kdg.ipj3.platform.backend.common.application.email.TemplateData.OrderConfirmationTemplateData;
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
+import be.kdg.ipj3.platform.backend.common.infrastructure.config.PaymentConfig;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
 import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
@@ -34,19 +35,19 @@ public class OrderService {
     private final EmailService emailService;
     private final PublicFileManager publicFileManager;
     private final PaymentProvider paymentProvider;
-
-    @Value("${payment.provider:enabled}")
-    private String paymentProviderFlag;
+    private final PaymentConfig paymentConfig;
 
 
 
-    public OrderService(EmailService emailService, GameRegistryService gameRegistryService, OrderRepository orderRepository, UserApi userApi, PublicFileManager publicFileManager, PaymentProvider paymentProvider) {
+
+    public OrderService(EmailService emailService, GameRegistryService gameRegistryService, OrderRepository orderRepository, UserApi userApi, PublicFileManager publicFileManager, PaymentProvider paymentProvider, PaymentConfig paymentConfig) {
         this.emailService = emailService;
         this.gameRegistryService = gameRegistryService;
         this.orderRepository = orderRepository;
         this.userApi = userApi;
         this.publicFileManager = publicFileManager;
         this.paymentProvider = paymentProvider;
+        this.paymentConfig = paymentConfig;
     }
 
     public Order getOrderOfUser(OrderId orderId, UserId authenticatedUserId) {
@@ -82,7 +83,7 @@ public class OrderService {
         final Order order = Order.place(userId, gameId, priceAtPurchase);
 
         // If payment is disabled, mark as paid immediately
-        if ("disabled".equalsIgnoreCase(paymentProviderFlag)) {
+        if ("disabled".equalsIgnoreCase(paymentConfig.getProvider())) {
             order.markAsPaid(order.getPriceAtPurchase());
         }
 

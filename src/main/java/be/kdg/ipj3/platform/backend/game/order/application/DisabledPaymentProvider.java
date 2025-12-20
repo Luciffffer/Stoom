@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.game.order.application;
 
+import be.kdg.ipj3.platform.backend.common.infrastructure.config.PaymentConfig;
 import be.kdg.ipj3.platform.backend.game.order.application.dtos.CheckoutSessionDto;
 import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import jakarta.annotation.PostConstruct;
@@ -18,7 +19,6 @@ import java.nio.charset.StandardCharsets;
         havingValue = "disabled"
 )
 public class DisabledPaymentProvider implements PaymentProvider {
-
     private static final Logger log = LogManager.getLogger(DisabledPaymentProvider.class);
 
 
@@ -27,8 +27,11 @@ public class DisabledPaymentProvider implements PaymentProvider {
         log.warn("⚠️⚠️⚠️ Payment provider is DISABLED. All orders will be automatically marked as PAID! ⚠️⚠️⚠️");
     }
 
-    @Value("${app.frontend-base-url}")
     private String baseUrl;
+
+    public DisabledPaymentProvider(PaymentConfig paymentConfig) {
+        this.baseUrl = paymentConfig.getBaseUrl();
+    }
 
     @Override
     public CheckoutSessionDto createCheckoutSession(Order order, String gameTitle) {

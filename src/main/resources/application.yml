@@ -59,8 +59,6 @@ spring:
         location: ${GCP_CREDENTIALS_LOCATION:file:src/main/resources/gcp-credentials.json}
 
 
-app:
-  frontend-base-url: ${APP_BASE_URL:http://localhost:5173}  # frontend base url
 
 gcs:
   bucket-name: ${GCS_BUCKET_NAME:stoom-images}
@@ -90,4 +88,5 @@ payment:
   stripe:
     secret-key: ${STRIPE_SECRET_KEY:}
   provider: ${PAYMENT_PROVIDER_ENABLED:enabled} # enabled or disabled
+  frontend-base-url: ${APP_BASE_URL:http://localhost:5173}  # frontend base url
 

@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.game.order.application;
 
+import be.kdg.ipj3.platform.backend.common.infrastructure.config.PaymentConfig;
 import be.kdg.ipj3.platform.backend.game.order.application.dtos.CheckoutSessionDto;
 import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import be.kdg.ipj3.platform.backend.game.order.domain.exception.PaymentException;
@@ -18,6 +19,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 @Service
+@Primary
 @ConditionalOnProperty(
         name = "payment.provider",
         havingValue = "enabled",
@@ -25,8 +27,13 @@ import java.nio.charset.StandardCharsets;
 )
 public class StripePaymentService implements PaymentProvider {
     private static final Logger log = LogManager.getLogger(StripePaymentService.class);
-    @Value("${app.frontend-base-url}")
-    private String baseUrl;
+
+    private final String baseUrl;
+
+    public StripePaymentService(PaymentConfig paymentConfig) {
+        this.baseUrl = paymentConfig.getBaseUrl();
+    }
+
 
     @Override
     public CheckoutSessionDto createCheckoutSession(Order order, String gameTitle) throws PaymentException {
