@@ -1,5 +1,8 @@
 package be.kdg.ipj3.platform.backend.user.profile.domain;
 
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyUpdatedEvent;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserCreatedEvent;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserUpdatedEvent;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Name;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
@@ -8,7 +11,7 @@ import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 
 @AggregateRoot
-public class User {
+public class User extends be.kdg.ipj3.platform.backend.common.domain.AggregateRoot {
     @Identity
     private final UserId userId;
     private Email email;
@@ -32,7 +35,16 @@ public class User {
     ) {
 
         Profile profile = Profile.create();
-        return new User(userId, email, username, name, profile);
+
+        User user = new User(userId, email, username, name, profile);
+
+        user.addDomainEvent(new UserCreatedEvent(
+                userId.id(),
+                username.username(),
+                profile.getAvatarPath()
+        ));
+
+        return user;
     }
 
     public boolean update(final String email, final String username, final String firstName, final String lastName) {
@@ -48,6 +60,12 @@ public class User {
         this.email = newEmail;
         this.username = newUsername;
         this.name = newName;
+
+        addDomainEvent(new UserUpdatedEvent(
+                this.userId.id(),
+                this.username.username(),
+                this.profile.getAvatarPath()
+        ));
         return true;
     }
 
@@ -60,6 +78,14 @@ public class User {
         if (this.profile.getAchievementsVisibility() != achievementsVisibility) {
             this.profile.setAchievementsVisibility(achievementsVisibility);
             updated = true;
+        }
+
+        if (updated) {
+            addDomainEvent(new UserUpdatedEvent(
+                    this.userId.id(),
+                    this.username.username(),
+                    this.profile.getAvatarPath()
+            ));
         }
         return updated;
     }
@@ -89,6 +115,11 @@ public class User {
             throw new IllegalArgumentException("Profile picture path cannot be empty");
         }
         this.profile.addProfilePicturePath(filePath);
+        addDomainEvent(new UserUpdatedEvent(
+                this.userId.id(),
+                this.username.username(),
+                this.profile.getAvatarPath()
+        ));
     }
 
     public void addBannerPicturePath(String filePath) {

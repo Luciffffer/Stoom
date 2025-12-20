@@ -2,6 +2,7 @@ package be.kdg.ipj3.platform.backend.user.profile.application;
 
 import be.kdg.ipj3.platform.backend.common.application.exception.ImageUploadException;
 import be.kdg.ipj3.platform.backend.common.application.exception.InvalidFileTypeException;
+import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.profile.application.identity.IdentityProviderSyncService;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
@@ -24,12 +25,14 @@ public class ProfileService {
     private final PublicFileManager publicFileManager;
     private static final Logger log = LoggerFactory.getLogger(ProfileService.class);
     private final IdentityProviderSyncService identityProviderSyncService;
+    private final DomainEventPublisher domainEventPublisher;
 
 
-    public ProfileService(UserRepository userRepository, PublicFileManager publicFileManager, IdentityProviderSyncService identityProviderSyncService) {
+    public ProfileService(UserRepository userRepository, PublicFileManager publicFileManager, IdentityProviderSyncService identityProviderSyncService, DomainEventPublisher domainEventPublisher) {
         this.userRepository = userRepository;
         this.publicFileManager = publicFileManager;
         this.identityProviderSyncService = identityProviderSyncService;
+        this.domainEventPublisher = domainEventPublisher;
     }
 
     public User updateAvatar(UserId userId, MultipartFile file) {
@@ -45,6 +48,7 @@ public class ProfileService {
         user.addProfilePicturePath(filePath);
 
         userRepository.save(user);
+        domainEventPublisher.publishEvents(user);
         log.info("Updated avatar for user with id {}", userId.id());
         return user;
     }

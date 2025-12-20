@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.persistence.jpa;
+package be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.persistence.lobby.jpa;
 
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.HumanPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
