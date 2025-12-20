@@ -75,12 +75,16 @@ public class ProfileService {
 
         if (changedUser || changedProfile) {
             userRepository.save(user);
-            identityProviderSyncService.syncUserWithIdentityProvider(user);
             log.info("Updated user with id {} to email {}, username {} firstName {}, lastName {}", user.getUserId().id(), email, username, firstName, lastName);
         }
 
+        if (changedUser) {
+            identityProviderSyncService.syncUserWithIdentityProvider(user);
+
+        }
         return user;
     }
+
 
     public User removeAvatar(UserId userId) {
         User user = findUserOrThrow(userId);
