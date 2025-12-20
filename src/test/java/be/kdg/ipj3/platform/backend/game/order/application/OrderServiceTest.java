@@ -65,7 +65,7 @@ class OrderServiceTest {
         when(orderRepository.findById(orderId)).thenReturn(Optional.of(exampleOrder));
 
         // Act
-        Order result = sut.GetOrderOfUser(orderId, userId);
+        Order result = sut.getOrderOfUser(orderId, userId);
 
         // Assert
         assertThat(result).isEqualTo(exampleOrder);
@@ -77,7 +77,7 @@ class OrderServiceTest {
         when(orderRepository.findById(orderId)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(NotFoundException.class, () -> sut.GetOrderOfUser(orderId, userId));
+        assertThrows(NotFoundException.class, () -> sut.getOrderOfUser(orderId, userId));
     }
 
     @Test
@@ -88,7 +88,7 @@ class OrderServiceTest {
         when(orderRepository.findById(orderId)).thenReturn(Optional.of(exampleOrder));
 
         // Act & Assert
-        assertThrows(ForbiddenException.class, () -> sut.GetOrderOfUser(orderId, userId));
+        assertThrows(ForbiddenException.class, () -> sut.getOrderOfUser(orderId, userId));
     }
 
     // endregion
