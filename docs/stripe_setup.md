@@ -3,7 +3,7 @@
 ## Secrets
 Add following to .env file
 ```env
-STRIPE_SECRET_KEY=sk_test_xxxxxxxxxxxxxxxxxxxxxx
+STRIPE_SECRET_KEY=sk_test_xxxxxxxxxxxxxxxxxxxxx
 ```
 
 ## Disable payment provider
@@ -72,3 +72,4 @@ Use following test card details when testing payments:
 - Visa: 4242 4242 4242 4242
 - Exp: any future date
 - CVC: any 3 digits
+

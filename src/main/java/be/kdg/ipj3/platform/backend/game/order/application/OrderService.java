@@ -12,6 +12,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegis
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.game.order.application.dtos.CheckoutSessionDto;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderId;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderRepository;
@@ -67,6 +68,7 @@ public class OrderService {
         return order;
 
     }
+
     public List<Order> findByUserId(UserId userId){
         return orderRepository.findByUserId(userId);
     }
@@ -118,6 +120,7 @@ public class OrderService {
 
 
     private void sendConfirmationEmail(Order order, UserView user, Game game) {
+
         OrderConfirmationTemplateData templateData =
                  new OrderConfirmationTemplateData(
                         user.email(),

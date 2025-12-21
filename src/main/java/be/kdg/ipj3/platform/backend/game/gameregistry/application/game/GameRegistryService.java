@@ -9,6 +9,9 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Ac
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.aibot.AiBot;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.aibot.AiBotId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.health.GameHealthRepository;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.user.internalapi.FavouriteGameApi;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -16,6 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -25,14 +30,16 @@ public class GameRegistryService {
     private static final Logger log = LoggerFactory.getLogger(GameRegistryService.class);
     private final GameImageTransferService gameImageTransferService;
     private final GameHealthRepository healthRepository;
+    private final FavouriteGameApi favouriteGameApi;
 
     public GameRegistryService(
             GameRepository games,
             GameImageTransferService gameImageTransferService,
-            GameHealthRepository healthRepository) {
+            GameHealthRepository healthRepository, FavouriteGameApi favouriteGameApi) {
         this.games = games;
         this.gameImageTransferService = gameImageTransferService;
         this.healthRepository = healthRepository;
+        this.favouriteGameApi = favouriteGameApi;
     }
 
     // Get
@@ -46,6 +53,24 @@ public class GameRegistryService {
     public List<Game> getAll() {
         log.debug("Getting all games");
         return games.findAll();
+    }
+
+    public boolean isGameFavouriteForUser(UserId userId, GameId gameId) {
+        if (userId == null) {
+            return false;
+        }
+        return favouriteGameApi.isGameFavouriteForUser(userId, gameId);
+    }
+
+
+    public Set<String> getFavoriteGameIdsForUser(UserId userId) {
+        var favouriteIds = userId != null
+                ? Set.copyOf(favouriteGameApi.getFavouriteGameIdsForUser(userId).stream()
+                .map(GameId::value)
+                .toList())
+                : Set.<String>of();
+
+        return favouriteIds;
     }
 
     public List<Game> searchGames(GameQuery query) {

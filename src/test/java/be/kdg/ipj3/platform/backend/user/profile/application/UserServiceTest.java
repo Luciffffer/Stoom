@@ -4,7 +4,7 @@ import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManage
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Name;
-import be.kdg.ipj3.platform.backend.user.profile.domain.user.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Username;
 import org.junit.jupiter.api.Test;

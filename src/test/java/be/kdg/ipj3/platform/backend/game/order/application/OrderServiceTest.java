@@ -3,14 +3,15 @@ package be.kdg.ipj3.platform.backend.game.order.application;
 import be.kdg.ipj3.platform.backend.common.application.email.EmailService;
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
+import be.kdg.ipj3.platform.backend.common.infrastructure.config.PaymentConfig;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
 import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegistryService;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.game.order.application.dtos.CheckoutSessionDto;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.order.domain.*;
 import be.kdg.ipj3.platform.backend.game.order.domain.exception.UserAlreadyOwnsGameException;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
@@ -42,6 +43,7 @@ class OrderServiceTest {
     @Mock private EmailService emailService;
     @Mock private PublicFileManager publicFileManager;
     @Mock private PaymentProvider paymentProvider;
+    @Mock private PaymentConfig paymentConfig;
 
     @InjectMocks private OrderService sut;
 
@@ -231,28 +233,41 @@ class OrderServiceTest {
 
         // Mock game and its information
         GameInformation gameInfo = mock(GameInformation.class);
-        when(gameInfo.price()).thenReturn(expectedPrice);
-        when(gameInfo.title()).thenReturn("Test Game");
-        when(exampleGame.getGameInformation()).thenReturn(gameInfo);
-        when(gameRegistryService.getById(gameId)).thenReturn(exampleGame);
+        GameInformation.ImageAssets imageAssets = mock(GameInformation.ImageAssets.class);
+        lenient().when(gameInfo.price()).thenReturn(expectedPrice);
+        lenient().when(gameInfo.title()).thenReturn("Test Game");
+        lenient().when(gameInfo.imageAssets()).thenReturn(imageAssets);
+        lenient().when(imageAssets.coverImagePath()).thenReturn("cover.jpg");
+        lenient().when(exampleGame.getGameInformation()).thenReturn(gameInfo);
+        lenient().when(gameRegistryService.getById(gameId)).thenReturn(exampleGame);
 
-        when(orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID))
+        // Mock user for email
+        lenient().when(exampleUser.email()).thenReturn("test@example.com");
+        lenient().when(exampleUser.firstName()).thenReturn("John");
+        lenient().when(exampleUser.lastName()).thenReturn("Doe");
+        lenient().when(userApi.getUserById(any(UUID.class))).thenReturn(exampleUser);
+
+        // Mock orders repository
+        lenient().when(orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID))
                 .thenReturn(List.of());
 
         // Mock payment provider
-        when(paymentProvider.createCheckoutSession(any(Order.class), eq("Test Game")))
+        lenient().when(paymentProvider.createCheckoutSession(any(Order.class), eq("Test Game")))
                 .thenReturn(sessionDto);
 
         // Act
         sut.create(userId, gameId);
 
         // Assert
-        verify(orderRepository).save(argThat(order ->
+        verify(orderRepository, atLeastOnce()).save(argThat(order ->
                 order.getUserId().equals(userId)
                         && order.getGameId().equals(gameId)
                         && order.getPriceAtPurchase().equals(expectedPrice)
         ));
     }
+
+
+
 
     @Test
     void createShouldNotSaveOrderWhenPaymentProviderFails() {

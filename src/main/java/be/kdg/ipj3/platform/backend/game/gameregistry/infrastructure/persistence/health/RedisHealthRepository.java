@@ -1,6 +1,6 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.health;
 
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.health.GameHealthCheckTask;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.health.GameHealthRepository;
 import org.slf4j.Logger;

@@ -1,5 +1,9 @@
 package be.kdg.ipj3.platform.backend.game.internalapi;
 
+import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameDto;
+
+import java.util.List;
+
 /**
  * Public API for the Game module.
  * Used by other modules (e.g., Lobby) to query game information.
@@ -14,4 +18,6 @@ public interface GameApi {
      *         otherwise
      */
     boolean isValidAiTypeId(String gameId, String aiTypeId);
+
+    List<GameDto> getGamesByIds(List<GameId> gameIds);
 }

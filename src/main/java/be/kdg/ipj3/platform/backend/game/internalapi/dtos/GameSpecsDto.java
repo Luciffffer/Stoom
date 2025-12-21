@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto;
+package be.kdg.ipj3.platform.backend.game.internalapi.dtos;
 
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;

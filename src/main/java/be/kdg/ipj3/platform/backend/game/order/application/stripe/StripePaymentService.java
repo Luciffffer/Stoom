@@ -1,7 +1,6 @@
-package be.kdg.ipj3.platform.backend.game.order.application.stripe;
+package be.kdg.ipj3.platform.backend.game.order.application;
 
 import be.kdg.ipj3.platform.backend.common.infrastructure.config.PaymentConfig;
-import be.kdg.ipj3.platform.backend.game.order.application.PaymentProvider;
 import be.kdg.ipj3.platform.backend.game.order.application.dtos.CheckoutSessionDto;
 import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import be.kdg.ipj3.platform.backend.game.order.domain.exception.PaymentException;
@@ -9,6 +8,7 @@ import com.stripe.exception.StripeException;
 import com.stripe.param.checkout.SessionCreateParams;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Value;
 
 import com.stripe.model.checkout.Session;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

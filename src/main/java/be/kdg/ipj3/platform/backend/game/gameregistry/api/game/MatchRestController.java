@@ -5,7 +5,7 @@ import be.kdg.ipj3.platform.backend.common.domain.match.MatchId;
 import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameTicketDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameServiceFacade;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

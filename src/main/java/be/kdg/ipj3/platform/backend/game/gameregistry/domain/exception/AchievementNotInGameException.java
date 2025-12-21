@@ -1,6 +1,6 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.domain.exception;
 
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
 
 public class AchievementNotInGameException extends RuntimeException {

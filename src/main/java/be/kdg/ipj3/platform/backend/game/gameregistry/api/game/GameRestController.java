@@ -1,15 +1,20 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.api.game;
 
+import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
-import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameDto;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
+import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrationRequest;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegistryService;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.health.GameHealthCheckService;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.common.infrastructure.idempotency.IdempotencyStore;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameQuery;
+import be.kdg.ipj3.platform.backend.user.internalapi.FavouriteGameApi;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import feign.Request;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,6 +38,8 @@ public class GameRestController {
     private final ObjectMapper objectMapper;
     private final PublicFileManager publicFileManager;
     private final GameHealthCheckService healthChecks;
+    private final AuthenticatedUserProvider authenticatedUserProvider;
+
 
     private static final Logger log = LoggerFactory.getLogger(GameRestController.class);
 
@@ -41,13 +48,14 @@ public class GameRestController {
             IdempotencyStore idempotencyStore,
             ObjectMapper objectMapper,
             PublicFileManager publicFileManager,
-            GameHealthCheckService healthChecks
+            GameHealthCheckService healthChecks, AuthenticatedUserProvider authenticatedUserProvider
     ) {
         this.games = games;
         this.idempotencyStore = idempotencyStore;
         this.objectMapper = objectMapper;
         this.publicFileManager = publicFileManager;
         this.healthChecks = healthChecks;
+        this.authenticatedUserProvider = authenticatedUserProvider;
     }
 
     @PostMapping("/register")
@@ -67,7 +75,7 @@ public class GameRestController {
         }
 
         var game = games.register(gameRegistrationRequest);
-        String json = objectMapper.writeValueAsString(GameDto.fromDomain(game, true, publicFileManager));
+        String json = objectMapper.writeValueAsString(GameDto.fromDomain(game, true, publicFileManager, false));
 
         idempotencyStore.put(key, json);
 
@@ -79,20 +87,36 @@ public class GameRestController {
 
     @GetMapping
     public ResponseEntity<List<GameDto>> getAllGames() {
-        return ResponseEntity.ok(games.getAll()
-                .stream()
+        var gamesList = games.getAll();
+
+        // Get user ID if authenticated
+        var userId = Optional.ofNullable(authenticatedUserProvider.getUserIdNullSafe())
+                .map(UserId::new)
+                .orElse(null);
+
+        // Fetch favourites once if user is logged in
+        var favouriteIds = games.getFavoriteGameIdsForUser(userId);
+
+        // Map to DTOs
+        var dtos = gamesList.stream()
                 .map(game -> GameDto.fromDomain(
                         game,
                         healthChecks.isGameOnline(game.getGameId()),
-                        publicFileManager))
-                .toList());
+                        publicFileManager,
+                        favouriteIds.contains(game.getGameId().value())
+                ))
+                .toList();
+
+        return ResponseEntity.ok(dtos);
     }
+
 
     @GetMapping("/search")
     public ResponseEntity<List<GameDto>> searchGames(
             @RequestParam(required = false) String query,
             @RequestParam(required = false) List<String> category,
-            @RequestParam(defaultValue = "NEWEST") String sort
+            @RequestParam(defaultValue = "NEWEST") String sort,
+            @RequestParam(required = false) boolean favouriteCategory
     ) {
         var searchTerm = query != null && !query.isBlank()
                 ? Optional.of(query)
@@ -111,33 +135,58 @@ public class GameRestController {
             default -> GameQuery.SortOrder.NEWEST;
         };
 
+        // Get user ID if authenticated
+        var userId = Optional.ofNullable(authenticatedUserProvider.getUserIdNullSafe())
+                .map(UserId::new)
+                .orElse(null);
+
+        var favouriteIds = games.getFavoriteGameIdsForUser(userId);
+
+
         var gameQuery = new GameQuery(
                 searchTerm,
                 categorySet,
-                sortOrder
+                sortOrder,
+                favouriteCategory,
+                favouriteIds
         );
 
-        return ResponseEntity.ok(
-                games.searchGames(gameQuery)
-                        .stream()
-                        .map(game -> GameDto.fromDomain(
-                                game,
-                                healthChecks.isGameOnline(game.getGameId()),
-                                publicFileManager))
-                        .toList()
-        );
+        // Fetch all games
+        var gamesList = games.searchGames(gameQuery);
+
+
+        // Map to DTOs
+        var dtos = gamesList.stream()
+                .map(game -> GameDto.fromDomain(
+                        game,
+                        healthChecks.isGameOnline(game.getGameId()),
+                        publicFileManager,
+                        favouriteIds.contains(game.getGameId().value())
+                ))
+                .toList();
+
+        return ResponseEntity.ok(dtos);
     }
 
     @GetMapping("/{gameId}")
-    public ResponseEntity<GameDto> getGame(
-            @PathVariable String gameId
-    ) {
+    public ResponseEntity<GameDto> getGame(@PathVariable String gameId) {
         var id = new GameId(gameId);
+        var game = games.getById(id);
+
+        var userId = Optional.ofNullable(authenticatedUserProvider.getUserIdNullSafe())
+                .map(UserId::new)
+                .orElse(null);
+
+        boolean isFavourite = games.isGameFavouriteForUser(userId, id);
+
         return ResponseEntity.ok(GameDto.fromDomain(
-                games.getById(id),
+                game,
                 healthChecks.isGameOnline(id),
-                publicFileManager));
+                publicFileManager,
+                isFavourite
+        ));
     }
+
 
     @GetMapping("/categories")
     public ResponseEntity<List<String>> getAllCategories() {
