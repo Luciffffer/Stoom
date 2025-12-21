@@ -2,7 +2,7 @@ package be.kdg.ipj3.platform.backend.game.order.domain;
 
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
 import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 
 import java.time.LocalDateTime;
 
@@ -22,7 +22,10 @@ public class Order {
     private  LocalDateTime paidAt;
     private  Money amountPaid;
 
-    public Order(OrderId id, UserId userId, GameId gameId, OrderStatus orderStatus, LocalDateTime orderPlaced, Money priceAtPurchase, LocalDateTime paidAt, Money amountPaid) {
+    private String checkoutSession;
+
+
+    public Order(OrderId id, UserId userId, GameId gameId, OrderStatus orderStatus, LocalDateTime orderPlaced, Money priceAtPurchase, LocalDateTime paidAt, Money amountPaid, String checkoutSession) {
         this.id = id;
         this.userId = userId;
         this.gameId = gameId;
@@ -31,12 +34,11 @@ public class Order {
         this.priceAtPurchase = priceAtPurchase;
         this.paidAt = paidAt;
         this.amountPaid = amountPaid;
+        this.checkoutSession = checkoutSession;
     }
 
     public static Order place(final UserId userId, final GameId gameId, final Money priceAtPurchase ) {
-        // return new Order(OrderId.create(), userId, gameId, OrderStatus.PENDING, LocalDateTime.now(), priceAtPurchase, null, null);
-        // TODO: when implementing payment provider, use the above line instead
-        return new Order(OrderId.create(), userId, gameId, OrderStatus.PAID, LocalDateTime.now(), priceAtPurchase, LocalDateTime.now(), priceAtPurchase);
+         return new Order(OrderId.create(), userId, gameId, OrderStatus.PENDING, LocalDateTime.now(), priceAtPurchase, null, null, null);
     }
 
     public void markAsPaid(final Money amountPaid) {
@@ -62,6 +64,10 @@ public class Order {
         this.orderStatus = orderStatus.CANCELED;
     }
 
+    public void updateCheckoutSession(String checkoutSession) {
+        this.checkoutSession = checkoutSession;
+    }
+
     public Money getAmountPaid() { return amountPaid; }
 
     public GameId getGameId() { return gameId;}
@@ -77,4 +83,6 @@ public class Order {
     public Money getPriceAtPurchase() { return priceAtPurchase; }
 
     public UserId getUserId() { return userId; }
+
+    public String getCheckoutSession() { return checkoutSession; }
 }

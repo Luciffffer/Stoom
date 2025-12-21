@@ -2,13 +2,10 @@ package be.kdg.ipj3.platform.backend.game.order.infrastructure.persistence.jpa;
 
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
 import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderId;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderStatus;
-import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequest;
-import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestId;
-import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestStatus;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
@@ -46,6 +43,9 @@ public class JpaOrderEntity {
     @Column
     private BigDecimal amountPaid;
 
+    @Column(length = 512)
+    private String checkoutSession;
+
     protected JpaOrderEntity() {} // Required by JPA
 
     public JpaOrderEntity(
@@ -56,7 +56,8 @@ public class JpaOrderEntity {
             LocalDateTime orderPlaced,
             BigDecimal priceAtPurchase,
             LocalDateTime paidAt,
-            BigDecimal amountPaid
+            BigDecimal amountPaid,
+            String checkoutSession
     ) {
         this.id = id;
         this.userId = userId;
@@ -66,6 +67,7 @@ public class JpaOrderEntity {
         this.priceAtPurchase = priceAtPurchase;
         this.paidAt = paidAt;
         this.amountPaid = amountPaid;
+        this.checkoutSession = checkoutSession;
     }
 
     public static JpaOrderEntity fromDomain(Order order) {
@@ -77,7 +79,8 @@ public class JpaOrderEntity {
                 order.getOrderPlaced(),
                 order.getPriceAtPurchase().amount(),
                 order.getPaidAt(),
-                order.getAmountPaid() != null ? order.getAmountPaid().amount() : null
+                order.getAmountPaid() != null ? order.getAmountPaid().amount() : null,
+                order.getCheckoutSession()
         );
     }
 
@@ -90,7 +93,8 @@ public class JpaOrderEntity {
                 orderPlaced,
                 new Money(priceAtPurchase),
                 paidAt,
-                new Money(amountPaid)
+                new Money(amountPaid),
+                checkoutSession
         );
     }
 }

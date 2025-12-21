@@ -114,3 +114,10 @@ Authorization: Bearer {{access_token}}
 
 
 
+###
+GET http://localhost:8080/api/games/tictactoe
+Accept: application/json
+Authorization: Bearer {{access_token}}
+
+
+

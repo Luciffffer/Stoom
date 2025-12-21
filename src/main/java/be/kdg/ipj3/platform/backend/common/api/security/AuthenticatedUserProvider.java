@@ -37,4 +37,22 @@ public class AuthenticatedUserProvider {
     private Jwt getJwt() {
         return (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
+
+    public UUID getUserIdNullSafe() {
+        Jwt jwt = getJwtNullSafe();
+        return jwt != null ? UUID.fromString(jwt.getClaimAsString("sub")) : null;
+    }
+
+    /**
+     * Returns the JWT token of the authenticated user, or null if no user is authenticated.
+     */
+    private Jwt getJwtNullSafe() {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken) {
+            return null;
+        }
+
+        Object principal = auth.getPrincipal();
+        return principal instanceof Jwt jwt ? jwt : null;
+    }
 }

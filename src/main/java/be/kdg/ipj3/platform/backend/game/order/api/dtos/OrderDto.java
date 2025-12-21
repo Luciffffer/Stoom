@@ -15,8 +15,10 @@ public record OrderDto(
         LocalDateTime orderPlaced,
         BigDecimal priceAtPurchase,
         LocalDateTime paidAt,
-        BigDecimal amountPaid
+        BigDecimal amountPaid,
+        String checkoutSession
 ) {
+
 
     public static OrderDto from(Order order) {
         return new OrderDto(
@@ -29,7 +31,8 @@ public record OrderDto(
                 order.getPaidAt(),
                 order.getAmountPaid() != null
                         ? order.getAmountPaid().amount()
-                        : null
+                        : null,
+                order.getCheckoutSession()
         );
     }
 }
