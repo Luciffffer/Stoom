@@ -278,8 +278,8 @@ class LobbyWebSocketIntegrationTest {
 
         // Act
 
-        lobbyService.addPlayerByInviteCode(lobby1.getInviteCode(), createPlayerWithUser());
-        lobbyService.addPlayerByInviteCode(lobby2.getInviteCode(), createPlayerWithUser());
+        lobbyService.addPlayerByInviteCode(lobby1.lobby().getInviteCode(), createPlayerWithUser());
+        lobbyService.addPlayerByInviteCode(lobby2.lobby().getInviteCode(), createPlayerWithUser());
 
         // Assert
 
@@ -290,8 +290,8 @@ class LobbyWebSocketIntegrationTest {
         assertThat(receivedMessages)
                 .extracting("destination")
                 .containsExactlyInAnyOrder(
-                        WebSocketTopics.lobby(lobby1.getId().id()),
-                        WebSocketTopics.lobby(lobby2.getId().id())
+                        WebSocketTopics.lobby(lobby1.lobby().getId().id()),
+                        WebSocketTopics.lobby(lobby2.lobby().getId().id())
                 );
     }
 }

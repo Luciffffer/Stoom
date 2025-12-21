@@ -299,11 +299,11 @@ class LobbyServiceTest {
                 .thenReturn(Optional.empty());
 
         // Act
-        Lobby result = sut.addPlayerByInviteCode("ABCD1234", player);
+        LobbyWithPlayerProjectionData result = sut.addPlayerByInviteCode("ABCD1234", player);
 
         // Assert
         assertThat(result).isNotNull();
-        assertThat(result.getHumanPlayers())
+        assertThat(result.lobby().getHumanPlayers())
                 .extracting(HumanPlayer::getPlayerId)
                 .containsExactlyInAnyOrder(host, player);
         verify(lobbyRepository).save(lobby);
@@ -408,11 +408,11 @@ class LobbyServiceTest {
         when(gameApi.isValidAiTypeId("tictactoe", "easy")).thenReturn(true);
 
         // Act
-        Lobby result = sut.addAiPlayer(host, "easy");
+        LobbyWithPlayerProjectionData result = sut.addAiPlayer(host, "easy");
 
         // Assert
-        assertThat(result.getAiPlayers()).hasSize(1);
-        assertThat(result.getAiPlayers().getFirst().aiTypeId()).isEqualTo("easy");
+        assertThat(result.lobby().getAiPlayers()).hasSize(1);
+        assertThat(result.lobby().getAiPlayers().getFirst().aiTypeId()).isEqualTo("easy");
         verify(lobbyRepository).save(lobby);
         verify(gameApi).isValidAiTypeId("tictactoe", "easy");
     }

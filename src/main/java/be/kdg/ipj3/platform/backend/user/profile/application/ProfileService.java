@@ -47,8 +47,7 @@ public class ProfileService {
 
         user.addProfilePicturePath(filePath);
 
-        userRepository.save(user);
-        domainEventPublisher.publishEvents(user);
+        save(user);
         log.info("Updated avatar for user with id {}", userId.id());
         return user;
     }
@@ -66,7 +65,7 @@ public class ProfileService {
 
         user.addBannerPicturePath(filePath);
 
-        userRepository.save(user);
+        save(user);
         log.info("Updated banner for user with id {}", userId.id());
         return user;
     }
@@ -78,7 +77,7 @@ public class ProfileService {
 
 
         if (changedUser || changedProfile) {
-            userRepository.save(user);
+            save(user);
             log.info("Updated user with id {} to email {}, username {} firstName {}, lastName {}", user.getUserId().id(), email, username, firstName, lastName);
         }
 
@@ -87,6 +86,11 @@ public class ProfileService {
 
         }
         return user;
+    }
+
+    private void save(User user) {
+        userRepository.save(user);
+        domainEventPublisher.publishEvents(user);
     }
 
     public User removeAvatar(UserId userId) {
@@ -98,7 +102,7 @@ public class ProfileService {
 
         user.removeProfilePicturePath();
 
-        userRepository.save(user);
+        save(user);
 
         return user;
     }
@@ -112,7 +116,7 @@ public class ProfileService {
 
         user.removeBannerPicturePath();
 
-        userRepository.save(user);
+        save(user);
 
         return user;
 

@@ -1,14 +1,13 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.api;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
-import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.AddAiPlayerRequest;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.CreateLobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.LobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.ReadyStatusRequestDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.application.LobbyService;
+import be.kdg.ipj3.platform.backend.lobby.lobby.application.LobbyWithPlayerProjectionData;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -30,9 +29,12 @@ public class LobbyController {
         final GameId gameId = new GameId(dto.gameId());
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
-        final Lobby lobby = lobbyService.createLobby(gameId, dto.type(), playerId);
+        final LobbyWithPlayerProjectionData lobbyWithPlayerProjectionData =
+                lobbyService.createLobby(gameId, dto.type(), playerId);
 
-        return ResponseEntity.ok(LobbyDto.from(lobby));
+        return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
+                lobbyWithPlayerProjectionData.lobby(),
+                lobbyWithPlayerProjectionData.playerProjections()));
     }
 
     @GetMapping("/current/game/{gameId}")
@@ -40,14 +42,12 @@ public class LobbyController {
             @PathVariable final String gameId) {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
-        try {
-            Lobby lobby = lobbyService.getActiveLobby(playerId, new GameId(gameId));
+        LobbyWithPlayerProjectionData lobbyWithPlayerProjectionData =
+                lobbyService.getActiveLobby(playerId, new GameId(gameId));
 
-            return ResponseEntity.ok(LobbyDto.from(lobby));
-
-        } catch (NotFoundException e) {
-            return ResponseEntity.ok(null);
-        }
+        return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
+                lobbyWithPlayerProjectionData.lobby(),
+                lobbyWithPlayerProjectionData.playerProjections()));
     }
 
     @GetMapping("/last/game/{gameId}")
@@ -55,9 +55,12 @@ public class LobbyController {
             @PathVariable final String gameId) {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
-        Lobby lobby = lobbyService.getLastLobbyByPlayerIdAndGameId(playerId, new GameId(gameId));
+        LobbyWithPlayerProjectionData lobbyWithPlayerProjectionData =
+                lobbyService.getLastLobbyByPlayerIdAndGameId(playerId, new GameId(gameId));
 
-        return ResponseEntity.ok(LobbyDto.from(lobby));
+        return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
+                lobbyWithPlayerProjectionData.lobby(),
+                lobbyWithPlayerProjectionData.playerProjections()));
     }
 
     @PatchMapping("/current/leave")
@@ -72,35 +75,43 @@ public class LobbyController {
     public ResponseEntity<LobbyDto> requestStart() {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
-        final Lobby lobby = lobbyService.requestStart(playerId);
+        final LobbyWithPlayerProjectionData lobbyWithPlayerProjectionData = lobbyService.requestStart(playerId);
 
-        return ResponseEntity.ok(LobbyDto.from(lobby));
+        return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
+                lobbyWithPlayerProjectionData.lobby(),
+                lobbyWithPlayerProjectionData.playerProjections()));
     }
 
     @PostMapping("/current/ai-player")
     public ResponseEntity<LobbyDto> addAiPlayer(@Valid @RequestBody AddAiPlayerRequest request) {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
-        final Lobby lobby = lobbyService.addAiPlayer(playerId, request.aiTypeId());
+        final LobbyWithPlayerProjectionData lobbyWithPlayerProjectionData = lobbyService.addAiPlayer(playerId, request.aiTypeId());
 
-        return ResponseEntity.ok(LobbyDto.from(lobby));
+        return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
+                lobbyWithPlayerProjectionData.lobby(),
+                lobbyWithPlayerProjectionData.playerProjections()));
     }
 
     @PostMapping("/join-by-code")
     public ResponseEntity<LobbyDto> joinLobby(@RequestParam String inviteCode) {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
-        final Lobby lobby = lobbyService.addPlayerByInviteCode(inviteCode, playerId);
+        final LobbyWithPlayerProjectionData lobbyWithPlayerProjectionData = lobbyService.addPlayerByInviteCode(inviteCode, playerId);
 
-        return ResponseEntity.ok(LobbyDto.from(lobby));
+        return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
+                lobbyWithPlayerProjectionData.lobby(),
+                lobbyWithPlayerProjectionData.playerProjections()));
     }
 
     @PatchMapping("/current/ready")
     public ResponseEntity<LobbyDto> updatePlayerReadyStatus(@RequestBody ReadyStatusRequestDto request) {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
-        final Lobby lobby = lobbyService.updatePlayerReadyStatus(playerId, request.isReady());
+        final LobbyWithPlayerProjectionData lobbyWithPlayerProjectionData = lobbyService.updatePlayerReadyStatus(playerId, request.isReady());
 
-        return ResponseEntity.ok(LobbyDto.from(lobby));
+        return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
+                lobbyWithPlayerProjectionData.lobby(),
+                lobbyWithPlayerProjectionData.playerProjections()));
     }
 }
