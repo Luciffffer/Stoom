@@ -17,7 +17,6 @@ public class JpaMoveRecordEntity {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Square fromSquare;
@@ -37,7 +36,6 @@ public class JpaMoveRecordEntity {
     private int moveNumber;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @MapsId("matchId")
     @JoinColumn(name = "match_id", nullable = false)
     private JpaMatchEntity match;
 

@@ -34,7 +34,7 @@ public class RabbitMQGameQueueMessageConsumer {
                         .map(playerDto -> new HumanPlayerDto(
                                 new UserId(playerDto.playerId()),
                                 playerDto.username(),
-                                URI.create(playerDto.profilePictureUrl())
+                                playerDto.profilePictureUrl() == null ? null : URI.create(playerDto.profilePictureUrl())
                         ))
                         .toList(),
                 message.aiPlayers().stream()

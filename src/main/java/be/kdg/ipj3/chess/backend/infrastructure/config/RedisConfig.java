@@ -55,8 +55,6 @@ public class RedisConfig {
             final RedisSubscriber redisSubscriber,
             final RedisTemplate<String, Object> redisTemplate
     ) {
-
-
         RedisMessageListenerContainer container = new RedisMessageListenerContainer();
         container.setConnectionFactory(connectionFactory);
 

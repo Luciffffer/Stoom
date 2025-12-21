@@ -12,6 +12,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "matches")
@@ -23,11 +24,11 @@ public class JpaMatchEntity {
     @Convert(converter = BoardFenConverter.class)
     private Board board;
 
-    @OneToMany(mappedBy = "match", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-    @OrderBy("moveNumber ASC")
-    private List<JpaMoveRecordEntity> moveHistory = new ArrayList<>();
+    @OneToMany(mappedBy = "match", cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
+    @OrderColumn(name = "move_order")
+    private List<JpaMoveRecordEntity> moveHistory;
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
             name = "match_repetition_history",
             joinColumns = @JoinColumn(name = "match_id")
@@ -96,7 +97,11 @@ public class JpaMatchEntity {
     }
 
     public void setMoveHistory(final List<JpaMoveRecordEntity> moveHistory) {
-        this.moveHistory = moveHistory;
+        if (this.moveHistory == null) {
+            this.moveHistory = new ArrayList<>();
+        }
+        this.moveHistory.clear();
+        this.moveHistory.addAll(moveHistory);
         moveHistory.forEach(moveRecord -> moveRecord.setMatch(this));
     }
 
@@ -146,10 +151,9 @@ public class JpaMatchEntity {
 
         // Move history
 
-        var moveHistory = new ArrayList<JpaMoveRecordEntity>();
-        for (var moveRecord : match.getMoveHistory()) {
-            moveHistory.add(JpaMoveRecordEntity.fromDomain(moveRecord));
-        }
+        var moveHistory = match.getMoveHistory().stream()
+                .map(JpaMoveRecordEntity::fromDomain)
+                .collect(Collectors.toCollection(ArrayList::new));
 
         entity.setMoveHistory(moveHistory);
 
@@ -179,10 +183,10 @@ public class JpaMatchEntity {
         return new Match(
             new MatchId(this.id),
             this.board,
-            this.moveHistory.stream()
+            new ArrayList<>(this.moveHistory.stream()
                     .map(JpaMoveRecordEntity::toDomain)
-                    .toList(),
-            this.repetitionHistory,
+                    .toList()),
+            new ArrayList<>(this.repetitionHistory),
             whitePlayer,
             blackPlayer,
             this.status,
