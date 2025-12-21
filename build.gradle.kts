@@ -89,9 +89,13 @@ dependencies {
     testImplementation("com.redis:testcontainers-redis")
     testImplementation("org.testcontainers:rabbitmq")
 
+
+
     implementation("org.keycloak:keycloak-admin-client:26.0.7")
 
     implementation("com.sendgrid:sendgrid-java:4.4.1")
+
+    implementation ("com.stripe:stripe-java:30.0.0")
 
     // Custom integration events library
     implementation("be.kdg.ipj3:integration-events:1.0-SNAPSHOT")

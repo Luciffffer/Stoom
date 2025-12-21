@@ -55,6 +55,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.rabbitmq.listener.simple.auto-startup=false",
         "spring.rabbitmq.listener.direct.auto-startup=false",
         "spring.modulith.events.amqp.enabled=false"
+
 })
 @AutoConfigureMockMvc
 @EnableWireMock(

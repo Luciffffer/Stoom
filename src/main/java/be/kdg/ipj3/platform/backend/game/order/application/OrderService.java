@@ -6,11 +6,13 @@ import be.kdg.ipj3.platform.backend.common.application.email.SendGridTemplatePro
 import be.kdg.ipj3.platform.backend.common.application.email.TemplateData.OrderConfirmationTemplateData;
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
+import be.kdg.ipj3.platform.backend.common.infrastructure.config.PaymentConfig;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
 import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegistryService;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
+import be.kdg.ipj3.platform.backend.game.order.application.dtos.CheckoutSessionDto;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderId;
@@ -23,6 +25,7 @@ import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 
 @Transactional
 @Service
@@ -33,15 +36,19 @@ public class OrderService {
     private final UserApi userApi;
     private final EmailService emailService;
     private final PublicFileManager publicFileManager;
+    private final PaymentProvider paymentProvider;
+    private final PaymentConfig paymentConfig;
 
 
 
-    public OrderService(EmailService emailService, GameRegistryService gameRegistryService, OrderRepository orderRepository, UserApi userApi, PublicFileManager publicFileManager) {
+    public OrderService(EmailService emailService, GameRegistryService gameRegistryService, OrderRepository orderRepository, UserApi userApi, PublicFileManager publicFileManager, PaymentProvider paymentProvider, PaymentConfig paymentConfig) {
         this.emailService = emailService;
         this.gameRegistryService = gameRegistryService;
         this.orderRepository = orderRepository;
         this.userApi = userApi;
         this.publicFileManager = publicFileManager;
+        this.paymentProvider = paymentProvider;
+        this.paymentConfig = paymentConfig;
     }
 
     public Order getOrderOfUser(OrderId orderId, UserId authenticatedUserId) {
@@ -76,12 +83,22 @@ public class OrderService {
 
         // create order
         final Order order = Order.place(userId, gameId, priceAtPurchase);
+
+        // If payment is disabled, mark as paid immediately
+        if ("disabled".equalsIgnoreCase(paymentConfig.getProvider())) {
+            order.markAsPaid(order.getPriceAtPurchase());
+        }
+
+        CheckoutSessionDto session = paymentProvider.createCheckoutSession(order, game.getGameInformation().title());
+        order.updateCheckoutSession(session.checkoutUrl());
+
+        // Persists if session creation was successful
         orderRepository.save(order);
 
-
-        markAsPaid(order.getId());
+        // return orderDto
         return order;
     }
+
 
     public Order markAsPaid(final OrderId orderId) {
         final Order order = orderRepository.findById(orderId).orElseThrow(() -> new NotFoundException("Order with id " + orderId + " not found"));

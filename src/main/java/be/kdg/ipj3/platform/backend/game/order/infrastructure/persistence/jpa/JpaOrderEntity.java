@@ -43,6 +43,9 @@ public class JpaOrderEntity {
     @Column
     private BigDecimal amountPaid;
 
+    @Column(length = 512)
+    private String checkoutSession;
+
     protected JpaOrderEntity() {} // Required by JPA
 
     public JpaOrderEntity(
@@ -53,7 +56,8 @@ public class JpaOrderEntity {
             LocalDateTime orderPlaced,
             BigDecimal priceAtPurchase,
             LocalDateTime paidAt,
-            BigDecimal amountPaid
+            BigDecimal amountPaid,
+            String checkoutSession
     ) {
         this.id = id;
         this.userId = userId;
@@ -63,6 +67,7 @@ public class JpaOrderEntity {
         this.priceAtPurchase = priceAtPurchase;
         this.paidAt = paidAt;
         this.amountPaid = amountPaid;
+        this.checkoutSession = checkoutSession;
     }
 
     public static JpaOrderEntity fromDomain(Order order) {
@@ -74,7 +79,8 @@ public class JpaOrderEntity {
                 order.getOrderPlaced(),
                 order.getPriceAtPurchase().amount(),
                 order.getPaidAt(),
-                order.getAmountPaid() != null ? order.getAmountPaid().amount() : null
+                order.getAmountPaid() != null ? order.getAmountPaid().amount() : null,
+                order.getCheckoutSession()
         );
     }
 
@@ -87,7 +93,8 @@ public class JpaOrderEntity {
                 orderPlaced,
                 new Money(priceAtPurchase),
                 paidAt,
-                new Money(amountPaid)
+                new Money(amountPaid),
+                checkoutSession
         );
     }
 }
