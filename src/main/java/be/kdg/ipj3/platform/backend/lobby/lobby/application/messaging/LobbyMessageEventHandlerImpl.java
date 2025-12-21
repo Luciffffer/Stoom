@@ -40,10 +40,11 @@ public class LobbyMessageEventHandlerImpl implements LobbyMessageEventHandler {
 
         // Start lobby
         lobby.start(matchId);
-        domainEventPublisher.publishEvents(lobby);
 
         // Save lobby
         lobbies.save(lobby);
+        domainEventPublisher.publishEvents(lobby);
+
         log.info("Lobby with ID {} started with Match ID {}", lobbyId.id(), matchId);
     }
 
@@ -68,6 +69,8 @@ public class LobbyMessageEventHandlerImpl implements LobbyMessageEventHandler {
 
         // Save lobby
         lobbies.save(lobby);
+        domainEventPublisher.publishEvents(lobby);
+
         log.info("Lobby with ID {} handled match creation error: {}", lobbyId.id(), errorMessage);
     }
 
@@ -91,6 +94,8 @@ public class LobbyMessageEventHandlerImpl implements LobbyMessageEventHandler {
 
         // Save lobby
         lobbies.save(lobby);
+        domainEventPublisher.publishEvents(lobby);
+
         log.info("Lobby with ID {} marked as finished", lobby.getId().id());
     }
 

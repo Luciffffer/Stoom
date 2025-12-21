@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.api;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
+import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.AddAiPlayerRequest;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.CreateLobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.LobbyDto;
@@ -41,13 +42,19 @@ public class LobbyController {
     public ResponseEntity<LobbyDto> getLobby(
             @PathVariable final String gameId) {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
+        try {
+            LobbyWithPlayerProjectionData lobbyWithPlayerProjectionData =
+                    lobbyService.getActiveLobby(playerId, new GameId(gameId));
 
-        LobbyWithPlayerProjectionData lobbyWithPlayerProjectionData =
-                lobbyService.getActiveLobby(playerId, new GameId(gameId));
+            return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
+                    lobbyWithPlayerProjectionData.lobby(),
+                    lobbyWithPlayerProjectionData.playerProjections()));
 
-        return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
-                lobbyWithPlayerProjectionData.lobby(),
-                lobbyWithPlayerProjectionData.playerProjections()));
+        } catch (
+                NotFoundException e) {
+            return ResponseEntity.ok(null);
+        }
+
     }
 
     @GetMapping("/last/game/{gameId}")
