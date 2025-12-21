@@ -16,6 +16,7 @@ import { orderQueries } from '@/api/queries/order.ts';
 import { toast } from 'sonner';
 import { useCreateOrder } from '@/hooks/order/use-create-order.ts';
 import { useSearchParams } from 'react-router';
+import { useEffect } from 'react';
 
 interface OrderConfirmationDialogProps {
   isOpen: boolean;
@@ -49,6 +50,13 @@ export function OrderConfirmationDialog({
   // if (order && order.status != 'PENDING') {
   //   disableCheckout = true;
   // }
+
+  // Open checkout URL automatically if status is PENDING
+  useEffect(() => {
+    if (order?.status === 'PENDING' && order.checkoutSession) {
+      window.open(order.checkoutSession, '_blank', 'noopener,noreferrer');
+    }
+  }, [order]);
 
   const onClose = () => {
     setIsOpen(false);
@@ -116,7 +124,12 @@ export function OrderConfirmationDialog({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <form>
         <DialogContent className="w-full max-w-[calc(100%-2rem)] sm:max-w-md md:max-w-200 lg:max-w-240 xl:max-w-300 overflow-y-scroll max-h-screen ">
-          {order?.status && <OrderConfirmationMessage status={order?.status} />}
+          {order?.status && (
+            <OrderConfirmationMessage
+              status={order?.status}
+              checkoutUrl={order.checkoutSession}
+            />
+          )}
           <div className="grid grid-cols-12 gap-6 ">
             <div className="col-span-full space-y-8 p-6 md:col-span-10 lg:col-span-8">
               <OrderSummary game={game} order={order} />

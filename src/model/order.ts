@@ -10,4 +10,5 @@ export interface Order {
 
   paidAt?: string | null;
   amountPaid?: number | null;
+  checkoutSession: string;
 }
