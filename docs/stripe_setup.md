@@ -3,16 +3,16 @@
 ## Secrets
 Add following to .env file
 ```env
-STRIPE_SECRET_KEY=sk_test_51SMs8QEXoiAjDOcurkgaY3i1x5Z5FviBZe6aIa9RjRVWeFH44tebsO7PYUi6rnicpRD5qSx42qWJm3bRG0SGxLfR008qhbVNm4
+STRIPE_SECRET_KEY=sk_test_xxxxxxxxxxxxxxxxxxxxxx
 ```
 
 ## Disable payment provider
-For development purposes, you can disable the payment provider by adding the following to your .env file:
+For **development purposes**, you can disable the payment provider by adding the following to your .env file:
 ```env
 PAYMENT_PROVIDER_ENABLED=disabled
 ```
 
-## Webhook Configuration
+## Webhook Configuration Development
 > Documentation: https://docs.stripe.com/webhooks
 
 #### 1. Install stripe cli:
@@ -33,9 +33,11 @@ How would you like to identify this device in the Stripe Dashboard? [default: Ma
 > Done! The Stripe CLI is configured for your account with account id acct_1SMs8QEXoiAjDOcu
 ```
 
-#### 2.3.3 Forward events to localhost
+#### 3 Forward events to localhost
 
 Because our site is running on localhost, we need to forward webhook events from stripe to our local machine.
+
+> This step is whay you always need to do when developing locally with stripe webhooks.
 
 ```bash
 stripe listen --forward-to localhost:8080/api/webhooks/stripe
@@ -48,6 +50,17 @@ jirivansteen@MacBookPro ~ % stripe listen --forward-to localhost:8080/api/webhoo
 ```
 
 Add the **signing secret** u received to your environment variables like we did before:
+```
+STRIPE_WEBHOOK_SECRET=whsec_YOUR_SIGNING_SECRET
+```
+
+> Note: the signing secret is normally the same if u restart the stripe listen command, but it can change sometimes.
+
+## Webhook configuration Production
+Create a webhook endpoint in Stripe Dashboard
+Stripe Dashboard → Developers → Webhooks → Add endpoint
+with the deployed URL, for example `stoom.app/api/webhooks/stripe`
+Stripe generates a permanent signing secret that you need to add to your production environment variables:
 ```
 STRIPE_WEBHOOK_SECRET=whsec_YOUR_SIGNING_SECRET
 ```
