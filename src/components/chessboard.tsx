@@ -9,25 +9,19 @@ import {
   MeasuringStrategy,
 } from '@dnd-kit/core';
 import { type Color, type Piece, type Square } from 'chess.js';
-import { useCallback, useMemo, useState } from 'react';
-import type { Move } from '../models/move';
-import type { MatchState } from '../models/match-state';
+import { useCallback, useMemo, useState, useRef } from 'react';
 import { useBoardSize } from '../hooks/use-board-size';
-import { useChessGame } from '../hooks/use-chess-game';
+import { useChessGame, type LastMove } from '../hooks/use-chess-game';
 import {
   FILES,
   getDisplayPosition,
   getSquareNotation,
+  getAnimationOffset,
 } from '../lib/chess-utils';
 import DroppableSquare from './droppable-square';
 import DraggablePiece from './draggable-piece';
 import PieceDragOverlay from './piece-drag-overlay';
-
-interface ChessboardProps {
-  matchState: MatchState | null;
-  color: 'WHITE' | 'BLACK' | null;
-  onMove?: (move: Move) => void;
-}
+import { useMatch } from '@/contexts/use-match';
 
 // Measuring config for better performance
 const measuringConfig = {
@@ -36,12 +30,14 @@ const measuringConfig = {
   },
 };
 
-function Chessboard({ matchState, color, onMove }: ChessboardProps) {
+function Chessboard() {
+  const { matchState, color, publishMove: onMove } = useMatch();
   const { boardSize, containerRef } = useBoardSize();
   const {
     game,
     selectedSquare,
     possibleMoves,
+    lastMove,
     handleSquareClick,
     handleDragStart,
     handleDragEnd,
@@ -52,10 +48,24 @@ function Chessboard({ matchState, color, onMove }: ChessboardProps) {
   });
 
   const [activePiece, setActivePiece] = useState<Piece | null>(null);
+  const prevLastMoveRef = useRef<LastMove | null>(null);
+  const animatingMoveRef = useRef<LastMove | null>(null);
 
   const playerColor: Color = color === 'BLACK' ? 'b' : 'w';
   const board = game.board();
   const squareSize = boardSize / 8;
+
+  // Track when lastMove changes to trigger animation
+  if (lastMove !== prevLastMoveRef.current) {
+    animatingMoveRef.current = lastMove;
+    prevLastMoveRef.current = lastMove;
+    // Clear the animating move after a short delay
+    if (lastMove) {
+      setTimeout(() => {
+        animatingMoveRef.current = null;
+      }, 200);
+    }
+  }
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -152,6 +162,18 @@ function Chessboard({ matchState, color, onMove }: ChessboardProps) {
                 ? canDrag(squareNotation, playerColor)
                 : false;
 
+              // Calculate animation offset if this piece just moved to this square
+              const animateFrom =
+                animatingMoveRef.current?.to === squareNotation &&
+                squareSize > 0
+                  ? getAnimationOffset(
+                      animatingMoveRef.current.from,
+                      animatingMoveRef.current.to,
+                      squareSize,
+                      playerColor === 'w'
+                    )
+                  : null;
+
               return (
                 <DroppableSquare
                   key={squareNotation}
@@ -164,6 +186,10 @@ function Chessboard({ matchState, color, onMove }: ChessboardProps) {
                   actualRank={actualRank}
                   actualFile={actualFile}
                   hasPiece={piece !== null}
+                  isLastMoveSquare={
+                    lastMove?.from === squareNotation ||
+                    lastMove?.to === squareNotation
+                  }
                   onClick={() => handleSquareClick(squareNotation, playerColor)}
                 >
                   {piece && (
@@ -171,6 +197,7 @@ function Chessboard({ matchState, color, onMove }: ChessboardProps) {
                       piece={piece}
                       square={squareNotation}
                       canDrag={canDragPiece}
+                      animateFrom={animateFrom}
                     />
                   )}
                 </DroppableSquare>

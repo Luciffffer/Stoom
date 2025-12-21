@@ -89,9 +89,21 @@ export function usePlay({ ticket }: UsePlayOptions) {
     }
   };
 
+  const publishResignation = () => {
+    if (matchState?.matchId && clientRef.current?.connected) {
+      console.log("Publishing resignation");;
+      clientRef.current.publish({
+        destination: `/app/match.${matchState.matchId}.resign`
+      });
+    } else {
+      console.warn("Cannot publish resignation: client not connected or matchId not available");
+    }
+  }
+
   return {
     matchState,
     color,
-    publishMove
+    publishMove,
+    publishResignation
   };
 }

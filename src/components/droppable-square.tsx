@@ -12,6 +12,7 @@ interface DroppableSquareProps {
   actualRank: number;
   actualFile: string;
   hasPiece: boolean;
+  isLastMoveSquare?: boolean;
   onClick: () => void;
   children?: React.ReactNode;
 }
@@ -26,6 +27,7 @@ const DroppableSquare = memo(function DroppableSquare({
   actualRank,
   actualFile,
   hasPiece,
+  isLastMoveSquare,
   onClick,
   children,
 }: DroppableSquareProps) {
@@ -77,7 +79,13 @@ const DroppableSquare = memo(function DroppableSquare({
       {/* Piece */}
       {children}
 
-      {/* Last move highlight - you could add this later */}
+      {/* Last move highlight */}
+      {isLastMoveSquare && !isSelected && (
+        <div
+          className={`absolute inset-0 pointer-events-none
+          ${isDark ? 'bg-yellow-500/40' : 'bg-yellow-400/40'}`}
+        />
+      )}
 
       {/* Coordinates */}
       {displayCol === 0 && (

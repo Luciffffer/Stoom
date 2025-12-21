@@ -1,3 +1,5 @@
+import type { Move } from "./move";
+
 export interface Player {
   displayName: string;
   isAi: boolean;
@@ -12,4 +14,7 @@ export interface MatchState {
   whitePlayer: Player;
   blackPlayer: Player;
   yourColor: 'WHITE' | 'BLACK';
+  lastMove: Move | null;
+  deadlineForNextMove: Date | null;
+  moveNumber: number;
 }

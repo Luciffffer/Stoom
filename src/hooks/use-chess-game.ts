@@ -3,6 +3,11 @@ import { useEffect, useState } from 'react';
 import type { Move } from '../models/move';
 import type { MatchState } from '../models/match-state';
 
+export interface LastMove {
+  from: Square;
+  to: Square;
+}
+
 interface UseChessGameOptions {
   matchState: MatchState | null;
   onMove?: (move: Move) => void;
@@ -12,6 +17,7 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
   const [game, setGame] = useState(new Chess());
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
   const [possibleMoves, setPossibleMoves] = useState<Square[]>([]);
+  const [lastMove, setLastMove] = useState<LastMove | null>(null);
 
   useEffect(() => {
     if (matchState?.fen) {
@@ -20,8 +26,15 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
       setGame(newGame);
       setSelectedSquare(null);
       setPossibleMoves([]);
+      // Set lastMove from matchState if available
+      if (matchState.lastMove) {
+        setLastMove({
+          from: matchState.lastMove.from as Square,
+          to: matchState.lastMove.to as Square,
+        });
+      }
     }
-  }, [matchState?.fen]);
+  }, [matchState?.fen, matchState?.lastMove]);
 
   const makeMove = (from: Square, to: Square, promotion?: string) => {
     const newGame = new Chess(game.fen());
@@ -34,6 +47,7 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
           onMove({ from, to, promotion });
         }
 
+        setLastMove({ from, to });
         setGame(newGame);
         setSelectedSquare(null);
         setPossibleMoves([]);
@@ -93,6 +107,7 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
     game,
     selectedSquare,
     possibleMoves,
+    lastMove,
     handleSquareClick,
     handleDragStart,
     handleDragEnd,
