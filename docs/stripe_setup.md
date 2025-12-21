@@ -1,5 +1,13 @@
 # Stripe setup
 
+
+## Disable stripe during DEVELOPMENT
+To disable stripe during development, add the following to your .env file:
+```env
+PAYMENT_PROVIDER_ENABLED=disabled
+```
+
+
 ## Secrets
 Add following to .env file
 ```env
