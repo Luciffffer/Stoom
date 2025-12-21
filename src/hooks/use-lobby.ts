@@ -37,10 +37,7 @@ export function useLastLobby(gameId?: string) {
     isLoading,
     isError,
     error: lastLobbyError,
-  } = useQuery({
-    ...lobbyQueries.last(gameId),
-    refetchInterval: 1000,
-  });
+  } = useQuery(lobbyQueries.last(gameId));
 
   return {
     lastLobby,

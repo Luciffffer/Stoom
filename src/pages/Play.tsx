@@ -9,12 +9,19 @@ import { toast } from 'sonner';
 import { Chat } from '@/components/layout/social/messages/chat/chat.tsx';
 import { LayoutContext } from '@/context/layout/layout-context.tsx';
 import { MessageSquareMore } from 'lucide-react';
+import { useLobbySocket } from '@/hooks/use-lobby-socket.ts';
 
 function Play() {
   const { isAuthenticated, isInitialised } = useContext(securityContext);
   const { id } = useParams();
 
   const { gameUrl, lobby, isLoading, isError } = usePlay(id);
+
+  const { isConnected } = useLobbySocket({
+    lobbyId: lobby?.lobbyId,
+    gameId: id,
+    queryType: 'last',
+  });
 
   // state to track iframe health
   const [iframeError, setIframeError] = useState(false);
@@ -27,6 +34,14 @@ function Play() {
       toast.error('Failed to load game details. Please try again later.');
     }
   }, [isError]);
+
+  useEffect(() => {
+    if (!isConnected && lobby?.matchId) {
+      toast.loading('Reconnecting to lobby...', { id: 'game-connection' });
+    } else {
+      toast.dismiss('game-connection');
+    }
+  }, [isConnected, lobby?.matchId]);
 
   // Check if the server is reachable
   useEffect(() => {

@@ -1,15 +1,20 @@
 import { toast } from 'sonner';
 
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
+import {
+  Navigate,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router';
 import { useJoinLobby, useLobby } from '@/hooks/use-lobby.ts';
 import { useQuery } from '@tanstack/react-query';
 import { gameQueries } from '@/api/queries/game.ts';
 import { useContext, useEffect } from 'react';
 import securityContext from '@/context/security/security-context.ts';
-import { useLobbySocket } from '@/hooks/use-lobby-socket.ts';
 import { LobbyHeader } from '@/components/layout/lobby/lobby-header.tsx';
 import { LobbyPlayerGrid } from '@/components/layout/lobby/lobby-player-grid.tsx';
 import { LobbyActions } from '@/components/layout/lobby/lobby-actions.tsx';
+import { useLobbySocket } from '@/hooks/use-lobby-socket.ts';
 
 function useLobbyPage() {
   const { id } = useParams();
@@ -19,13 +24,14 @@ function useLobbyPage() {
 
   const { data: game } = useQuery(gameQueries.byId(id!));
   const { lobby, isError } = useLobby(id!);
-  
+
   const { joinLobbyMutation, isErrorJoiningLobby, joinLobbyError } =
     useJoinLobby(game ? game.id : '');
 
   const { isConnected } = useLobbySocket({
     lobbyId: lobby?.lobbyId,
     gameId: game?.id,
+    queryType: 'current',
   });
 
   const lobbyCode = searchParams.get('lobby');
