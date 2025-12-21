@@ -4,9 +4,7 @@ import be.kdg.ipj3.platform.backend.game.order.application.OrderService;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderId;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderStatus;
 import com.stripe.exception.SignatureVerificationException;
-import com.stripe.model.Event;
-import com.stripe.model.EventDataObjectDeserializer;
-import com.stripe.model.StripeObject;
+import com.stripe.model.*;
 import com.stripe.model.checkout.Session;
 import com.stripe.net.ApiResource;
 import com.stripe.net.Webhook;
@@ -40,10 +38,8 @@ public class StripeEventHandler {
     }
 
     public void handleEvent(String payload, String sigHeader) throws SignatureVerificationException {
-
-        Event event;
         // Parse the event
-        event = parseEvent(payload, sigHeader);
+        Event event = parseEvent(payload, sigHeader);
 
         // Deserialize the event data object
         EventDataObjectDeserializer dataObjectDeserializer = event.getDataObjectDeserializer();
@@ -59,19 +55,28 @@ public class StripeEventHandler {
 
         // Handle supported events
         switch (event.getType()) {
-            case "checkout.session.completed" -> {
-                if (stripeObject instanceof Session session) {
-                    handleOrderStatusUpdate(session, OrderStatus.PAID);
+            case "payment_intent.succeeded" -> {
+                if (stripeObject instanceof PaymentIntent paymentIntent) {
+                    handleOrderStatusUpdate(paymentIntent, OrderStatus.PAID);
+                }
+                else{
+                    log.warn("Stripe event payment_intent.succeeded does not contain a PaymentIntent object");
                 }
             }
-            case "checkout.session.expired" -> {
-                if (stripeObject instanceof Session session) {
-                    handleOrderStatusUpdate(session, OrderStatus.CANCELED);
+            case "payment_intent.canceled" -> {
+                if (stripeObject instanceof PaymentIntent paymentIntent) {
+                    handleOrderStatusUpdate(paymentIntent, OrderStatus.CANCELED);
+                }
+                else{
+                    log.warn("Stripe event payment_intent.canceled does not contain a PaymentIntent object");
                 }
             }
             case "payment_intent.payment_failed" -> {
-                if (stripeObject instanceof Session session) {
-                    handleOrderStatusUpdate(session, OrderStatus.FAILED);
+                if (stripeObject instanceof PaymentIntent paymentIntent) {
+                    handleOrderStatusUpdate(paymentIntent, OrderStatus.FAILED);
+                }
+                else{
+                    log.warn("Stripe event payment_intent.payment_failed does not contain a PaymentIntent object");
                 }
             }
         }
@@ -107,11 +112,17 @@ public class StripeEventHandler {
     }
 
 
-    private void handleOrderStatusUpdate(Session session, OrderStatus orderstatus) {
-        if (session.getMetadata() == null) return;
+    private void handleOrderStatusUpdate(PaymentIntent paymentIntent, OrderStatus orderstatus) {
+        if (paymentIntent.getMetadata() == null){
+            log.warn("Stripe payment intent metadata is null, cannot update order status");
+            return;
+        }
 
-        String orderIdStr = session.getMetadata().get("orderId");
-        if (orderIdStr == null) return;
+        String orderIdStr = paymentIntent.getMetadata().get("orderId");
+        if (orderIdStr == null){
+            log.warn("Stripe payment intent metadata does not contain orderId, cannot update order status");
+            return;
+        }
 
         OrderId orderId = OrderId.fromString(orderIdStr);
         orderService.updateOrderPaymentStatus(orderId, orderstatus);

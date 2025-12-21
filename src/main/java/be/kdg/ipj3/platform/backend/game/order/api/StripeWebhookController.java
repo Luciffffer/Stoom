@@ -15,7 +15,6 @@ public class StripeWebhookController {
     private static final Logger log = LogManager.getLogger(StripeWebhookController.class);
     private final StripeEventHandler stripeEventHandler;
 
-
     public StripeWebhookController(StripeEventHandler stripeEventHandler) {
         this.stripeEventHandler = stripeEventHandler;
     }
@@ -23,9 +22,7 @@ public class StripeWebhookController {
     @PostMapping("/stripe")
     public ResponseEntity<String> handleStripeWebhook(@RequestBody String payload,
                                                       @RequestHeader("Stripe-Signature") String sigHeader) {
-
         try {
-//            var event = stripeEventHandler.parseEvent(payload, sigHeader);
             stripeEventHandler.handleEvent(payload, sigHeader);
             return ResponseEntity.ok("Received");
         } catch (SignatureVerificationException e) {
