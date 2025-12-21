@@ -18,7 +18,7 @@ function useLobbyPage() {
   const { isAuthenticated } = useContext(securityContext);
 
   const { data: game } = useQuery(gameQueries.byId(id!));
-  const { lobby, isError } = useLobby(id!, true);
+  const { lobby, isError } = useLobby(id!);
   
   const { joinLobbyMutation, isErrorJoiningLobby, joinLobbyError } =
     useJoinLobby(game ? game.id : '');
@@ -66,7 +66,6 @@ function useLobbyPage() {
 
   return {
     gameId: id!,
-    lobby,
     isGameActive: lobby?.status === 'INGAME',
   };
 }

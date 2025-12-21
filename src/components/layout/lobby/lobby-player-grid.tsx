@@ -10,7 +10,7 @@ interface LobbyPlayerGridProps {
 }
 
 export function LobbyPlayerGrid({ gameId }: LobbyPlayerGridProps) {
-  const { lobby, isLoading } = useLobby(gameId, true);
+  const { lobby, isLoading } = useLobby(gameId);
   const { data: game } = useQuery(gameQueries.byId(gameId));
 
   const maxPlayers = lobby?.maxPlayers ?? 0;
