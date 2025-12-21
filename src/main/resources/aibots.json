@@ -6,15 +6,15 @@
     "displayOrder": 1
   },
   {
-    "id": "medium",
-    "difficultyLevel": "Medium Bot",
-    "iconUrl": "aibots/medium_bot.png",
-    "displayOrder": 2
-  },
-  {
     "id": "hard",
     "difficultyLevel": "Hard Bot",
     "iconUrl": "aibots/hard_bot.png",
+    "displayOrder": 2
+  },
+  {
+    "id": "impossible",
+    "difficultyLevel": "Impossible Bot",
+    "iconUrl": "aibots/impossible_bot.png",
     "displayOrder": 3
   }
 ]
