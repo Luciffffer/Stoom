@@ -48,7 +48,7 @@ class LobbyServiceTest {
         when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId))
                 .thenReturn(Optional.empty());
 
-        Lobby createdLobby = sut.createLobby(gameId, LobbyType.PUBLIC, host);
+        Lobby createdLobby = sut.createLobby(gameId, LobbyType.PUBLIC, host).lobby();
 
         assertThat(createdLobby).isNotNull();
         assertThat(createdLobby.getType()).isEqualTo(LobbyType.PUBLIC);
@@ -250,7 +250,7 @@ class LobbyServiceTest {
                 .thenReturn(Optional.empty());
 
         // Act
-        Lobby createdLobby = sut.createLobby(gameId, LobbyType.PRIVATE, host);
+        Lobby createdLobby = sut.createLobby(gameId, LobbyType.PRIVATE, host).lobby();
 
         // Assert
         assertThat(createdLobby).isNotNull();

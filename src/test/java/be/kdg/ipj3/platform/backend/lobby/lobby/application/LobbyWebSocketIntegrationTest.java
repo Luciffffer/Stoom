@@ -120,7 +120,7 @@ class LobbyWebSocketIntegrationTest {
         var host = createPlayerWithUser();
         var newPlayer = createPlayerWithUser();
 
-        Lobby lobby = lobbyService.createLobby(gameId, LobbyType.PRIVATE, host);
+        Lobby lobby = lobbyService.createLobby(gameId, LobbyType.PRIVATE, host).lobby();
 
         // Act
 
@@ -148,7 +148,7 @@ class LobbyWebSocketIntegrationTest {
         var player1 = createPlayerWithUser();
         var player2 = createPlayerWithUser();
 
-        Lobby lobby = lobbyService.createLobby(gameId, LobbyType.PRIVATE, player1);
+        Lobby lobby = lobbyService.createLobby(gameId, LobbyType.PRIVATE, player1).lobby();
         lobbyService.addPlayerByInviteCode(lobby.getInviteCode(), player2);
 
         receivedMessages.clear();
@@ -178,7 +178,7 @@ class LobbyWebSocketIntegrationTest {
         var player1 = createPlayerWithUser();
         var player2 = createPlayerWithUser();
 
-        Lobby lobby = lobbyService.createLobby(gameId, LobbyType.PRIVATE, player1);
+        Lobby lobby = lobbyService.createLobby(gameId, LobbyType.PRIVATE, player1).lobby();
         lobbyService.addPlayerByInviteCode(lobby.getInviteCode(), player2);
 
         receivedMessages.clear();
@@ -217,7 +217,7 @@ class LobbyWebSocketIntegrationTest {
         var player1 = createPlayerWithUser();
         var player2 = createPlayerWithUser();
 
-        Lobby lobby = lobbyService.createLobby(gameId, LobbyType.PRIVATE, player1);
+        Lobby lobby = lobbyService.createLobby(gameId, LobbyType.PRIVATE, player1).lobby();
         lobbyService.addPlayerByInviteCode(lobby.getInviteCode(), player2);
         lobbyService.updatePlayerReadyStatus(player1, true);
 
@@ -250,7 +250,7 @@ class LobbyWebSocketIntegrationTest {
         var gameId = new GameId("game-1");
         var player = createPlayerWithUser();
 
-        Lobby lobby = lobbyService.createLobby(gameId, LobbyType.PRIVATE, player);
+        Lobby lobby = lobbyService.createLobby(gameId, LobbyType.PRIVATE, player).lobby();
 
         UUID expectedLobbyId = lobby.getId().id();
 
