@@ -12,6 +12,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
 import be.kdg.ipj3.platform.backend.game.order.application.dtos.CheckoutSessionDto;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.order.application.dtos.OrderDto;
 import be.kdg.ipj3.platform.backend.game.order.domain.*;
 import be.kdg.ipj3.platform.backend.game.order.domain.exception.UserAlreadyOwnsGameException;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
@@ -50,8 +51,6 @@ class OrderServiceTest {
 
     private UserId userId;
     private GameId gameId;
-    private OrderId orderId;
-
     private Order exampleOrder;
     private Game exampleGame;
     private UserView exampleUser;
@@ -60,10 +59,10 @@ class OrderServiceTest {
     void setUp() {
         userId = UserId.create();
         gameId = new GameId("tictactoe");
-        orderId = OrderId.create();
+
+        exampleOrder = Order.place(userId, gameId, Money.of(50));
 
         exampleGame = mock(Game.class);
-        exampleOrder = mock(Order.class);
         exampleUser = mock(UserView.class);
     }
 
@@ -71,37 +70,54 @@ class OrderServiceTest {
     class GetOrderOfUserTests {
 
         @Test
-        void shouldReturnOrderWhenUserMatches() {
+        void shouldReturnOrderDtoWhenUserMatches() {
             // Arrange
-            given(exampleOrder.getUserId()).willReturn(userId);
-            given(orderRepository.findById(orderId)).willReturn(Optional.of(exampleOrder));
+            GameInformation gameInfo = mock(GameInformation.class);
+            GameInformation.ImageAssets imageAssets = mock(GameInformation.ImageAssets.class);
+
+            given(gameInfo.title()).willReturn("Test Game");
+            given(gameInfo.imageAssets()).willReturn(imageAssets);
+            given(imageAssets.coverImagePath()).willReturn("cover.jpg");
+
+            given(exampleGame.getGameInformation()).willReturn(gameInfo);
+
+            given(orderRepository.findById(exampleOrder.getId()))
+                    .willReturn(Optional.of(exampleOrder));
+
+            given(gameRegistryService.getById(gameId))
+                    .willReturn(exampleGame);
+
+            given(publicFileManager.getPublicUrl(anyString()))
+                    .willReturn("http://example.com/cover.jpg");
 
             // Act
-            Order result = sut.getOrderOfUser(orderId, userId);
+            OrderDto result = sut.getOrderOfUser(exampleOrder.getId(), userId);
 
             // Assert
-            assertThat(result).isEqualTo(exampleOrder);
+            assertThat(result).isNotNull();
         }
+
+
 
         @Test
         void shouldThrowNotFoundWhenOrderMissing() {
             // Arrange
-            given(orderRepository.findById(orderId)).willReturn(Optional.empty());
+            OrderId nonExistentOrderId = OrderId.create();
+            given(orderRepository.findById(nonExistentOrderId)).willReturn(Optional.empty());
 
             // Act + Assert
-            assertThatThrownBy(() -> sut.getOrderOfUser(orderId, userId))
+            assertThatThrownBy(() -> sut.getOrderOfUser(nonExistentOrderId, userId))
                     .isInstanceOf(NotFoundException.class);
         }
 
         @Test
         void shouldThrowForbiddenWhenDifferentUser() {
             // Arrange
-            UserId anotherUser = new UserId(UUID.randomUUID());
-            given(exampleOrder.getUserId()).willReturn(anotherUser);
-            given(orderRepository.findById(orderId)).willReturn(Optional.of(exampleOrder));
+            UserId anotherUser = UserId.create();
+            given(orderRepository.findById(exampleOrder.getId())).willReturn(Optional.of(exampleOrder));
 
             // Act + Assert
-            assertThatThrownBy(() -> sut.getOrderOfUser(orderId, userId))
+            assertThatThrownBy(() -> sut.getOrderOfUser(exampleOrder.getId(), anotherUser))
                     .isInstanceOf(ForbiddenException.class);
         }
     }
@@ -110,16 +126,34 @@ class OrderServiceTest {
     class FindByUserIdTests {
 
         @Test
-        void shouldReturnListOfOrders() {
+        void shouldReturnListOfOrderDtos() {
             // Arrange
-            given(orderRepository.findByUserId(userId)).willReturn(List.of(exampleOrder));
+            GameInformation gameInfo = mock(GameInformation.class);
+            GameInformation.ImageAssets imageAssets = mock(GameInformation.ImageAssets.class);
+
+            given(gameInfo.title()).willReturn("Test Game");
+            given(gameInfo.imageAssets()).willReturn(imageAssets);
+            given(imageAssets.coverImagePath()).willReturn("cover.jpg");
+
+            given(exampleGame.getGameId()).willReturn(gameId);
+            given(exampleGame.getGameInformation()).willReturn(gameInfo);
+
+            given(orderRepository.findByUserId(userId))
+                    .willReturn(List.of(exampleOrder));
+
+            given(gameRegistryService.getByIds(anySet()))
+                    .willReturn(List.of(exampleGame));
+
+            given(publicFileManager.getPublicUrl(anyString()))
+                    .willReturn("http://example.com/cover.jpg");
 
             // Act
-            List<Order> result = sut.findByUserId(userId);
+            List<OrderDto> result = sut.findByUserId(userId);
 
             // Assert
-            assertThat(result).hasSize(1).contains(exampleOrder);
+            assertThat(result).hasSize(1);
         }
+
 
         @Test
         void shouldReturnEmptyListWhenNoneExist() {
@@ -127,7 +161,7 @@ class OrderServiceTest {
             given(orderRepository.findByUserId(userId)).willReturn(List.of());
 
             // Act
-            List<Order> result = sut.findByUserId(userId);
+            List<OrderDto> result = sut.findByUserId(userId);
 
             // Assert
             assertThat(result).isEmpty();
@@ -336,17 +370,12 @@ class OrderServiceTest {
 
             given(publicFileManager.getPublicUrl(anyString())).willReturn("http://example.com/cover.jpg");
 
-            given(exampleOrder.getId()).willReturn(orderId);
-            given(exampleOrder.getUserId()).willReturn(userId);
-            given(exampleOrder.getGameId()).willReturn(gameId);
-            given(exampleOrder.getPriceAtPurchase()).willReturn(price);
-
             // Act
             Order result = sut.markAsPaid(exampleOrder);
 
             // Assert
             assertThat(result).isEqualTo(exampleOrder);
-            verify(exampleOrder).markAsPaid(price);
+            assertThat(exampleOrder.getOrderStatus()).isEqualTo(OrderStatus.PAID);
             verify(emailService).sendOrderConfirmation(eq("test@example.com"), any());
             verify(userApi).getUserById(userId.id());
             verify(gameRegistryService).getById(gameId);
@@ -378,18 +407,13 @@ class OrderServiceTest {
 
             given(publicFileManager.getPublicUrl(anyString())).willReturn("http://example.com/cover.jpg");
 
-            given(exampleOrder.getId()).willReturn(orderId);
-            given(exampleOrder.getUserId()).willReturn(userId);
-            given(exampleOrder.getGameId()).willReturn(gameId);
-            given(exampleOrder.getPriceAtPurchase()).willReturn(price);
-            given(exampleOrder.getOrderStatus()).willReturn(OrderStatus.PAID);
-            given(orderRepository.findById(orderId)).willReturn(Optional.of(exampleOrder));
+            given(orderRepository.findById(exampleOrder.getId())).willReturn(Optional.of(exampleOrder));
 
             // Act
-            sut.updateOrderPaymentStatus(orderId, OrderStatus.PAID);
+            sut.updateOrderPaymentStatus(exampleOrder.getId(), OrderStatus.PAID);
 
             // Assert
-            verify(exampleOrder).markAsPaid(price);
+            assertThat(exampleOrder.getOrderStatus()).isEqualTo(OrderStatus.PAID);
             verify(orderRepository).save(exampleOrder);
             verify(emailService).sendOrderConfirmation(eq("test@example.com"), any());
         }
@@ -397,14 +421,13 @@ class OrderServiceTest {
         @Test
         void shouldMarkAsFailedWhenStatusIsFailed() {
             // Arrange
-            given(exampleOrder.getOrderStatus()).willReturn(OrderStatus.FAILED);
-            given(orderRepository.findById(orderId)).willReturn(Optional.of(exampleOrder));
+            given(orderRepository.findById(exampleOrder.getId())).willReturn(Optional.of(exampleOrder));
 
             // Act
-            sut.updateOrderPaymentStatus(orderId, OrderStatus.FAILED);
+            sut.updateOrderPaymentStatus(exampleOrder.getId(), OrderStatus.FAILED);
 
             // Assert
-            verify(exampleOrder).markAsFailed();
+            assertThat(exampleOrder.getOrderStatus()).isEqualTo(OrderStatus.FAILED);
             verify(orderRepository).save(exampleOrder);
             verify(emailService, never()).sendOrderConfirmation(anyString(), any());
         }
@@ -412,14 +435,13 @@ class OrderServiceTest {
         @Test
         void shouldMarkAsCancelledWhenStatusIsCanceled() {
             // Arrange
-            given(exampleOrder.getOrderStatus()).willReturn(OrderStatus.CANCELED);
-            given(orderRepository.findById(orderId)).willReturn(Optional.of(exampleOrder));
+            given(orderRepository.findById(exampleOrder.getId())).willReturn(Optional.of(exampleOrder));
 
             // Act
-            sut.updateOrderPaymentStatus(orderId, OrderStatus.CANCELED);
+            sut.updateOrderPaymentStatus(exampleOrder.getId(), OrderStatus.CANCELED);
 
             // Assert
-            verify(exampleOrder).markAsCancelled();
+            assertThat(exampleOrder.getOrderStatus()).isEqualTo(OrderStatus.CANCELED);
             verify(orderRepository).save(exampleOrder);
             verify(emailService, never()).sendOrderConfirmation(anyString(), any());
         }
@@ -441,10 +463,10 @@ class OrderServiceTest {
         @Test
         void shouldThrowForUnknownStatus() {
             // Arrange
-            given(orderRepository.findById(orderId)).willReturn(Optional.of(exampleOrder));
+            given(orderRepository.findById(exampleOrder.getId())).willReturn(Optional.of(exampleOrder));
 
             // Act + Assert
-            assertThatThrownBy(() -> sut.updateOrderPaymentStatus(orderId, OrderStatus.PENDING))
+            assertThatThrownBy(() -> sut.updateOrderPaymentStatus(exampleOrder.getId(), OrderStatus.PENDING))
                     .isInstanceOf(IllegalArgumentException.class);
 
             verify(orderRepository, never()).save(any());
