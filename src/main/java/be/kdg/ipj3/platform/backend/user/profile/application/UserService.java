@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.user.profile.application;
 
+import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.user.profile.domain.*;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Name;
@@ -17,9 +18,12 @@ import java.util.List;
 public class UserService {
     private final UserRepository userRepository;
     private static final Logger log = LoggerFactory.getLogger(UserService.class);
+    private final DomainEventPublisher domainEventPublisher;
 
-    public UserService(final UserRepository userRepository) {
+
+    public UserService(final UserRepository userRepository, DomainEventPublisher domainEventPublisher) {
         this.userRepository = userRepository;
+        this.domainEventPublisher = domainEventPublisher;
     }
 
     @Transactional
@@ -72,6 +76,7 @@ public class UserService {
     }
 
     private void save(final User user) {
+        domainEventPublisher.publishEvents(user);
         userRepository.save(user);
     }
 }

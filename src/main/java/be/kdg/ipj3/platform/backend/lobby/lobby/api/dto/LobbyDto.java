@@ -3,8 +3,11 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.api.dto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyStatus;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjection;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -17,16 +20,36 @@ public record LobbyDto(
         int maxPlayers,
         LobbyStatus status,
         String inviteCode,
-        List<HumanPlayerDto> humanPlayers,
+        List<EnrichedHumanPlayerDto> humanPlayers,
         List<AiPlayerDto> aiPlayers,
         UUID conversationId
 ) {
-    public static LobbyDto from(final Lobby lobby) {
+
+
+
+    public static LobbyDto fromLobbyEnrichedWithPlayerProjections(Lobby lobby, List<PlayerProjection> playerProjections) {
         var matchId = lobby.getMatchId() != null ? lobby.getMatchId().value() : null;
 
         UUID conversationId = (lobby.getConversationId() != null)
                 ? lobby.getConversationId().id()
                 : null;
+
+        // Map projections by playerId for quick lookup
+        Map<UUID, PlayerProjection> projectionMap = playerProjections.stream()
+                .collect(Collectors.toMap(
+                        p -> p.getPlayerProjectionId().id(),
+                        p -> p
+                ));
+
+        // Enrich human players with projection data
+        List<EnrichedHumanPlayerDto> enrichedPlayers = lobby.getHumanPlayers().stream()
+                .map(player -> {
+                    PlayerProjection projection = projectionMap.get(player.getPlayerId().id());
+                    return projection != null
+                            ? EnrichedHumanPlayerDto.from(player, projection)
+                            : EnrichedHumanPlayerDto.fromWithoutProjection(player);
+                })
+                .toList();
 
         return new LobbyDto(
                 lobby.getId().id(),
@@ -37,12 +60,7 @@ public record LobbyDto(
                 lobby.getMaxPlayers(),
                 lobby.getStatus(),
                 lobby.getInviteCode(),
-
-                lobby.getHumanPlayers()
-                        .stream()
-                        .map(HumanPlayerDto::fromDomain)
-                        .collect(Collectors.toList()),
-
+                enrichedPlayers,
                 lobby.getAiPlayers()
                         .stream()
                         .map(ai -> new AiPlayerDto(
@@ -52,6 +70,5 @@ public record LobbyDto(
                         .collect(Collectors.toList()),
                 conversationId
         );
-
     }
 }

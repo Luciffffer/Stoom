@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.user.profile.application;
 
+import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
@@ -27,6 +28,9 @@ class UserServiceTest {
 
     @Mock
     private PublicFileManager publicFileManager;
+
+    @Mock
+    private DomainEventPublisher domainEventPublisher;
 
     @InjectMocks
     private UserService sut;

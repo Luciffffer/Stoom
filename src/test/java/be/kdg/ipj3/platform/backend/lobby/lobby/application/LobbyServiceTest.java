@@ -37,6 +37,9 @@ class LobbyServiceTest {
     @Mock
     private DomainEventPublisher domainEventPublisher;
 
+    @Mock
+    private be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjectionRepository playerProjectionRepository;
+
     @InjectMocks
     private LobbyService sut;
 
@@ -48,7 +51,7 @@ class LobbyServiceTest {
         when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId))
                 .thenReturn(Optional.empty());
 
-        Lobby createdLobby = sut.createLobby(gameId, LobbyType.PUBLIC, host);
+        Lobby createdLobby = sut.createLobby(gameId, LobbyType.PUBLIC, host).lobby();
 
         assertThat(createdLobby).isNotNull();
         assertThat(createdLobby.getType()).isEqualTo(LobbyType.PUBLIC);
@@ -250,7 +253,7 @@ class LobbyServiceTest {
                 .thenReturn(Optional.empty());
 
         // Act
-        Lobby createdLobby = sut.createLobby(gameId, LobbyType.PRIVATE, host);
+        Lobby createdLobby = sut.createLobby(gameId, LobbyType.PRIVATE, host).lobby();
 
         // Assert
         assertThat(createdLobby).isNotNull();
@@ -299,7 +302,7 @@ class LobbyServiceTest {
                 .thenReturn(Optional.empty());
 
         // Act
-        Lobby result = sut.addPlayerByInviteCode("ABCD1234", player);
+        Lobby result = sut.addPlayerByInviteCode("ABCD1234", player).lobby();
 
         // Assert
         assertThat(result).isNotNull();
@@ -408,11 +411,11 @@ class LobbyServiceTest {
         when(gameApi.isValidAiTypeId("tictactoe", "easy")).thenReturn(true);
 
         // Act
-        Lobby result = sut.addAiPlayer(host, "easy");
+        LobbyWithPlayerProjectionData result = sut.addAiPlayer(host, "easy");
 
         // Assert
-        assertThat(result.getAiPlayers()).hasSize(1);
-        assertThat(result.getAiPlayers().getFirst().aiTypeId()).isEqualTo("easy");
+        assertThat(result.lobby().getAiPlayers()).hasSize(1);
+        assertThat(result.lobby().getAiPlayers().getFirst().aiTypeId()).isEqualTo("easy");
         verify(lobbyRepository).save(lobby);
         verify(gameApi).isValidAiTypeId("tictactoe", "easy");
     }

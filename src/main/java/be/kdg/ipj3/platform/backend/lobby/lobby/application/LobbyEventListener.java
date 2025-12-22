@@ -11,6 +11,9 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyMergedEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartedEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyUpdatedEvent;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjection;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjectionId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjectionRepository;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;
@@ -20,6 +23,7 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -31,12 +35,14 @@ public class LobbyEventListener {
     private final LobbyRepository lobbyRepository;
     private final ConversationApi conversationApi;
     private final WebSocketMessagePublisher webSocketMessagePublisher;
+    private final PlayerProjectionRepository playerProjectionRepository;
 
 
-    public LobbyEventListener(ConversationApi conversationApi, LobbyRepository lobbyRepository, WebSocketMessagePublisher webSocketMessagePublisher) {
+    public LobbyEventListener(ConversationApi conversationApi, LobbyRepository lobbyRepository, WebSocketMessagePublisher webSocketMessagePublisher, PlayerProjectionRepository playerProjectionRepository) {
         this.conversationApi = conversationApi;
         this.lobbyRepository = lobbyRepository;
         this.webSocketMessagePublisher = webSocketMessagePublisher;
+        this.playerProjectionRepository = playerProjectionRepository;
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -46,20 +52,8 @@ public class LobbyEventListener {
         Lobby targetLobby = lobbyRepository.findById(event.getTargetLobbyId())
                 .orElseThrow(() -> new NotFoundException("Lobby not found for ID: " + event.getTargetLobbyId().id()));
 
-        webSocketMessagePublisher.publish(WebSocketTopics.lobby(event.getFromLobbyId().id()), LobbyDto.from(targetLobby));
+        webSocketMessagePublisher.publish(WebSocketTopics.lobby(event.getFromLobbyId().id()), LobbyDto.fromLobbyEnrichedWithPlayerProjections(targetLobby, fetchProjectionsForLobby(targetLobby)));
     }
-
-//    @EventListener
-//    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-//    @Transactional(propagation = Propagation.REQUIRES_NEW)
-//    public void handleLobbyStartRequestEvent(LobbyStartRequestEvent event) {
-//        log.info("Handling LobbyStartRequestEvent for lobby ID {}", event.getLobbyId());
-//
-//        Lobby lobby = lobbyRepository.findById(event.getLobbyId())
-//                .orElseThrow(() -> new NotFoundException("Lobby not found for ID: " + event.getLobbyId().id()));
-//
-//        webSocketMessagePublisher.publish(WebSocketTopics.lobby(event.getLobbyId().id()), LobbyDto.from(lobby));
-//    }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -69,7 +63,7 @@ public class LobbyEventListener {
         Lobby lobby = lobbyRepository.findById(event.getLobbyId())
                 .orElseThrow(() -> new NotFoundException("Lobby not found for ID: " + event.getLobbyId().id()));
 
-        webSocketMessagePublisher.publish(WebSocketTopics.lobby(event.getLobbyId().id()), LobbyDto.from(lobby));
+        webSocketMessagePublisher.publish(WebSocketTopics.lobby(event.getLobbyId().id()), LobbyDto.fromLobbyEnrichedWithPlayerProjections(lobby, fetchProjectionsForLobby(lobby)));
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -83,7 +77,7 @@ public class LobbyEventListener {
 
         // Lobbies with 1 human player do not need a conversation
         if (lobby.getHumanPlayers().size() == 1) {
-            webSocketMessagePublisher.publish(WebSocketTopics.lobby(event.getLobbyId().id()), LobbyDto.from(lobby));
+            webSocketMessagePublisher.publish(WebSocketTopics.lobby(event.getLobbyId().id()), LobbyDto.fromLobbyEnrichedWithPlayerProjections(lobby, fetchProjectionsForLobby(lobby)));
             return;
         }
         List<UUID> userIds = lobby.getHumanPlayers().stream()
@@ -97,7 +91,16 @@ public class LobbyEventListener {
 
         log.info("Added conversation ID {} to lobby ID {}", conversation.id(), event.getLobbyId());
 
-        webSocketMessagePublisher.publish(WebSocketTopics.lobby(event.getLobbyId().id()), LobbyDto.from(lobby));
+        webSocketMessagePublisher.publish(WebSocketTopics.lobby(event.getLobbyId().id()), LobbyDto.fromLobbyEnrichedWithPlayerProjections(lobby, fetchProjectionsForLobby(lobby)));
         log.info("LOBBY STATE {}", lobby.getStatus());
+    }
+
+    private List<PlayerProjection> fetchProjectionsForLobby(Lobby lobby) {
+        return lobby.getHumanPlayers().stream()
+                .map(player -> new PlayerProjectionId(player.getPlayerId().id()))
+                .map(playerProjectionRepository::findById)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .toList();
     }
 }
