@@ -4,7 +4,7 @@ import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvide
 import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.order.api.dtos.CreateOrderDto;
-import be.kdg.ipj3.platform.backend.game.order.api.dtos.OrderDto;
+import be.kdg.ipj3.platform.backend.game.order.application.dtos.OrderDto;
 import be.kdg.ipj3.platform.backend.game.order.application.OrderService;
 import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderId;
@@ -31,19 +31,14 @@ public class OrderRestController {
     public List<OrderDto> getOrders() {
         final UserId authenticatedUserId = new UserId(authenticatedUserProvider.getUserId());
 
-        return orderService.findByUserId(authenticatedUserId)
-                .stream()
-                .map(OrderDto::from)
-                .toList();
+        return orderService.findByUserId(authenticatedUserId);
     }
 
     @GetMapping("/{orderId}")
     public OrderDto getOrderById(@PathVariable UUID orderId) {
         final UserId authenticatedUserId = new UserId(authenticatedUserProvider.getUserId());
 
-        Order order = orderService.getOrderOfUser(new OrderId(orderId), authenticatedUserId);
-
-        return OrderDto.from(order);
+        return orderService.getOrderOfUser(new OrderId(orderId), authenticatedUserId);
     }
 
 
@@ -55,6 +50,6 @@ public class OrderRestController {
                 authenticatedUserId,
                 new GameId(request.gameId())
         );
-        return OrderDto.from(order);
+        return OrderDto.from(order, null, null);
     }
 }

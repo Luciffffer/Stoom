@@ -36,19 +36,19 @@ public class DbOrderRepository implements OrderRepository {
 
     @Override
     public List<Order> findByUserId(be.kdg.ipj3.platform.backend.game.common.domain.UserId userId) {
-        return this.jpaOrderRepository.findByUserId(userId.id())
+        return this.jpaOrderRepository.findByUserIdOrderByOrderPlacedDesc(userId.id())
                 .stream().map(JpaOrderEntity::toDomain).toList();
     }
 
     @Override
     public List<Order> findByUserIdAndGameId(UserId userId, GameId gameId) {
-        return this.jpaOrderRepository.findByUserIdAndGameId(userId.id(), gameId.value())
+        return this.jpaOrderRepository.findByUserIdAndGameIdOrderByOrderPlacedDesc(userId.id(), gameId.value())
                 .stream().map(JpaOrderEntity::toDomain).toList();
     }
 
     @Override
     public List<Order> findByUserIdAndGameIdAndOrderStatus(UserId userId, GameId gameId, OrderStatus orderStatus) {
-        return this.jpaOrderRepository.findByUserIdAndGameIdAndStatus(userId.id(), gameId.value(), orderStatus)
+        return this.jpaOrderRepository.findByUserIdAndGameIdAndStatusOrderByOrderPlacedDesc(userId.id(), gameId.value(), orderStatus)
                 .stream().map(JpaOrderEntity::toDomain).toList();
     }
 }

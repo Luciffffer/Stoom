@@ -17,10 +17,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -53,6 +50,13 @@ public class GameRegistryService {
     public List<Game> getAll() {
         log.debug("Getting all games");
         return games.findAll();
+    }
+
+    @Transactional
+    public List<Game> getByIds(Set<GameId> gameIds) {
+        log.debug("Getting games by ids: {}", gameIds);
+
+        return games.findAllByIds(new ArrayList<>(gameIds));
     }
 
     public boolean isGameFavouriteForUser(UserId userId, GameId gameId) {
