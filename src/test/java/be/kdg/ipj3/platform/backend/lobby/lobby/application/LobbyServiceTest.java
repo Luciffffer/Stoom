@@ -37,6 +37,9 @@ class LobbyServiceTest {
     @Mock
     private DomainEventPublisher domainEventPublisher;
 
+    @Mock
+    private be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjectionRepository playerProjectionRepository;
+
     @InjectMocks
     private LobbyService sut;
 
@@ -299,11 +302,11 @@ class LobbyServiceTest {
                 .thenReturn(Optional.empty());
 
         // Act
-        LobbyWithPlayerProjectionData result = sut.addPlayerByInviteCode("ABCD1234", player);
+        Lobby result = sut.addPlayerByInviteCode("ABCD1234", player).lobby();
 
         // Assert
         assertThat(result).isNotNull();
-        assertThat(result.lobby().getHumanPlayers())
+        assertThat(result.getHumanPlayers())
                 .extracting(HumanPlayer::getPlayerId)
                 .containsExactlyInAnyOrder(host, player);
         verify(lobbyRepository).save(lobby);

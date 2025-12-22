@@ -2,6 +2,7 @@ package be.kdg.ipj3.platform.backend.user.profile.application;
 
 import be.kdg.ipj3.platform.backend.common.application.exception.ImageUploadException;
 import be.kdg.ipj3.platform.backend.common.application.exception.InvalidFileTypeException;
+import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.profile.application.identity.IdentityProviderSyncService;
 import be.kdg.ipj3.platform.backend.user.profile.domain.*;
@@ -39,6 +40,9 @@ class ProfileServiceTest {
 
     @Mock
     private IdentityProviderSyncService identityProviderSyncService;
+
+    @Mock
+    private DomainEventPublisher domainEventPublisher;
 
     @InjectMocks
     private ProfileService sut;

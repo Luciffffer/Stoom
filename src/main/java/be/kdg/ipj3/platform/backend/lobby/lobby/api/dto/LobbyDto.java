@@ -47,9 +47,8 @@ public record LobbyDto(
                     PlayerProjection projection = projectionMap.get(player.getPlayerId().id());
                     return projection != null
                             ? EnrichedHumanPlayerDto.from(player, projection)
-                            : null;
+                            : EnrichedHumanPlayerDto.fromWithoutProjection(player);
                 })
-                .filter(Objects::nonNull)
                 .toList();
 
         return new LobbyDto(

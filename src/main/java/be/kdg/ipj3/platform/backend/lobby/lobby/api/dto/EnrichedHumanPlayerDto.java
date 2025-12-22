@@ -19,4 +19,13 @@ public record EnrichedHumanPlayerDto(
                 projection.getAvatarUrl()
         );
     }
+
+    public static EnrichedHumanPlayerDto fromWithoutProjection(HumanPlayer humanPlayer) {
+        return new EnrichedHumanPlayerDto(
+                humanPlayer.getPlayerId().id(),
+                humanPlayer.getIsReady(),
+                "Unknown",
+                null
+        );
+    }
 }
