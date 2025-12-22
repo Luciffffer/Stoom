@@ -14,6 +14,7 @@ interface ProfileHeaderProps {
   avatarPreviewUrl?: string | null;
   onAvatarChange?: (file: File) => void;
   onBannerChange?: (file: File) => void;
+  marginTopDisabled?: boolean;
 }
 
 export function SettingsHeader({
@@ -22,6 +23,7 @@ export function SettingsHeader({
   avatarPreviewUrl,
   onAvatarChange,
   onBannerChange,
+  marginTopDisabled = false,
 }: ProfileHeaderProps) {
   function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const avatarFile = e.target.files?.[0];
@@ -37,7 +39,7 @@ export function SettingsHeader({
 
   if (shouldShowSkeleton) {
     return (
-      <div className="w-full mt-[125px]">
+      <div className={`w-full ${marginTopDisabled ? '' : 'mt-[125px]'}`}>
         <div className="flex justify-between items-center mb-10">
           <div className="flex items-center gap-6">
             <Skeleton className="w-30 h-30 rounded-full bg-muted" />

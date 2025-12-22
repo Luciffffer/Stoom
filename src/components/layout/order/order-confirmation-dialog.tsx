@@ -20,7 +20,7 @@ import { useSearchParams } from 'react-router';
 interface OrderConfirmationDialogProps {
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
-  loggedInUser: User;
+  loggedInUser?: User;
   game: Game;
   orderId?: string;
   shouldShowSkeleton: boolean;
@@ -59,6 +59,10 @@ export function OrderConfirmationDialog({
   }
   if (isErrorCreateOrder) {
     toast.error('Failed to checkout, please try again later.');
+  }
+
+  if (!loggedInUser) {
+    return null;
   }
 
   function handleCheckout() {

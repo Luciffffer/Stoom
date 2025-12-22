@@ -16,7 +16,11 @@ import { useProfileImageUpload } from '@/hooks/profile/use-profile-image-upload.
 import { SettingsForm } from '@/components/layout/settings/settings-form.tsx';
 import { useUpdateProfile } from '@/hooks/profile/use-profile.ts';
 
-export default function Settings() {
+interface SettingsProps {
+  marginTopDisabled?: boolean;
+}
+
+export default function Settings({ marginTopDisabled = false }: SettingsProps) {
   const { loggedInUser } = useContext(SecurityContext);
   const userId = loggedInUser?.id;
 
@@ -119,7 +123,7 @@ export default function Settings() {
   }
 
   return (
-    <div className="px-6 mt-9 pb-24 flex flex-col gap-12 *:w-full">
+    <div className={`px-6 pb-24 flex flex-col gap-12 *:w-full mt-9`}>
       <ProfileBanner
         bannerUrl={bannerPreview ?? ''}
         shouldShowSkeleton={isUserLoading}
@@ -132,6 +136,7 @@ export default function Settings() {
           avatarPreviewUrl={avatarPreview}
           onAvatarChange={handleAvatarChange}
           onBannerChange={handleBannerChange}
+          marginTopDisabled={marginTopDisabled}
         />
 
         <SettingsForm

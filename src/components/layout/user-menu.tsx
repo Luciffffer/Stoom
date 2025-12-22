@@ -3,7 +3,6 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu.tsx';
@@ -33,8 +32,10 @@ export default function UserMenu() {
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end">
-        <DropdownMenuLabel> Account</DropdownMenuLabel>
         <DropdownMenuGroup>
+          <Link to={`/account`} className="hover:cursor-pointer">
+            <DropdownMenuItem>Account</DropdownMenuItem>
+          </Link>
           <DropdownMenuItem>
             <Link to={`/profile/${loggedInUser?.id}`}>Profile</Link>
           </DropdownMenuItem>
