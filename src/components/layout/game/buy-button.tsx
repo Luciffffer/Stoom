@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import securityContext from '@/context/security/security-context';
-import { ShoppingCart } from 'lucide-react';
+import { ShoppingCart, TagIcon } from 'lucide-react';
 import { useContext } from 'react';
 import type { Game } from '@/model/game';
 
@@ -12,7 +12,11 @@ interface BuyButtonProps {
   setIsOrderDialogOpen: (isOpen: boolean) => void;
 }
 
-function BuyButton({ refetchGame, setIsOrderDialogOpen }: BuyButtonProps) {
+function BuyButton({
+  refetchGame,
+  setIsOrderDialogOpen,
+  game,
+}: BuyButtonProps) {
   const { isAuthenticated } = useContext(securityContext);
 
   function handleBuyButtonClicked() {
@@ -23,15 +27,21 @@ function BuyButton({ refetchGame, setIsOrderDialogOpen }: BuyButtonProps) {
 
   return (
     <>
-      <Button
-        className="sm:w-52 h-12 text-base font-medium w-full transition-colors ml-auto"
-        size="lg"
-        onClick={handleBuyButtonClicked}
-        disabled={!isAuthenticated()}
-      >
-        <ShoppingCart className="w-4 h-4" />
-        Buy Now
-      </Button>
+      <div className="flex items-center gap-2">
+        <div className="h-12 px-4 text-base font-medium text-nowrap flex items-center gap-2 rounded-md border border-input bg-background text-primary">
+          <TagIcon className="w-4 h-4" />
+          {game?.gameSpecs?.price} €
+        </div>
+        <Button
+          className="sm:w-52 h-12 text-base font-medium w-full transition-colors ml-auto"
+          size="lg"
+          onClick={handleBuyButtonClicked}
+          disabled={!isAuthenticated()}
+        >
+          <ShoppingCart className="w-4 h-4" />
+          Buy Now
+        </Button>
+      </div>
     </>
   );
 }

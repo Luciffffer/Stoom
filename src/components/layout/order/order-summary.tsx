@@ -64,7 +64,7 @@ export default function OrderSummary({ game, order }: OrderSummaryProps) {
             </div>
           </div>
           <div className="flex items-center">
-            <span className="text-lg font-semibold">
+            <span className="text-lg font-semibold text-nowrap">
               € {game.gameSpecs.price}
             </span>
           </div>

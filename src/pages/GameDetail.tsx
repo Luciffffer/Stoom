@@ -13,11 +13,12 @@ import PlayButton from '@/components/layout/game/play-button';
 import { useParams, useSearchParams } from 'react-router';
 import FavouriteButton from '@/components/layout/game/favourite-button.tsx';
 import { OrderConfirmationDialog } from '@/components/layout/order/order-confirmation-dialog.tsx';
+import { Button } from '@/components/ui/button.tsx';
 
 function GameDetail() {
   const { id } = useParams();
 
-  const { isAuthenticated, loggedInUser, isInitialised } =
+  const { isAuthenticated, loggedInUser, isInitialised, login } =
     useContext(SecurityContext);
 
   const {
@@ -108,14 +109,23 @@ function GameDetail() {
               {(isLoading || isError) && <Skeleton className="h-12 w-52" />}
 
               <div className="flex items-center gap-2">
-                {isLoading || isError || isLoadingOwnership ? (
+                {isLoading || isLoadingOwnership || isError ? (
                   <Skeleton className="h-12 w-52" />
-                ) : game && ownership?.owns ? (
-                  <PlayButton game={game} />
+                ) : !isAuthenticated() ? (
+                  <Button
+                    className="sm:w-52 h-12 text-base font-medium w-full transition-colors ml-auto"
+                    size="lg"
+                    onClick={login}
+                    disabled={!isInitialised}
+                  >
+                    Login
+                  </Button>
+                ) : ownership?.owns ? (
+                  <PlayButton game={game!} />
                 ) : (
                   <BuyButton
                     refetchGame={refetchGame}
-                    game={game}
+                    game={game!}
                     isLoadingGame={isLoading}
                     isOrderDialogOpen={isOrderDialogOpen}
                     setIsOrderDialogOpen={setIsOrderDialogOpen}
