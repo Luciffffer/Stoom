@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.game.order.application;
+package be.kdg.ipj3.platform.backend.game.order.application.stripe;
 
 import com.stripe.Stripe;
 import jakarta.annotation.PostConstruct;
@@ -13,6 +13,9 @@ public class StripeConfig {
     @Value("${stripe.secret-key:}")
     private String secretKey;
 
+    @Value("${stripe.webhook-secret:}")
+    private String webhookSecret;
+
     @PostConstruct
     public void init() {
         Stripe.apiKey = secretKey;
@@ -24,5 +27,16 @@ public class StripeConfig {
         else{
             log.info("Stripe initialized with secret key.");
         }
+
+        // Inform user if webhook secret is configured
+        if(webhookSecret == null || webhookSecret.isEmpty()) {
+            log.error("Stripe webhook secret is not set! Cannot verify webhook signatures. Please check your configuration. (see docs/stripe_setup.md)");
+        } else {
+            log.info("Stripe webhook signature is set.");
+        }
+    }
+
+    public String getWebhookSecret() {
+        return webhookSecret;
     }
 }

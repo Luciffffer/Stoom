@@ -32,6 +32,7 @@ public class StripePaymentService implements PaymentProvider {
 
     public StripePaymentService(PaymentConfig paymentConfig) {
         this.baseUrl = paymentConfig.getFrontendBaseUrl();
+        log.info("StripePaymentService initialized with frontend base URL: {}", this.baseUrl);
     }
 
 
@@ -40,8 +41,8 @@ public class StripePaymentService implements PaymentProvider {
         String successUrl = baseUrl + "/games/" + URLEncoder.encode(order.getGameId().value().toString(), StandardCharsets.UTF_8)
                 + "?orderId=" + URLEncoder.encode(order.getId().id().toString(), StandardCharsets.UTF_8);
 
-        String cancelUrl = baseUrl + "/games/" + URLEncoder.encode(order.getGameId().toString(), StandardCharsets.UTF_8)
-                + "?orderId=" + URLEncoder.encode(order.getId().toString(), StandardCharsets.UTF_8);
+        String cancelUrl = baseUrl + "/games/" + URLEncoder.encode(order.getGameId().value().toString(), StandardCharsets.UTF_8)
+                + "?orderId=" + URLEncoder.encode(order.getId().id().toString(), StandardCharsets.UTF_8);
 
         SessionCreateParams.LineItem lineItem = SessionCreateParams.LineItem.builder()
                 .setQuantity(1L)
@@ -49,7 +50,7 @@ public class StripePaymentService implements PaymentProvider {
                         .setCurrency("eur")
                         .setUnitAmount(order.getPriceAtPurchase().toCents()) // price in cents
                         .setProductData(SessionCreateParams.LineItem.PriceData.ProductData.builder()
-                                .setName(gameTitle) // or a proper game name
+                                .setName(gameTitle)
                                 .build())
                         .build())
                 .build();
@@ -59,8 +60,14 @@ public class StripePaymentService implements PaymentProvider {
                 .setMode(SessionCreateParams.Mode.PAYMENT)
                 .setSuccessUrl(successUrl)
                 .setCancelUrl(cancelUrl)
-                .putMetadata("orderId", order.getId().toString())
+                .putMetadata("orderId", order.getId().id().toString()) // metadata on checkout session
                 .addLineItem(lineItem)
+                .setPaymentIntentData( // metadata on payment intent
+                        SessionCreateParams.PaymentIntentData.builder()
+                                .putMetadata("orderId", order.getId().id().toString())
+                                .build()
+                )
+
                 .build();
 
         // Create Stripe session
