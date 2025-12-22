@@ -24,9 +24,12 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+
+import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
+import be.kdg.ipj3.tictactoe.backend.domain.match.MatchId;
+import be.kdg.ipj3.tictactoe.backend.domain.match.MatchRepository;
 
 @Component
 public class MatchEventListener {
@@ -34,12 +37,14 @@ public class MatchEventListener {
     private final GameEventPublisher gameEventPublisher;
     private final SessionService sessionService;
     private final AchievementEvaluator achievementEvaluator;
+    private final MatchRepository matchRepository;
     private static final Logger log = LoggerFactory.getLogger(MatchEventListener.class);
 
-    public MatchEventListener(GameEventPublisher gameEventPublisher, SessionService sessionService, AchievementEvaluator achievementEvaluator) {
+    public MatchEventListener(GameEventPublisher gameEventPublisher, SessionService sessionService, AchievementEvaluator achievementEvaluator, MatchRepository matchRepository) {
         this.gameEventPublisher = gameEventPublisher;
         this.sessionService = sessionService;
         this.achievementEvaluator = achievementEvaluator;
+        this.matchRepository = matchRepository;
     }
 
     // region EventListeners
@@ -134,8 +139,12 @@ public class MatchEventListener {
         );
     }
 
-    private void publishFinishedGame(UUID matchId, String routingKey,
-                                     List<GameFinishedMessage.UserResult> results) {
+    private void publishFinishedGame(UUID matchId, String routingKey, List<GameFinishedMessage.UserResult> results) {
+
+        // Fetch match to get the actual start time
+        LocalDateTime startTime = matchRepository.findById(new MatchId(matchId))
+                .map(Match::getMatchStartedAt)
+                .orElse(LocalDateTime.now().minusMinutes(2)); // Fallbackje
 
         GameFinishedMessage message = new GameFinishedMessage(
                 routingKey,
@@ -143,7 +152,7 @@ public class MatchEventListener {
                 LocalDateTime.now(),
                 buildGameInfo(),
                 results,
-                LocalDateTime.now().minusMinutes(5), // TODO fix: save start time in match!
+                startTime,
                 LocalDateTime.now()
         );
 

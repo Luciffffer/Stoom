@@ -32,8 +32,9 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
     private SessionId winner;
     private boolean isOver = false;
     private boolean isDraw = false;
+    private LocalDateTime matchStartedAt;
 
-    public Match(MatchId id, Board board, MatchType matchType,Symbol aiSymbol, String aiDifficulty, SessionId currentPlayer, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<SessionId> sessionIdList, SessionId winner, boolean isOver, boolean isDraw) {
+    public Match(MatchId id, Board board, MatchType matchType, Symbol aiSymbol, String aiDifficulty, SessionId currentPlayer, LocalDateTime turnStartedAt, LocalDateTime turnEndsAt, List<SessionId> sessionIdList, SessionId winner, boolean isOver, boolean isDraw, LocalDateTime matchStartedAt) {
         this.board = board;
         this.id = id;
         this.matchType = matchType;
@@ -46,6 +47,7 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         this.winner = winner;
         this.isOver = isOver;
         this.isDraw = isDraw;
+        this.matchStartedAt = matchStartedAt;
     }
 
     public Match() {
@@ -73,6 +75,7 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
         this.sessionIds.addAll(sessions);
         this.matchType = matchType;
         this.board = new Board(BoardId.create());
+        this.matchStartedAt = LocalDateTime.now();
 
         // Assign X and O randomly to the sessions (or player and AI)
         assignRandomSymbols();
@@ -344,6 +347,10 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
 
     public SessionId getWinner() {
         return winner;
+    }
+
+    public LocalDateTime getMatchStartedAt() {
+        return matchStartedAt;
     }
 
     public void _setCurrentPlayerForTest(SessionId id) {

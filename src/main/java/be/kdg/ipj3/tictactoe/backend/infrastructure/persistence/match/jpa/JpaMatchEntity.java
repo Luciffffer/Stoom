@@ -51,6 +51,9 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
     @Column(nullable = true)
     private String aiDifficulty;
 
+    @Column(nullable = true)
+    private LocalDateTime matchStartedAt;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "match_sessions", joinColumns = @JoinColumn(name = "match_id"))
     @Column(name = "session_id", columnDefinition = "uuid")
@@ -70,7 +73,8 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
             List<UUID> sessionIds,
             SessionId winner,
             boolean isOver,
-            boolean isDraw
+            boolean isDraw,
+            LocalDateTime matchStartedAt
     ) {
         this.id = id;
         this.matchType = matchType;
@@ -85,6 +89,7 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
         this.winner = winner != null ? winner.id() : null;
         this.isOver = isOver;
         this.isDraw = isDraw;
+        this.matchStartedAt = matchStartedAt;
     }
 
     public static JpaMatchEntity fromDomain(Match match) {
@@ -102,7 +107,8 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
                 match.getSessionIds().stream().map(SessionId::id).toList(),
                 match.getWinner(),
                 match.getIsOver(),
-                match.getIsDraw()
+                match.getIsDraw(),
+                match.getMatchStartedAt()
         );
     }
 
@@ -121,7 +127,8 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
                 this.sessionIds.stream().map(SessionId::new).toList(),
                 this.winner != null ? new SessionId(this.winner) : null,
                 this.isOver,
-                this.isDraw
+                this.isDraw,
+                this.matchStartedAt
         );
     }
 
