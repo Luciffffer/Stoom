@@ -14,13 +14,21 @@ export default function OrderHistory() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [isOrderDialogOpen, setIsOrderDialogOpen] = useState(false);
 
-  const { data: game, isLoading: isLoadingGame } = useQuery({
+  const {
+    data: game,
+    isLoading: isLoadingGame,
+    isError: isErrorGame,
+  } = useQuery({
     ...gameQueries.byId(selectedOrder?.gameId ?? '', isInitialised),
     enabled: !!selectedOrder?.gameId && isInitialised,
   });
 
   if (isError) {
     toast.error('Failed to load orders.');
+  }
+
+  if (isErrorGame) {
+    toast.error('Failed to load game details for the selected order.');
   }
 
   const handleOrderClick = (order: Order) => {
@@ -42,13 +50,18 @@ export default function OrderHistory() {
   return (
     <>
       <div className="flex flex-col gap-4">
-        {orders?.map(order => (
-          <OrderCard
-            key={order.orderId}
-            order={order}
-            onClick={() => handleOrderClick(order)}
-          />
-        ))}
+        {isLoading || isError
+          ? Array.from({ length: 10 }).map((_, index) => (
+              <OrderCard key={index} shouldShowSkeleton={true} />
+            ))
+          : orders?.map(order => (
+              <OrderCard
+                key={order.orderId}
+                order={order}
+                onClick={() => handleOrderClick(order)}
+                shouldShowSkeleton={false}
+              />
+            ))}
       </div>
       {selectedOrder && (
         <OrderConfirmationDialog
@@ -57,7 +70,7 @@ export default function OrderHistory() {
           loggedInUser={loggedInUser}
           game={game!}
           orderId={selectedOrder.orderId}
-          shouldShowSkeleton={isLoadingGame}
+          shouldShowSkeleton={isLoadingGame || isErrorGame}
         />
       )}
     </>
