@@ -9,8 +9,11 @@ import java.util.List;
 import java.util.UUID;
 
 public interface JpaOrderRepository extends JpaRepository<JpaOrderEntity, UUID> {
-    List<JpaOrderEntity> findByUserId(UUID userId);
-    List<JpaOrderEntity> findByUserIdAndGameId(UUID userId, String gameId);
-    List<JpaOrderEntity> findByUserIdAndGameIdAndStatus(UUID userId, String gameId, OrderStatus orderStatus);
+
+    List<JpaOrderEntity> findByUserIdOrderByOrderPlacedDesc(UUID userId);
+
+    List<JpaOrderEntity> findByUserIdAndGameIdOrderByOrderPlacedDesc(UUID userId, String gameId);
+
+    List<JpaOrderEntity> findByUserIdAndGameIdAndStatusOrderByOrderPlacedDesc(UUID userId, String gameId, OrderStatus status);
 }
 

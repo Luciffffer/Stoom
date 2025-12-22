@@ -14,6 +14,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegis
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.order.application.dtos.CheckoutSessionDto;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.order.application.dtos.OrderDto;
 import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderId;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderRepository;
@@ -25,6 +26,10 @@ import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import org.springframework.beans.factory.annotation.Value;
 
 @Transactional
@@ -51,7 +56,7 @@ public class OrderService {
         this.paymentConfig = paymentConfig;
     }
 
-    public Order getOrderOfUser(OrderId orderId, UserId authenticatedUserId) {
+    public OrderDto getOrderOfUser(OrderId orderId, UserId authenticatedUserId) {
        Order order =  orderRepository.findById(orderId)
                 .orElseThrow(() -> new NotFoundException("Order with id " + orderId + " not found"));
 
@@ -59,13 +64,35 @@ public class OrderService {
             throw new ForbiddenException("You can only view your own orders");
         }
 
-        return order;
+        Game game = gameRegistryService.getById(order.getGameId());
+
+        return OrderDto.from(order, game, publicFileManager);
 
     }
 
-    public List<Order> findByUserId(UserId userId){
-        return orderRepository.findByUserId(userId);
+    public List<OrderDto> findByUserId(UserId userId) {
+        List<Order> orders = orderRepository.findByUserId(userId);
+
+        if (orders.isEmpty()) {
+            return List.of();
+        }
+
+        Set<GameId> gameIds = orders.stream()
+                .map(Order::getGameId)
+                .collect(Collectors.toSet());
+
+        List<Game> games = gameRegistryService.getByIds(gameIds);
+
+        Map<GameId, Game> gamesById = games.stream()
+                .collect(Collectors.toMap(Game::getGameId, game -> game));
+
+        return orders.stream()
+                .map(order ->
+                        OrderDto.from(order, gamesById.get(order.getGameId()), publicFileManager)
+                )
+                .toList();
     }
+
 
     public boolean doesUserOwnGame(UserId userId, GameId gameId) {
         return !orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID).isEmpty();
