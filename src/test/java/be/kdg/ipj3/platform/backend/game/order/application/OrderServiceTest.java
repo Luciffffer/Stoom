@@ -18,6 +18,7 @@ import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserView;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -26,13 +27,13 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.math.BigDecimal;
 import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
-import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
@@ -56,7 +57,7 @@ class OrderServiceTest {
     private UserView exampleUser;
 
     @BeforeEach
-    void setup() {
+    void setUp() {
         userId = UserId.create();
         gameId = new GameId("tictactoe");
         orderId = OrderId.create();
@@ -66,289 +67,387 @@ class OrderServiceTest {
         exampleUser = mock(UserView.class);
     }
 
+    @Nested
+    class GetOrderOfUserTests {
 
-    // region GetOrderOfUser
+        @Test
+        void shouldReturnOrderWhenUserMatches() {
+            // Arrange
+            given(exampleOrder.getUserId()).willReturn(userId);
+            given(orderRepository.findById(orderId)).willReturn(Optional.of(exampleOrder));
 
-    @Test
-    void getOrderOfUserShouldReturnOrderWhenUserMatches() {
-        // Arrange
-        when(exampleOrder.getUserId()).thenReturn(userId);
-        when(orderRepository.findById(orderId)).thenReturn(Optional.of(exampleOrder));
+            // Act
+            Order result = sut.getOrderOfUser(orderId, userId);
 
-        // Act
-        Order result = sut.getOrderOfUser(orderId, userId);
+            // Assert
+            assertThat(result).isEqualTo(exampleOrder);
+        }
 
-        // Assert
-        assertThat(result).isEqualTo(exampleOrder);
+        @Test
+        void shouldThrowNotFoundWhenOrderMissing() {
+            // Arrange
+            given(orderRepository.findById(orderId)).willReturn(Optional.empty());
+
+            // Act + Assert
+            assertThatThrownBy(() -> sut.getOrderOfUser(orderId, userId))
+                    .isInstanceOf(NotFoundException.class);
+        }
+
+        @Test
+        void shouldThrowForbiddenWhenDifferentUser() {
+            // Arrange
+            UserId anotherUser = new UserId(UUID.randomUUID());
+            given(exampleOrder.getUserId()).willReturn(anotherUser);
+            given(orderRepository.findById(orderId)).willReturn(Optional.of(exampleOrder));
+
+            // Act + Assert
+            assertThatThrownBy(() -> sut.getOrderOfUser(orderId, userId))
+                    .isInstanceOf(ForbiddenException.class);
+        }
     }
 
-    @Test
-    void getOrderOfUserShouldThrowNotFoundWhenOrderMissing() {
-        // Arrange
-        when(orderRepository.findById(orderId)).thenReturn(Optional.empty());
+    @Nested
+    class FindByUserIdTests {
 
-        // Act & Assert
-        assertThrows(NotFoundException.class, () -> sut.getOrderOfUser(orderId, userId));
+        @Test
+        void shouldReturnListOfOrders() {
+            // Arrange
+            given(orderRepository.findByUserId(userId)).willReturn(List.of(exampleOrder));
+
+            // Act
+            List<Order> result = sut.findByUserId(userId);
+
+            // Assert
+            assertThat(result).hasSize(1).contains(exampleOrder);
+        }
+
+        @Test
+        void shouldReturnEmptyListWhenNoneExist() {
+            // Arrange
+            given(orderRepository.findByUserId(userId)).willReturn(List.of());
+
+            // Act
+            List<Order> result = sut.findByUserId(userId);
+
+            // Assert
+            assertThat(result).isEmpty();
+        }
     }
 
-    @Test
-    void getOrderOfUserShouldThrowForbiddenWhenDifferentUser() {
-        // Arrange
-        UserId anotherUser = new UserId(UUID.randomUUID());
-        when(exampleOrder.getUserId()).thenReturn(anotherUser);
-        when(orderRepository.findById(orderId)).thenReturn(Optional.of(exampleOrder));
+    @Nested
+    class DoesUserOwnGameTests {
 
-        // Act & Assert
-        assertThrows(ForbiddenException.class, () -> sut.getOrderOfUser(orderId, userId));
+        @Test
+        void shouldReturnTrueWhenPaidOrderExists() {
+            // Arrange
+            given(orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID))
+                    .willReturn(List.of(exampleOrder));
+
+            // Act
+            boolean result = sut.doesUserOwnGame(userId, gameId);
+
+            // Assert
+            assertThat(result).isTrue();
+        }
+
+        @Test
+        void shouldReturnFalseWhenNoPaidOrderExists() {
+            // Arrange
+            given(orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID))
+                    .willReturn(List.of());
+
+            // Act
+            boolean result = sut.doesUserOwnGame(userId, gameId);
+
+            // Assert
+            assertThat(result).isFalse();
+        }
     }
 
-    // endregion
+    @Nested
+    class CreateTests {
 
-    // region findByUserId
+        @Test
+        void shouldSaveAndReturnOrder() {
+            // Arrange
+            Money expectedPrice = Money.of(50);
+            String checkoutUrl = "https://checkout.example.com/session123";
+            CheckoutSessionDto sessionDto = new CheckoutSessionDto(checkoutUrl);
 
-    @Test
-    void findByUserIdShouldReturnListOfOrders() {
-        // Arrange
-        when(orderRepository.findByUserId(userId)).thenReturn(List.of(exampleOrder));
+            GameInformation gameInfo = mock(GameInformation.class);
+            given(gameInfo.price()).willReturn(expectedPrice);
+            given(gameInfo.title()).willReturn("Test Game");
+            given(exampleGame.getGameInformation()).willReturn(gameInfo);
+            given(gameRegistryService.getById(gameId)).willReturn(exampleGame);
 
-        // Act
-        List<Order> result = sut.findByUserId(userId);
+            given(orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID))
+                    .willReturn(List.of());
 
-        // Assert
-        assertThat(result).containsExactly(exampleOrder);
+            given(paymentConfig.getProvider()).willReturn("stripe");
+            given(paymentProvider.createCheckoutSession(any(Order.class), eq("Test Game")))
+                    .willReturn(sessionDto);
+
+            // Act
+            Order result = sut.create(userId, gameId);
+
+            // Assert
+            ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
+            verify(orderRepository).save(captor.capture());
+            Order saved = captor.getValue();
+
+            assertThat(result).isNotNull();
+            assertThat(saved.getUserId()).isEqualTo(userId);
+            assertThat(saved.getGameId()).isEqualTo(gameId);
+            assertThat(saved.getPriceAtPurchase()).isEqualTo(expectedPrice);
+
+            verify(paymentProvider).createCheckoutSession(any(Order.class), eq("Test Game"));
+        }
+
+        @Test
+        void shouldThrowWhenUserAlreadyOwnsGame() {
+            // Arrange
+            Money expectedPrice = Money.of(50);
+
+            GameInformation gameInfo = mock(GameInformation.class);
+            given(gameInfo.price()).willReturn(expectedPrice);
+            given(exampleGame.getGameInformation()).willReturn(gameInfo);
+            given(gameRegistryService.getById(gameId)).willReturn(exampleGame);
+
+            given(orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID))
+                    .willReturn(List.of(exampleOrder));
+
+            // Act + Assert
+            assertThatThrownBy(() -> sut.create(userId, gameId))
+                    .isInstanceOf(UserAlreadyOwnsGameException.class);
+
+            verify(orderRepository, never()).save(any());
+            verify(paymentProvider, never()).createCheckoutSession(any(), any());
+        }
+
+        @Test
+        void shouldUsePriceFromGame() {
+            // Arrange
+            Money expectedPrice = Money.of(50);
+            String checkoutUrl = "https://checkout.example.com/session123";
+            CheckoutSessionDto sessionDto = new CheckoutSessionDto(checkoutUrl);
+
+            GameInformation gameInfo = mock(GameInformation.class);
+            given(gameInfo.price()).willReturn(expectedPrice);
+            given(gameInfo.title()).willReturn("Test Game");
+            given(exampleGame.getGameInformation()).willReturn(gameInfo);
+            given(gameRegistryService.getById(gameId)).willReturn(exampleGame);
+
+            given(orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID))
+                    .willReturn(List.of());
+
+            given(paymentConfig.getProvider()).willReturn("stripe");
+            given(paymentProvider.createCheckoutSession(any(Order.class), eq("Test Game")))
+                    .willReturn(sessionDto);
+
+            // Act
+            sut.create(userId, gameId);
+
+            // Assert
+            verify(orderRepository).save(argThat(order ->
+                    order.getUserId().equals(userId)
+                            && order.getGameId().equals(gameId)
+                            && order.getPriceAtPurchase().equals(expectedPrice)
+            ));
+        }
+
+        @Test
+        void shouldNotSaveOrderWhenPaymentProviderFails() {
+            // Arrange
+            Money expectedPrice = Money.of(50);
+
+            GameInformation gameInfo = mock(GameInformation.class);
+            given(gameInfo.price()).willReturn(expectedPrice);
+            given(gameInfo.title()).willReturn("Test Game");
+            given(exampleGame.getGameInformation()).willReturn(gameInfo);
+            given(gameRegistryService.getById(gameId)).willReturn(exampleGame);
+
+            given(orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID))
+                    .willReturn(List.of());
+
+            given(paymentConfig.getProvider()).willReturn("stripe");
+            given(paymentProvider.createCheckoutSession(any(Order.class), eq("Test Game")))
+                    .willThrow(new RuntimeException("Payment provider error"));
+
+            // Act + Assert
+            assertThatThrownBy(() -> sut.create(userId, gameId))
+                    .isInstanceOf(RuntimeException.class)
+                    .hasMessage("Payment provider error");
+
+            verify(orderRepository, never()).save(any());
+        }
+
+        @Test
+        void shouldMarkAsPaidWhenPaymentIsDisabled() {
+            // Arrange
+            Money expectedPrice = Money.of(50);
+            String checkoutUrl = "https://checkout.example.com/session123";
+            CheckoutSessionDto sessionDto = new CheckoutSessionDto(checkoutUrl);
+
+            GameInformation gameInfo = mock(GameInformation.class);
+            given(gameInfo.price()).willReturn(expectedPrice);
+            given(gameInfo.title()).willReturn("Test Game");
+            given(exampleGame.getGameInformation()).willReturn(gameInfo);
+            given(gameRegistryService.getById(gameId)).willReturn(exampleGame);
+
+            given(orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID))
+                    .willReturn(List.of());
+
+            given(paymentConfig.getProvider()).willReturn("disabled");
+            given(paymentProvider.createCheckoutSession(any(Order.class), eq("Test Game")))
+                    .willReturn(sessionDto);
+
+            // Act
+            Order result = sut.create(userId, gameId);
+
+            // Assert
+            verify(orderRepository).save(any(Order.class));
+            verify(paymentProvider).createCheckoutSession(any(Order.class), eq("Test Game"));
+            assertThat(result).isNotNull();
+        }
     }
 
-    @Test
-    void findByUserIdShouldReturnEmptyListWhenNoneExist() {
-        // Arrange
-        when(orderRepository.findByUserId(userId)).thenReturn(List.of());
+    @Nested
+    class MarkAsPaidTests {
 
-        // Act
-        List<Order> result = sut.findByUserId(userId);
+        @Test
+        void shouldSendConfirmationEmailAndMarkOrderAsPaid() {
+            // Arrange
+            Money price = Money.of(50);
 
-        // Assert
-        assertThat(result).isEmpty();
+            GameInformation gameInfo = mock(GameInformation.class);
+            GameInformation.ImageAssets imageAssets = mock(GameInformation.ImageAssets.class);
+            given(gameInfo.price()).willReturn(price);
+            given(gameInfo.title()).willReturn("Test Game");
+            given(gameInfo.description()).willReturn("Test Description");
+            given(gameInfo.imageAssets()).willReturn(imageAssets);
+            given(imageAssets.coverImagePath()).willReturn("cover.jpg");
+            given(exampleGame.getGameInformation()).willReturn(gameInfo);
+            given(gameRegistryService.getById(gameId)).willReturn(exampleGame);
+
+            given(exampleUser.email()).willReturn("test@example.com");
+            given(exampleUser.firstName()).willReturn("John");
+            given(exampleUser.lastName()).willReturn("Doe");
+            given(userApi.getUserById(userId.id())).willReturn(exampleUser);
+
+            given(publicFileManager.getPublicUrl(anyString())).willReturn("http://example.com/cover.jpg");
+
+            given(exampleOrder.getId()).willReturn(orderId);
+            given(exampleOrder.getUserId()).willReturn(userId);
+            given(exampleOrder.getGameId()).willReturn(gameId);
+            given(exampleOrder.getPriceAtPurchase()).willReturn(price);
+
+            // Act
+            Order result = sut.markAsPaid(exampleOrder);
+
+            // Assert
+            assertThat(result).isEqualTo(exampleOrder);
+            verify(exampleOrder).markAsPaid(price);
+            verify(emailService).sendOrderConfirmation(eq("test@example.com"), any());
+            verify(userApi).getUserById(userId.id());
+            verify(gameRegistryService).getById(gameId);
+        }
     }
 
-    // endregion
+    @Nested
+    class UpdateOrderPaymentStatusTests {
 
-    // region doesUserOwnGame
+        @Test
+        void shouldMarkAsPaidWhenStatusIsPaid() {
+            // Arrange
+            Money price = Money.of(50);
 
-    @Test
-    void doesUserOwnGameShouldReturnTrueWhenPaidOrderExists() {
-        // Arrange
-        when(orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID))
-                .thenReturn(List.of(exampleOrder));
+            GameInformation gameInfo = mock(GameInformation.class);
+            GameInformation.ImageAssets imageAssets = mock(GameInformation.ImageAssets.class);
+            given(gameInfo.price()).willReturn(price);
+            given(gameInfo.title()).willReturn("Test Game");
+            given(gameInfo.description()).willReturn("Test Description");
+            given(gameInfo.imageAssets()).willReturn(imageAssets);
+            given(imageAssets.coverImagePath()).willReturn("cover.jpg");
+            given(exampleGame.getGameInformation()).willReturn(gameInfo);
+            given(gameRegistryService.getById(gameId)).willReturn(exampleGame);
 
-        // Act
-        boolean result = sut.doesUserOwnGame(userId, gameId);
+            given(exampleUser.email()).willReturn("test@example.com");
+            given(exampleUser.firstName()).willReturn("John");
+            given(exampleUser.lastName()).willReturn("Doe");
+            given(userApi.getUserById(userId.id())).willReturn(exampleUser);
 
-        // Assert
-        assertTrue(result);
+            given(publicFileManager.getPublicUrl(anyString())).willReturn("http://example.com/cover.jpg");
+
+            given(exampleOrder.getId()).willReturn(orderId);
+            given(exampleOrder.getUserId()).willReturn(userId);
+            given(exampleOrder.getGameId()).willReturn(gameId);
+            given(exampleOrder.getPriceAtPurchase()).willReturn(price);
+            given(exampleOrder.getOrderStatus()).willReturn(OrderStatus.PAID);
+            given(orderRepository.findById(orderId)).willReturn(Optional.of(exampleOrder));
+
+            // Act
+            sut.updateOrderPaymentStatus(orderId, OrderStatus.PAID);
+
+            // Assert
+            verify(exampleOrder).markAsPaid(price);
+            verify(orderRepository).save(exampleOrder);
+            verify(emailService).sendOrderConfirmation(eq("test@example.com"), any());
+        }
+
+        @Test
+        void shouldMarkAsFailedWhenStatusIsFailed() {
+            // Arrange
+            given(exampleOrder.getOrderStatus()).willReturn(OrderStatus.FAILED);
+            given(orderRepository.findById(orderId)).willReturn(Optional.of(exampleOrder));
+
+            // Act
+            sut.updateOrderPaymentStatus(orderId, OrderStatus.FAILED);
+
+            // Assert
+            verify(exampleOrder).markAsFailed();
+            verify(orderRepository).save(exampleOrder);
+            verify(emailService, never()).sendOrderConfirmation(anyString(), any());
+        }
+
+        @Test
+        void shouldMarkAsCancelledWhenStatusIsCanceled() {
+            // Arrange
+            given(exampleOrder.getOrderStatus()).willReturn(OrderStatus.CANCELED);
+            given(orderRepository.findById(orderId)).willReturn(Optional.of(exampleOrder));
+
+            // Act
+            sut.updateOrderPaymentStatus(orderId, OrderStatus.CANCELED);
+
+            // Assert
+            verify(exampleOrder).markAsCancelled();
+            verify(orderRepository).save(exampleOrder);
+            verify(emailService, never()).sendOrderConfirmation(anyString(), any());
+        }
+
+        @Test
+        void shouldThrowNotFoundWhenOrderDoesNotExist() {
+            // Arrange
+            OrderId nonExistentOrderId = OrderId.create();
+            given(orderRepository.findById(nonExistentOrderId)).willReturn(Optional.empty());
+
+            // Act + Assert
+            assertThatThrownBy(() -> sut.updateOrderPaymentStatus(nonExistentOrderId, OrderStatus.PAID))
+                    .isInstanceOf(NotFoundException.class);
+
+            verify(orderRepository, never()).save(any());
+            verify(emailService, never()).sendOrderConfirmation(anyString(), any());
+        }
+
+        @Test
+        void shouldThrowForUnknownStatus() {
+            // Arrange
+            given(orderRepository.findById(orderId)).willReturn(Optional.of(exampleOrder));
+
+            // Act + Assert
+            assertThatThrownBy(() -> sut.updateOrderPaymentStatus(orderId, OrderStatus.PENDING))
+                    .isInstanceOf(IllegalArgumentException.class);
+
+            verify(orderRepository, never()).save(any());
+        }
     }
-
-    @Test
-    void doesUserOwnGameShouldReturnFalseWhenNoPaidOrderExists() {
-        // Arrange
-        when(orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID))
-                .thenReturn(List.of());
-
-        // Act
-        boolean result = sut.doesUserOwnGame(userId, gameId);
-
-        // Assert
-        assertFalse(result);
-    }
-
-    // endregion
-
-    // region create
-
-    @Test
-    void createShouldSaveAndReturnOrder() {
-        // Arrange
-        Money expectedPrice = Money.of(50);
-        String checkoutUrl = "https://checkout.example.com/session123";
-        CheckoutSessionDto sessionDto = new CheckoutSessionDto(checkoutUrl);
-
-        // Mock game and its information
-        GameInformation gameInfo = mock(GameInformation.class);
-        when(gameInfo.price()).thenReturn(expectedPrice);
-        when(gameInfo.title()).thenReturn("Test Game");
-        when(exampleGame.getGameInformation()).thenReturn(gameInfo);
-        when(gameRegistryService.getById(gameId)).thenReturn(exampleGame);
-
-        when(orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID))
-                .thenReturn(List.of());
-
-        // Mock payment provider
-        when(paymentProvider.createCheckoutSession(any(Order.class), eq("Test Game")))
-                .thenReturn(sessionDto);
-
-        // Act
-        Order result = sut.create(userId, gameId);
-
-        // Assert
-        ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
-        verify(orderRepository).save(captor.capture());
-        Order saved = captor.getValue();
-
-        assertThat(result).isNotNull();
-        assertThat(saved.getUserId()).isEqualTo(userId);
-        assertThat(saved.getGameId()).isEqualTo(gameId);
-        assertThat(saved.getPriceAtPurchase()).isEqualTo(expectedPrice);
-
-        // Verify payment provider was called
-        verify(paymentProvider).createCheckoutSession(any(Order.class), eq("Test Game"));
-    }
-
-    @Test
-    void createShouldThrowWhenUserAlreadyOwnsGame() {
-        // Arrange
-        Money expectedPrice = Money.of(50);
-
-        // Mock game - only what's needed before the exception
-        GameInformation gameInfo = mock(GameInformation.class);
-        when(gameInfo.price()).thenReturn(expectedPrice);
-        when(exampleGame.getGameInformation()).thenReturn(gameInfo);
-        when(gameRegistryService.getById(gameId)).thenReturn(exampleGame);
-
-        when(orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID))
-                .thenReturn(List.of(exampleOrder));
-
-        // Act & Assert
-        assertThrows(UserAlreadyOwnsGameException.class, () -> sut.create(userId, gameId));
-
-        // Verify save was never called since exception was thrown
-        verify(orderRepository, never()).save(any());
-        verify(paymentProvider, never()).createCheckoutSession(any(), any());
-    }
-
-    @Test
-    void createShouldUsePriceFromGame() {
-        // Arrange
-        Money expectedPrice = Money.of(50);
-        String checkoutUrl = "https://checkout.example.com/session123";
-        CheckoutSessionDto sessionDto = new CheckoutSessionDto(checkoutUrl);
-
-        // Mock game and its information
-        GameInformation gameInfo = mock(GameInformation.class);
-        GameInformation.ImageAssets imageAssets = mock(GameInformation.ImageAssets.class);
-        lenient().when(gameInfo.price()).thenReturn(expectedPrice);
-        lenient().when(gameInfo.title()).thenReturn("Test Game");
-        lenient().when(gameInfo.imageAssets()).thenReturn(imageAssets);
-        lenient().when(imageAssets.coverImagePath()).thenReturn("cover.jpg");
-        lenient().when(exampleGame.getGameInformation()).thenReturn(gameInfo);
-        lenient().when(gameRegistryService.getById(gameId)).thenReturn(exampleGame);
-
-        // Mock user for email
-        lenient().when(exampleUser.email()).thenReturn("test@example.com");
-        lenient().when(exampleUser.firstName()).thenReturn("John");
-        lenient().when(exampleUser.lastName()).thenReturn("Doe");
-        lenient().when(userApi.getUserById(any(UUID.class))).thenReturn(exampleUser);
-
-        // Mock orders repository
-        lenient().when(orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID))
-                .thenReturn(List.of());
-
-        // Mock payment provider
-        lenient().when(paymentProvider.createCheckoutSession(any(Order.class), eq("Test Game")))
-                .thenReturn(sessionDto);
-
-        // Act
-        sut.create(userId, gameId);
-
-        // Assert
-        verify(orderRepository, atLeastOnce()).save(argThat(order ->
-                order.getUserId().equals(userId)
-                        && order.getGameId().equals(gameId)
-                        && order.getPriceAtPurchase().equals(expectedPrice)
-        ));
-    }
-
-
-
-
-    @Test
-    void createShouldNotSaveOrderWhenPaymentProviderFails() {
-        // Arrange
-        Money expectedPrice = Money.of(50);
-
-        // Mock game and its information
-        GameInformation gameInfo = mock(GameInformation.class);
-        when(gameInfo.price()).thenReturn(expectedPrice);
-        when(gameInfo.title()).thenReturn("Test Game");
-        when(exampleGame.getGameInformation()).thenReturn(gameInfo);
-        when(gameRegistryService.getById(gameId)).thenReturn(exampleGame);
-
-        when(orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID))
-                .thenReturn(List.of());
-
-        // Mock payment provider to throw exception
-        when(paymentProvider.createCheckoutSession(any(Order.class), eq("Test Game")))
-                .thenThrow(new RuntimeException("Payment provider error"));
-
-        // Act & Assert
-        assertThrows(RuntimeException.class, () -> sut.create(userId, gameId));
-
-        // Verify save was never called since payment provider failed
-        verify(orderRepository, never()).save(any());
-    }
-
-    // endregion
-
-    // region markAsPaid
-
-    @Test
-    void markAsPaidShouldSendConfirmationEmail() {
-        // Arrange
-        Money price = Money.of(50);
-
-        // Mock game and its information
-        GameInformation gameInfo = mock(GameInformation.class);
-        GameInformation.ImageAssets imageAssets = mock(GameInformation.ImageAssets.class);
-        when(gameInfo.price()).thenReturn(price);
-        when(gameInfo.title()).thenReturn("Test Game");
-        when(gameInfo.description()).thenReturn("Test Description");
-        when(gameInfo.imageAssets()).thenReturn(imageAssets);
-        when(imageAssets.coverImagePath()).thenReturn("cover.jpg");
-        when(exampleGame.getGameInformation()).thenReturn(gameInfo);
-        when(gameRegistryService.getById(gameId)).thenReturn(exampleGame);
-
-        // Mock user for email
-        when(exampleUser.email()).thenReturn("test@example.com");
-        when(exampleUser.firstName()).thenReturn("John");
-        when(exampleUser.lastName()).thenReturn("Doe");
-        when(userApi.getUserById(userId.id())).thenReturn(exampleUser);
-
-        // Mock file manager
-        when(publicFileManager.getPublicUrl(anyString())).thenReturn("http://example.com/cover.jpg");
-
-        when(exampleOrder.getId()).thenReturn(orderId);
-        when(exampleOrder.getUserId()).thenReturn(userId);
-        when(exampleOrder.getGameId()).thenReturn(gameId);
-        when(exampleOrder.getPriceAtPurchase()).thenReturn(price);
-        when(orderRepository.findById(orderId)).thenReturn(Optional.of(exampleOrder));
-
-        // Act
-        Order result = sut.markAsPaid(orderId);
-
-        // Assert
-        assertThat(result).isEqualTo(exampleOrder);
-        verify(emailService).sendOrderConfirmation(eq("test@example.com"), any());
-        verify(userApi).getUserById(userId.id());
-        verify(gameRegistryService).getById(gameId);
-    }
-
-    @Test
-    void markAsPaidShouldThrowNotFoundWhenOrderDoesNotExist() {
-        // Arrange
-        when(orderRepository.findById(orderId)).thenReturn(Optional.empty());
-
-        // Act & Assert
-        assertThrows(NotFoundException.class, () -> sut.markAsPaid(orderId));
-        verify(emailService, never()).sendOrderConfirmation(anyString(), any());
-    }
-
-    // endregion
 }

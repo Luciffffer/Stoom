@@ -1,8 +1,6 @@
 package be.kdg.ipj3.platform.backend.game.order.application;
 
-import be.kdg.ipj3.platform.backend.common.application.email.EmailSender;
 import be.kdg.ipj3.platform.backend.common.application.email.EmailService;
-import be.kdg.ipj3.platform.backend.common.application.email.SendGridTemplateProperties;
 import be.kdg.ipj3.platform.backend.common.application.email.TemplateData.OrderConfirmationTemplateData;
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
@@ -22,15 +20,21 @@ import be.kdg.ipj3.platform.backend.game.order.domain.exception.UserAlreadyOwnsG
 import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserView;
 import jakarta.transaction.Transactional;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
+
 
 @Transactional
 @Service
 public class OrderService {
+    
 
+    private static final Logger log = LogManager.getLogger(OrderService.class);
     private final OrderRepository orderRepository;
     private final GameRegistryService gameRegistryService;
     private final UserApi userApi;
@@ -38,6 +42,8 @@ public class OrderService {
     private final PublicFileManager publicFileManager;
     private final PaymentProvider paymentProvider;
     private final PaymentConfig paymentConfig;
+
+
 
 
 
@@ -100,12 +106,10 @@ public class OrderService {
     }
 
 
-    public Order markAsPaid(final OrderId orderId) {
-        final Order order = orderRepository.findById(orderId).orElseThrow(() -> new NotFoundException("Order with id " + orderId + " not found"));
+    public Order markAsPaid(final Order order) {
         final UserView user = userApi.getUserById(order.getUserId().id());
 
-        // TODO: integrate payment provider here and mark order as paid
-
+        order.markAsPaid(order.getPriceAtPurchase());
 
         // send confirmation email
         final Game game = gameRegistryService.getById(order.getGameId());
@@ -134,5 +138,23 @@ public class OrderService {
 
         emailService.sendOrderConfirmation(user.email(), templateData);
     }
+
+    public void updateOrderPaymentStatus(OrderId orderId, OrderStatus newOrderStatus) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(orderId::notFound);
+
+        switch (newOrderStatus) {
+            case PAID -> markAsPaid(order);
+            case FAILED -> order.markAsFailed();
+            case CANCELED -> order.markAsCancelled();
+            default -> throw new IllegalArgumentException("Unknown status: " + newOrderStatus);
+        }
+
+        log.info("Updated order payment status, orderId: {}, paymentStatus: {}",
+                orderId, order.getOrderStatus());
+
+        orderRepository.save(order);
+    }
+
 
 }
