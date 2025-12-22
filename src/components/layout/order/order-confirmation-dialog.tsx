@@ -98,7 +98,7 @@ export function OrderConfirmationDialog({
             <DialogTitle>Order summmary</DialogTitle>
           </DialogHeader>
         </VisuallyHidden>
-        <DialogContent className="w-full max-w-[calc(100%-2rem)] sm:max-w-md md:max-w-200 lg:max-w-240 xl:max-w-300 overflow-y-scroll max-h-screen">
+        <DialogContent className="w-full max-w-[calc(100%-2rem)] sm:max-w-md md:max-w-md lg:max-w-240 xl:max-w-300 overflow-y-scroll max-h-screen">
           <div className="grid grid-cols-12 gap-6 p-6">
             <div className="col-span-full space-y-8 p-6 md:col-span-12 lg:col-span-8">
               <h2 className="text-2xl font-semibold">Order summary</h2>
@@ -131,10 +131,10 @@ export function OrderConfirmationDialog({
             />
           )}
           <div className="grid grid-cols-12 gap-6 ">
-            <div className="col-span-full space-y-8 p-6 md:col-span-10 lg:col-span-8">
+            <div className="col-span-full space-y-8 p-6 md:col-span-12 lg:col-span-8">
               <OrderSummary game={game} order={order} />
             </div>
-            <div className="col-span-full space-y-8 p-6 md:col-span-10 lg:col-span-4">
+            <div className="col-span-full space-y-8 p-6 md:col-span-12 lg:col-span-4">
               <OrderBillingInformation
                 user={loggedInUser}
                 total={game.gameSpecs.price}

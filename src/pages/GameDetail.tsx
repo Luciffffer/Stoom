@@ -33,7 +33,7 @@ function GameDetail() {
   const [isOrderDialogOpen, setIsOrderDialogOpen] = useState(orderId != null);
   const canShowDialog = loggedInUser && game;
 
-  const { data: ownership } = useQuery({
+  const { data: ownership, isLoading: isLoadingOwnership } = useQuery({
     ...gameQueries.ownership(id!),
     enabled: isInitialised && isAuthenticated(),
   });
@@ -108,11 +108,11 @@ function GameDetail() {
               {(isLoading || isError) && <Skeleton className="h-12 w-52" />}
 
               <div className="flex items-center gap-2">
-                {game && ownership?.owns ? (
-                  // --- PLAY BUTTON ---
+                {isLoading || isError || isLoadingOwnership ? (
+                  <Skeleton className="h-12 w-52" />
+                ) : game && ownership?.owns ? (
                   <PlayButton game={game} />
                 ) : (
-                  // --- BUY NOW BUTTON ---
                   <BuyButton
                     refetchGame={refetchGame}
                     game={game}
