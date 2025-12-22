@@ -12,8 +12,8 @@ export default function Account() {
             </h2>
           </div>
           <Tabs defaultValue="profile" className="grid grid-cols-13">
-            <div className="col-span-3 bg-red h-full">
-              <TabsList className="bg-transparent w-full flex-col rounded-none p-0 justify-start">
+            <div className="col-span-13 lg:col-span-3 bg-red h-full">
+              <TabsList className="bg-transparent w-full flex-col rounded-none p-0 justify-start h-auto!">
                 {tabs.map(tab => (
                   <TabsTrigger
                     key={tab.value}
@@ -26,7 +26,7 @@ export default function Account() {
               </TabsList>
             </div>
 
-            <div className="col-span-10 ">
+            <div className="col-span-13 lg:col-span-10 ">
               {tabs.map(tab => (
                 <TabsContent
                   key={tab.value}

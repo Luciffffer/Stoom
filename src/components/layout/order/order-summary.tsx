@@ -51,7 +51,7 @@ export default function OrderSummary({ game, order }: OrderSummaryProps) {
           <div className="flex items-center gap-6 lg:col-span-3">
             <img
               alt={game.gameSpecs.description}
-              className="size-18 rounded-md"
+              className="size-18 rounded-md object-cover"
               src={game.gameSpecs.coverImageUrl}
             />
             <div className="flex flex-col gap-1.5">
