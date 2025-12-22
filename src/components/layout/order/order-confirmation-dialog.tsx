@@ -21,11 +21,11 @@ import { useEffect } from 'react';
 interface OrderConfirmationDialogProps {
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
-  loggedInUser: User;
+  loggedInUser?: User;
   game: Game;
   orderId?: string;
   shouldShowSkeleton: boolean;
-  removeOrderIdFromUrl(): void;
+  removeOrderIdFromUrl?: () => void;
 }
 
 export function OrderConfirmationDialog({
@@ -62,7 +62,9 @@ export function OrderConfirmationDialog({
     setIsOpen(false);
     console.log('closed dialog, order status:', order?.status);
     if (order?.status === 'PAID') {
-      removeOrderIdFromUrl();
+      if (removeOrderIdFromUrl) {
+        removeOrderIdFromUrl();
+      }
     }
   };
 
@@ -77,6 +79,10 @@ export function OrderConfirmationDialog({
   }
   if (isErrorCreateOrder) {
     toast.error('Failed to checkout, please try again later.');
+  }
+
+  if (!loggedInUser) {
+    return null;
   }
 
   function handleCheckout() {
