@@ -47,8 +47,8 @@ export default function OrderSummary({ game, order }: OrderSummaryProps) {
         </div>
       </div>
       <div className="space-y-6 ">
-        <div className="flex item-center justify-between gap-3.5 rounded-lg border px-6 py-4">
-          <div className="flex items-center gap-6 lg:col-span-3">
+        <div className="flex item-center justify-between gap-3.5 rounded-lg border px-6 py-4 flex-col md:flex-row">
+          <div className="flex items-center gap-6 lg:col-span-3 flex-col md:flex-row md:items-start ">
             <img
               alt={game.gameSpecs.description}
               className="size-18 rounded-md"
@@ -64,7 +64,7 @@ export default function OrderSummary({ game, order }: OrderSummaryProps) {
             </div>
           </div>
           <div className="flex items-center">
-            <span className="text-lg font-semibold">
+            <span className="text-lg font-semibold text-nowrap">
               € {game.gameSpecs.price}
             </span>
           </div>
