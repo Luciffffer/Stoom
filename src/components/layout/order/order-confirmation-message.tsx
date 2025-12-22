@@ -1,7 +1,15 @@
-import { CheckCircle2, XCircle, Timer, Ban } from 'lucide-react';
+import {
+  CheckCircle2,
+  XCircle,
+  Timer,
+  Ban,
+  ExternalLinkIcon,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button.tsx';
 
 interface OrderConfirmationMessageProps {
   status: 'PENDING' | 'PAID' | 'FAILED' | 'CANCELED';
+  checkoutUrl?: string;
 }
 
 const STATUS_MAP = {
@@ -37,6 +45,7 @@ const STATUS_MAP = {
 
 export default function OrderConfirmationMessage({
   status,
+  checkoutUrl,
 }: OrderConfirmationMessageProps) {
   const config = STATUS_MAP[status];
   const Icon = config.icon;
@@ -50,6 +59,18 @@ export default function OrderConfirmationMessage({
         </h3>
         <p className="text-muted-foreground">{config.description}</p>
       </div>
+      {checkoutUrl && status === 'PENDING' && (
+        <Button asChild variant="default" size="lg">
+          <a
+            href={checkoutUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2"
+          >
+            <ExternalLinkIcon /> Go to checkout page
+          </a>
+        </Button>
+      )}
     </div>
   );
 }

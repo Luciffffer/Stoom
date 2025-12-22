@@ -5,18 +5,20 @@ import { toSentenceCase } from '@/lib/strings';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { useContext, useMemo } from 'react';
+import { useContext, useMemo, useState } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
 import AchievementsList from '@/components/layout/game/achievements-list';
 import { BuyButton } from '@/components/layout/game/buy-button';
 import PlayButton from '@/components/layout/game/play-button';
-import { useParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import FavouriteButton from '@/components/layout/game/favourite-button.tsx';
+import { OrderConfirmationDialog } from '@/components/layout/order/order-confirmation-dialog.tsx';
+import { Button } from '@/components/ui/button.tsx';
 
 function GameDetail() {
   const { id } = useParams();
 
-  const { isAuthenticated, loggedInUser, isInitialised } =
+  const { isAuthenticated, loggedInUser, isInitialised, login } =
     useContext(SecurityContext);
 
   const {
@@ -26,7 +28,13 @@ function GameDetail() {
     refetch: refetchGame,
   } = useQuery(gameQueries.byId(id!, isInitialised));
 
-  const { data: ownership } = useQuery({
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const orderId = searchParams.get('orderId');
+  const [isOrderDialogOpen, setIsOrderDialogOpen] = useState(orderId != null);
+  const canShowDialog = loggedInUser && game;
+
+  const { data: ownership, isLoading: isLoadingOwnership } = useQuery({
     ...gameQueries.ownership(id!),
     enabled: isInitialised && isAuthenticated(),
   });
@@ -101,15 +109,43 @@ function GameDetail() {
               {(isLoading || isError) && <Skeleton className="h-12 w-52" />}
 
               <div className="flex items-center gap-2">
-                {game && ownership?.owns ? (
-                  // --- PLAY BUTTON ---
-                  <PlayButton game={game} />
+                {isLoading || isLoadingOwnership || isError ? (
+                  <Skeleton className="h-12 w-52" />
+                ) : !isAuthenticated() ? (
+                  <Button
+                    className="sm:w-52 h-12 text-base font-medium w-full transition-colors ml-auto"
+                    size="lg"
+                    onClick={login}
+                    disabled={!isInitialised}
+                  >
+                    Login
+                  </Button>
+                ) : ownership?.owns ? (
+                  <PlayButton game={game!} />
                 ) : (
-                  // --- BUY NOW BUTTON ---
                   <BuyButton
                     refetchGame={refetchGame}
-                    game={game}
+                    game={game!}
                     isLoadingGame={isLoading}
+                    isOrderDialogOpen={isOrderDialogOpen}
+                    setIsOrderDialogOpen={setIsOrderDialogOpen}
+                  />
+                )}
+
+                {canShowDialog && (
+                  <OrderConfirmationDialog
+                    isOpen={isOrderDialogOpen}
+                    setIsOpen={setIsOrderDialogOpen}
+                    loggedInUser={loggedInUser}
+                    game={game}
+                    orderId={orderId ?? undefined}
+                    shouldShowSkeleton={isLoading}
+                    removeOrderIdFromUrl={() => {
+                      // Remove orderId so it does not reopen the dialog on refresh
+                      const newParams = new URLSearchParams(searchParams);
+                      newParams.delete('orderId');
+                      setSearchParams(newParams, { replace: true });
+                    }}
                   />
                 )}
 
