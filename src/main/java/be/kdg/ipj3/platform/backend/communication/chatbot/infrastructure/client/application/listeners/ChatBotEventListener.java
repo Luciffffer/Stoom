@@ -18,39 +18,21 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
 @Component
 public class ChatBotEventListener {
 
     private static final Logger log = LogManager.getLogger(ChatBotEventListener.class);
     private final ChatBotService chatBotService;
 
-
     public ChatBotEventListener(ChatBotService chatBotService) {
         this.chatBotService = chatBotService;
     }
 
-    /**
-     * We need to handle the event after the previous transaction is committed so the game is persisted.
-     * When using @TransactionalEventListener with AFTER_COMMIT and REQUIRES_NEW, it creates a new transaction
-     * but spring modulith persists it to the database with a max json payload size of 255 characters.
-     * To avoid this limitation, we manually register a synchronization to run after commit.
-     */
     @EventListener
     public void handleGameRulesUpload(GameRulesCreatedModuleEvent event) {
-        if (TransactionSynchronizationManager.isActualTransactionActive()) {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    uploadGameRules(event);
-                }
-            });
-        } else {
-            uploadGameRules(event);
-        }
-
-    }
-
-    private void uploadGameRules(GameRulesCreatedModuleEvent event) {
         log.info("Received game rules upload event for game {}", event.getGameId());
 
         try {
@@ -69,13 +51,14 @@ public class ChatBotEventListener {
             }
 
             // Upload new rules
-            String filename = "rules_" + event.getGameId() + ".txt";
+            String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
+            String filename = "rules_" + event.getGameId().value() + "_" + timestamp + ".txt";
             FileUploadResponseDto response = chatBotService.uploadGameRules(event.getGameRules(), filename, event.getGameId());
             log.info("Uploaded game rules for game {} with documentId {}", event.getGameId(), response.data().documentId());
         } catch (Exception e) {
             log.error("Failed to handle game rules upload for game {}", event.getGameId(), e);
-            // optionally add retry mechanism or save failed event to DB for later
         }
 
     }
+
 }

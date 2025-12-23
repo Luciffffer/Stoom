@@ -62,6 +62,8 @@ public class GameApiImpl implements GameApi {
         Game game = gameRepository.findById(gameId)
                 .orElseThrow(() -> new NotFoundException("Game with id " + gameId.value() + " not found"));
 
+        log.info("Game found: {}", game);
+
         // Create a new GameInformation with updated rulesDocumentId
         var oldInfo = game.getGameInformation();
         var updatedInfo = new GameInformation(
@@ -78,6 +80,7 @@ public class GameApiImpl implements GameApi {
 
         gameRepository.save(game);
 
+        log.info("Saving updated game information for game {}", game);
         log.info("Updated rulesDocumentId for game {} to {}", gameId.value(), documentId);
     }
 
