@@ -10,8 +10,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @Component
 public class RabbitMQLobbyMessagePublisher {
@@ -31,10 +31,35 @@ public class RabbitMQLobbyMessagePublisher {
         this.publicFileManager = publicFileManager;
     }
 
-    // Domain event listeners
-
+    /**
+     * This method listens for the event that a game start has been requested.
+     * <p>
+     * We use TransactionSynchronizationManager here to solve a "Race Condition":
+     * The game backend is so fast that it might respond with "Match Created" before
+     * this transaction actually finishes saving the Lobby status to our database.
+     * <p>
+     * By using 'afterCommit', we ensure the message is ONLY sent to RabbitMQ
+     * once our database is 100% updated.
+     * <p>
+     * Note: We don't use @TransactionalEventListener because Spring Modulith tries
+     * to log these events in a DB table with a 255-character limit, which fails
+     * for our larger event objects.
+     */
     @EventListener
     public void handleGameStartRequestedEvent(LobbyStartRequestEvent event) {
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    publishMessage(event);
+                }
+            });
+        } else {
+            publishMessage(event);
+        }
+    }
+
+    private void publishMessage(LobbyStartRequestEvent event) {
         String gameId = event.getGameId().id();
         String routingKey = String.format("lobby.%s.start-request", gameId);
 
