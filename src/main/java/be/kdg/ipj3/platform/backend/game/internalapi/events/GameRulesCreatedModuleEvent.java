@@ -6,6 +6,7 @@ import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
  * Application Event. Not a domain event!
  * Emitted from GameRegistryService to notify other modules
  */
+
 public class GameRulesCreatedModuleEvent {
     private final GameId gameId;
     private final String gameRules;

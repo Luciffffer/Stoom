@@ -105,7 +105,8 @@ class MatchRestControllerTest {
                                 List.of()
                         ),
                         new HashSet<>(List.of(new Category("Strategy"))),
-                        new Money(BigDecimal.valueOf(25))
+                        new Money(BigDecimal.valueOf(25)),
+                        UUID.randomUUID().toString()
                 ),
                 List.of(),
                 List.of()

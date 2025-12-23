@@ -13,6 +13,7 @@ import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameDto;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -57,6 +58,7 @@ public class GameApiImpl implements GameApi {
                 .toList();
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     @Override
     public void updateGameRulesDocumentId(GameId gameId, String documentId) {
         Game game = gameRepository.findById(gameId)
@@ -78,7 +80,7 @@ public class GameApiImpl implements GameApi {
         );
         game.updateGameInformation(updatedInfo);
 
-        gameRepository.save(game);
+        gameRepository.saveAndFlush(game);
 
         log.info("Saving updated game information for game {}", game);
         log.info("Updated rulesDocumentId for game {} to {}", gameId.value(), documentId);

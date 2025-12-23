@@ -48,3 +48,5 @@ keycloak:
   realm: test-realm
   client-id: test-client
 
+chatbot:
+  api-url: localhost:9999

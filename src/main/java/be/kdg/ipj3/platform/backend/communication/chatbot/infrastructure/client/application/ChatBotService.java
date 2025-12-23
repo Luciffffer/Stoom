@@ -16,7 +16,6 @@ import org.springframework.web.multipart.MultipartFile;
 import java.nio.charset.StandardCharsets;
 
 @Service
-@Transactional
 public class ChatBotService {
 
     private final ChatBotClient chatBotClient;

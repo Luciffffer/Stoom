@@ -21,18 +21,35 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
+import static org.springframework.transaction.event.TransactionPhase.AFTER_COMMIT;
+
 @Component
 public class ChatBotEventListener {
 
     private static final Logger log = LogManager.getLogger(ChatBotEventListener.class);
     private final ChatBotService chatBotService;
 
+
     public ChatBotEventListener(ChatBotService chatBotService) {
         this.chatBotService = chatBotService;
     }
 
+
     @EventListener
     public void handleGameRulesUpload(GameRulesCreatedModuleEvent event) {
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    uploadGameRules(event);
+                }
+            });
+        } else {
+            uploadGameRules(event);
+        }
+    }
+
+    private void uploadGameRules(GameRulesCreatedModuleEvent event) {
         log.info("Received game rules upload event for game {}", event.getGameId());
 
         try {
@@ -57,8 +74,8 @@ public class ChatBotEventListener {
             log.info("Uploaded game rules for game {} with documentId {}", event.getGameId(), response.data().documentId());
         } catch (Exception e) {
             log.error("Failed to handle game rules upload for game {}", event.getGameId(), e);
+            // optionally add retry mechanism or save failed event to DB for later
         }
 
     }
-
 }

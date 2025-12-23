@@ -180,6 +180,19 @@ public class DbGameRepository implements GameRepository {
         }
     }
 
+    @Override
+    public void saveAndFlush(Game entity) {
+        log.debug("Saving and flushing game: {}", entity);
+        try {
+            JpaGameEntity jpaGameEntity = JpaGameEntity.fromDomain(entity);
+            jpaGameRepository.saveAndFlush(jpaGameEntity);
+            log.debug("Game saved and flushed successfully: {}", entity);
+        } catch (Exception e) {
+            log.error("Error saving and flushing game: {}", entity, e);
+            throw e;
+        }
+    }
+
     // DELETE
 
     @Override
