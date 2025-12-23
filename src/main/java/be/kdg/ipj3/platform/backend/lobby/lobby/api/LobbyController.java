@@ -78,22 +78,22 @@ public class LobbyController {
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/current/start")
-    public ResponseEntity<LobbyDto> requestStart() {
+//    @PatchMapping("/current/start")
+//    public ResponseEntity<LobbyDto> requestStart() {
+//        final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
+//
+//        final LobbyWithPlayerProjectionData lobbyWithPlayerProjectionData = lobbyService.requestStart(playerId);
+//
+//        return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
+//                lobbyWithPlayerProjectionData.lobby(),
+//                lobbyWithPlayerProjectionData.playerProjections()));
+//    }
+
+    @PostMapping("/current/game/{gameId}/ai-player")
+    public ResponseEntity<LobbyDto> addAiPlayer(@Valid @RequestBody AddAiPlayerRequest request, @PathVariable String gameId) {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
-        final LobbyWithPlayerProjectionData lobbyWithPlayerProjectionData = lobbyService.requestStart(playerId);
-
-        return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
-                lobbyWithPlayerProjectionData.lobby(),
-                lobbyWithPlayerProjectionData.playerProjections()));
-    }
-
-    @PostMapping("/current/ai-player")
-    public ResponseEntity<LobbyDto> addAiPlayer(@Valid @RequestBody AddAiPlayerRequest request) {
-        final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
-
-        final LobbyWithPlayerProjectionData lobbyWithPlayerProjectionData = lobbyService.addAiPlayer(playerId, request.aiTypeId());
+        final LobbyWithPlayerProjectionData lobbyWithPlayerProjectionData = lobbyService.addAiPlayer(playerId, new GameId(gameId), request.aiTypeId());
 
         return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
                 lobbyWithPlayerProjectionData.lobby(),

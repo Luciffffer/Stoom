@@ -411,7 +411,7 @@ class LobbyServiceTest {
         when(gameApi.isValidAiTypeId("tictactoe", "easy")).thenReturn(true);
 
         // Act
-        LobbyWithPlayerProjectionData result = sut.addAiPlayer(host, "easy");
+        LobbyWithPlayerProjectionData result = sut.addAiPlayer(host, new GameId(gameId), "easy");
 
         // Assert
         assertThat(result.lobby().getAiPlayers()).hasSize(1);
@@ -431,7 +431,7 @@ class LobbyServiceTest {
         when(gameApi.isValidAiTypeId("tictactoe", "invalid_bot")).thenReturn(false);
 
         // Act & Assert
-        assertThatThrownBy(() -> sut.addAiPlayer(host, "invalid_bot"))
+        assertThatThrownBy(() -> sut.addAiPlayer(host, new GameId(gameId), "invalid_bot"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("AI type 'invalid_bot' is not supported");
 

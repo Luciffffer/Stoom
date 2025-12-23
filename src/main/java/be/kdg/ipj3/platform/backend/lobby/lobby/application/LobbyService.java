@@ -53,15 +53,15 @@ public class LobbyService {
         return new LobbyWithPlayerProjectionData(lobby, fetchProjectionsForLobby(lobby));
     }
 
-    // TODO: check if this one can be fully removed
-    public Lobby getLobbyByPlayerId(PlayerId playerId) {
-        log.debug("Retrieving lobby for playerId: {}", playerId);
-        return lobbyRepository.findLobbyByPlayerId(playerId)
-                .orElseThrow(() -> {
-                    log.warn("No lobby found for playerId: {}", playerId);
-                    return new NotFoundException("Player is not in a lobby");
-                });
-    }
+//    // TODO: check if this one can be fully removed
+//    public Lobby getLobbyByPlayerId(PlayerId playerId) {
+//        log.debug("Retrieving lobby for playerId: {}", playerId);
+//        return lobbyRepository.findLobbyByPlayerId(playerId)
+//                .orElseThrow(() -> {
+//                    log.warn("No lobby found for playerId: {}", playerId);
+//                    return new NotFoundException("Player is not in a lobby");
+//                });
+//    }
 
     public LobbyWithPlayerProjectionData getLastLobbyByPlayerIdAndGameIdWithProjections(PlayerId playerId, GameId gameId) {
         Lobby lobby = getLastLobbyByPlayerIdAndGameId(playerId, gameId);
@@ -104,23 +104,22 @@ public class LobbyService {
         log.info("Player {} has left the lobby {}", playerId, lobby.getId());
     }
 
-    public LobbyWithPlayerProjectionData requestStart(PlayerId playerId) {
-        log.debug("Player {} is starting the game in their lobby", playerId);
-        Lobby lobby = getLobbyByPlayerId(playerId);
-        lobby.requestStart(playerId);
-        save(lobby);
-        log.info("Game started in lobby {}", lobby.getId());
-        return new LobbyWithPlayerProjectionData(lobby, fetchProjectionsForLobby(lobby));
-    }
+//    public LobbyWithPlayerProjectionData requestStart(PlayerId playerId) {
+//        log.debug("Player {} is starting the game in their lobby", playerId);
+//        Lobby lobby = getLobbyByPlayerId(playerId);
+//        lobby.requestStart(playerId);
+//        save(lobby);
+//        log.info("Game started in lobby {}", lobby.getId());
+//        return new LobbyWithPlayerProjectionData(lobby, fetchProjectionsForLobby(lobby));
+//    }
 
-    public LobbyWithPlayerProjectionData addAiPlayer(PlayerId playerId, String aiTypeId) {
+    public LobbyWithPlayerProjectionData addAiPlayer(PlayerId playerId, GameId gameId, String aiTypeId) {
         log.debug("Player {} is adding an AI player with type {} to their lobby", playerId, aiTypeId);
 
-        Lobby lobby = getLobbyByPlayerId(playerId);
+        Lobby lobby = getActiveLobby(playerId, gameId);
 
         // Validate that the aiTypeId exists in the game's supportedAiBots
-        String gameId = lobby.getGameId().id();
-        if (!gameApi.isValidAiTypeId(gameId, aiTypeId)) {
+        if (!gameApi.isValidAiTypeId(gameId.id(), aiTypeId)) {
             log.warn("Invalid AI type ID '{}' for game '{}'", aiTypeId, gameId);
             throw new IllegalArgumentException(
                     "AI type '" + aiTypeId + "' is not supported by game '" + gameId + "'");
