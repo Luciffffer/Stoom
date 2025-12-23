@@ -1,0 +1,56 @@
+{
+  "id": "user-retention-cohort",
+  "authorization": {
+    "roles": [
+      "superuser"
+    ]
+  },
+  "version": "10.0.0",
+  "create_time": 1766161051319,
+  "source": {
+    "index": [
+      "logs-analytics-events-*"
+    ],
+    "query": {
+      "term": {
+        "event_type": "game.started"
+      }
+    }
+  },
+  "dest": {
+    "index": "user-retention-cohort",
+    "pipeline": "calculate-retention-days"
+  },
+  "frequency": "10s",
+  "sync": {
+    "time": {
+      "field": "@timestamp",
+      "delay": "5s"
+    }
+  },
+  "pivot": {
+    "group_by": {
+      "user_id": {
+        "terms": {
+          "field": "user.id"
+        }
+      }
+    },
+    "aggregations": {
+      "first_game_date": {
+        "min": {
+          "field": "@timestamp"
+        }
+      },
+      "all_timestamps": {
+        "terms": {
+          "field": "@timestamp",
+          "order": {
+            "_key": "asc"
+          }
+        }
+      }
+    }
+  },
+  "settings": {}
+}
