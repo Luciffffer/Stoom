@@ -156,7 +156,7 @@ class LobbyWebSocketIntegrationTest {
 
         // Act
 
-        lobbyService.removePlayer(player2);
+        lobbyService.leaveActiveLobby(player2);
 
         // Assert
 

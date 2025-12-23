@@ -44,7 +44,7 @@ public class LobbyController {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
         try {
             LobbyWithPlayerProjectionData lobbyWithPlayerProjectionData =
-                    lobbyService.getActiveLobby(playerId, new GameId(gameId));
+                    lobbyService.getActiveLobbyWithPlayerProjections(playerId, new GameId(gameId));
 
             return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
                     lobbyWithPlayerProjectionData.lobby(),
@@ -70,11 +70,11 @@ public class LobbyController {
                 lobbyWithPlayerProjectionData.playerProjections()));
     }
 
-    @PatchMapping("/current/leave")
-    public ResponseEntity<Void> leaveLobby() {
+    @PatchMapping("/current/game/{gameId}/leave")
+    public ResponseEntity<Void> leaveLobby(@PathVariable String gameId) {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
-        lobbyService.removePlayer(playerId);
+        lobbyService.leaveActiveLobby(playerId, new GameId(gameId));
         return ResponseEntity.noContent().build();
     }
 

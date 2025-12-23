@@ -176,7 +176,7 @@ class LobbyServiceTest {
     }
 
     @Test
-    void shouldRemovePlayerFromLobbyWhenOthersRemain() {
+    void shouldRemovePlayerFromLobbyOfGameFromLobbyWhenOthersRemainId() {
         // Arrange
         var host = new PlayerId(UUID.randomUUID());
         var otherPlayer = new PlayerId(UUID.randomUUID());
@@ -186,7 +186,7 @@ class LobbyServiceTest {
         when(lobbyRepository.findLobbyByPlayerId(host)).thenReturn(java.util.Optional.of(lobby));
 
         // Act
-        sut.removePlayer(host);
+        sut.removePlayerByGameId(host);
 
         // Assert
         assertThat(lobby.getHumanPlayers())
@@ -205,7 +205,7 @@ class LobbyServiceTest {
         when(lobbyRepository.findLobbyByPlayerId(host)).thenReturn(java.util.Optional.of(lobby));
 
         // Act
-        sut.removePlayer(host);
+        sut.removePlayerByGameId(host);
 
         // Assert
         assertThat(lobby.getHumanPlayers()).isEmpty();
@@ -220,7 +220,7 @@ class LobbyServiceTest {
         when(lobbyRepository.findLobbyByPlayerId(player)).thenReturn(java.util.Optional.empty());
 
         // Act & Assert
-        assertThatThrownBy(() -> sut.removePlayer(player))
+        assertThatThrownBy(() -> sut.removePlayerByGameId(player))
                 .isInstanceOf(NotFoundException.class)
                 .hasMessage("Player is not in a lobby");
     }
@@ -238,7 +238,7 @@ class LobbyServiceTest {
         when(lobbyRepository.findLobbyByPlayerId(host)).thenReturn(java.util.Optional.of(lobby));
 
         // Act & Assert
-        assertThatThrownBy(() -> sut.removePlayer(host))
+        assertThatThrownBy(() -> sut.removePlayerByGameId(host))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Cannot leave a lobby that has already started");
     }

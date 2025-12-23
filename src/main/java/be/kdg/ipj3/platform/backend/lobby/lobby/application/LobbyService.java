@@ -76,19 +76,23 @@ public class LobbyService {
                 });
     }
 
-    public LobbyWithPlayerProjectionData getActiveLobby(PlayerId playerId, GameId gameId) {
-        Lobby lobby = lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(playerId, gameId)
+    public LobbyWithPlayerProjectionData getActiveLobbyWithPlayerProjections(PlayerId playerId, GameId gameId) {
+        Lobby lobby = getActiveLobby(playerId, gameId);
+        return new LobbyWithPlayerProjectionData(lobby, fetchProjectionsForLobby(lobby));
+    }
+
+    private Lobby getActiveLobby(PlayerId playerId, GameId gameId) {
+        return lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(playerId, gameId)
                 .orElseThrow(() -> {
                     log.warn("No active lobby found for playerId: {}", playerId);
                     return new NotFoundException("Player is not in an active lobby for the specified game");
                 });
-        return new LobbyWithPlayerProjectionData(lobby, fetchProjectionsForLobby(lobby));
     }
 
-    public void removePlayer(PlayerId playerId) {
+    public void leaveActiveLobby(PlayerId playerId, GameId gameId) {
 
-        log.debug("Player {} is leaving their lobby", playerId);
-        Lobby lobby = getLobbyByPlayerId(playerId);
+        log.debug("Player {} is leaving their active lobby for game {}", playerId, gameId);
+        Lobby lobby = getActiveLobby(playerId, gameId);
         lobby.removePlayer(playerId);
 
         if (lobby.getHumanPlayers().isEmpty()) {
