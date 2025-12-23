@@ -102,8 +102,8 @@ public class FriendRequestService {
                     }
 
 
-                    String senderAvatarUrl = sender.getProfile().getAvatarPath() != null ? publicFileManager.getPublicUrl(sender.getProfile().getAvatarPath()) : null;
-                    String receiverAvatarUrl =  receiver.getProfile().getAvatarPath() != null ? publicFileManager.getPublicUrl(receiver.getProfile().getAvatarPath()) : null;
+                    String senderAvatarUrl = publicFileManager.getPublicUrl(sender.getProfile().getAvatarPath());
+                    String receiverAvatarUrl = publicFileManager.getPublicUrl(receiver.getProfile().getAvatarPath());
                     return FriendRequestDto.from(fs, sender, receiver, senderAvatarUrl, receiverAvatarUrl);
                 })
                 .filter(Objects::nonNull)

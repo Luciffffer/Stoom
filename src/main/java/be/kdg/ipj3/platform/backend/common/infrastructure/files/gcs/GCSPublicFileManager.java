@@ -48,6 +48,9 @@ public class GCSPublicFileManager implements PublicFileManager {
     }
 
     public String getPublicUrl(String objectPath) {
+        if (objectPath == null || objectPath.isBlank()) {
+            return null;
+        }
         if (objectPath.startsWith("http://") || objectPath.startsWith("https://")) {
             return objectPath;
         }

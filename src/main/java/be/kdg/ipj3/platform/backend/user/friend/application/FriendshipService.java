@@ -78,7 +78,7 @@ public class FriendshipService {
                         return null;
                     }
 
-                    String friendAvatarUrl = friend.getProfile().getAvatarPath() != null ? publicFileManager.getPublicUrl(friend.getProfile().getAvatarPath()) : null;
+                    String friendAvatarUrl = publicFileManager.getPublicUrl(friend.getProfile().getAvatarPath());
 
                     return FriendDto.from(fs, friend, friendAvatarUrl);
                 })

@@ -55,7 +55,7 @@ public class RabbitMQLobbyMessagePublisher {
                         users.map(user -> new LobbyStartRequestMessage.PlayerDto(
                                 user.id(),
                                 user.username(),
-                                user.avatarUrl().isBlank() ? null : publicFileManager.getPublicUrl(user.avatarUrl())
+                                publicFileManager.getPublicUrl(user.avatarUrl())
                         )).toList(),
                         aiTypeIds
                 )
