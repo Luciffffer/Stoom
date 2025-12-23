@@ -28,10 +28,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -91,7 +88,9 @@ class UserAchievementRestControllerTest {
                                 "path/to/banner.png",
                                 List.of("path/to/screen.png")),
                         new HashSet<>(Set.of(new Category("Strategy"))),
-                        new Money(BigDecimal.ZERO)),
+                        new Money(BigDecimal.ZERO),
+                        UUID.randomUUID().toString()
+                ),
                 new ArrayList<>(List.of(
                         new Achievement(
                                 new AchievementId("first-win"),

@@ -3,6 +3,7 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.application.game;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.*;
+import be.kdg.ipj3.platform.backend.game.internalapi.events.GameRulesCreatedModuleEvent;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.*;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
@@ -14,6 +15,7 @@ import be.kdg.ipj3.platform.backend.user.internalapi.FavouriteGameApi;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,19 +30,20 @@ public class GameRegistryService {
     private final GameImageTransferService gameImageTransferService;
     private final GameHealthRepository healthRepository;
     private final FavouriteGameApi favouriteGameApi;
+    private final ApplicationEventPublisher eventPublisher;
 
     public GameRegistryService(
             GameRepository games,
             GameImageTransferService gameImageTransferService,
-            GameHealthRepository healthRepository, FavouriteGameApi favouriteGameApi) {
+            GameHealthRepository healthRepository, FavouriteGameApi favouriteGameApi, ApplicationEventPublisher applicationEventPublisher) {
         this.games = games;
         this.gameImageTransferService = gameImageTransferService;
         this.healthRepository = healthRepository;
         this.favouriteGameApi = favouriteGameApi;
+        this.eventPublisher = applicationEventPublisher;
     }
 
     // Get
-
     public Game getById(GameId id) {
         log.debug("Getting game by id: {}", id);
         return games.findById(id)
@@ -87,11 +90,16 @@ public class GameRegistryService {
         return games.findAllDistinctCategories();
     }
 
+
+
+
     // Registration
 
     @Transactional
     public Game register(GameRegistrationRequest gameRegistrationRequest) {
         var gameOptional = games.findById(new GameId(gameRegistrationRequest.gameId()));
+
+        log.info("REGISTERING GAME: {} VERSION: {}", gameRegistrationRequest.gameId(), gameRegistrationRequest.version());
 
         Game game;
         if (gameOptional.isPresent()) {
@@ -117,7 +125,8 @@ public class GameRegistryService {
                                 gameRegistrationRequest.gameSpecs().categories().stream()
                                         .map(Category::new)
                                         .collect(Collectors.toSet()),
-                                new Money(gameRegistrationRequest.gameSpecs().price())
+                                new Money(gameRegistrationRequest.gameSpecs().price()),
+                                game.getGameInformation().rulesDocumentId() // remain the same
                         ),
                         achievements,
                         aiBots
@@ -131,11 +140,20 @@ public class GameRegistryService {
         games.save(game);
         healthRepository.initializeGame(game.getGameId(), game.getHealthCheckUrl());
 
+        log.info("publishing GameRulesCreatedModuleEvent for game {} with document", game.getGameId().value(), game.getGameInformation().rulesDocumentId());
+        eventPublisher.publishEvent(
+                new GameRulesCreatedModuleEvent(
+                        game.getGameId(),
+                        gameRegistrationRequest.gameRules(),
+                        game.getGameInformation().rulesDocumentId())
+        );
+
         return game;
     }
 
     private Game createNewGame(GameRegistrationRequest gameRegistrationRequest) {
         var imageAssets = transferImages(gameRegistrationRequest);
+
 
         return new Game(
                 new GameId(gameRegistrationRequest.gameId()),
@@ -152,7 +170,8 @@ public class GameRegistryService {
                         gameRegistrationRequest.gameSpecs().categories().stream()
                                 .map(Category::new)
                                 .collect(Collectors.toSet()),
-                        new Money(gameRegistrationRequest.gameSpecs().price())
+                        new Money(gameRegistrationRequest.gameSpecs().price()),
+                        null
 
                 ),
                 createAchievements(gameRegistrationRequest),
@@ -234,5 +253,4 @@ public class GameRegistryService {
 
         return aiBots;
     }
-
 }

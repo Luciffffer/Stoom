@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.api.game;
 
+import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.ChatBotClient;
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
 import be.kdg.ipj3.platform.backend.game.internalapi.dtos.AchievementDto;
 import be.kdg.ipj3.platform.backend.game.internalapi.dtos.AiBotDto;
@@ -36,10 +37,7 @@ import org.wiremock.spring.EnableWireMock;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 
@@ -83,6 +81,9 @@ class GameRestControllerTest {
 
     @MockitoBean
     private OAuth2AuthorizedClientService authorizedClientService;
+
+    @MockitoBean
+    private ChatBotClient chatbotClient;
 
     private final String wiremockBaseUrl = "http://localhost:8089";
 
@@ -220,7 +221,8 @@ class GameRestControllerTest {
                                         1
                                 )
                         )
-                )
+                ),
+                "Game rules"
         );
 
         // When & Then
@@ -282,7 +284,8 @@ class GameRestControllerTest {
                         BigDecimal.valueOf(3.99)
                 ),
                 new ArrayList<>(), // No achievements
-                new ArrayList<>() // No AI bots
+                new ArrayList<>(), // No AI bots
+                "Game rules"
         );
 
         // When & Then
@@ -364,7 +367,8 @@ class GameRestControllerTest {
                                         1
                                 )
                         )
-                )
+                ),
+                "Game rules"
         );
 
         mockMvc.perform(post("/api/games/register")
@@ -450,7 +454,8 @@ class GameRestControllerTest {
                                         1
                                 )
                         )
-                )
+                ),
+                "Game rules"
         );
 
         // When & Then
@@ -511,7 +516,8 @@ class GameRestControllerTest {
                                         1
                                 )
                         )
-                )
+                ),
+                "Game rules"
         );
 
         // When & Then
@@ -573,7 +579,8 @@ class GameRestControllerTest {
                                         1
                                 )
                         )
-                )
+                ),
+                "Game rules"
         );
 
         // When & Then
@@ -635,7 +642,8 @@ class GameRestControllerTest {
                                         1
                                 )
                         )
-                )
+                ),
+                "Game rules"
         );
 
         mockMvc.perform(post("/api/games/register")
@@ -693,7 +701,8 @@ class GameRestControllerTest {
                                         1
                                 )
                         )
-                )
+                ),
+                "Game rules"
         );
 
         mockMvc.perform(post("/api/games/register")
@@ -744,7 +753,8 @@ class GameRestControllerTest {
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
                         new HashSet<>(Set.of(new Category("test"))),
-                        new Money(BigDecimal.valueOf(3.99))
+                        new Money(BigDecimal.valueOf(3.99)),
+                        UUID.randomUUID().toString()
                 ),
                 new ArrayList<>(
                         List.of(
@@ -784,7 +794,8 @@ class GameRestControllerTest {
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
                         new HashSet<>(Set.of(new Category("test"))),
-                        new Money(BigDecimal.valueOf(3.99))
+                        new Money(BigDecimal.valueOf(3.99)),
+                        UUID.randomUUID().toString()
                 ),
                 new ArrayList<>(
                         List.of(
@@ -851,7 +862,8 @@ class GameRestControllerTest {
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
                         new HashSet<>(Set.of(new Category("test"))),
-                        new Money(BigDecimal.valueOf(3.99))
+                        new Money(BigDecimal.valueOf(3.99)),
+                        UUID.randomUUID().toString()
                 ),
                 new ArrayList<>(
                         List.of(
@@ -891,7 +903,8 @@ class GameRestControllerTest {
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
                         new HashSet<>(Set.of(new Category("test"))),
-                        new Money(BigDecimal.valueOf(3.99))
+                        new Money(BigDecimal.valueOf(3.99)),
+                        UUID.randomUUID().toString()
                 ),
                 new ArrayList<>(
                         List.of(
@@ -943,7 +956,8 @@ class GameRestControllerTest {
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
                         new HashSet<>(Set.of(new Category("test"))),
-                        new Money(BigDecimal.valueOf(3.99))
+                        new Money(BigDecimal.valueOf(3.99)),
+                        UUID.randomUUID().toString()
                 ),
                 new ArrayList<>(
                         List.of(
@@ -983,7 +997,8 @@ class GameRestControllerTest {
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
                         new HashSet<>(Set.of(new Category("test"))),
-                        new Money(BigDecimal.valueOf(3.99))
+                        new Money(BigDecimal.valueOf(3.99)),
+                        UUID.randomUUID().toString()
                 ),
                 new ArrayList<>(
                         List.of(
@@ -1034,7 +1049,8 @@ class GameRestControllerTest {
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
                         new HashSet<>(Set.of(new Category("strategy"))),
-                        new Money(BigDecimal.valueOf(3.99))
+                        new Money(BigDecimal.valueOf(3.99)),
+                        UUID.randomUUID().toString()
                 ),
                 new ArrayList<>(
                         List.of(
@@ -1074,7 +1090,8 @@ class GameRestControllerTest {
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
                         new HashSet<>(Set.of(new Category("strategy"))),
-                        new Money(BigDecimal.valueOf(3.99))
+                        new Money(BigDecimal.valueOf(3.99)),
+                        UUID.randomUUID().toString()
                 ),
                 new ArrayList<>(
                         List.of(
@@ -1114,7 +1131,8 @@ class GameRestControllerTest {
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
                         new HashSet<>(Set.of(new Category("puzzle"))),
-                        new Money(BigDecimal.valueOf(3.99))
+                        new Money(BigDecimal.valueOf(3.99)),
+                        UUID.randomUUID().toString()
                 ),
                 new ArrayList<>(
                         List.of(
@@ -1166,7 +1184,8 @@ class GameRestControllerTest {
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
                         new HashSet<>(Set.of(new Category("strategy"))),
-                        new Money(BigDecimal.valueOf(3.99))
+                        new Money(BigDecimal.valueOf(3.99)),
+                        UUID.randomUUID().toString()
                 ),
                 new ArrayList<>(
                         List.of(
@@ -1206,7 +1225,8 @@ class GameRestControllerTest {
                                 List.of("path/to/screen1.png", "path/to/screen2.png")
                         ),
                         new HashSet<>(Set.of(new Category("strategy"))),
-                        new Money(BigDecimal.valueOf(3.99))
+                        new Money(BigDecimal.valueOf(3.99)),
+                        UUID.randomUUID().toString()
                 ),
                 new ArrayList<>(
                         List.of(

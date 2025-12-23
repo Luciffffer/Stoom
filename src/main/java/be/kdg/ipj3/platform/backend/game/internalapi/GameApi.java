@@ -20,4 +20,6 @@ public interface GameApi {
     boolean isValidAiTypeId(String gameId, String aiTypeId);
 
     List<GameDto> getGamesByIds(List<GameId> gameIds);
+
+    void updateGameRulesDocumentId(GameId gameId, String documentId);
 }

@@ -39,5 +39,8 @@ public record GameRegistrationRequest(
         List<AchievementDto> achievements,
 
         @Valid
-        List<AiBotDto> supportedAiBots
+        List<AiBotDto> supportedAiBots,
+
+        @NotBlank(message = "Game rules must not be blank")
+        String gameRules
 ) { }

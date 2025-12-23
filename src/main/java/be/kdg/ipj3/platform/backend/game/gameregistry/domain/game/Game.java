@@ -93,6 +93,11 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         this.lastUpdatedAt = LocalDateTime.now();
     }
 
+    public void updateGameInformation(GameInformation newGameInformation) {
+        this.gameInformation = newGameInformation;
+        this.lastUpdatedAt = LocalDateTime.now();
+    }
+
     // Getters
 
     public GameId getGameId() {
@@ -138,5 +143,8 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
     public boolean shouldUpdateVersion(int newVersion) {
         return this.version < newVersion;
     }
+
+
+
 
 }
