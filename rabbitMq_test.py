@@ -56,7 +56,7 @@ def send_game_finished_event():
 
     channel.basic_publish(
         exchange=EXCHANGE,
-        routing_key=ROUTING_KEY,  # Gebruik "analytics" zoals in definitions.json binding
+        routing_key=ROUTING_KEY,
         body=json.dumps(event),
         properties=pika.BasicProperties(
             content_type="application/json"
@@ -81,7 +81,7 @@ def send_invalid_json():
 
     channel.basic_publish(
         exchange=EXCHANGE,
-        routing_key=ROUTING_KEY,  # Gebruik "analytics" zoals in definitions.json binding
+        routing_key=ROUTING_KEY,
         body=json.dumps(invalid_body) ,
         properties=pika.BasicProperties(
             content_type="application/json"

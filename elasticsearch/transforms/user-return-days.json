@@ -1,0 +1,63 @@
+{
+  "id": "user-return-days",
+  "authorization": {
+    "roles": [
+      "superuser"
+    ]
+  },
+  "version": "10.0.0",
+  "create_time": 1766285546979,
+  "source": {
+    "index": [
+      "logs-analytics-events-*"
+    ],
+    "query": {
+      "term": {
+        "event_type": "game.started"
+      }
+    }
+  },
+  "dest": {
+    "index": "user-return-analysis",
+    "pipeline": "calculate-return-day"
+  },
+  "frequency": "5m",
+  "sync": {
+    "time": {
+      "field": "@timestamp",
+      "delay": "60s"
+    }
+  },
+  "pivot": {
+    "group_by": {
+      "user_id": {
+        "terms": {
+          "field": "user.id"
+        }
+      }
+    },
+    "aggregations": {
+      "first_game_date": {
+        "min": {
+          "field": "@timestamp"
+        }
+      },
+      "total_games": {
+        "value_count": {
+          "field": "@timestamp"
+        }
+      },
+      "all_game_dates": {
+        "terms": {
+          "field": "@timestamp",
+          "size": 1000,
+          "order": {
+            "_key": "asc"
+          }
+        }
+      }
+    }
+  },
+  "description": "Analyze user return behavior after first game",
+  "settings": {}
+}
