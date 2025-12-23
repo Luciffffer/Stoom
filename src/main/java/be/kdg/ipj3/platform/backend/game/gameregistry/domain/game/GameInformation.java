@@ -12,7 +12,8 @@ public record GameInformation(
         int playerCount,
         ImageAssets imageAssets,
         Set<Category> categories,
-        Money price
+        Money price,
+        String rulesDocumentId
 ) {
     public static GameInformation create(
             String title,
@@ -21,7 +22,8 @@ public record GameInformation(
             int playerCount,
             ImageAssets imageAssets,
             Set<Category> categories,
-            Money price
+            Money price,
+            String rulesDocumentId
     ) {
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("Title cannot be null or blank");
@@ -45,6 +47,7 @@ public record GameInformation(
             throw new IllegalArgumentException("Price cannot be null or negative");
         }
 
+
         return new GameInformation(
                 title,
                 description,
@@ -52,7 +55,8 @@ public record GameInformation(
                 playerCount,
                 imageAssets,
                 categories,
-                price
+                price,
+                rulesDocumentId
         );
     }
 

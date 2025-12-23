@@ -30,6 +30,9 @@ public class JpaGameInformationEmbeddable {
     @Column(nullable = false)
     private BigDecimal price;
 
+    @Column
+    private String rulesDocumentId;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
             name = "game_categories",
@@ -47,7 +50,8 @@ public class JpaGameInformationEmbeddable {
             final int playerCount,
             final JpaGameImageAssetsEmbeddable imageAssets,
             final Set<String> categories,
-            final BigDecimal price
+            final BigDecimal price,
+            final String rulesDocumentId
     ) {
         this.title = title;
         this.description = description;
@@ -56,6 +60,7 @@ public class JpaGameInformationEmbeddable {
         this.imageAssets = imageAssets;
         this.categories = categories;
         this.price = price;
+        this.rulesDocumentId = rulesDocumentId;
     }
 
     public GameInformation toDomain() {
@@ -68,7 +73,8 @@ public class JpaGameInformationEmbeddable {
                 this.categories.stream()
                         .map(Category::new)
                         .collect(Collectors.toSet()),
-                new Money(this.price)
+                new Money(this.price),
+                this.rulesDocumentId
         );
     }
 
@@ -82,7 +88,8 @@ public class JpaGameInformationEmbeddable {
                 information.categories().stream()
                         .map(Category::name)
                         .collect(Collectors.toSet()),
-                information.price().amount()
+                information.price().amount(),
+                information.rulesDocumentId()
         );
     }
 

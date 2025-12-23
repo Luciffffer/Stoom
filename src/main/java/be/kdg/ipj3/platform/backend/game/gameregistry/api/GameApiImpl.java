@@ -1,23 +1,30 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.api;
 
+import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegistryService;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.health.GameHealthCheckService;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameApi;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameRepository;
 import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameDto;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
 public class GameApiImpl implements GameApi {
 
+    private static final Logger log = LogManager.getLogger(GameApiImpl.class);
     private final GameRepository gameRepository;
     private final PublicFileManager publicFileManager;
     private final GameHealthCheckService healthChecks;
+
 
     public GameApiImpl(GameRepository gameRepository, PublicFileManager publicFileManager, GameHealthCheckService healthChecks) {
         this.gameRepository = gameRepository;
@@ -49,5 +56,30 @@ public class GameApiImpl implements GameApi {
                         publicFileManager, true))
                 .toList();
     }
+
+    @Override
+    public void updateGameRulesDocumentId(GameId gameId, String documentId) {
+        Game game = gameRepository.findById(gameId)
+                .orElseThrow(() -> new NotFoundException("Game with id " + gameId.value() + " not found"));
+
+        // Create a new GameInformation with updated rulesDocumentId
+        var oldInfo = game.getGameInformation();
+        var updatedInfo = new GameInformation(
+                oldInfo.title(),
+                oldInfo.description(),
+                oldInfo.publisher(),
+                oldInfo.playerCount(),
+                oldInfo.imageAssets(),
+                oldInfo.categories(),
+                oldInfo.price(),
+                documentId // new rulesDocumentId
+        );
+        game.updateGameInformation(updatedInfo);
+
+        gameRepository.save(game);
+
+        log.info("Updated rulesDocumentId for game {} to {}", gameId.value(), documentId);
+    }
+
 
 }
