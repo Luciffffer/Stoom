@@ -63,7 +63,7 @@ public class LobbyController {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
         LobbyWithPlayerProjectionData lobbyWithPlayerProjectionData =
-                lobbyService.getLastLobbyByPlayerIdAndGameId(playerId, new GameId(gameId));
+                lobbyService.getLastLobbyByPlayerIdAndGameIdWithProjections(playerId, new GameId(gameId));
 
         return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
                 lobbyWithPlayerProjectionData.lobby(),
@@ -111,11 +111,11 @@ public class LobbyController {
                 lobbyWithPlayerProjectionData.playerProjections()));
     }
 
-    @PatchMapping("/current/ready")
-    public ResponseEntity<LobbyDto> updatePlayerReadyStatus(@RequestBody ReadyStatusRequestDto request) {
+    @PatchMapping("/current/game/{gameId}/ready")
+    public ResponseEntity<LobbyDto> updatePlayerReadyStatus(@RequestBody ReadyStatusRequestDto request, @PathVariable String gameId) {
         final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
 
-        final LobbyWithPlayerProjectionData lobbyWithPlayerProjectionData = lobbyService.updatePlayerReadyStatus(playerId, request.isReady());
+        final LobbyWithPlayerProjectionData lobbyWithPlayerProjectionData = lobbyService.updatePlayerReadyStatus(playerId, new GameId(gameId), request.isReady());
 
         return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
                 lobbyWithPlayerProjectionData.lobby(),

@@ -53,7 +53,7 @@ public class LobbyService {
         return new LobbyWithPlayerProjectionData(lobby, fetchProjectionsForLobby(lobby));
     }
 
-
+    // TODO: check if this one can be fully removed
     public Lobby getLobbyByPlayerId(PlayerId playerId) {
         log.debug("Retrieving lobby for playerId: {}", playerId);
         return lobbyRepository.findLobbyByPlayerId(playerId)
@@ -63,13 +63,17 @@ public class LobbyService {
                 });
     }
 
-    public LobbyWithPlayerProjectionData getLastLobbyByPlayerIdAndGameId(PlayerId playerId, GameId gameId) {
-        Lobby lobby = lobbyRepository.findLastByPlayerIdAndGameId(playerId, gameId)
+    public LobbyWithPlayerProjectionData getLastLobbyByPlayerIdAndGameIdWithProjections(PlayerId playerId, GameId gameId) {
+        Lobby lobby = getLastLobbyByPlayerIdAndGameId(playerId, gameId);
+        return new LobbyWithPlayerProjectionData(lobby, fetchProjectionsForLobby(lobby));
+    }
+
+    private Lobby getLastLobbyByPlayerIdAndGameId(PlayerId playerId, GameId gameId) {
+        return lobbyRepository.findLastByPlayerIdAndGameId(playerId, gameId)
                 .orElseThrow(() -> {
                     log.warn("No last lobby found for playerId: {}", playerId);
                     return new NotFoundException("Player has no previous lobbies");
                 });
-        return new LobbyWithPlayerProjectionData(lobby, fetchProjectionsForLobby(lobby));
     }
 
     public LobbyWithPlayerProjectionData getActiveLobby(PlayerId playerId, GameId gameId) {
@@ -145,9 +149,13 @@ public class LobbyService {
         return new LobbyWithPlayerProjectionData(lobby, fetchProjectionsForLobby(lobby));
     }
 
-    public LobbyWithPlayerProjectionData updatePlayerReadyStatus(PlayerId playerId, boolean ready) {
+    public LobbyWithPlayerProjectionData updatePlayerReadyStatus(PlayerId playerId, GameId gameId, boolean ready) {
         log.debug("Player {} is updating their ready status to {}", playerId, ready);
-        Lobby lobby = getLobbyByPlayerId(playerId);
+        Lobby lobby = lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(playerId, gameId)
+                .orElseThrow(() -> {
+                    log.warn("No active lobby found for playerId: {}", playerId);
+                    return new NotFoundException("Player is not in an active lobby for the specified game");
+                });
         lobby.updatePlayerReadyStatus(playerId, ready);
         save(lobby);
         return new LobbyWithPlayerProjectionData(lobby, fetchProjectionsForLobby(lobby));
