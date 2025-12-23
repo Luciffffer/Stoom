@@ -42,6 +42,13 @@ public class DbConversationRepository implements ConversationRepository {
     }
 
     @Override
+    public Optional<Conversation> findAiBotFor(UserId userId) {
+        return jpaConversationRepository
+                .findAiBotConversationFor(userId.id())
+                .map(JpaConversationEntity::toDomain);
+    }
+
+    @Override
     public List<Conversation> findAllOfUser(UserId userId) {
         return jpaConversationRepository
                 .findAllByParticipantUserIdsContains(

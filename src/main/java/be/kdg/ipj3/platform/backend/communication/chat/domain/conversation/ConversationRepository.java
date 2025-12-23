@@ -11,5 +11,6 @@ public interface ConversationRepository {
     Optional<Conversation> findById(ConversationId id);
     List<Conversation> findAllOfUser(UserId userId);
     Optional<Conversation> findDirectBetween(UserId userA, UserId userB);
+    Optional<Conversation> findAiBotFor(UserId userId);
 
 }

@@ -19,4 +19,11 @@ public interface JpaConversationRepository extends JpaRepository<JpaConversation
     Optional<JpaConversationEntity> findDirectConversationBetween(UUID userA, UUID userB);
 
     List<JpaConversationEntity> findAllByParticipantUserIdsContains(UUID id, Sort sort);
+
+    @Query("""
+        SELECT c FROM JpaConversationEntity c
+        WHERE c.type = 'AIBOT'
+          AND :userId IN (SELECT p FROM c.participantUserIds p)
+    """)
+    Optional<JpaConversationEntity> findAiBotConversationFor(UUID userId);
 }

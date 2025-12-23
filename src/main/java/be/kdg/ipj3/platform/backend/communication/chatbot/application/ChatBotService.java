@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.application;
+package be.kdg.ipj3.platform.backend.communication.chatbot.application;
 
 
 import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.ChatBotClient;

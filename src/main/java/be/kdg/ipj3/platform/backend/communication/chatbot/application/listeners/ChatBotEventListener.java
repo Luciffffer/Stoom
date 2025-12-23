@@ -1,27 +1,17 @@
-package be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.application.listeners;
+package be.kdg.ipj3.platform.backend.communication.chatbot.application.listeners;
 
-import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.application.ChatBotService;
+import be.kdg.ipj3.platform.backend.communication.chatbot.application.ChatBotService;
 import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.dtos.FileUploadResponseDto;
-import be.kdg.ipj3.platform.backend.communication.internalapi.ChatBotApi;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameApi;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.internalapi.events.GameRulesCreatedModuleEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.context.event.EventListener;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-
-import static org.springframework.transaction.event.TransactionPhase.AFTER_COMMIT;
 
 @Component
 public class ChatBotEventListener {
