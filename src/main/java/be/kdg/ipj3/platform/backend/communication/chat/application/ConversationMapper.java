@@ -32,7 +32,7 @@ public class ConversationMapper {
                     return new ChatUserDto(
                             user.id(),
                             user.username(),
-                            user.avatarUrl() != null ?   publicFileManager.getPublicUrl(user.avatarUrl()) : null
+                            publicFileManager.getPublicUrl(user.avatarUrl())
                     );
                 })
                 .toList();
