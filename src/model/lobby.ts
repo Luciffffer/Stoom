@@ -9,6 +9,8 @@ export interface AiPlayer {
 export interface HumanPlayer {
   playerId: string;
   isReady: boolean;
+  username: string;
+  avatarUrl: string;
 }
 
 export interface Lobby {

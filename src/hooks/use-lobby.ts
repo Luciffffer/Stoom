@@ -15,16 +15,13 @@ interface BackendError {
   message: string;
 }
 
-export function useLobby(gameId?: string, enabled = false) {
+export function useLobby(gameId?: string, enabled: boolean = false) {
   const {
     isLoading,
     isError,
     data: lobby,
     error: lobbyError,
-  } = useQuery({
-    ...lobbyQueries.current(gameId),
-    enabled,
-  });
+  } = useQuery({ ...lobbyQueries.current(gameId), enabled });
 
   return {
     isLoading,
@@ -40,10 +37,7 @@ export function useLastLobby(gameId?: string) {
     isLoading,
     isError,
     error: lastLobbyError,
-  } = useQuery({
-    ...lobbyQueries.last(gameId),
-    refetchInterval: 1000,
-  });
+  } = useQuery(lobbyQueries.last(gameId));
 
   return {
     lastLobby,
