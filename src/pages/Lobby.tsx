@@ -23,7 +23,7 @@ function useLobbyPage() {
   const { isAuthenticated } = useContext(securityContext);
 
   const { data: game } = useQuery(gameQueries.byId(id!));
-  const { lobby, isError } = useLobby(id!);
+  const { lobby, isError } = useLobby(id!, true);
 
   const { joinLobbyMutation, isErrorJoiningLobby, joinLobbyError } =
     useJoinLobby(game ? game.id : '');

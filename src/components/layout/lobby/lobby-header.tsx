@@ -12,7 +12,7 @@ interface LobbyHeaderProps {
 }
 
 export function LobbyHeader({ gameId }: LobbyHeaderProps) {
-  const { lobby, isLoading } = useLobby(gameId);
+  const { lobby, isLoading } = useLobby(gameId, true);
 
   const { leaveLobbyMutation } = useLeaveLobby(gameId);
 
