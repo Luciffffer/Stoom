@@ -1,53 +1,44 @@
 stages:
-  - build
+  - docker
 
 variables:
-  DOCKER_TLS_CERTDIR: ""
   DOCKER_HOST: tcp://docker:2375
-  # Customize registry namespace if needed
-  IMAGE_TAG: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+  DOCKER_TLS_CERTDIR: ""
   ELASTIC_VERSION: "8.15.1"
   PUSH_LATEST: "true"
 
-before_script:
-  - docker info
-
 # Build Elasticsearch image
 build_elasticsearch:
-  stage: build
-  image: docker:24.0.5
+  stage: docker
+  image: docker:27
   services:
-    - name: docker:dind
-      command: ["--registry-mirror=https://registry-1.docker.io"]
+    - docker:27-dind
   script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - echo "Logging in to GitLab Container Registry..."
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - docker info
     - docker build --build-arg ELASTIC_VERSION=$ELASTIC_VERSION -t "$CI_REGISTRY_IMAGE/elasticsearch:$ELASTIC_VERSION" -f elasticsearch/Dockerfile .
     - if [ "$PUSH_LATEST" = "true" ]; then docker tag "$CI_REGISTRY_IMAGE/elasticsearch:$ELASTIC_VERSION" "$CI_REGISTRY_IMAGE/elasticsearch:latest"; fi
     - docker push "$CI_REGISTRY_IMAGE/elasticsearch:$ELASTIC_VERSION"
     - if [ "$PUSH_LATEST" = "true" ]; then docker push "$CI_REGISTRY_IMAGE/elasticsearch:latest"; fi
-  artifacts:
-    expire_in: 1 week
-    paths: []
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_TAG'
 
 # Build Kibana image
 build_kibana:
-  stage: build
-  image: docker:24.0.5
+  stage: docker
+  image: docker:27
   services:
-    - name: docker:dind
-      command: ["--registry-mirror=https://registry-1.docker.io"]
+    - docker:27-dind
   script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - echo "Logging in to GitLab Container Registry..."
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - docker info
     - docker build --build-arg ELASTIC_VERSION=$ELASTIC_VERSION -t "$CI_REGISTRY_IMAGE/kibana:$ELASTIC_VERSION" -f kibana/Dockerfile .
     - if [ "$PUSH_LATEST" = "true" ]; then docker tag "$CI_REGISTRY_IMAGE/kibana:$ELASTIC_VERSION" "$CI_REGISTRY_IMAGE/kibana:latest"; fi
     - docker push "$CI_REGISTRY_IMAGE/kibana:$ELASTIC_VERSION"
     - if [ "$PUSH_LATEST" = "true" ]; then docker push "$CI_REGISTRY_IMAGE/kibana:latest"; fi
-  artifacts:
-    expire_in: 1 week
-    paths: []
   needs:
     - build_elasticsearch
   rules:
@@ -56,20 +47,18 @@ build_kibana:
 
 # Build Logstash image
 build_logstash:
-  stage: build
-  image: docker:24.0.5
+  stage: docker
+  image: docker:27
   services:
-    - name: docker:dind
-      command: ["--registry-mirror=https://registry-1.docker.io"]
+    - docker:27-dind
   script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - echo "Logging in to GitLab Container Registry..."
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - docker info
     - docker build --build-arg ELASTIC_VERSION=$ELASTIC_VERSION -t "$CI_REGISTRY_IMAGE/logstash:$ELASTIC_VERSION" -f logstash/Dockerfile .
     - if [ "$PUSH_LATEST" = "true" ]; then docker tag "$CI_REGISTRY_IMAGE/logstash:$ELASTIC_VERSION" "$CI_REGISTRY_IMAGE/logstash:latest"; fi
     - docker push "$CI_REGISTRY_IMAGE/logstash:$ELASTIC_VERSION"
     - if [ "$PUSH_LATEST" = "true" ]; then docker push "$CI_REGISTRY_IMAGE/logstash:latest"; fi
-  artifacts:
-    expire_in: 1 week
-    paths: []
   needs:
     - build_elasticsearch
   rules:
@@ -78,20 +67,18 @@ build_logstash:
 
 # Build init image (pipelines, transforms, dashboards importer)
 build_init:
-  stage: build
-  image: docker:24.0.5
+  stage: docker
+  image: docker:27
   services:
-    - name: docker:dind
-      command: ["--registry-mirror=https://registry-1.docker.io"]
+    - docker:27-dind
   script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - echo "Logging in to GitLab Container Registry..."
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - docker info
     - docker build -t "$CI_REGISTRY_IMAGE/elk-init:$ELASTIC_VERSION" -f init/Dockerfile .
     - if [ "$PUSH_LATEST" = "true" ]; then docker tag "$CI_REGISTRY_IMAGE/elk-init:$ELASTIC_VERSION" "$CI_REGISTRY_IMAGE/elk-init:latest"; fi
     - docker push "$CI_REGISTRY_IMAGE/elk-init:$ELASTIC_VERSION"
     - if [ "$PUSH_LATEST" = "true" ]; then docker push "$CI_REGISTRY_IMAGE/elk-init:latest"; fi
-  artifacts:
-    expire_in: 1 week
-    paths: []
   needs:
     - build_elasticsearch
   rules:
@@ -100,20 +87,18 @@ build_init:
 
 # Optionally build the data generator
 build_generator:
-  stage: build
-  image: docker:24.0.5
+  stage: docker
+  image: docker:27
   services:
-    - name: docker:dind
-      command: ["--registry-mirror=https://registry-1.docker.io"]
+    - docker:27-dind
   script:
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - echo "Logging in to GitLab Container Registry..."
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - docker info
     - docker build -t "$CI_REGISTRY_IMAGE/generator:$CI_COMMIT_SHORT_SHA" -f Dockerfile.generator .
     - if [ "$PUSH_LATEST" = "true" ]; then docker tag "$CI_REGISTRY_IMAGE/generator:$CI_COMMIT_SHORT_SHA" "$CI_REGISTRY_IMAGE/generator:latest"; fi
     - docker push "$CI_REGISTRY_IMAGE/generator:$CI_COMMIT_SHORT_SHA"
     - if [ "$PUSH_LATEST" = "true" ]; then docker push "$CI_REGISTRY_IMAGE/generator:latest"; fi
-  artifacts:
-    expire_in: 1 week
-    paths: []
   needs:
     - build_logstash
   rules:
@@ -125,4 +110,3 @@ build_generator:
 # - ELASTIC_VERSION drives the base images for ES/Kibana/Logstash; keep it in sync with your compose.
 # - The init image bundles your ingest pipelines, transforms, and saved objects.
 # - The generator image is optional; remove the job if not needed.
-
