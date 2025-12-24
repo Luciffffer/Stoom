@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@radix-ui/react-avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Check, X } from 'lucide-react';
 
@@ -15,12 +15,11 @@ export function LobbyPlayerCard({
 }: LobbyPlayerCardProps) {
   return (
     <div className="flex flex-col items-center justify-center rounded-md bg-black/30 p-9 gap-6 h-68 w-44">
-      <Avatar className=" rounded-md overflow-hidden">
-        <AvatarImage
-          src={imageUrl}
-          className="aspect-square max-w-24 object-cover"
-        />
-        <AvatarFallback>{name.at(0)}</AvatarFallback>
+      <Avatar className="h-24 w-24 rounded-md">
+        <AvatarImage src={imageUrl} className="object-cover" />
+        <AvatarFallback className="rounded-md text-4xl">
+          {name.at(0)}
+        </AvatarFallback>
       </Avatar>
       <p className="text-primary-foreground text-lg max-w-[120px] text-center truncate">
         {name}

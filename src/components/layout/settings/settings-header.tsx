@@ -74,7 +74,9 @@ export function SettingsHeader({
                   src={avatarPreviewUrl ?? loggedInUser?.profile?.avatarUrl}
                   alt={`${loggedInUser?.username} avatar`}
                 />
-                <AvatarFallback>{loggedInUser?.username?.[0]}</AvatarFallback>
+                <AvatarFallback className="text-4xl">
+                  {loggedInUser?.username?.[0]}
+                </AvatarFallback>
               </Avatar>
 
               {/* Edit Icon Overlay */}

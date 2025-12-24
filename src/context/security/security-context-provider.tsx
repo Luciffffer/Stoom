@@ -98,7 +98,7 @@ export default function SecurityContextProvider({
           await handleTokenUpdate();
         }
         setIsInitialised(true);
-      } catch (error) {
+      } catch {
         if (!mounted) return;
         setIsInitialised(true);
       }
@@ -135,26 +135,26 @@ export default function SecurityContextProvider({
     };
   }, [handleTokenUpdate, handleLogout]);
 
-  function login() {
+  const login = useCallback(() => {
     keycloak.login();
-  }
+  }, []);
 
-  function logout() {
+  const logout = useCallback(() => {
     keycloak.logout();
     handleLogout();
-  }
+  }, [handleLogout]);
 
-  function accountManagement() {
+  const accountManagement = useCallback(() => {
     keycloak.accountManagement();
-  }
+  }, []);
 
-  function isAuthenticated() {
+  const isAuthenticated = useCallback(() => {
     return !!keycloak.token && !isExpired(keycloak.token);
-  }
+  }, []);
 
-  function getAccessToken(): string | undefined {
+  const getAccessToken = useCallback((): string | undefined => {
     return keycloak.token;
-  }
+  }, []);
 
   return (
     <SecurityContext.Provider

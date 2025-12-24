@@ -57,7 +57,9 @@ export function ProfileHeader({
               src={user?.profile?.avatarUrl}
               alt={`${user?.username} avatar`}
             />
-            <AvatarFallback>{user?.username?.[0]}</AvatarFallback>
+            <AvatarFallback className="text-4xl">
+              {user?.username?.[0].toUpperCase()}
+            </AvatarFallback>
           </Avatar>
           <div>
             <h2 className="text-3xl font-medium mb-1">
