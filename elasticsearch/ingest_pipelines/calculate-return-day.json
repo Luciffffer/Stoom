@@ -12,5 +12,5 @@
       }
     }
   ],
-  "description": "Calculate first_return_day from first_game_date and all_game_dates, and add @timestamp from first_game_date"
+  "description": "Calculate first_return_day from first_game_date and all_game_dates"
 }
