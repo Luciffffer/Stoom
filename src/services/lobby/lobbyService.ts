@@ -18,13 +18,8 @@ export async function getLastLobby(gameId: string) {
   return data;
 }
 
-export async function leaveLobby() {
-  return api.patch('/lobbies/current/leave');
-}
-
-export async function startGame() {
-  const { data } = await api.patch<Lobby>(`/lobbies/current/start`);
-  return data;
+export async function leaveLobby(gameId: string) {
+  return api.patch(`/lobbies/current/game/${gameId}/leave`);
 }
 
 export async function joinLobby(inviteCode: string) {
@@ -34,16 +29,25 @@ export async function joinLobby(inviteCode: string) {
   return data;
 }
 
-export async function addAiPlayer(aiTypeId: string) {
-  const { data } = await api.post<Lobby>(`/lobbies/current/ai-player`, {
-    aiTypeId,
-  });
+export async function addAiPlayer(gameId: string, aiTypeId: string) {
+  const { data } = await api.post<Lobby>(
+    `/lobbies/current/game/${gameId}/ai-player`,
+    {
+      aiTypeId,
+    }
+  );
   return data;
 }
 
-export async function updatePlayerReadyStatus(isReady: boolean) {
-  const { data } = await api.patch<Lobby>(`/lobbies/current/ready`, {
-    isReady,
-  });
+export async function updatePlayerReadyStatus(
+  gameId: string,
+  isReady: boolean
+) {
+  const { data } = await api.patch<Lobby>(
+    `lobbies/current/game/${gameId}/ready`,
+    {
+      isReady,
+    }
+  );
   return data;
 }

@@ -47,13 +47,13 @@ export function AILobby({ game }: AILobbyProps) {
           Select the AI opponent for your game
         </DialogDescription>
       </DialogHeader>
-      <DialogDescription>
+      <div>
         <AiBotPicker
           bots={game.supportedAiBots}
           selectedBotId={selectedBotId}
           onBotChange={setSelectedBotId}
         />
-      </DialogDescription>
+      </div>
       <DialogFooter>
         <RippleButton className="w-full" onClick={handleConfirmOpponent}>
           Confirm opponent

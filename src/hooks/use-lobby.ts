@@ -10,6 +10,8 @@ import type { CreateLobbyPayload, Lobby } from '@/model/lobby.ts';
 import type { AxiosError } from 'axios';
 import { lobbyKeys } from '@/api/keys/lobby.ts';
 import { lobbyQueries } from '@/api/queries/lobby.ts';
+import { useContext, useEffect, useRef } from 'react';
+import securityContext from '@/context/security/security-context.ts';
 
 interface BackendError {
   message: string;
@@ -77,7 +79,7 @@ export function useLeaveLobby(gameId: string) {
     isError: isErrorLeavingLobby,
     error: leaveLobbyError,
   } = useMutation({
-    mutationFn: () => leaveLobby(),
+    mutationFn: () => leaveLobby(gameId),
     onMutate: async () => {
       await queryClient.cancelQueries({ queryKey: lobbyKeys.current(gameId) });
     },
@@ -102,7 +104,7 @@ export function useAddAiPlayer(gameId: string) {
     isError: isErrorAddingAiPlayer,
     error: addAiPlayerError,
   } = useMutation<Lobby, AxiosError<BackendError>, string>({
-    mutationFn: (difficulty: string) => addAiPlayer(difficulty),
+    mutationFn: (difficulty: string) => addAiPlayer(gameId, difficulty),
     onSuccess: updatedLobby => {
       queryClient.setQueryData<Lobby>(lobbyKeys.current(gameId), updatedLobby);
     },
@@ -148,7 +150,7 @@ export function useUpdatePlayerReadyStatus(gameId: string) {
     isError,
     error,
   } = useMutation<Lobby, AxiosError<BackendError>, boolean>({
-    mutationFn: (isReady: boolean) => updatePlayerReadyStatus(isReady),
+    mutationFn: (isReady: boolean) => updatePlayerReadyStatus(gameId, isReady),
     onSuccess: updatedLobby => {
       queryClient.setQueryData<Lobby>(lobbyKeys.current(gameId), updatedLobby);
     },
@@ -159,5 +161,49 @@ export function useUpdatePlayerReadyStatus(gameId: string) {
     isPending,
     isError,
     error,
+  };
+}
+
+export function useLobbyAutoJoin(gameId: string, lobbyCode: string | null) {
+  const { isAuthenticated } = useContext(securityContext);
+  const { lobby, isLoading: isLoadingLobby } = useLobby(gameId, true);
+  const {
+    joinLobbyMutation,
+    isJoiningLobby,
+    isErrorJoiningLobby,
+    joinLobbyError,
+  } = useJoinLobby(gameId);
+
+  // Keep track of what code we've already tried to join to avoid infinite loops
+  const attemptedCodeRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (
+      lobbyCode &&
+      isAuthenticated() &&
+      !isJoiningLobby &&
+      !isErrorJoiningLobby &&
+      !isLoadingLobby &&
+      lobby?.inviteCode !== lobbyCode &&
+      attemptedCodeRef.current !== lobbyCode
+    ) {
+      attemptedCodeRef.current = lobbyCode;
+      joinLobbyMutation(lobbyCode);
+    }
+  }, [
+    lobbyCode,
+    isAuthenticated,
+    joinLobbyMutation,
+    isJoiningLobby,
+    isErrorJoiningLobby,
+    isLoadingLobby,
+    lobby?.inviteCode,
+  ]);
+
+  return {
+    joinLobbyMutation,
+    isJoiningLobby,
+    isErrorJoiningLobby,
+    joinLobbyError,
   };
 }

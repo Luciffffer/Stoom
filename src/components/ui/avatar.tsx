@@ -40,12 +40,12 @@ function AvatarFallback({
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
       className={cn(
-        "bg-muted flex size-full items-center justify-center rounded-full",
+        ' bg-linear-to-br from-neutral-800 to-primary/40 flex size-full items-center justify-center rounded-full uppercase',
         className
       )}
       {...props}
     />
-  )
+  );
 }
 
 export { Avatar, AvatarImage, AvatarFallback }
