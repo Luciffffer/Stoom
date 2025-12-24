@@ -13,7 +13,7 @@ import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.Conversation
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.MessageDto;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.MessagesResponseDto;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.NewConversationDto;
-import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.apache.logging.log4j.LogManager;

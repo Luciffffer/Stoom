@@ -1,14 +1,17 @@
 package be.kdg.ipj3.platform.backend.communication.chat.application;
 
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
+import be.kdg.ipj3.platform.backend.communication.chat.application.events.AiChatMessageCreatedEvent;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
+import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationType;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.Message;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageRepository;
-import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import jakarta.transaction.Transactional;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -21,10 +24,12 @@ import java.util.Optional;
 public class MessageService {
     private final MessageRepository messageRepository;
     private final ConversationRepository conversationRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public MessageService(MessageRepository messageRepository, ConversationRepository conversationRepository) {
+    public MessageService(MessageRepository messageRepository, ConversationRepository conversationRepository, ApplicationEventPublisher eventPublisher) {
         this.messageRepository = messageRepository;
         this.conversationRepository = conversationRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     /**
@@ -80,7 +85,16 @@ public class MessageService {
         }
 
         Message message = Message.create(content, authenticatedUserId, conversationId);
-        messageRepository.save(message);
+
+        if(conversation.getType() == ConversationType.AIBOT) {
+            // Send out application event
+            eventPublisher.publishEvent(new AiChatMessageCreatedEvent(message));
+        }
+        else{
+            // Only save message for non-AI bot conversations,
+            messageRepository.save(message);
+        }
+
         return  message;
     }
 }

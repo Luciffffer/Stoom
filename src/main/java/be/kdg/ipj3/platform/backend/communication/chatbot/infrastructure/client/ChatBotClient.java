@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client;
 
+import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.dtos.ChatBotRequestDto;
 import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.dtos.FileUploadRequestDto;
 import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.dtos.FileUploadResponseDto;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -13,7 +14,8 @@ public interface ChatBotClient {
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     FileUploadResponseDto uploadFile(@RequestPart("file") MultipartFile file);
 
-
+    @PostMapping(value="/chat")
+    String sendMessageToChatBot(@RequestBody ChatBotRequestDto request);
     @DeleteMapping("/documents/{documentId}")
     void deleteDocument(@PathVariable("documentId") String documentId);
 

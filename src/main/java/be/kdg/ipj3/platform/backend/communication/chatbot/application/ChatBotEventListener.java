@@ -1,27 +1,65 @@
-package be.kdg.ipj3.platform.backend.communication.chatbot.application.listeners;
+package be.kdg.ipj3.platform.backend.communication.chatbot.application;
 
-import be.kdg.ipj3.platform.backend.communication.chatbot.application.ChatBotService;
+import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketMessagePublisher;
+import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketTopics;
+import be.kdg.ipj3.platform.backend.communication.chat.application.events.AiChatMessageCreatedEvent;
+import be.kdg.ipj3.platform.backend.communication.chat.domain.message.Message;
+import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.MessageDto;
 import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.dtos.FileUploadResponseDto;
 import be.kdg.ipj3.platform.backend.game.internalapi.events.GameRulesCreatedModuleEvent;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.UUID;
 
 @Component
 public class ChatBotEventListener {
 
     private static final Logger log = LogManager.getLogger(ChatBotEventListener.class);
     private final ChatBotService chatBotService;
+    private final WebSocketMessagePublisher messagePublisher;
 
-
-    public ChatBotEventListener(ChatBotService chatBotService) {
+    public ChatBotEventListener(ChatBotService chatBotService, WebSocketMessagePublisher messagePublisher) {
         this.chatBotService = chatBotService;
+        this.messagePublisher = messagePublisher;
+    }
+
+    @Async
+    @EventListener
+    public void handleAiChatMessageCreated(AiChatMessageCreatedEvent event) {
+        try {
+            // Log the incoming message
+            log.info("Processing AI chat message for user {}",event.getMessage());
+
+            // Send the message to the ChatBot API
+            String reply = chatBotService.sendMessage(event.getMessage().getContent());
+
+            // Log the reply or process it further (e.g., save to DB, send to frontend)
+            log.info("ChatBot reply  {}", reply);
+
+            var newMessage = MessageDto.from(UUID.randomUUID(), event.getMessage().getConversationId().id(), "aibot", reply, LocalDateTime.now());
+
+            messagePublisher.publish(
+                    WebSocketTopics.conversation(event.getMessage().getConversationId().id()),
+                    newMessage
+            );
+
+        } catch (Exception e) {
+            log.error("Failed to process AI chat message for conversation {}: {}", event.getMessage().getConversationId(), event.getMessage(), e);
+        }
     }
 
 

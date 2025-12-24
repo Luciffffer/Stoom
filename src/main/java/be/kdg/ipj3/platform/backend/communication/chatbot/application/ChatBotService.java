@@ -2,6 +2,7 @@ package be.kdg.ipj3.platform.backend.communication.chatbot.application;
 
 
 import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.ChatBotClient;
+import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.dtos.ChatBotRequestDto;
 import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.dtos.FileUploadResponseDto;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameApi;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
@@ -51,6 +52,17 @@ public class ChatBotService {
      */
     public void deleteDocument(String documentId) {
         chatBotClient.deleteDocument(documentId);
+    }
+
+    /**
+     * Sends a message to the ChatBot API and returns the response.
+     *
+     * @param message the message to send
+     * @return the chatbot's response
+     */
+    public String sendMessage(String message) {
+        ChatBotRequestDto request = new ChatBotRequestDto(message);
+        return chatBotClient.sendMessageToChatBot(request);
     }
 
 
