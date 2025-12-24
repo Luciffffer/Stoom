@@ -12,28 +12,11 @@ public record ProfileDto(
         Visibility favouritesVisibility
 ) {
 
-
     public static ProfileDto from(Profile profile, PublicFileManager publicFileManager) {
-
-
-        String avatar;
-        if (profile.getAvatarPath() == null || profile.getAvatarPath().isEmpty()) {
-            avatar = "https://img.icons8.com/nolan/1200/user-default.jpg";
-        } else {
-            avatar = publicFileManager.getPublicUrl(profile.getAvatarPath());
-        }
-
-        String banner;
-        if (profile.getBannerPath() == null || profile.getBannerPath().isEmpty()) {
-            banner = "https://i.redd.it/ey228g4k21t51.png";
-        } else {
-            banner = publicFileManager.getPublicUrl(profile.getBannerPath());
-        }
-
         return new ProfileDto(
-                avatar,
+                publicFileManager.getPublicUrl(profile.getAvatarPath()),
                 profile.getBio(),
-                banner,
+                publicFileManager.getPublicUrl(profile.getBannerPath()),
                 profile.getAchievementsVisibility(),
                 profile.getFavouritesVisibility()
         );

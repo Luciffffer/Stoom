@@ -18,7 +18,7 @@ public class JpaPlayerProjectionEntity {
     @Column(nullable = false)
     private String username;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String avatarUrl;
 
     protected JpaPlayerProjectionEntity() {
