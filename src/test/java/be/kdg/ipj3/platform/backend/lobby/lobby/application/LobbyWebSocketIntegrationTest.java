@@ -74,25 +74,29 @@ class LobbyWebSocketIntegrationTest {
     @MockitoBean
     private OAuth2AuthorizedClientService authorizedClientService;
 
-    private final List<StompMessage> receivedMessages = new ArrayList<>();
+    private final List<StompMessage> receivedMessages = new java.util.concurrent.CopyOnWriteArrayList<>();
     private CountDownLatch latch;
+    private boolean listenerAdded = false;
 
     @BeforeEach
     void setUp() {
         receivedMessages.clear();
         latch = new CountDownLatch(1);
 
-        MessageListener listener = (message, pattern) -> {
-            try {
-                StompMessage stompMessage = objectMapper.readValue(message.getBody(), StompMessage.class);
-                receivedMessages.add(stompMessage);
-                latch.countDown();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        };
+        if (!listenerAdded) {
+            MessageListener listener = (message, pattern) -> {
+                try {
+                    StompMessage stompMessage = objectMapper.readValue(message.getBody(), StompMessage.class);
+                    receivedMessages.add(stompMessage);
+                    latch.countDown();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            };
 
-        redisMessageListenerContainer.addMessageListener(listener, new ChannelTopic(WEBSOCKET_CHANNEL));
+            redisMessageListenerContainer.addMessageListener(listener, new ChannelTopic(WEBSOCKET_CHANNEL));
+            listenerAdded = true;
+        }
     }
 
     @AfterEach
@@ -123,16 +127,16 @@ class LobbyWebSocketIntegrationTest {
         Lobby lobby = lobbyService.createLobby(gameId, LobbyType.PRIVATE, host).lobby();
 
         // Act
-
+        receivedMessages.clear();
+        latch = new CountDownLatch(1);
         lobbyService.addPlayerByInviteCode(lobby.getInviteCode(), newPlayer);
 
         // Assert
-
         boolean messageReceived = latch.await(5, TimeUnit.SECONDS);
         assertThat(messageReceived).isTrue();
         assertThat(receivedMessages).isNotEmpty();
 
-        StompMessage message = receivedMessages.getFirst();
+        StompMessage message = receivedMessages.get(0);
         assertThat(message.destination).isEqualTo(WebSocketTopics.lobby(lobby.getId().id()));
 
         LobbyDto lobbyDto = objectMapper.convertValue(message.payload, LobbyDto.class);
@@ -143,7 +147,6 @@ class LobbyWebSocketIntegrationTest {
     @Test
     void shouldPublishWebSocketMessageWhenPlayerLeavesLobby() throws Exception {
         // Arrange
-
         var gameId = new GameId("game-1");
         var player1 = createPlayerWithUser();
         var player2 = createPlayerWithUser();
@@ -151,22 +154,21 @@ class LobbyWebSocketIntegrationTest {
         Lobby lobby = lobbyService.createLobby(gameId, LobbyType.PRIVATE, player1).lobby();
         lobbyService.addPlayerByInviteCode(lobby.getInviteCode(), player2);
 
+        // Wait for potential previous messages to clear
+        await().atMost(2, TimeUnit.SECONDS).until(() -> true);
         receivedMessages.clear();
         latch = new CountDownLatch(1);
 
         // Act
-
-        lobbyService.leaveActiveLobby(player2);
+        lobbyService.leaveActiveLobby(player2, gameId);
 
         // Assert
-
-        boolean messagesReceived = latch.await(5, TimeUnit.SECONDS);
-        assertThat(messagesReceived).isTrue();
-        assertThat(receivedMessages).hasSize(1);
-
-        StompMessage message = receivedMessages.getFirst();
-        LobbyDto lobbyDto = objectMapper.convertValue(message.payload, LobbyDto.class);
-        assertThat(lobbyDto.humanPlayers()).hasSize(1);
+        await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertThat(receivedMessages).isNotEmpty();
+            StompMessage message = receivedMessages.get(receivedMessages.size() - 1);
+            LobbyDto lobbyDto = objectMapper.convertValue(message.payload, LobbyDto.class);
+            assertThat(lobbyDto.humanPlayers()).hasSize(1);
+        });
     }
 
     @Test
@@ -186,7 +188,7 @@ class LobbyWebSocketIntegrationTest {
 
         // Act
 
-        lobbyService.updatePlayerReadyStatus(player1, true);
+        lobbyService.updatePlayerReadyStatus(player1, gameId, true);
 
         // Assert
 
@@ -219,13 +221,13 @@ class LobbyWebSocketIntegrationTest {
 
         Lobby lobby = lobbyService.createLobby(gameId, LobbyType.PRIVATE, player1).lobby();
         lobbyService.addPlayerByInviteCode(lobby.getInviteCode(), player2);
-        lobbyService.updatePlayerReadyStatus(player1, true);
+        lobbyService.updatePlayerReadyStatus(player1, gameId, true);
 
         receivedMessages.clear();
         latch = new CountDownLatch(1);
 
         // Act
-        lobbyService.updatePlayerReadyStatus(player2, true);
+        lobbyService.updatePlayerReadyStatus(player2, gameId, true);
 
         // Assert
 

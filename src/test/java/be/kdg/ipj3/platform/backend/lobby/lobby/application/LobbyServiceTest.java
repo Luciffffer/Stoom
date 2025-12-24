@@ -149,11 +149,11 @@ class LobbyServiceTest {
         var gameId = new GameId("game-1");
         var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, playerId);
 
-        when(lobbyRepository.findLobbyByPlayerId(playerId))
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(playerId, gameId))
                 .thenReturn(Optional.of(lobby));
 
         // Act
-        Lobby fetchedLobby = sut.getLobbyByPlayerId(playerId);
+        Lobby fetchedLobby = sut.getActiveLobbyWithPlayerProjections(playerId, gameId).lobby();
 
         // Assert
         assertThat(fetchedLobby).isNotNull();
@@ -165,28 +165,30 @@ class LobbyServiceTest {
     void shouldThrowNotFoundWhenPlayerHasNoLobby() {
         // Arrange
         var playerId = new PlayerId(UUID.randomUUID());
+        var gameId = new GameId("game-1");
 
-        when(lobbyRepository.findLobbyByPlayerId(playerId))
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(playerId, gameId))
                 .thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThatThrownBy(() -> sut.getLobbyByPlayerId(playerId))
+        assertThatThrownBy(() -> sut.getActiveLobbyWithPlayerProjections(playerId, gameId))
                 .isInstanceOf(NotFoundException.class)
-                .hasMessage("Player is not in a lobby");
+                .hasMessage("Player is not in an active lobby for the specified game");
     }
 
     @Test
-    void shouldRemovePlayerFromLobbyOfGameFromLobbyWhenOthersRemainId() {
+    void shouldRemovePlayerFromActiveLobbyWhenOthersRemain() {
         // Arrange
         var host = new PlayerId(UUID.randomUUID());
         var otherPlayer = new PlayerId(UUID.randomUUID());
-        var lobby = Lobby.create(new GameId("game-1"), LobbyType.PUBLIC, 2, host);
+        var gameId = new GameId("game-1");
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, host);
         lobby.addPlayer(otherPlayer);
 
-        when(lobbyRepository.findLobbyByPlayerId(host)).thenReturn(java.util.Optional.of(lobby));
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId)).thenReturn(java.util.Optional.of(lobby));
 
         // Act
-        sut.removePlayerByGameId(host);
+        sut.leaveActiveLobby(host, gameId);
 
         // Assert
         assertThat(lobby.getHumanPlayers())
@@ -200,12 +202,13 @@ class LobbyServiceTest {
     void shouldDeleteLobbyWhenLastPlayerLeaves() {
         // Arrange
         var host = new PlayerId(UUID.randomUUID());
-        var lobby = Lobby.create(new GameId("game-1"), LobbyType.PUBLIC, 2, host);
+        var gameId = new GameId("game-1");
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, host);
 
-        when(lobbyRepository.findLobbyByPlayerId(host)).thenReturn(java.util.Optional.of(lobby));
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId)).thenReturn(java.util.Optional.of(lobby));
 
         // Act
-        sut.removePlayerByGameId(host);
+        sut.leaveActiveLobby(host, gameId);
 
         // Assert
         assertThat(lobby.getHumanPlayers()).isEmpty();
@@ -217,28 +220,30 @@ class LobbyServiceTest {
     void shouldThrowIfPlayerNotInAnyLobby() {
         // Arrange
         var player = new PlayerId(UUID.randomUUID());
-        when(lobbyRepository.findLobbyByPlayerId(player)).thenReturn(java.util.Optional.empty());
+        var gameId = new GameId("game-1");
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(player, gameId)).thenReturn(java.util.Optional.empty());
 
         // Act & Assert
-        assertThatThrownBy(() -> sut.removePlayerByGameId(player))
+        assertThatThrownBy(() -> sut.leaveActiveLobby(player, gameId))
                 .isInstanceOf(NotFoundException.class)
-                .hasMessage("Player is not in a lobby");
+                .hasMessage("Player is not in an active lobby for the specified game");
     }
 
     @Test
     void shouldThrowIfLobbyAlreadyStarted() {
         // Arrange
         var host = new PlayerId(UUID.randomUUID());
-        var lobby = Lobby.create(new GameId("game-1"), LobbyType.PUBLIC, 2, host);
+        var gameId = new GameId("game-1");
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, host);
 
         // Start the game
         lobby.addPlayer(new PlayerId(UUID.randomUUID())); // fill lobby
         lobby.requestStart(host);
 
-        when(lobbyRepository.findLobbyByPlayerId(host)).thenReturn(java.util.Optional.of(lobby));
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId)).thenReturn(java.util.Optional.of(lobby));
 
         // Act & Assert
-        assertThatThrownBy(() -> sut.removePlayerByGameId(host))
+        assertThatThrownBy(() -> sut.leaveActiveLobby(host, gameId))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Cannot leave a lobby that has already started");
     }
@@ -407,11 +412,11 @@ class LobbyServiceTest {
         var gameId = new GameId("tictactoe");
         var lobby = Lobby.create(gameId, LobbyType.AI, 2, host);
 
-        when(lobbyRepository.findLobbyByPlayerId(host)).thenReturn(Optional.of(lobby));
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId)).thenReturn(Optional.of(lobby));
         when(gameApi.isValidAiTypeId("tictactoe", "easy")).thenReturn(true);
 
         // Act
-        LobbyWithPlayerProjectionData result = sut.addAiPlayer(host, new GameId(gameId), "easy");
+        LobbyWithPlayerProjectionData result = sut.addAiPlayer(host, gameId, "easy");
 
         // Assert
         assertThat(result.lobby().getAiPlayers()).hasSize(1);
@@ -427,11 +432,11 @@ class LobbyServiceTest {
         var gameId = new GameId("tictactoe");
         var lobby = Lobby.create(gameId, LobbyType.AI, 2, host);
 
-        when(lobbyRepository.findLobbyByPlayerId(host)).thenReturn(Optional.of(lobby));
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId)).thenReturn(Optional.of(lobby));
         when(gameApi.isValidAiTypeId("tictactoe", "invalid_bot")).thenReturn(false);
 
         // Act & Assert
-        assertThatThrownBy(() -> sut.addAiPlayer(host, new GameId(gameId), "invalid_bot"))
+        assertThatThrownBy(() -> sut.addAiPlayer(host, gameId, "invalid_bot"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("AI type 'invalid_bot' is not supported");
 
@@ -443,17 +448,18 @@ class LobbyServiceTest {
         // Arrange
         var player1 = new PlayerId(UUID.randomUUID());
         var player2 = new PlayerId(UUID.randomUUID());
-        var lobby = Lobby.create(new GameId("game-1"), LobbyType.PUBLIC, 2, player1);
+        var gameId = new GameId("game-1");
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, player1);
         lobby.addPlayer(player2);
 
-        when(lobbyRepository.findLobbyByPlayerId(player1))
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(player1, gameId))
                 .thenReturn(Optional.of(lobby));
-        when(lobbyRepository.findLobbyByPlayerId(player2))
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(player2, gameId))
                 .thenReturn(Optional.of(lobby));
 
         // Act
-        sut.updatePlayerReadyStatus(player1, true);
-        sut.updatePlayerReadyStatus(player2, true);
+        sut.updatePlayerReadyStatus(player1, gameId, true);
+        sut.updatePlayerReadyStatus(player2, gameId, true);
 
         // Assert
         assertThat(lobby.getHumanPlayers())
@@ -466,14 +472,15 @@ class LobbyServiceTest {
     void shouldThrowWhenPlayerNotInLobbyTriesToReady() {
         // Arrange
         var player = new PlayerId(UUID.randomUUID());
+        var gameId = new GameId("game-1");
 
-        when(lobbyRepository.findLobbyByPlayerId(player))
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(player, gameId))
                 .thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThatThrownBy(() -> sut.updatePlayerReadyStatus(player, true))
+        assertThatThrownBy(() -> sut.updatePlayerReadyStatus(player, gameId, true))
                 .isInstanceOf(NotFoundException.class)
-                .hasMessage("Player is not in a lobby");
+                .hasMessage("Player is not in an active lobby for the specified game");
 
         verify(lobbyRepository, never()).save(any());
     }
@@ -483,16 +490,17 @@ class LobbyServiceTest {
         // Arrange
         var player1 = new PlayerId(UUID.randomUUID());
         var player2 = new PlayerId(UUID.randomUUID());
-        var lobby = Lobby.create(new GameId("game-1"), LobbyType.PUBLIC, 2, player1);
+        var gameId = new GameId("game-1");
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, player1);
         lobby.addPlayer(player2);
         lobby.updatePlayerReadyStatus(player1, true);
         lobby.updatePlayerReadyStatus(player2, true); // This triggers game start
 
-        when(lobbyRepository.findLobbyByPlayerId(player1))
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(player1, gameId))
                 .thenReturn(Optional.of(lobby));
 
         // Act & Assert
-        assertThatThrownBy(() -> sut.updatePlayerReadyStatus(player1, true))
+        assertThatThrownBy(() -> sut.updatePlayerReadyStatus(player1, gameId, true))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Cannot change ready status when game start has been requested");
 
@@ -511,16 +519,17 @@ class LobbyServiceTest {
         // Arrange
         var player1 = new PlayerId(UUID.randomUUID());
         var player2 = new PlayerId(UUID.randomUUID());
-        var lobby = Lobby.create(new GameId("game-1"), LobbyType.PUBLIC, 2, player1);
+        var gameId = new GameId("game-1");
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, player1);
         lobby.addPlayer(player2);
         lobby.updatePlayerReadyStatus(player1, true);
         lobby.updatePlayerReadyStatus(player2, true); // This triggers game start
 
-        when(lobbyRepository.findLobbyByPlayerId(player1))
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(player1, gameId))
                 .thenReturn(Optional.of(lobby));
 
         // Act & Assert
-        assertThatThrownBy(() -> sut.updatePlayerReadyStatus(player1, false))
+        assertThatThrownBy(() -> sut.updatePlayerReadyStatus(player1, gameId, false))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Cannot change ready status when game start has been requested");
 
@@ -539,15 +548,16 @@ class LobbyServiceTest {
         // Arrange
         var player1 = new PlayerId(UUID.randomUUID());
         var player2 = new PlayerId(UUID.randomUUID());
-        var lobby = Lobby.create(new GameId("game-1"), LobbyType.PUBLIC, 2, player1);
+        var gameId = new GameId("game-1");
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, player1);
         lobby.addPlayer(player2);
         // player1 is already not ready by default
 
-        when(lobbyRepository.findLobbyByPlayerId(player1))
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(player1, gameId))
                 .thenReturn(Optional.of(lobby));
 
         // Act & Assert
-        assertThatThrownBy(() -> sut.updatePlayerReadyStatus(player1, false))
+        assertThatThrownBy(() -> sut.updatePlayerReadyStatus(player1, gameId, false))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Player is already not ready");
 
@@ -559,14 +569,15 @@ class LobbyServiceTest {
         // Arrange
         var player1 = new PlayerId(UUID.randomUUID());
         var player2 = new PlayerId(UUID.randomUUID());
-        var lobby = Lobby.create(new GameId("game-1"), LobbyType.PUBLIC, 2, player1);
+        var gameId = new GameId("game-1");
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, player1);
         lobby.addPlayer(player2);
 
-        when(lobbyRepository.findLobbyByPlayerId(player1))
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(player1, gameId))
                 .thenReturn(Optional.of(lobby));
 
         // Act
-        sut.updatePlayerReadyStatus(player1, true);
+        sut.updatePlayerReadyStatus(player1, gameId, true);
 
         // Assert
         assertThat(lobby.getStatus()).isEqualTo(LobbyStatus.PREGAME);
