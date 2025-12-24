@@ -1,6 +1,6 @@
 import type { ChatUser } from '@/model/chat/ChatUser.ts';
 
-export type ConversationType = 'DIRECT' | 'GROUP';
+export type ConversationType = 'DIRECT' | 'GROUP' | 'AIBOT';
 
 export interface Conversation {
   id: string;
@@ -10,6 +10,6 @@ export interface Conversation {
 }
 
 export interface NewConversationDto {
-  type: 'DIRECT' | 'GROUP';
+  type: 'DIRECT' | 'GROUP' | 'AIBOT';
   participantIds: string[];
 }

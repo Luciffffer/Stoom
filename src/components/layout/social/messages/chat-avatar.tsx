@@ -1,11 +1,12 @@
 import { Avatar, AvatarFallback } from '@/components/ui/avatar.tsx';
 import { AvatarImage } from '@radix-ui/react-avatar';
 import type { ChatUser } from '@/model/chat/ChatUser.ts';
+import type { ConversationType } from '@/model/chat/conversation.ts';
 
 interface ChatAvatarProps {
   otherParticipants: ChatUser[];
   loggedInUser?: ChatUser;
-  conversationType?: 'DIRECT' | 'GROUP';
+  conversationType?: ConversationType;
 }
 
 export function ChatAvatar({
@@ -13,16 +14,25 @@ export function ChatAvatar({
   loggedInUser,
   conversationType,
 }: ChatAvatarProps) {
-  if (otherParticipants.length === 0) return null;
+  if (otherParticipants.length === 0 && conversationType != 'AIBOT')
+    return null;
 
   const isDirect = conversationType === 'DIRECT';
   const isGroup = conversationType === 'GROUP';
+  const isAiBot = conversationType === 'AIBOT';
 
   const firstParticipant = otherParticipants[0];
   const secondParticipant = otherParticipants[1];
 
   return (
     <div className="w-8 h-8 relative">
+      {isAiBot && (
+        <Avatar className="w-8 h-8">
+          <AvatarImage src="/img/chatbot-avatar.png" alt="ai chatbot avatar" />
+          <AvatarFallback>ai</AvatarFallback>
+        </Avatar>
+      )}
+
       {/* Direct message */}
       {isDirect && (
         <Avatar className="w-8 h-8">

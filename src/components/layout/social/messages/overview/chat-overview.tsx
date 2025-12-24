@@ -7,6 +7,7 @@ import SecurityContext from '@/context/security/security-context.ts';
 import { ChatNewList } from '@/components/layout/social/messages/overview/chat-new-list.tsx';
 import { useFriends } from '@/hooks/friends/use-friends.ts';
 import { toast } from 'sonner';
+import { ChatBotCard } from '@/components/layout/social/messages/overview/chat-bot-card.tsx';
 
 interface ChatOverviewProps {
   onOpenChat: (conversationId: string) => void;
@@ -63,14 +64,17 @@ export function ChatOverview({ onOpenChat }: ChatOverviewProps) {
       />
 
       {activeTab === 'messages' && (
-        <SocialPanelSection title="Messages">
-          <ChatList
-            conversations={filteredConversations}
-            shouldShowSkeleton={isLoading || isError}
-            loggedInUserId={loggedInUser?.id}
-            onChatClick={onOpenChat}
-          />
-        </SocialPanelSection>
+        <>
+          <ChatBotCard />
+          <SocialPanelSection title="Messages">
+            <ChatList
+              conversations={filteredConversations}
+              shouldShowSkeleton={isLoading || isError}
+              loggedInUserId={loggedInUser?.id}
+              onChatClick={onOpenChat}
+            />
+          </SocialPanelSection>
+        </>
       )}
       {activeTab === 'new' && (
         <SocialPanelSection title="New message">

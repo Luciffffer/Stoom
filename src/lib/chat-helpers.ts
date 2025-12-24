@@ -63,46 +63,56 @@ export const groupMessages = (
   loggedInUser: User
 ): MessageGroup[] => {
   const groups: MessageGroup[] = [];
-  const TIME_THRESHOLD = 15 * 60 * 1000; // 15 minutes in milliseconds
+  const TIME_THRESHOLD = 15 * 60 * 1000; // 15 minutes
 
   for (const msg of messages) {
     const lastGroup = groups[groups.length - 1];
 
-    // 1. Determine if the message belongs to the previous group
-    const isSameUser = lastGroup && lastGroup.user.id === msg.senderId;
-    let isWithinTime = false;
-
-    if (isSameUser) {
-      const lastMessageTime = new Date(
-        lastGroup.messages.at(-1)!.sentAt
-      ).getTime();
-      const currentMessageTime = new Date(msg.sentAt).getTime();
-      isWithinTime = currentMessageTime - lastMessageTime < TIME_THRESHOLD;
-    }
+    const isSameUser = lastGroup?.user.id === msg.senderId;
+    const isWithinTime =
+      isSameUser &&
+      new Date(msg.sentAt).getTime() -
+        new Date(lastGroup.messages.at(-1)!.sentAt).getTime() <
+        TIME_THRESHOLD;
 
     if (isSameUser && isWithinTime) {
       lastGroup.messages.push(msg);
     } else {
-      let sender: ChatUser;
-
-      if (msg.senderId === loggedInUser.id) {
-        sender = mapUserToChatUser(loggedInUser);
-      } else {
-        sender = conversation.participants?.find(
-          p => p.id === msg.senderId
-        ) || {
-          id: msg.senderId,
-          username: 'Unknown User',
-          avatarUrl: '',
-        };
-      }
-
       groups.push({
-        user: sender,
+        user: getSender(msg.senderId, loggedInUser, conversation),
         messages: [msg],
       });
     }
   }
 
   return groups;
+};
+
+export const getSender = (
+  senderId: string,
+  loggedInUser: User,
+  conversation: Conversation
+): ChatUser => {
+  // If the conversation is with an AI bot
+  if (conversation.type === 'AIBOT' && senderId !== loggedInUser.id) {
+    return {
+      id: senderId,
+      username: 'Chatbot',
+      avatarUrl: '/img/chatbot-avatar.png',
+    };
+  }
+
+  // If the message is from the logged-in user
+  if (senderId === loggedInUser.id) {
+    return mapUserToChatUser(loggedInUser);
+  }
+
+  // Otherwise, find the participant or fallback
+  return (
+    conversation.participants?.find(p => p.id === senderId) || {
+      id: senderId,
+      username: 'Unknown User',
+      avatarUrl: '',
+    }
+  );
 };
