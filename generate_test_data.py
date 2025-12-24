@@ -8,6 +8,7 @@ import pika
 import json
 import random
 import uuid
+import os
 from datetime import datetime, timedelta
 from typing import List, Dict
 from collections import defaultdict
@@ -16,10 +17,10 @@ from collections import defaultdict
 # CONFIGURATIE
 # =============================================================================
 
-RABBIT_HOST = "localhost"
-RABBIT_PORT = 5672
-RABBIT_USER = "user"
-RABBIT_PASSWORD = "password"
+RABBIT_HOST = os.getenv("RABBIT_HOST", "localhost")
+RABBIT_PORT = int(os.getenv("RABBIT_PORT", "5672"))
+RABBIT_USER = os.getenv("RABBIT_USER", "user")
+RABBIT_PASSWORD = os.getenv("RABBIT_PASSWORD", "password")
 
 GAME_EXCHANGE = "game.events"
 USER_EXCHANGE = "user.events"
@@ -151,6 +152,23 @@ def get_connection():
     return pika.BlockingConnection(
         pika.ConnectionParameters(host=RABBIT_HOST, port=RABBIT_PORT, credentials=credentials)
     )
+
+def declare_topology(channel):
+    # declare fanout topic exchanges and durable queue, bind routing keys we use
+    channel.exchange_declare(exchange=GAME_EXCHANGE, exchange_type='topic', durable=True)
+    channel.exchange_declare(exchange=USER_EXCHANGE, exchange_type='topic', durable=True)
+    channel.exchange_declare(exchange=PLATFORM_EXCHANGE, exchange_type='topic', durable=True)
+    channel.queue_declare(queue='analytics.queue', durable=True)
+    # bind all used routing keys to the queue so Logstash can consume a single queue
+    routing_keys = [
+        'user.registered', 'user.login', 'user.logged.out', 'friend.added',
+        'game.started', 'game.finished', 'achievement.unlocked',
+        'platform.gamepage.visit', 'platform.payment'
+    ]
+    for rk in routing_keys:
+        channel.queue_bind(queue='analytics.queue', exchange=GAME_EXCHANGE, routing_key=rk)
+        channel.queue_bind(queue='analytics.queue', exchange=USER_EXCHANGE, routing_key=rk)
+        channel.queue_bind(queue='analytics.queue', exchange=PLATFORM_EXCHANGE, routing_key=rk)
 
 def publish_event(channel, exchange: str, routing_key: str, event: Dict):
     channel.basic_publish(
@@ -389,6 +407,8 @@ def main():
     channel = connection.channel()
     print("Verbonden met RabbitMQ")
 
+    declare_topology(channel)
+
     # User registraties
     for user in users:
         publish_event(channel, USER_EXCHANGE, "user.registered", {
@@ -434,10 +454,22 @@ def main():
     print(f"\nKlaar! {total_games} games gegenereerd")
 
 if __name__ == "__main__":
+    print("=" * 70)
+    print("DATA GENERATOR - Gaming Platform")
+    print("=" * 70)
+    print(f"RabbitMQ: {RABBIT_HOST}:{RABBIT_PORT}")
+    print(f"Periode: {START_DATE.strftime('%Y-%m-%d')} tot {END_DATE.strftime('%Y-%m-%d')}")
+    print("=" * 70)
+    print()
+
     try:
         main()
+        print()
+        print("=" * 70)
+        print("✓ Data generatie succesvol!")
+        print("=" * 70)
     except KeyboardInterrupt:
-        print("\nGestopt")
+        print("\n✗ Gestopt door gebruiker")
     except Exception as e:
-        print(f"\nFout: {e}")
+        print(f"\n✗ Fout: {e}")
         raise
