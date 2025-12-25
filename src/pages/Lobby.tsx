@@ -1,32 +1,32 @@
 import { toast } from 'sonner';
-
 import {
   Navigate,
   useNavigate,
   useParams,
   useSearchParams,
 } from 'react-router';
-import { useJoinLobby, useLobby } from '@/hooks/use-lobby.ts';
+import { useLobbyAutoJoin, useLobby } from '@/hooks/use-lobby.ts';
 import { useQuery } from '@tanstack/react-query';
 import { gameQueries } from '@/api/queries/game.ts';
-import { useContext, useEffect } from 'react';
-import securityContext from '@/context/security/security-context.ts';
+import { useEffect } from 'react';
 import { LobbyHeader } from '@/components/layout/lobby/lobby-header.tsx';
 import { LobbyPlayerGrid } from '@/components/layout/lobby/lobby-player-grid.tsx';
 import { LobbyActions } from '@/components/layout/lobby/lobby-actions.tsx';
 import { useLobbySocket } from '@/hooks/use-lobby-socket.ts';
 
-function useLobbyPage() {
-  const { id } = useParams();
+export default function Lobby() {
+  const { id: gameId } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { isAuthenticated } = useContext(securityContext);
+  const lobbyCode = searchParams.get('lobby');
 
-  const { data: game } = useQuery(gameQueries.byId(id!));
-  const { lobby, isError } = useLobby(id!, true);
+  const { data: game } = useQuery(gameQueries.byId(gameId!));
+  const { lobby, isError: isLobbyLoadError } = useLobby(gameId!, true);
 
-  const { joinLobbyMutation, isErrorJoiningLobby, joinLobbyError } =
-    useJoinLobby(game ? game.id : '');
+  const { isErrorJoiningLobby, joinLobbyError } = useLobbyAutoJoin(
+    gameId!,
+    lobbyCode
+  );
 
   const { isConnected } = useLobbySocket({
     lobbyId: lobby?.lobbyId,
@@ -34,24 +34,12 @@ function useLobbyPage() {
     queryType: 'current',
   });
 
-  const lobbyCode = searchParams.get('lobby');
-
   useEffect(() => {
-    if (lobbyCode && isAuthenticated()) {
-      // Use a small timeout to ensure everything is ready
-      const timer = setTimeout(() => {
-        joinLobbyMutation(lobbyCode);
-      }, 0);
-      return () => clearTimeout(timer);
-    }
-  }, [lobbyCode, isAuthenticated, joinLobbyMutation]);
-
-  useEffect(() => {
-    if (isError) {
+    if (isLobbyLoadError) {
       toast.error('Failed to load lobby. Redirecting...');
       navigate('/games');
     }
-  }, [isError, navigate]);
+  }, [isLobbyLoadError, navigate]);
 
   useEffect(() => {
     if (!isConnected && lobby?.lobbyId) {
@@ -70,16 +58,9 @@ function useLobbyPage() {
     }
   }, [isErrorJoiningLobby, joinLobbyError]);
 
-  return {
-    gameId: id!,
-    isGameActive: lobby?.status === 'INGAME',
-  };
-}
+  // Guards
 
-export default function Lobby() {
-  const { gameId, isGameActive } = useLobbyPage();
-
-  if (isGameActive) {
+  if (lobby?.status === 'INGAME') {
     return <Navigate to={`/games/${gameId}/play`} />;
   }
 
@@ -87,9 +68,9 @@ export default function Lobby() {
     <div className="px-6 mt-9 pb-24">
       <section className="max-w-7xl mx-auto space-y-12 lg:space-y-6">
         <div>
-          <LobbyHeader gameId={gameId} />
-          <LobbyPlayerGrid gameId={gameId} />
-          <LobbyActions gameId={gameId} />
+          <LobbyHeader gameId={gameId!} />
+          <LobbyPlayerGrid gameId={gameId!} />
+          <LobbyActions gameId={gameId!} />
         </div>
       </section>
     </div>
