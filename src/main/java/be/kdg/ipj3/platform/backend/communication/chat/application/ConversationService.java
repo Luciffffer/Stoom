@@ -5,7 +5,7 @@ import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conve
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
-import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -51,6 +51,13 @@ public class ConversationService {
             }
             return createGroupConversation(participantIds);
         }
+        if(type == ConversationType.AIBOT){
+            if(participantIds.size() != 1) {
+                throw new IllegalArgumentException("AI bot conversations must have exactly 1 participant.");
+            }
+            return createAIBotConversation(participantIds.get(0));
+
+        }
         throw new UnsupportedOperationException("Conversation type not supported: " + type);
     }
 
@@ -69,6 +76,19 @@ public class ConversationService {
 
     private Conversation createGroupConversation(List<UserId> participantIds) {
         Conversation conversation = Conversation.createGroupChat(participantIds);
+        conversationRepository.save(conversation);
+        return conversation;
+    }
+
+    private Conversation createAIBotConversation(UserId userId) {
+        // Check if AI bot conversation already exists
+        Optional<Conversation> existing = conversationRepository.findAiBotFor(userId);
+
+        if (existing.isPresent()) {
+            return existing.get(); // Return existing instead of creating a duplicate
+        }
+
+        Conversation conversation = Conversation.createAIBotConversation(userId);
         conversationRepository.save(conversation);
         return conversation;
     }

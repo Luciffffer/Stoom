@@ -8,7 +8,7 @@ import be.kdg.ipj3.platform.backend.communication.chat.application.MessageServic
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.Message;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.MessageDto;
-import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.messaging.handler.annotation.DestinationVariable;

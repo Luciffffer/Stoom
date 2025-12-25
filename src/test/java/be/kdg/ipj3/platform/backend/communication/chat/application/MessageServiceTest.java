@@ -2,13 +2,15 @@ package be.kdg.ipj3.platform.backend.communication.chat.application;
 
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
+import be.kdg.ipj3.platform.backend.communication.chat.application.events.AiChatMessageCreatedEvent;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
-import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
+import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationType;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.Message;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageRepository;
-import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
+import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -16,6 +18,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +33,8 @@ class MessageServiceTest {
 
     @Mock private MessageRepository messageRepository;
     @Mock private ConversationRepository conversationRepository;
+    @Mock private ApplicationEventPublisher eventPublisher;
+
     @InjectMocks private MessageService sut;
 
     private UserId userA;
@@ -45,147 +50,204 @@ class MessageServiceTest {
     class GetMessagesAscTests {
 
         @Test
-        void shouldReturnAllMessagesWhenNoLimitOrBeforeId() {
-            // Arrange
+        void shouldReturnMessagesInAscendingOrder() {
             Conversation conversation = mock(Conversation.class);
-            Message message = mock(Message.class);
+            Message m1 = mock(Message.class);
+            Message m2 = mock(Message.class);
+            Message m3 = mock(Message.class);
 
             given(conversationRepository.findById(conversationId))
                     .willReturn(Optional.of(conversation));
             given(conversation.isParticipant(userA)).willReturn(true);
-            given(messageRepository.findLatestMessagesDesc(conversationId, 50))
-                    .willReturn(List.of(message));
 
-            // Act
-            List<Message> result = sut.getMessagesAsc(userA, conversationId, 50, Optional.empty());
+            // Repository returns DESC
+            given(messageRepository.findLatestMessagesDesc(conversationId, 3))
+                    .willReturn(List.of(m3, m2, m1));
 
-            // Assert
-            assertThat(result).hasSize(1).contains(message);
+            List<Message> result =
+                    sut.getMessagesAsc(userA, conversationId, 3, Optional.empty());
+
+            // Service returns ASC
+            assertThat(result).containsExactly(m1, m2, m3);
         }
 
         @Test
         void shouldThrowForbiddenWhenUserNotParticipant() {
-            // Arrange
             Conversation conversation = mock(Conversation.class);
+
             given(conversationRepository.findById(conversationId))
                     .willReturn(Optional.of(conversation));
             given(conversation.isParticipant(userA)).willReturn(false);
 
-            // Act + Assert
-            assertThatThrownBy(() -> sut.getMessagesAsc(userA, conversationId, 50, Optional.empty()))
-                    .isInstanceOf(ForbiddenException.class)
-                    .hasMessageContaining("not allowed");
+            assertThatThrownBy(() ->
+                    sut.getMessagesAsc(userA, conversationId, 50, Optional.empty())
+            ).isInstanceOf(ForbiddenException.class);
         }
 
         @Test
         void shouldThrowWhenConversationNotFound() {
-            // Arrange
-            given(conversationRepository.findById(conversationId)).willReturn(Optional.empty());
-
-            // Act + Assert
-            assertThatThrownBy(() -> sut.getMessagesAsc(userA, conversationId, 50, Optional.empty()))
-                    .isInstanceOf(NotFoundException.class)
-                    .hasMessageContaining("not found");
-        }
-
-        @Test
-        void shouldReturnLimitedMessages() {
-            // Arrange
-            Conversation conversation = mock(Conversation.class);
-            Message message = mock(Message.class);
-
             given(conversationRepository.findById(conversationId))
-                    .willReturn(Optional.of(conversation));
-            given(conversation.isParticipant(userA)).willReturn(true);
-            given(messageRepository.findLatestMessagesDesc(conversationId, 10))
-                    .willReturn(List.of(message));
+                    .willReturn(Optional.empty());
 
-            // Act
-            List<Message> result = sut.getMessagesAsc(userA, conversationId, 10, Optional.empty());
-
-            // Assert
-            assertThat(result).hasSize(1).contains(message);
+            assertThatThrownBy(() ->
+                    sut.getMessagesAsc(userA, conversationId, 50, Optional.empty())
+            ).isInstanceOf(NotFoundException.class);
         }
 
         @Test
-        void shouldReturnMessagesBeforeGivenId() {
-            // Arrange
+        void shouldReturnMessagesBeforeCursor() {
             Conversation conversation = mock(Conversation.class);
-            MessageId beforeId = MessageId.create();
+            MessageId cursorId = MessageId.create();
             Message cursorMessage = mock(Message.class);
-            List<Message> messagesBefore = List.of(cursorMessage); // messages returned by findMessagesBeforeDesc
+            Message olderMessage = mock(Message.class);
 
             given(conversationRepository.findById(conversationId))
                     .willReturn(Optional.of(conversation));
             given(conversation.isParticipant(userA)).willReturn(true);
 
-            // Mock repository to return the cursor message
-            given(messageRepository.findById(beforeId))
+            given(messageRepository.findById(cursorId))
                     .willReturn(Optional.of(cursorMessage));
+            given(messageRepository.findMessagesBeforeDesc(conversationId, cursorMessage, 10))
+                    .willReturn(List.of(olderMessage));
 
-            // Mock repository to return messages before the cursor
-            given(messageRepository.findMessagesBeforeDesc(conversationId, cursorMessage, 50))
-                    .willReturn(messagesBefore);
+            List<Message> result =
+                    sut.getMessagesAsc(userA, conversationId, 10, Optional.of(cursorId));
 
-            // Act
-            List<Message> result = sut.getMessagesAsc(userA, conversationId, 50, Optional.of(beforeId));
+            assertThat(result).containsExactly(olderMessage);
 
-            // Assert
-            assertThat(result).hasSize(1);
-            assertThat(result).containsExactlyElementsOf(messagesBefore);
+            verify(messageRepository, never())
+                    .findLatestMessagesDesc(any(), anyInt());
         }
 
+        @Test
+        void shouldThrowWhenCursorMessageNotFound() {
+            Conversation conversation = mock(Conversation.class);
+            MessageId cursorId = MessageId.create();
+
+            given(conversationRepository.findById(conversationId))
+                    .willReturn(Optional.of(conversation));
+            given(conversation.isParticipant(userA)).willReturn(true);
+            given(messageRepository.findById(cursorId))
+                    .willReturn(Optional.empty());
+
+            assertThatThrownBy(() ->
+                    sut.getMessagesAsc(userA, conversationId, 10, Optional.of(cursorId))
+            ).isInstanceOf(IllegalArgumentException.class);
+        }
     }
 
     @Nested
     class AddMessageToConversationTests {
 
-        private final String validContent = "Test message";
+        private final String content = "Test message";
 
         @Test
-        void shouldAddMessageWhenUserIsParticipant() {
-            // Arrange
+        void shouldSaveMessageForDirectConversation() {
             Conversation conversation = mock(Conversation.class);
+
             given(conversationRepository.findById(conversationId))
                     .willReturn(Optional.of(conversation));
             given(conversation.isParticipant(userA)).willReturn(true);
+            given(conversation.getType()).willReturn(ConversationType.DIRECT);
 
-            // Act
-            Message result = sut.addMessageToConversation(validContent, userA, conversationId);
+            Message result =
+                    sut.addMessageToConversation(content, userA, conversationId);
 
-            // Assert
-            assertThat(result).isNotNull();
-            assertThat(result.getContent()).isEqualTo(validContent);
+            assertThat(result.getContent()).isEqualTo(content);
             verify(messageRepository).save(result);
+            verify(eventPublisher, never()).publishEvent(any());
+        }
+
+        @Test
+        void shouldSaveMessageForGroupConversation() {
+            Conversation conversation = mock(Conversation.class);
+
+            given(conversationRepository.findById(conversationId))
+                    .willReturn(Optional.of(conversation));
+            given(conversation.isParticipant(userA)).willReturn(true);
+            given(conversation.getType()).willReturn(ConversationType.GROUP);
+
+            Message result =
+                    sut.addMessageToConversation(content, userA, conversationId);
+
+            verify(messageRepository).save(result);
+            verify(eventPublisher, never()).publishEvent(any());
+            assertThat(result).isNotNull();
+        }
+
+        @Test
+        void shouldPublishEventForAIBotConversation() {
+            Conversation conversation = mock(Conversation.class);
+
+            given(conversationRepository.findById(conversationId))
+                    .willReturn(Optional.of(conversation));
+            given(conversation.isParticipant(userA)).willReturn(true);
+            given(conversation.getType()).willReturn(ConversationType.AIBOT);
+
+            Message result =
+                    sut.addMessageToConversation(content, userA, conversationId);
+
+            verify(eventPublisher)
+                    .publishEvent(any(AiChatMessageCreatedEvent.class));
+            verify(messageRepository, never()).save(any());
+            assertThat(result).isNotNull();
         }
 
         @Test
         void shouldThrowForbiddenWhenUserNotParticipant() {
-            // Arrange
             Conversation conversation = mock(Conversation.class);
+
             given(conversationRepository.findById(conversationId))
                     .willReturn(Optional.of(conversation));
             given(conversation.isParticipant(userA)).willReturn(false);
 
-            // Act + Assert
-            assertThatThrownBy(() -> sut.addMessageToConversation(validContent, userA, conversationId))
-                    .isInstanceOf(ForbiddenException.class);
-            verify(messageRepository, never()).save(any());
+            assertThatThrownBy(() ->
+                    sut.addMessageToConversation(content, userA, conversationId)
+            ).isInstanceOf(ForbiddenException.class);
+
+            verifyNoInteractions(messageRepository, eventPublisher);
         }
 
         @Test
         void shouldThrowWhenConversationNotFound() {
-            // Arrange
-            given(conversationRepository.findById(conversationId)).willReturn(Optional.empty());
+            given(conversationRepository.findById(conversationId))
+                    .willReturn(Optional.empty());
 
-            // Act + Assert
-            assertThatThrownBy(() -> sut.addMessageToConversation(validContent, userA, conversationId))
-                    .isInstanceOf(NotFoundException.class);
+            assertThatThrownBy(() ->
+                    sut.addMessageToConversation(content, userA, conversationId)
+            ).isInstanceOf(NotFoundException.class);
 
-            verify(messageRepository, never()).save(any());
+            verifyNoInteractions(messageRepository, eventPublisher);
         }
     }
 
+    @Nested
+    class ExistsOlderMessageTests {
 
+        @Test
+        void shouldReturnTrueWhenOlderMessageExists() {
+            MessageId messageId = MessageId.create();
 
+            given(messageRepository.existsOlderMessage(conversationId, messageId))
+                    .willReturn(true);
+
+            boolean result =
+                    sut.existsOlderMessage(conversationId, messageId);
+
+            assertThat(result).isTrue();
+        }
+
+        @Test
+        void shouldReturnFalseWhenNoOlderMessageExists() {
+            MessageId messageId = MessageId.create();
+
+            given(messageRepository.existsOlderMessage(conversationId, messageId))
+                    .willReturn(false);
+
+            boolean result =
+                    sut.existsOlderMessage(conversationId, messageId);
+
+            assertThat(result).isFalse();
+        }
+    }
 }

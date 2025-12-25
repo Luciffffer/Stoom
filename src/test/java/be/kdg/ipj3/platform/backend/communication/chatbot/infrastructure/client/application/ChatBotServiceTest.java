@@ -1,7 +1,6 @@
 package be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.application;
 
-import static org.junit.jupiter.api.Assertions.*;
-
+import be.kdg.ipj3.platform.backend.communication.chatbot.application.ChatBotService;
 import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.ChatBotClient;
 import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.dtos.FileUploadResponseDto;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameApi;

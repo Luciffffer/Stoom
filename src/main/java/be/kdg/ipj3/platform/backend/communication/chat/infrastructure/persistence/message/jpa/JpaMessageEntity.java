@@ -3,7 +3,7 @@ package be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persisten
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.Message;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageId;
-import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

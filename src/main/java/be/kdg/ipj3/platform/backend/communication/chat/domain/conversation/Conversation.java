@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.communication.chat.domain.conversation;
 
-import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 
 import java.time.LocalDateTime;
@@ -42,6 +42,9 @@ public class Conversation {
         if (type == ConversationType.GROUP && participants.size() < 2) {
             throw new IllegalArgumentException("A group chat must have at least 2 participants.");
         }
+        if(type == ConversationType.AIBOT && participants.size() != 1) {
+            throw new IllegalArgumentException("An AI bot conversation must have exactly 1 participant.");
+        }
 
         this.id = id;
         this.participants = List.copyOf(participants);
@@ -73,6 +76,18 @@ public class Conversation {
                 ConversationId.create(),
                 participants,
                 ConversationType.GROUP,
+                LocalDateTime.now()
+        );
+    }
+
+    /**
+     * Creates a new AI bot conversation with one user.
+     */
+    public static Conversation createAIBotConversation(UserId user) {
+        return new Conversation(
+                ConversationId.create(),
+                List.of(user),
+                ConversationType.AIBOT,
                 LocalDateTime.now()
         );
     }

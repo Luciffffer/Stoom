@@ -1,11 +1,12 @@
 package be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persistence.conversation;
 
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
+import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationType;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
 import be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persistence.conversation.jpa.JpaConversationEntity;
 import be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persistence.conversation.jpa.JpaConversationRepository;
-import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
@@ -42,10 +43,18 @@ public class DbConversationRepository implements ConversationRepository {
     }
 
     @Override
+    public Optional<Conversation> findAiBotFor(UserId userId) {
+        return jpaConversationRepository
+                .findAiBotConversationFor(userId.id())
+                .map(JpaConversationEntity::toDomain);
+    }
+
+    @Override
     public List<Conversation> findAllOfUser(UserId userId) {
         return jpaConversationRepository
-                .findAllByParticipantUserIdsContains(
+                .findAllByParticipantUserIdsContainsAndTypeNot(
                         userId.id(),
+                        ConversationType.AIBOT,
                         Sort.by(Sort.Direction.DESC, "created")
                 )
                 .stream()

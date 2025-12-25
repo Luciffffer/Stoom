@@ -3,7 +3,7 @@ package be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persisten
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationType;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
-import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
