@@ -209,15 +209,21 @@ integration_test:
     - docker-compose -f compose-ci-test.yml up -d elasticsearch rabbitmq logstash kibana
     - echo "Waiting for services to be ready (60s)..."
     - sleep 60
+    - echo "Checking Logstash logs..."
+    - docker logs test-logstash
     - echo "Running init-setup with data generator..."
     - docker-compose -f compose-ci-test.yml run --rm init-setup
     - echo "Verifying data flow with quick test..."
+    - echo "Checking Logstash logs before test..."
+    - docker logs test-logstash --tail 50
     - |
       docker run --rm --network ci-test-network \
         -e RABBIT_HOST=rabbitmq \
         -e ELASTICSEARCH_HOST=http://elasticsearch:9200 \
         -v $CI_PROJECT_DIR/rabbitMq_test.py:/test.py \
         python:3.11-slim sh -c "pip install pika requests && python /test.py --verify"
+    - echo "Checking Logstash logs after test..."
+    - docker logs test-logstash --tail 100
     - echo "Verifying generator created data in Elasticsearch..."
     - docker run --rm --network ci-test-network python:3.11-slim sh -c "pip install requests && python -c \"import requests; r=requests.get('http://elasticsearch:9200/_search?size=1'); print(r.text); exit(0 if r.ok and r.json()['hits']['total']['value'] > 0 else 1)\""
     - echo "Integration test passed!"
