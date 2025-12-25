@@ -76,8 +76,9 @@ public class LobbyMergeService {
                 Lobby next = remaining.get(j);
 
                 while (!next.getHumanPlayers().isEmpty() && base.getHumanPlayers().size() < base.getMaxPlayers()) {
-                    base.addPlayer(next.getHumanPlayers().getFirst().getPlayerId());
-                    next.removePlayer(next.getHumanPlayers().getFirst().getPlayerId());
+                    var playerToMove = next.getHumanPlayers().getFirst();
+                    base.addPlayer(playerToMove.getPlayerId(), playerToMove.getIsReady());
+                    next.removePlayer(playerToMove.getPlayerId());
                     modified = true;
                 }
 
@@ -96,6 +97,7 @@ public class LobbyMergeService {
             }
 
             if (modified) {
+                base.checkAndStartGame();
                 lobbyRepository.save(base);
                 domainEventPublisher.publishEvents(base);
             }

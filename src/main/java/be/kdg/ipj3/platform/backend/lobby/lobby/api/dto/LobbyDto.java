@@ -7,7 +7,6 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.Pl
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -24,8 +23,6 @@ public record LobbyDto(
         List<AiPlayerDto> aiPlayers,
         UUID conversationId
 ) {
-
-
 
     public static LobbyDto fromLobbyEnrichedWithPlayerProjections(Lobby lobby, List<PlayerProjection> playerProjections) {
         var matchId = lobby.getMatchId() != null ? lobby.getMatchId().value() : null;

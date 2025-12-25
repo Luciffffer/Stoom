@@ -60,10 +60,13 @@ public class LobbyEventListener {
     public void handleLobbyUpdatedEvent(LobbyUpdatedEvent event) {
         log.info("Handling LobbyUpdatedEvent for lobby ID {}", event.getLobbyId());
 
-        Lobby lobby = lobbyRepository.findById(event.getLobbyId())
-                .orElseThrow(() -> new NotFoundException("Lobby not found for ID: " + event.getLobbyId().id()));
+        Optional<Lobby> lobby = lobbyRepository.findById(event.getLobbyId());
+        if (lobby.isEmpty()) {
+            log.info("Lobby not found for ID: {}. It might have been deleted/merged.", event.getLobbyId().id());
+            return;
+        }
 
-        webSocketMessagePublisher.publish(WebSocketTopics.lobby(event.getLobbyId().id()), LobbyDto.fromLobbyEnrichedWithPlayerProjections(lobby, fetchProjectionsForLobby(lobby)));
+        webSocketMessagePublisher.publish(WebSocketTopics.lobby(event.getLobbyId().id()), LobbyDto.fromLobbyEnrichedWithPlayerProjections(lobby.get(), fetchProjectionsForLobby(lobby.get())));
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
