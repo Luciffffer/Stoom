@@ -6,7 +6,7 @@ import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conve
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationType;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
-import be.kdg.ipj3.platform.backend.communication.common.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

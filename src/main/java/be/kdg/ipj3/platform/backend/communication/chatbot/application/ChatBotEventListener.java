@@ -45,16 +45,29 @@ public class ChatBotEventListener {
             log.info("Processing AI chat message for user {}",event.getMessage());
 
             // Send the message to the ChatBot API
-            String reply = chatBotService.sendMessage(event.getMessage().getContent());
+            String reply;
+            MessageDto message;
+            try{
+                reply = chatBotService.sendMessage(event.getMessage().getContent());
+                log.info("ChatBot reply  {}", reply);
+                message = MessageDto.from(UUID.randomUUID(), event.getMessage().getConversationId().id(), "aibot", reply, LocalDateTime.now());
+            }
+            catch (Exception e) {
+                log.error("Error while communicating with ChatBot API for conversation {}: {}", event.getMessage().getConversationId(), e.getMessage());
+                message = MessageDto.from(
+                        UUID.randomUUID(),
+                        event.getMessage().getConversationId().id(),
+                        "aibot",
+                        "Sorry, I'm having trouble responding right now.",
+                        LocalDateTime.now()
+                );
+            }
 
-            // Log the reply or process it further (e.g., save to DB, send to frontend)
-            log.info("ChatBot reply  {}", reply);
 
-            var newMessage = MessageDto.from(UUID.randomUUID(), event.getMessage().getConversationId().id(), "aibot", reply, LocalDateTime.now());
 
             messagePublisher.publish(
                     WebSocketTopics.conversation(event.getMessage().getConversationId().id()),
-                    newMessage
+                    message
             );
 
         } catch (Exception e) {

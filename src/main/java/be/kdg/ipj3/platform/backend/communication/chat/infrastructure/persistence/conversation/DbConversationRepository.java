@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persistence.conversation;
 
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
+import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationType;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
 import be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persistence.conversation.jpa.JpaConversationEntity;
@@ -51,8 +52,9 @@ public class DbConversationRepository implements ConversationRepository {
     @Override
     public List<Conversation> findAllOfUser(UserId userId) {
         return jpaConversationRepository
-                .findAllByParticipantUserIdsContains(
+                .findAllByParticipantUserIdsContainsAndTypeNot(
                         userId.id(),
+                        ConversationType.AIBOT,
                         Sort.by(Sort.Direction.DESC, "created")
                 )
                 .stream()
