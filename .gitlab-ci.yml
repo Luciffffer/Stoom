@@ -105,6 +105,7 @@ integration_test:
       cat > compose-ci-test.yml <<EOF
       networks:
         test-network:
+          name: ci-test-network
           driver: bridge
       
       services:
@@ -146,6 +147,15 @@ integration_test:
           environment:
             RABBITMQ_DEFAULT_USER: user
             RABBITMQ_DEFAULT_PASS: password
+          command: >
+            bash -c "
+            rabbitmq-server &
+            sleep 10 &&
+            rabbitmqadmin declare exchange name=game.events type=topic durable=true &&
+            rabbitmqadmin declare queue name=analytics.queue durable=true &&
+            rabbitmqadmin declare binding source=game.events destination=analytics.queue routing_key='#' &&
+            wait
+            "
           networks:
             - test-network
           healthcheck:
@@ -207,9 +217,14 @@ integration_test:
     - echo "Running init-setup with data generator..."
     - docker-compose -f compose-ci-test.yml run --rm init-setup
     - echo "Verifying data flow with quick test..."
-    - python3 rabbitMq_test.py --verify
+    - |
+      docker run --rm --network ci-test-network \
+        -e RABBIT_HOST=rabbitmq \
+        -e ELASTICSEARCH_HOST=http://elasticsearch:9200 \
+        -v $CI_PROJECT_DIR/rabbitMq_test.py:/test.py \
+        python:3.11-slim sh -c "pip install pika requests && python /test.py --verify"
     - echo "Verifying generator created data in Elasticsearch..."
-    - 'curl -f http://elasticsearch:9200/_search?size=1 || (echo "No data found in Elasticsearch!" && exit 1)'
+    - docker run --rm --network ci-test-network python:3.11-slim sh -c "pip install requests && python -c \"import requests; r=requests.get('http://elasticsearch:9200/_search?size=1'); print(r.text); exit(0 if r.ok and r.json()['hits']['total']['value'] > 0 else 1)\""
     - echo "Integration test passed!"
   after_script:
     - docker-compose -f compose-ci-test.yml down -v || true
