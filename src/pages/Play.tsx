@@ -8,8 +8,9 @@ import { Link, Navigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { Chat } from '@/components/layout/social/messages/chat/chat.tsx';
 import { LayoutContext } from '@/context/layout/layout-context.tsx';
-import { MessageSquareMore } from 'lucide-react';
+import { BotMessageSquareIcon, MessageSquareMore } from 'lucide-react';
 import { useLobbySocket } from '@/hooks/use-lobby-socket.ts';
+import { useSendAiMessage } from '@/hooks/chat/use-send-message.ts';
 
 function Play() {
   const { isAuthenticated, isInitialised } = useContext(securityContext);
@@ -28,6 +29,7 @@ function Play() {
   const [iframeKey, setIframeKey] = useState(0);
 
   const { openConversation } = useContext(LayoutContext);
+  const { handleSendAiBotMessage } = useSendAiMessage();
 
   useEffect(() => {
     if (isError) {
@@ -97,6 +99,18 @@ function Play() {
               </Button>
             </div>
           )}
+          <div className="sm:hidden lg:block w-full">
+            <Button
+              variant="outline"
+              size="lg"
+              className="w-full"
+              onClick={handleSendAiBotMessage}
+            >
+              Help
+              <BotMessageSquareIcon />
+            </Button>
+          </div>
+
           {lobby?.humanPlayers &&
             lobby?.humanPlayers.length > 1 &&
             (lobby?.conversationId ? (
@@ -104,7 +118,7 @@ function Play() {
                 <div className="flex-1 hidden lg:flex max-h-full lg:min-h-0 overflow-y-auto flex-col gap-4 px-5 py-5 lg:bg-transparent bg-sidebar rounded-md">
                   <Chat conversationId={lobby.conversationId} />
                 </div>
-                <div className="lg:hidden flex justify-center w-full">
+                <div className="lg:hidden flex justify-center w-full gap-4">
                   <Button
                     variant="outline"
                     className="h-15 rounded-md px-10! gap-5 text-md"
@@ -112,6 +126,14 @@ function Play() {
                   >
                     <MessageSquareMore className="h-6! w-6!" />
                     Open chat
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="h-15 rounded-md px-10! gap-5 text-md"
+                    onClick={handleSendAiBotMessage}
+                  >
+                    <BotMessageSquareIcon className="h-6! w-6!" />
+                    Help
                   </Button>
                 </div>
               </>
