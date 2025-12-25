@@ -168,6 +168,7 @@ integration_test:
             - RABBIT_PORT=5672
             - RABBIT_USER=user
             - RABBIT_PASSWORD=password
+            - RABBIT_QUEUE=analytics.queue
           depends_on:
             elasticsearch:
               condition: service_healthy
