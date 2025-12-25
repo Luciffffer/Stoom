@@ -10,5 +10,6 @@ public record RegistrationRequest(
         GameSpecsDto gameSpecs,
         List<AchievementDto> achievements,
         List<AiBotDto> supportedAiBots,
-        String frontendPlayMountUrl
+        String frontendPlayMountUrl,
+        String gameRules
 ) { }

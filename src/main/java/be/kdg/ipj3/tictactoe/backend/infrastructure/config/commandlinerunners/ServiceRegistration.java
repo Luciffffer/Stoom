@@ -129,7 +129,9 @@ public class ServiceRegistration implements CommandLineRunner {
                     ),
                     achievements,
                     aiBots,
-                    frontendMountUrl
+                    frontendMountUrl,
+                    "Tic-Tac-Toe is a two-player game played on a 3×3 grid. Players take turns placing their symbol (X or O) in an empty cell. The goal is to be the first to form a line of three symbols horizontally, vertically, or diagonally. If all cells are filled and no player has three in a row, the game ends in a draw. Invalid moves, such as placing a symbol in an occupied cell, are not allowed."
+
             );
             registrationClient.registerService(request);
         } catch (Exception e) {
