@@ -55,7 +55,7 @@ export function ChatCard({
             conversationType={conversation.type as 'DIRECT' | 'GROUP'}
           />
 
-          <h5 className="text-muted-foreground group-hover/card:text-foreground transition-all duration-300 ease-in-out font-medium text-sm mb-1">
+          <h5 className="text-muted-foreground group-hover/card:text-foreground transition-all duration-300 ease-in-out font-medium text-sm mb-0!">
             {isDirect
               ? firstParticipant.username
               : otherParticipants.map((p: ChatUser) => p.username).join(', ')}

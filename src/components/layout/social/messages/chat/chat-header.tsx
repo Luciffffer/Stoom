@@ -24,7 +24,8 @@ export function ChatHeader({
     loggedInUserId
   );
 
-  if (otherParticipants.length === 0) return null;
+  if (otherParticipants.length === 0 && conversation.type != 'AIBOT')
+    return null;
   const firstParticipant = otherParticipants[0];
 
   if (shouldShowSkeleton) {
@@ -44,6 +45,42 @@ export function ChatHeader({
     );
   }
 
+  const headerContent = (() => {
+    switch (conversation.type) {
+      case 'DIRECT':
+        return (
+          <Link
+            to={`/profile/${firstParticipant.id}`}
+            className="flex gap-3 items-center group/header hover:cursor-pointer p-2 rounded-lg -m-2"
+          >
+            <ChatHeaderUsers
+              conversation={conversation}
+              loggedInUserId={loggedInUserId}
+            />
+          </Link>
+        );
+
+      case 'AIBOT':
+        return (
+          <ChatHeaderUsers
+            conversation={conversation}
+            loggedInUserId={loggedInUserId}
+          />
+        );
+
+      case 'GROUP':
+        return (
+          <ChatHeaderUsers
+            conversation={conversation}
+            loggedInUserId={loggedInUserId}
+          />
+        );
+
+      default:
+        return null;
+    }
+  })();
+
   return (
     <div className="flex gap-2 items-center pb-3 ">
       {onNavigateBack && (
@@ -52,22 +89,7 @@ export function ChatHeader({
         </Button>
       )}
 
-      {conversation.type === 'DIRECT' ? (
-        <Link
-          to={`/profile/${firstParticipant.id}`}
-          className="flex gap-3 items-center group/header hover:cursor-pointer p-2 rounded-lg -m-2"
-        >
-          <ChatHeaderUsers
-            conversation={conversation}
-            loggedInUserId={loggedInUserId}
-          />
-        </Link>
-      ) : (
-        <ChatHeaderUsers
-          conversation={conversation}
-          loggedInUserId={loggedInUserId}
-        />
-      )}
+      {headerContent}
     </div>
   );
 }

@@ -38,3 +38,38 @@ export function useSendMessage() {
     isPending,
   };
 }
+
+export function useSendAiMessage() {
+  const { loggedInUser } = useContext(SecurityContext);
+  const { openConversation } = useContext(LayoutContext);
+
+  const { mutate: createConversation, isPending } = useCreateConversation();
+
+  const handleSendAiBotMessage = () => {
+    const currentUserId = loggedInUser?.id;
+    if (!currentUserId) {
+      return;
+    }
+
+    const newConversationData: NewConversationDto = {
+      type: 'AIBOT',
+      participantIds: [currentUserId],
+    };
+
+    createConversation(newConversationData, {
+      onSuccess: newConversation => {
+        console.log('created AI bot conversation:', newConversation);
+        openConversation(newConversation.id);
+      },
+      onError: error => {
+        toast.error('Failed to start conversation. Please try again.');
+        console.error('Error creating conversation:', error);
+      },
+    });
+  };
+
+  return {
+    handleSendAiBotMessage,
+    isPending,
+  };
+}
