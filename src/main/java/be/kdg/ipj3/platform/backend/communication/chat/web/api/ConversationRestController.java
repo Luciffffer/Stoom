@@ -55,7 +55,7 @@ public class ConversationRestController {
                 .map(UserId::new)
                 .toList();
 
-        Conversation conversation = conversationService.create(dto.type(), participantIds);
+        Conversation conversation = conversationService.create(dto.type(), participantIds, null);
         return conversationMapper.toDto(conversation);
     }
 

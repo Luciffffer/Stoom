@@ -5,6 +5,7 @@ import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conve
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
@@ -36,7 +37,12 @@ public class ConversationService {
     }
 
 
-    public Conversation create(ConversationType type, List<UserId> participantIds) {
+    /*
+     * For DIRECT conversations, exactly 2 participants are required.
+     * For GROUP conversations, at least 2 participants are required. OPTIONAL gameId can be provided.
+     * For AIBOT conversations, exactly 1 participant is required.
+     */
+    public Conversation create(ConversationType type, List<UserId> participantIds, GameId gameId) {
         if (type == ConversationType.DIRECT) {
             if (participantIds.size() != 2) {
                 throw new IllegalArgumentException("Direct message conversations must have exactly 2 participants.");
@@ -49,7 +55,7 @@ public class ConversationService {
             if( participantIds.size() < 2) {
                 throw new IllegalArgumentException("Group chat conversations must have at least 2 participants.");
             }
-            return createGroupConversation(participantIds);
+            return createGroupConversation(participantIds, gameId);
         }
         if(type == ConversationType.AIBOT){
             if(participantIds.size() != 1) {
@@ -74,8 +80,8 @@ public class ConversationService {
         return conversation;
     }
 
-    private Conversation createGroupConversation(List<UserId> participantIds) {
-        Conversation conversation = Conversation.createGroupChat(participantIds);
+    private Conversation createGroupConversation(List<UserId> participantIds, GameId gameId) {
+        Conversation conversation = Conversation.createGroupChat(participantIds, gameId);
         conversationRepository.save(conversation);
         return conversation;
     }

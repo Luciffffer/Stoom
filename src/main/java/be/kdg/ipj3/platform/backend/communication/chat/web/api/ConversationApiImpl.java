@@ -6,6 +6,7 @@ import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conve
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationApi;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationTypeView;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationView;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserView;
@@ -30,13 +31,13 @@ public class ConversationApiImpl implements ConversationApi {
     }
 
     @Override
-    public ConversationView createGroupConversation(List<UUID> participantIds) {
+    public ConversationView createGroupConversation(List<UUID> participantIds, GameId gameId) {
         // Convert UUIDs to UserId
         List<UserId> userIds = participantIds.stream()
                 .map(UserId::new)
                 .collect(Collectors.toList());
 
-        Conversation conversation = conversationService.create(ConversationType.GROUP, userIds);
+        Conversation conversation = conversationService.create(ConversationType.GROUP, userIds, gameId);
         return mapToView(conversation);
     }
 

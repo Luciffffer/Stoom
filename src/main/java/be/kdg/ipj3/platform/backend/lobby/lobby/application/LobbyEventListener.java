@@ -5,6 +5,7 @@ import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketMe
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketTopics;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationApi;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationView;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.LobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
@@ -88,7 +89,7 @@ public class LobbyEventListener {
                 .collect(Collectors.toList());
 
         // Create the conversation
-        ConversationView conversation = conversationApi.createGroupConversation(userIds);
+        ConversationView conversation = conversationApi.createGroupConversation(userIds, new GameId(event.getGameId().id()));
         lobby.addConversation(conversation.id());
         lobbyRepository.save(lobby);
 

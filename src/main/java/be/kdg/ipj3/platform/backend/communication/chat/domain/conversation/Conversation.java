@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.communication.chat.domain.conversation;
 
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 
@@ -18,6 +19,7 @@ public class Conversation {
     private final List<UserId> participants;
     private final ConversationType type;
     private final LocalDateTime created;
+    private final GameId gameId;
 
 
     /**
@@ -26,7 +28,7 @@ public class Conversation {
      * Creates a new Conversation. This constructor checks that the list of participants
      * matches the rules for the given chat type.
      */
-    public Conversation(ConversationId id, List<UserId> participants, ConversationType type, LocalDateTime created) {
+    public Conversation(ConversationId id, List<UserId> participants, ConversationType type, LocalDateTime created, GameId gameId) {
         if (participants == null || participants.isEmpty()) {
             throw new IllegalArgumentException("Participants list cannot be empty.");
         }
@@ -46,10 +48,17 @@ public class Conversation {
             throw new IllegalArgumentException("An AI bot conversation must have exactly 1 participant.");
         }
 
+        // We dont enforce any rules for gameId here, it can be null if in futute we support non-game related group conversations.
+
         this.id = id;
         this.participants = List.copyOf(participants);
         this.type = type;
         this.created = created;
+        this.gameId = gameId;
+    }
+
+    public Conversation(ConversationId id, List<UserId> participants, ConversationType type, LocalDateTime created) {
+        this(id, participants, type, created, null);
     }
 
     /**
@@ -71,12 +80,13 @@ public class Conversation {
     /**
      * Creates a new group chat with three or more users.
      */
-    public static Conversation createGroupChat(List<UserId> participants) {
+    public static Conversation createGroupChat(List<UserId> participants, GameId gameId) {
         return new Conversation(
                 ConversationId.create(),
                 participants,
                 ConversationType.GROUP,
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                gameId
         );
     }
 
