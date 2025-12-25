@@ -63,8 +63,6 @@ public class ChatBotEventListener {
                 );
             }
 
-
-
             messagePublisher.publish(
                     WebSocketTopics.conversation(event.getMessage().getConversationId().id()),
                     message
