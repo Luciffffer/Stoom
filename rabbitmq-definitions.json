@@ -1,0 +1,118 @@
+{
+  "users": [
+    {
+      "name": "user",
+      "password": "password",
+      "tags": "administrator"
+    }
+  ],
+
+  "vhosts": [
+    { "name": "/" }
+  ],
+
+  "permissions": [
+    {
+      "user": "user",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "queues": [
+    {
+      "name": "analytics.queue",
+      "vhost": "/",
+      "durable": true
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "game.events",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false
+    },
+    {
+      "name": "user.events",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false
+    },
+    {
+      "name": "platform.events",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false
+    }
+  ],
+  "bindings": [
+    {
+      "source": "game.events",
+      "vhost": "/",
+      "destination": "analytics.queue",
+      "destination_type": "queue",
+      "routing_key": "game.finished"
+    },
+    {
+      "source": "game.events",
+      "vhost": "/",
+      "destination": "analytics.queue",
+      "destination_type": "queue",
+      "routing_key": "game.started"
+    },
+    {
+      "source": "game.events",
+      "vhost": "/",
+      "destination": "analytics.queue",
+      "destination_type": "queue",
+      "routing_key": "achievement.unlocked"
+    },
+    {
+      "source": "user.events",
+      "vhost": "/",
+      "destination": "analytics.queue",
+      "destination_type": "queue",
+      "routing_key": "user.login"
+    },
+    {
+      "source": "user.events",
+      "vhost": "/",
+      "destination": "analytics.queue",
+      "destination_type": "queue",
+      "routing_key": "user.logout"
+    },
+    {
+      "source": "user.events",
+      "vhost": "/",
+      "destination": "analytics.queue",
+      "destination_type": "queue",
+      "routing_key": "user.registered"
+    },
+    {
+      "source": "user.events",
+      "vhost": "/",
+      "destination": "analytics.queue",
+      "destination_type": "queue",
+      "routing_key": "friend.added"
+    },
+    {
+      "source": "platform.events",
+      "vhost": "/",
+      "destination": "analytics.queue",
+      "destination_type": "queue",
+      "routing_key": "platform.gamepage.visit"
+    },
+    {
+      "source": "platform.events",
+      "vhost": "/",
+      "destination": "analytics.queue",
+      "destination_type": "queue",
+      "routing_key": "platform.payment"
+    }
+  ]
+}

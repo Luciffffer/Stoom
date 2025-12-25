@@ -147,15 +147,9 @@ integration_test:
           environment:
             RABBITMQ_DEFAULT_USER: user
             RABBITMQ_DEFAULT_PASS: password
-          command: >
-            bash -c "
-            rabbitmq-server &
-            sleep 10 &&
-            rabbitmqadmin declare exchange name=game.events type=topic durable=true &&
-            rabbitmqadmin declare queue name=analytics.queue durable=true &&
-            rabbitmqadmin declare binding source=game.events destination=analytics.queue routing_key='#' &&
-            wait
-            "
+          volumes:
+            - $CI_PROJECT_DIR/rabbitmq-definitions.json:/etc/rabbitmq/definitions.json:ro
+          command: ["rabbitmq-server"]
           networks:
             - test-network
           healthcheck:
