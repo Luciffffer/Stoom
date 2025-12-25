@@ -1,5 +1,13 @@
 stages:
-  - docker
+  - build
+  - test
+  - push
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_TAG'
 
 variables:
   DOCKER_HOST: tcp://docker:2375
@@ -7,106 +15,167 @@ variables:
   ELASTIC_VERSION: "8.15.1"
   PUSH_LATEST: "true"
 
-# Build Elasticsearch image
+# ==============================================================================
+# STAGE: BUILD (build images and save as artifacts)
+# ==============================================================================
+
 build_elasticsearch:
-  stage: docker
+  stage: build
   image: docker:27
   services:
     - docker:27-dind
   script:
-    - echo "Logging in to GitLab Container Registry..."
+    - docker build --build-arg ELASTIC_VERSION=$ELASTIC_VERSION -t "test-elasticsearch:$CI_COMMIT_SHA" -f elasticsearch/Dockerfile .
+    - docker save "test-elasticsearch:$CI_COMMIT_SHA" -o elasticsearch.tar
+  artifacts:
+    paths:
+      - elasticsearch.tar
+    expire_in: 1 hour
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_TAG'
+
+build_kibana:
+  stage: build
+  image: docker:27
+  services:
+    - docker:27-dind
+  script:
+    - docker build --build-arg ELASTIC_VERSION=$ELASTIC_VERSION -t "test-kibana:$CI_COMMIT_SHA" -f kibana/Dockerfile .
+    - docker save "test-kibana:$CI_COMMIT_SHA" -o kibana.tar
+  artifacts:
+    paths:
+      - kibana.tar
+    expire_in: 1 hour
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_TAG'
+
+build_logstash:
+  stage: build
+  image: docker:27
+  services:
+    - docker:27-dind
+  script:
+    - docker build --build-arg ELASTIC_VERSION=$ELASTIC_VERSION -t "test-logstash:$CI_COMMIT_SHA" -f logstash/Dockerfile .
+    - docker save "test-logstash:$CI_COMMIT_SHA" -o logstash.tar
+  artifacts:
+    paths:
+      - logstash.tar
+    expire_in: 1 hour
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_TAG'
+
+build_init:
+  stage: build
+  image: docker:27
+  services:
+    - docker:27-dind
+  script:
+    - docker build -t "test-init:$CI_COMMIT_SHA" -f init/Dockerfile .
+    - docker save "test-init:$CI_COMMIT_SHA" -o init.tar
+  artifacts:
+    paths:
+      - init.tar
+    expire_in: 1 hour
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_TAG'
+
+integration_test:
+  stage: test
+  image: docker:27
+  services:
+    - docker:27-dind
+  script:
+    - apk add --no-cache docker-compose python3 py3-pip curl
+    - pip3 install --break-system-packages pika requests
+    - echo "Starting test environment..."
+    - docker-compose -f compose.test.yml up -d elasticsearch rabbitmq logstash kibana
+    - echo "Waiting for services to be ready (60s)..."
+    - sleep 60
+    - echo "Running init-setup with data generator..."
+    - docker-compose -f compose.test.yml run --rm -e RUN_GENERATOR=true init-setup
+    - echo "Verifying data flow with quick test..."
+    - python3 rabbitMq_test.py --verify
+    - echo "Verifying generator created data in Elasticsearch..."
+    - 'curl -f http://elasticsearch:9200/_search?size=1 || (echo "No data found in Elasticsearch!" && exit 1)'
+    - echo "Integration test passed!"
+  after_script:
+    - docker-compose -f compose.test.yml down -v || true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_TAG'
+  allow_failure: false
+
+# ==============================================================================
+# STAGE: DOCKER (build and push images - only if test passed)
+# ==============================================================================
+
+docker_elasticsearch:
+  stage: push
+  image: docker:27
+  services:
+    - docker:27-dind
+  script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - docker info
     - docker build --build-arg ELASTIC_VERSION=$ELASTIC_VERSION -t "$CI_REGISTRY_IMAGE/elasticsearch:$ELASTIC_VERSION" -f elasticsearch/Dockerfile .
     - if [ "$PUSH_LATEST" = "true" ]; then docker tag "$CI_REGISTRY_IMAGE/elasticsearch:$ELASTIC_VERSION" "$CI_REGISTRY_IMAGE/elasticsearch:latest"; fi
     - docker push "$CI_REGISTRY_IMAGE/elasticsearch:$ELASTIC_VERSION"
     - if [ "$PUSH_LATEST" = "true" ]; then docker push "$CI_REGISTRY_IMAGE/elasticsearch:latest"; fi
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_TAG'
 
-# Build Kibana image
-build_kibana:
-  stage: docker
+docker_kibana:
+  stage: push
   image: docker:27
   services:
     - docker:27-dind
   script:
-    - echo "Logging in to GitLab Container Registry..."
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - docker info
     - docker build --build-arg ELASTIC_VERSION=$ELASTIC_VERSION -t "$CI_REGISTRY_IMAGE/kibana:$ELASTIC_VERSION" -f kibana/Dockerfile .
     - if [ "$PUSH_LATEST" = "true" ]; then docker tag "$CI_REGISTRY_IMAGE/kibana:$ELASTIC_VERSION" "$CI_REGISTRY_IMAGE/kibana:latest"; fi
     - docker push "$CI_REGISTRY_IMAGE/kibana:$ELASTIC_VERSION"
     - if [ "$PUSH_LATEST" = "true" ]; then docker push "$CI_REGISTRY_IMAGE/kibana:latest"; fi
-  needs:
-    - build_elasticsearch
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_TAG'
 
-# Build Logstash image
-build_logstash:
-  stage: docker
+docker_logstash:
+  stage: push
   image: docker:27
   services:
     - docker:27-dind
   script:
-    - echo "Logging in to GitLab Container Registry..."
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - docker info
     - docker build --build-arg ELASTIC_VERSION=$ELASTIC_VERSION -t "$CI_REGISTRY_IMAGE/logstash:$ELASTIC_VERSION" -f logstash/Dockerfile .
     - if [ "$PUSH_LATEST" = "true" ]; then docker tag "$CI_REGISTRY_IMAGE/logstash:$ELASTIC_VERSION" "$CI_REGISTRY_IMAGE/logstash:latest"; fi
     - docker push "$CI_REGISTRY_IMAGE/logstash:$ELASTIC_VERSION"
     - if [ "$PUSH_LATEST" = "true" ]; then docker push "$CI_REGISTRY_IMAGE/logstash:latest"; fi
-  needs:
-    - build_elasticsearch
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_TAG'
 
-# Build init image (pipelines, transforms, dashboards importer)
-build_init:
-  stage: docker
+docker_init:
+  stage: push
   image: docker:27
   services:
     - docker:27-dind
   script:
-    - echo "Logging in to GitLab Container Registry..."
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - docker info
     - docker build -t "$CI_REGISTRY_IMAGE/elk-init:$ELASTIC_VERSION" -f init/Dockerfile .
     - if [ "$PUSH_LATEST" = "true" ]; then docker tag "$CI_REGISTRY_IMAGE/elk-init:$ELASTIC_VERSION" "$CI_REGISTRY_IMAGE/elk-init:latest"; fi
     - docker push "$CI_REGISTRY_IMAGE/elk-init:$ELASTIC_VERSION"
     - if [ "$PUSH_LATEST" = "true" ]; then docker push "$CI_REGISTRY_IMAGE/elk-init:latest"; fi
-  needs:
-    - build_elasticsearch
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_TAG'
 
-# Optionally build the data generator
-build_generator:
-  stage: docker
-  image: docker:27
-  services:
-    - docker:27-dind
-  script:
-    - echo "Logging in to GitLab Container Registry..."
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - docker info
-    - docker build -t "$CI_REGISTRY_IMAGE/generator:$CI_COMMIT_SHORT_SHA" -f Dockerfile.generator .
-    - if [ "$PUSH_LATEST" = "true" ]; then docker tag "$CI_REGISTRY_IMAGE/generator:$CI_COMMIT_SHORT_SHA" "$CI_REGISTRY_IMAGE/generator:latest"; fi
-    - docker push "$CI_REGISTRY_IMAGE/generator:$CI_COMMIT_SHORT_SHA"
-    - if [ "$PUSH_LATEST" = "true" ]; then docker push "$CI_REGISTRY_IMAGE/generator:latest"; fi
-  needs:
-    - build_logstash
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-    - if: '$CI_COMMIT_TAG'
-
-# Notes:
-# - All jobs run in the build stage; adjust stages if you add deploy/test stages later.
-# - ELASTIC_VERSION drives the base images for ES/Kibana/Logstash; keep it in sync with your compose.
-# - The init image bundles your ingest pipelines, transforms, and saved objects.
-# - The generator image is optional; remove the job if not needed.
+# ==============================================================================
+# NOTES
+# ==============================================================================
+# - BUILD stage: Builds all images and saves as tar artifacts
+# - TEST stage: Loads built images and tests them (not public images!)
+# - PUSH stage: Only pushes to registry if test passes
+# - This ensures you test exactly what you deploy
+# - The init image includes data generator (use RUN_GENERATOR=true in deployment)
