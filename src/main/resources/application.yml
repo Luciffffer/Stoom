@@ -1,0 +1,91 @@
+spring:
+  application:
+    name: anti-corruption-layer
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWK_SET_URI:http://localhost:8180/auth/realms/stoom/protocol/openid-connect/certs}
+      client:
+        registration:
+          keycloak:
+            client-id: ${CLIENT_ID:anti-corruption-layer}
+            client-secret: ${CLIENT_SECRET}
+            authorization-grant-type: client_credentials
+            scope: openid
+        provider:
+          keycloak:
+            token-uri: ${TOKEN_URI:http://localhost:8180/auth/realms/stoom/protocol/openid-connect/token}
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+#  datasource:
+#    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/postgres?currentSchema=chess
+#    username: ${DB_USER:user}
+#    password: ${DB_PASS:password}
+
+  sql:
+    init:
+      mode: ${SQL_INIT_MODE:never}
+      data-locations: classpath:sql/init.sql
+
+  jpa:
+    hibernate:
+      ddl-auto: ${DDL_AUTO:validate}
+    open-in-view: false
+    defer-datasource-initialization: ${DEFER_DATASOURCE_INIT:false}
+    properties:
+      hibernate:
+        default_schema: chess
+
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBIT_USER:user}
+    password: ${RABBIT_PASS:password}
+
+  jackson:
+    mapper:
+      accept-case-insensitive-enums: true
+
+#  web:
+#    cors:
+#      allowed-origins: http://localhost:5174
+
+service:
+  registration:
+    required: true
+    baseUrl: ${BASE_URL:http://localhost:8081}
+    healthCheckUrl: ${HEALTH_CHECK_URL:http://localhost:8081/actuator/health}
+    version: ${VERSION:1}
+    frontendMountUrl: ${FRONTEND_MOUNT_URL:http://localhost:5174/play/blitz-chess/match}
+    url: ${PLATFORM_SERVICE_URL:http://localhost:8080}
+
+#  ai:
+#    url: ${AI_SERVICE_URL:http://localhost:8000}
+#
+#  jwt:
+#    secret: ${JWT_SECRET:at-least-32-characters-long-secret-key-for-hs256}
+#
+#resilience4j:
+#  circuitbreaker:
+#    instances:
+#      aiPlayerService:
+#        register-health-indicator: true
+#        sliding-window-size: 10
+#        failure-rate-threshold: 50
+#        wait-duration-in-open-state: 10s
+#        permitted-number-of-calls-in-half-open-state: 3
+#        minimum-number-of-calls: 5
+#  retry:
+#    instances:
+#      aiPlayerService:
+#        max-attempts: 3
+#        wait-duration: 500ms
+
+server:
+  port: ${SERVER_PORT:8081}
