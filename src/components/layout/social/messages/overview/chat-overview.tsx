@@ -64,9 +64,7 @@ export function ChatOverview({ onOpenChat }: ChatOverviewProps) {
       />
 
       {activeTab === 'messages' && (
-        <div className="flex flex-col h-[calc(100%-64px)] gap-2">
-          {' '}
-          {/* adjust 64px for your ChatMenu height */}
+        <div className="flex flex-col h-[calc(100%-100px)] gap-2">
           <ChatBotCard />
           <SocialPanelSection
             title="Messages"
