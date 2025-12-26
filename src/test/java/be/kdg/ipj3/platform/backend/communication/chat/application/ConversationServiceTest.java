@@ -8,6 +8,7 @@ import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conve
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationType;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserView;
@@ -163,6 +164,22 @@ class ConversationServiceTest {
         }
 
         @Test
+        void shouldIgnoreGameIdWhenDirectConversation() {
+            // Arrange
+            given(conversationRepository.findDirectBetween(userA, userB))
+                    .willReturn(Optional.empty());
+
+            // Act
+            ConversationDto conversation =
+                    sut.create(ConversationType.DIRECT, List.of(userA, userB), new GameId("test"));
+
+            // Assert
+            assertThat(conversation).isNotNull();
+            assertThat(conversation.gameId()).isNull(); // NOT a game conversation
+            verify(conversationRepository).save(any());
+        }
+
+        @Test
         void shouldReturnExistingDirectConversationIfExists() {
             // Arrange
             Conversation existing = mockConversation(List.of(userA, userB));
@@ -215,6 +232,8 @@ class ConversationServiceTest {
         lenient().when(conversation.getParticipants()).thenReturn(participants);
         lenient().when(conversation.getType()).thenReturn(ConversationType.GROUP);
         lenient().when(conversation.getCreated()).thenReturn(LocalDateTime.now());
+        lenient().when(conversation.getGameId()).thenReturn(null);
+
         return conversation;
     }
 }

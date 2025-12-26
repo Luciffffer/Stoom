@@ -49,9 +49,6 @@ public class OrderService {
     private final PaymentConfig paymentConfig;
 
 
-
-
-
     public OrderService(EmailService emailService, GameRegistryService gameRegistryService, OrderRepository orderRepository, UserApi userApi, PublicFileManager publicFileManager, PaymentProvider paymentProvider, PaymentConfig paymentConfig) {
         this.emailService = emailService;
         this.gameRegistryService = gameRegistryService;
@@ -98,7 +95,6 @@ public class OrderService {
                 )
                 .toList();
     }
-
 
     public boolean doesUserOwnGame(UserId userId, GameId gameId) {
         return !orderRepository.findByUserIdAndGameIdAndOrderStatus(userId, gameId, OrderStatus.PAID).isEmpty();

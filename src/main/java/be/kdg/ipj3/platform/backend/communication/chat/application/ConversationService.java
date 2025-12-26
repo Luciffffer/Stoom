@@ -130,19 +130,15 @@ public class ConversationService {
                 })
                 .toList();
 
-        if(conversation.getGameId().value() != null) {
+        String gameIdValue = null;
+        String gameTitle = null;
+        String gameCoverUrl = null;
+
+        if (conversation.getGameId() != null) {
+            gameIdValue = conversation.getGameId().value();
             var game = gameApi.getGameById(conversation.getGameId());
-            return new ConversationDto(
-                    conversation.getId().id(),
-                    participants,
-                    conversation.getType(),
-                    conversation.getCreated(),
-                    conversation.getGameId().value(),
-                    game.gameSpecs().title(),
-                    game.gameSpecs().coverImageUrl()
-
-
-            );
+            gameTitle = game.gameSpecs().title();
+            gameCoverUrl = game.gameSpecs().coverImageUrl();
         }
 
         return new ConversationDto(
@@ -150,9 +146,9 @@ public class ConversationService {
                 participants,
                 conversation.getType(),
                 conversation.getCreated(),
-                conversation.getGameId().value(),
-                null,
-                null
+                gameIdValue,
+                gameTitle,
+                gameCoverUrl
         );
     }
 
