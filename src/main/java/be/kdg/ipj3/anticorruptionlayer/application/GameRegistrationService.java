@@ -1,25 +1,24 @@
 package be.kdg.ipj3.anticorruptionlayer.application;
 
-import be.kdg.ipj3.anticorruptionlayer.infrastructure.adapter.GameMessageToPlatformRequestMapper;
-import be.kdg.ipj3.anticorruptionlayer.infrastructure.client.platform.PlatformClient;
-import be.kdg.ipj3.anticorruptionlayer.infrastructure.client.platform.dto.RegistrationRequest;
-import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.GameRegisteredMessage;
+import be.kdg.ipj3.anticorruptionlayer.domain.game.Game;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
 public class GameRegistrationService {
+    private static final Logger logger = LoggerFactory.getLogger(GameRegistrationService.class);
+    private final GamePlatformService gamePlatformService;
 
-    private final PlatformClient platformClient;
-    private final GameMessageToPlatformRequestMapper mapper;
-
-    public GameRegistrationService(PlatformClient platformClient, 
-                                   GameMessageToPlatformRequestMapper mapper) {
-        this.platformClient = platformClient;
-        this.mapper = mapper;
+    public GameRegistrationService(GamePlatformService gamePlatformService) {
+        this.gamePlatformService = gamePlatformService;
     }
 
-    public void registerGame(GameRegisteredMessage message) {
-        RegistrationRequest request = mapper.toRegistrationRequest(message);
-        platformClient.registerService(request);
+    public void registerGame(Game game) {
+        logger.info("Registering game: {}", game.getGameId());
+        
+        gamePlatformService.register(game);
+        
+        logger.info("Successfully registered game: {}", game.getGameId());
     }
 }
