@@ -24,7 +24,7 @@ public class RabbitMQGameRegisteredEventConsumer {
     }
 
     @RabbitListener(bindings = @QueueBinding(
-            value = @Queue(value = RabbitMQConstants.TEST_QUEUE),
+            value = @Queue(value = RabbitMQConstants.ACL_QUEUE),
             exchange = @Exchange(value = RabbitMQConstants.GAME_EXCHANGE_NAME, type = "topic"),
             key = RabbitMQConstants.GAME_REGISTERED
     ))
@@ -32,7 +32,7 @@ public class RabbitMQGameRegisteredEventConsumer {
 
 
         log.info("RabbitMQ: Received a message on queue {} with routing key {}: {}",
-                RabbitMQConstants.TEST_QUEUE,
+                RabbitMQConstants.ACL_QUEUE,
                 routingKey,
                 message
         );

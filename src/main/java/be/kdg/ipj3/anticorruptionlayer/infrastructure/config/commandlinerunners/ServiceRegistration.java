@@ -48,7 +48,6 @@ public class ServiceRegistration implements CommandLineRunner {
 
         ExternalRegistrationRequestResponse test = gameServerClient.registerService(UUID.randomUUID(), new ExternalRegistrationRequest("placeholder"));
 
-        System.out.println(test);
         if (!test.status().equals("success")) {
             log.error("Error registering service to game server");
             throw new RuntimeException("Error registering service to game server");

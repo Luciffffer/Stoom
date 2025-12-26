@@ -18,7 +18,7 @@ public class RegistryRabbitMQTopology {
 
     @Bean
     public Queue testQueue() {
-        return QueueBuilder.durable(TEST_QUEUE).build();
+        return QueueBuilder.durable(ACL_QUEUE).build();
     }
 
 

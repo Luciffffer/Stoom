@@ -8,5 +8,5 @@ public class RabbitMQConstants {
     public static final String GAME_REGISTERED = "game.registered";
 
     // Queues (<consumer>.<purpose>)
-    public static final String TEST_QUEUE = "test.queue";
+    public static final String ACL_QUEUE = "acl.game-registered";
 }
