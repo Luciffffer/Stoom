@@ -1,7 +1,7 @@
-INSERT INTO conversations (id, created, type) VALUES
-                                                  ('6fbea283-551f-4485-bdf5-0e39d5f0db5d', NOW(), 'DIRECT'), -- Jiri & Siebe
-                                                  ('22222222-2222-2222-2222-222222222222', NOW(), 'DIRECT'), -- Jiri & Tim
-                                                  ('1a321cff-b5e2-4a32-b3d6-8fc70e9a4790', NOW(), 'GROUP'); -- Jiri & Tim & Siebe
+INSERT INTO conversations (id, created, type, game_id) VALUES
+                                                  ('6fbea283-551f-4485-bdf5-0e39d5f0db5d', NOW(), 'DIRECT', null), -- Jiri & Siebe
+                                                  ('22222222-2222-2222-2222-222222222222', NOW(), 'DIRECT', null), -- Jiri & Tim
+                                                  ('1a321cff-b5e2-4a32-b3d6-8fc70e9a4790', NOW(), 'GROUP', 'tictactoe'); -- Jiri & Tim & Siebe
 
 
 INSERT INTO conversation_participants (conversation_id, user_id) VALUES

@@ -121,4 +121,8 @@ public class Conversation {
     public ConversationType getType() {
         return type;
     }
+
+    public GameId getGameId() {
+        return gameId;
+    }
 }

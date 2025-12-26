@@ -22,4 +22,6 @@ public interface GameApi {
     List<GameDto> getGamesByIds(List<GameId> gameIds);
 
     void updateGameRulesDocumentId(GameId gameId, String documentId);
+
+    GameDto getGameById(GameId gameId);
 }

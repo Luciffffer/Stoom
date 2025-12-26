@@ -10,6 +10,9 @@ public record ConversationDto(
         UUID id,
         List<ChatUserDto> participants,
         ConversationType type,
-        LocalDateTime created
+        LocalDateTime created,
+        String gameId,
+        String gameTitle,
+        String gameCoverImageUrl
 ) {
 }

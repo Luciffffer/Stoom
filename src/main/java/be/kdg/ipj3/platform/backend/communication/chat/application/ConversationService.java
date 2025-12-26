@@ -8,6 +8,7 @@ import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conve
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameApi;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
@@ -24,11 +25,13 @@ public class ConversationService {
     private final ConversationRepository conversationRepository;
     private final UserApi userApi;
     private final PublicFileManager publicFileManager;
+    private final GameApi gameApi;
 
-    public ConversationService(ConversationRepository conversationRepository, UserApi userApi, PublicFileManager publicFileManager) {
+    public ConversationService(ConversationRepository conversationRepository, UserApi userApi, PublicFileManager publicFileManager, GameApi gameApi) {
         this.conversationRepository = conversationRepository;
         this.userApi = userApi;
         this.publicFileManager = publicFileManager;
+        this.gameApi = gameApi;
     }
 
     public ConversationDto getConversationById(UserId requesterId, ConversationId conversationId) {
@@ -127,11 +130,29 @@ public class ConversationService {
                 })
                 .toList();
 
+        if(conversation.getGameId().value() != null) {
+            var game = gameApi.getGameById(conversation.getGameId());
+            return new ConversationDto(
+                    conversation.getId().id(),
+                    participants,
+                    conversation.getType(),
+                    conversation.getCreated(),
+                    conversation.getGameId().value(),
+                    game.gameSpecs().title(),
+                    game.gameSpecs().coverImageUrl()
+
+
+            );
+        }
+
         return new ConversationDto(
                 conversation.getId().id(),
                 participants,
                 conversation.getType(),
-                conversation.getCreated()
+                conversation.getCreated(),
+                conversation.getGameId().value(),
+                null,
+                null
         );
     }
 
