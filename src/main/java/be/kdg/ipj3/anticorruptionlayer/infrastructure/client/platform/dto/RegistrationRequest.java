@@ -1,4 +1,4 @@
-package be.kdg.ipj3.anticorruptionlayer.infrastructure.client.dto;
+package be.kdg.ipj3.anticorruptionlayer.infrastructure.client.platform.dto;
 
 import java.util.List;
 

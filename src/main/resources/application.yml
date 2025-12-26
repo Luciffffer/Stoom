@@ -57,13 +57,15 @@ spring:
 #      allowed-origins: http://localhost:5174
 
 service:
-  registration:
-    required: true
-    baseUrl: ${BASE_URL:http://localhost:8081}
-    healthCheckUrl: ${HEALTH_CHECK_URL:http://localhost:8081/actuator/health}
-    version: ${VERSION:1}
-    frontendMountUrl: ${FRONTEND_MOUNT_URL:http://localhost:5174/play/blitz-chess/match}
-    url: ${PLATFORM_SERVICE_URL:http://localhost:8080}
+  platform:
+    url: ${PLATFORM_SERVICE_URL:http://localhost:8090}
+    registration:
+      required: true
+      baseUrl: ${BASE_URL:http://localhost:8050}
+      healthCheckUrl: ${HEALTH_CHECK_URL:http://localhost:8050/actuator/health}
+      version: ${VERSION:1}
+  game-server:
+    url: ${GAME_SERVER_URL:http://localhost:8080}
 
 #  ai:
 #    url: ${AI_SERVICE_URL:http://localhost:8000}
@@ -88,4 +90,4 @@ service:
 #        wait-duration: 500ms
 
 server:
-  port: ${SERVER_PORT:8081}
+  port: ${SERVER_PORT:8050}
