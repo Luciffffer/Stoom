@@ -64,18 +64,39 @@ export function ChatOverview({ onOpenChat }: ChatOverviewProps) {
       />
 
       {activeTab === 'messages' && (
-        <>
+        <div className="flex flex-col h-[calc(100%-64px)] gap-2">
+          {' '}
+          {/* adjust 64px for your ChatMenu height */}
           <ChatBotCard />
-          <SocialPanelSection title="Messages">
+          <SocialPanelSection
+            title="Messages"
+            className="flex flex-col max-h-[50%] overflow-auto"
+          >
             <ChatList
-              conversations={filteredConversations}
+              conversations={filteredConversations?.filter(
+                c => c.type === 'DIRECT'
+              )}
               shouldShowSkeleton={isLoading || isError}
               loggedInUserId={loggedInUser?.id}
               onChatClick={onOpenChat}
             />
           </SocialPanelSection>
-        </>
+          <SocialPanelSection
+            title="Group messages"
+            className="flex flex-col max-h-[50%] overflow-auto"
+          >
+            <ChatList
+              conversations={filteredConversations?.filter(
+                c => c.type === 'GROUP'
+              )}
+              shouldShowSkeleton={isLoading || isError}
+              loggedInUserId={loggedInUser?.id}
+              onChatClick={onOpenChat}
+            />
+          </SocialPanelSection>
+        </div>
       )}
+
       {activeTab === 'new' && (
         <SocialPanelSection title="New message">
           <ChatNewList
