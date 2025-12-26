@@ -24,7 +24,7 @@ public class Conversation {
 
     /**
      * Do not use this constructor directly in domain logic. Instead, use
-     * {@link #createDirectMessage(UserId, UserId)} or {@link #createGroupChat(List)}.
+     * {@link #createDirectMessage(UserId, UserId)} or {@link #createGroupChat(List, GameId)}.
      * Creates a new Conversation. This constructor checks that the list of participants
      * matches the rules for the given chat type.
      */

@@ -1,12 +1,17 @@
 package be.kdg.ipj3.platform.backend.communication.chat.application;
 
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
+import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
+import be.kdg.ipj3.platform.backend.communication.chat.application.dtos.ChatUserDto;
+import be.kdg.ipj3.platform.backend.communication.chat.application.dtos.ConversationDto;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationType;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserView;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -17,23 +22,31 @@ import java.util.Optional;
 @Service
 public class ConversationService {
     private final ConversationRepository conversationRepository;
+    private final UserApi userApi;
+    private final PublicFileManager publicFileManager;
 
-    public ConversationService(ConversationRepository conversationRepository) {
+    public ConversationService(ConversationRepository conversationRepository, UserApi userApi, PublicFileManager publicFileManager) {
         this.conversationRepository = conversationRepository;
+        this.userApi = userApi;
+        this.publicFileManager = publicFileManager;
     }
 
-    public Conversation getConversationById(UserId requesterId,ConversationId conversationId) {
+    public ConversationDto getConversationById(UserId requesterId, ConversationId conversationId) {
         Conversation conversation = conversationRepository.findById(conversationId)
                 .orElseThrow(conversationId::notFound);
 
         if(!conversation.isParticipant(requesterId)) {
             throw new ForbiddenException("User is not allowed to access this conversation.");
         }
-        return conversation;
+
+        // map to dto
+
+        return mapToDto(conversation);
     }
 
-    public List<Conversation> getConversationsOfUser(UserId userId) {
-        return conversationRepository.findAllOfUser(userId);
+    public List<ConversationDto> getConversationsOfUser(UserId userId) {
+        List<Conversation> conversations =  conversationRepository.findAllOfUser(userId);
+        return mapToDto(conversations);
     }
 
 
@@ -42,7 +55,7 @@ public class ConversationService {
      * For GROUP conversations, at least 2 participants are required. OPTIONAL gameId can be provided.
      * For AIBOT conversations, exactly 1 participant is required.
      */
-    public Conversation create(ConversationType type, List<UserId> participantIds, GameId gameId) {
+    public ConversationDto create(ConversationType type, List<UserId> participantIds, GameId gameId) {
         if (type == ConversationType.DIRECT) {
             if (participantIds.size() != 2) {
                 throw new IllegalArgumentException("Direct message conversations must have exactly 2 participants.");
@@ -61,41 +74,70 @@ public class ConversationService {
             if(participantIds.size() != 1) {
                 throw new IllegalArgumentException("AI bot conversations must have exactly 1 participant.");
             }
-            return createAIBotConversation(participantIds.get(0));
+            return createAIBotConversation(participantIds.getFirst());
 
         }
         throw new UnsupportedOperationException("Conversation type not supported: " + type);
     }
 
-    private Conversation createDirectConversation(UserId userA, UserId userB) {
+    private ConversationDto createDirectConversation(UserId userA, UserId userB) {
         // Check if conversation already exists
         Optional<Conversation> existing = conversationRepository.findDirectBetween(userA, userB);
 
         if (existing.isPresent()) {
-            return existing.get(); // Return existing instead of creating a duplicate
+            return mapToDto(existing.get()); // Return existing instead of creating a duplicate
         }
 
         Conversation conversation = Conversation.createDirectMessage(userA, userB);
         conversationRepository.save(conversation);
-        return conversation;
+        return mapToDto(conversation);
     }
 
-    private Conversation createGroupConversation(List<UserId> participantIds, GameId gameId) {
+    private ConversationDto createGroupConversation(List<UserId> participantIds, GameId gameId) {
         Conversation conversation = Conversation.createGroupChat(participantIds, gameId);
         conversationRepository.save(conversation);
-        return conversation;
+        return mapToDto(conversation);
     }
 
-    private Conversation createAIBotConversation(UserId userId) {
+    private ConversationDto createAIBotConversation(UserId userId) {
         // Check if AI bot conversation already exists
         Optional<Conversation> existing = conversationRepository.findAiBotFor(userId);
 
         if (existing.isPresent()) {
-            return existing.get(); // Return existing instead of creating a duplicate
+            return mapToDto(existing.get()); // Return existing instead of creating a duplicate
         }
 
         Conversation conversation = Conversation.createAIBotConversation(userId);
         conversationRepository.save(conversation);
-        return conversation;
+        return mapToDto(conversation);
+    }
+
+
+
+    private ConversationDto mapToDto(Conversation conversation) {
+        List<ChatUserDto> participants = conversation.getParticipants()
+                .stream()
+                .map(userId -> {
+                    UserView user = userApi.getUserById(userId.id());
+                    return new ChatUserDto(
+                            user.id(),
+                            user.username(),
+                            publicFileManager.getPublicUrl(user.avatarUrl())
+                    );
+                })
+                .toList();
+
+        return new ConversationDto(
+                conversation.getId().id(),
+                participants,
+                conversation.getType(),
+                conversation.getCreated()
+        );
+    }
+
+    private List<ConversationDto> mapToDto(List<Conversation> conversations) {
+        return conversations.stream()
+                .map(this::mapToDto)
+                .toList();
     }
 }

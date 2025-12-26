@@ -2,11 +2,15 @@ package be.kdg.ipj3.platform.backend.communication.chat.application;
 
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
+import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
+import be.kdg.ipj3.platform.backend.communication.chat.application.dtos.ConversationDto;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationType;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -15,6 +19,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,6 +32,9 @@ import static org.mockito.Mockito.*;
 class ConversationServiceTest {
 
     @Mock private ConversationRepository conversationRepository;
+    @Mock private UserApi userApi;
+    @Mock private PublicFileManager publicFileManager;
+
     @InjectMocks private ConversationService sut;
 
     private UserId userA;
@@ -40,6 +48,20 @@ class ConversationServiceTest {
         userB = UserId.create();
         userC = UserId.create();
         conversationId = ConversationId.create();
+
+        mockUser(userA);
+        mockUser(userB);
+        mockUser(userC);
+    }
+
+    private void mockUser(UserId userId) {
+        UserView user = mock(UserView.class);
+        lenient().when(user.id()).thenReturn(userId.id());
+        lenient().when(user.username()).thenReturn("user-" + userId.id());
+        lenient().when(user.avatarUrl()).thenReturn("avatar.png");
+
+        lenient().when(userApi.getUserById(userId.id())).thenReturn(user);
+        lenient().when(publicFileManager.getPublicUrl(any())).thenReturn("public-url");
     }
 
     @Nested
@@ -48,29 +70,32 @@ class ConversationServiceTest {
         @Test
         void shouldReturnConversationWhenUserIsParticipant() {
             // Arrange
-            Conversation conversation = mock(Conversation.class);
+            Conversation conversation = mockConversation(List.of(userA));
             given(conversationRepository.findById(conversationId))
                     .willReturn(Optional.of(conversation));
             given(conversation.isParticipant(userA)).willReturn(true);
 
             // Act
-            Conversation result = sut.getConversationById(userA, conversationId);
+            ConversationDto result =
+                    sut.getConversationById(userA, conversationId);
 
             // Assert
-            assertThat(result).isEqualTo(conversation);
+            assertThat(result).isNotNull();
+            assertThat(result.participants()).hasSize(1);
         }
 
         @Test
         void shouldThrowForbiddenWhenUserNotParticipant() {
             // Arrange
-            Conversation conversation = mock(Conversation.class);
+            Conversation conversation = mockConversation(List.of(userB));
             given(conversationRepository.findById(conversationId))
                     .willReturn(Optional.of(conversation));
             given(conversation.isParticipant(userA)).willReturn(false);
 
             // Act + Assert
-            assertThatThrownBy(() -> sut.getConversationById(userA, conversationId))
-                    .isInstanceOf(ForbiddenException.class);
+            assertThatThrownBy(() ->
+                    sut.getConversationById(userA, conversationId)
+            ).isInstanceOf(ForbiddenException.class);
         }
 
         @Test
@@ -80,8 +105,9 @@ class ConversationServiceTest {
                     .willReturn(Optional.empty());
 
             // Act + Assert
-            assertThatThrownBy(() -> sut.getConversationById(userA, conversationId))
-                    .isInstanceOf(NotFoundException.class);
+            assertThatThrownBy(() ->
+                    sut.getConversationById(userA, conversationId)
+            ).isInstanceOf(NotFoundException.class);
         }
     }
 
@@ -91,23 +117,27 @@ class ConversationServiceTest {
         @Test
         void shouldReturnListOfConversations() {
             // Arrange
-            Conversation conversation = mock(Conversation.class);
-            given(conversationRepository.findAllOfUser(userA)).willReturn(List.of(conversation));
+            Conversation conversation = mockConversation(List.of(userA));
+            given(conversationRepository.findAllOfUser(userA))
+                    .willReturn(List.of(conversation));
 
             // Act
-            List<Conversation> result = sut.getConversationsOfUser(userA);
+            List<ConversationDto> result =
+                    sut.getConversationsOfUser(userA);
 
             // Assert
-            assertThat(result).hasSize(1).contains(conversation);
+            assertThat(result).hasSize(1);
         }
 
         @Test
         void shouldReturnEmptyListWhenNoConversations() {
             // Arrange
-            given(conversationRepository.findAllOfUser(userA)).willReturn(List.of());
+            given(conversationRepository.findAllOfUser(userA))
+                    .willReturn(List.of());
 
             // Act
-            List<Conversation> result = sut.getConversationsOfUser(userA);
+            List<ConversationDto> result =
+                    sut.getConversationsOfUser(userA);
 
             // Assert
             assertThat(result).isEmpty();
@@ -120,36 +150,40 @@ class ConversationServiceTest {
         @Test
         void shouldCreateDirectConversationWhenNotExists() {
             // Arrange
-            given(conversationRepository.findDirectBetween(userA, userB)).willReturn(Optional.empty());
+            given(conversationRepository.findDirectBetween(userA, userB))
+                    .willReturn(Optional.empty());
 
             // Act
-            Conversation conversation = sut.create(ConversationType.DIRECT, List.of(userA, userB));
+            ConversationDto conversation =
+                    sut.create(ConversationType.DIRECT, List.of(userA, userB), null);
 
             // Assert
             assertThat(conversation).isNotNull();
-            verify(conversationRepository).save(conversation);
+            verify(conversationRepository).save(any());
         }
 
         @Test
         void shouldReturnExistingDirectConversationIfExists() {
             // Arrange
-            Conversation existing = mock(Conversation.class);
+            Conversation existing = mockConversation(List.of(userA, userB));
             given(conversationRepository.findDirectBetween(userA, userB))
                     .willReturn(Optional.of(existing));
 
             // Act
-            Conversation result = sut.create(ConversationType.DIRECT, List.of(userA, userB));
+            ConversationDto result =
+                    sut.create(ConversationType.DIRECT, List.of(userA, userB), null);
 
             // Assert
-            assertThat(result).isEqualTo(existing);
+            assertThat(result).isNotNull();
             verify(conversationRepository, never()).save(any());
         }
 
         @Test
         void shouldThrowWhenDirectConversationHasNotTwoParticipants() {
             // Arrange + Act + Assert
-            assertThatThrownBy(() -> sut.create(ConversationType.DIRECT, List.of(userA)))
-                    .isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() ->
+                    sut.create(ConversationType.DIRECT, List.of(userA), null)
+            ).isInstanceOf(IllegalArgumentException.class);
         }
 
         @Test
@@ -158,19 +192,29 @@ class ConversationServiceTest {
             List<UserId> participants = List.of(userA, userB, userC);
 
             // Act
-            Conversation groupConversation = sut.create(ConversationType.GROUP, participants);
+            ConversationDto groupConversation =
+                    sut.create(ConversationType.GROUP, participants, null);
 
             // Assert
             assertThat(groupConversation).isNotNull();
-            verify(conversationRepository).save(groupConversation);
+            verify(conversationRepository).save(any());
         }
 
         @Test
-        void shouldThrowWhenGroupHasLessThanOneParticipants() {
+        void shouldThrowWhenGroupHasLessThanTwoParticipants() {
             // Arrange + Act + Assert
-            assertThatThrownBy(() -> sut.create(ConversationType.GROUP, List.of()))
-                    .isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() ->
+                    sut.create(ConversationType.GROUP, List.of(userA), null)
+            ).isInstanceOf(IllegalArgumentException.class);
         }
     }
 
+    private Conversation mockConversation(List<UserId> participants) {
+        Conversation conversation = mock(Conversation.class);
+        lenient().when(conversation.getId()).thenReturn(conversationId);
+        lenient().when(conversation.getParticipants()).thenReturn(participants);
+        lenient().when(conversation.getType()).thenReturn(ConversationType.GROUP);
+        lenient().when(conversation.getCreated()).thenReturn(LocalDateTime.now());
+        return conversation;
+    }
 }

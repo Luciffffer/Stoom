@@ -4,7 +4,7 @@ import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketMessagePublisher;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketTopics;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationApi;
-import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationView;
+import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.LobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
@@ -89,11 +89,11 @@ public class LobbyEventListener {
                 .collect(Collectors.toList());
 
         // Create the conversation
-        ConversationView conversation = conversationApi.createGroupConversation(userIds, new GameId(event.getGameId().id()));
-        lobby.addConversation(conversation.id());
+        ConversationId conversationId = conversationApi.createGroupConversation(userIds, new GameId(event.getGameId().id()));
+        lobby.addConversation(conversationId);
         lobbyRepository.save(lobby);
 
-        log.info("Added conversation ID {} to lobby ID {}", conversation.id(), event.getLobbyId());
+        log.info("Added conversation ID {} to lobby ID {}", conversationId, event.getLobbyId());
 
         webSocketMessagePublisher.publish(WebSocketTopics.lobby(event.getLobbyId().id()), LobbyDto.fromLobbyEnrichedWithPlayerProjections(lobby, fetchProjectionsForLobby(lobby)));
         log.info("LOBBY STATE {}", lobby.getStatus());

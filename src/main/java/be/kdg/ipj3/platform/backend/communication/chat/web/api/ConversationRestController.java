@@ -2,14 +2,13 @@ package be.kdg.ipj3.platform.backend.communication.chat.web.api;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
-import be.kdg.ipj3.platform.backend.communication.chat.application.ConversationMapper;
 import be.kdg.ipj3.platform.backend.communication.chat.application.ConversationService;
 import be.kdg.ipj3.platform.backend.communication.chat.application.MessageService;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.Message;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageId;
-import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.ConversationDto;
+import be.kdg.ipj3.platform.backend.communication.chat.application.dtos.ConversationDto;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.MessageDto;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.MessagesResponseDto;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.NewConversationDto;
@@ -30,15 +29,13 @@ public class ConversationRestController {
 
     private static final Logger log = LogManager.getLogger(ConversationRestController.class);
     private final ConversationService conversationService;
-    private final ConversationMapper conversationMapper;
     private final AuthenticatedUserProvider authenticatedUserProvider;
     private final MessageService messageService;
 
 
-    public ConversationRestController(AuthenticatedUserProvider authenticatedUserProvider, ConversationService conversationService, ConversationMapper conversationMapper, MessageService messageService) {
+    public ConversationRestController(AuthenticatedUserProvider authenticatedUserProvider, ConversationService conversationService , MessageService messageService) {
         this.authenticatedUserProvider = authenticatedUserProvider;
         this.conversationService = conversationService;
-        this.conversationMapper = conversationMapper;
         this.messageService = messageService;
     }
 
@@ -55,16 +52,14 @@ public class ConversationRestController {
                 .map(UserId::new)
                 .toList();
 
-        Conversation conversation = conversationService.create(dto.type(), participantIds, null);
-        return conversationMapper.toDto(conversation);
+        return conversationService.create(dto.type(), participantIds, null);
     }
 
 
     @GetMapping("/{conversationId}")
     public ConversationDto getConversation(@PathVariable UUID conversationId) {
         final UserId requesterId = new UserId(authenticatedUserProvider.getUserId());
-        Conversation conversation = conversationService.getConversationById(requesterId, new ConversationId(conversationId));
-        return conversationMapper.toDto(conversation);
+        return conversationService.getConversationById(requesterId, new ConversationId(conversationId));
     }
 
     @GetMapping("/{conversationId}/messages")
@@ -98,7 +93,6 @@ public class ConversationRestController {
         log.info("Getting conversations");
         log.info("Getting conversations of user {}", authenticatedUserProvider.getUserId());
         UserId authenticatedUserId = new UserId(authenticatedUserProvider.getUserId());
-        List<Conversation> conversations = conversationService.getConversationsOfUser(authenticatedUserId);
-        return conversationMapper.toDto(conversations);
+        return conversationService.getConversationsOfUser(authenticatedUserId);
     }
 }
