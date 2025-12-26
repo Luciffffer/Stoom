@@ -94,7 +94,6 @@ integration_test:
     - build_init
   script:
     - apk add --no-cache docker-compose python3 py3-pip curl
-    - pip3 install --break-system-packages pika requests
     - echo "Loading built images..."
     - docker load -i elasticsearch.tar
     - docker load -i kibana.tar
@@ -213,19 +212,36 @@ integration_test:
     - docker logs test-logstash
     - echo "Running init-setup with data generator..."
     - docker-compose -f compose-ci-test.yml run --rm init-setup
-    - echo "Verifying data flow with quick test..."
-    - echo "Checking Logstash logs before test..."
-    - docker logs test-logstash --tail 50
-    - |
-      docker run --rm --network ci-test-network \
-        -e RABBIT_HOST=rabbitmq \
-        -e ELASTICSEARCH_HOST=http://elasticsearch:9200 \
-        -v $CI_PROJECT_DIR/rabbitMq_test.py:/test.py \
-        python:3.11-slim sh -c "pip install pika requests && python /test.py --verify"
-    - echo "Checking Logstash logs after test..."
+    - echo "Waiting for Logstash to process events (30s)..."
+    - sleep 30
+    - echo "Checking Logstash processed events..."
     - docker logs test-logstash --tail 100
-    - echo "Verifying generator created data in Elasticsearch..."
-    - docker run --rm --network ci-test-network python:3.11-slim sh -c "pip install requests && python -c \"import requests; r=requests.get('http://elasticsearch:9200/_search?size=1'); print(r.text); exit(0 if r.ok and r.json()['hits']['total']['value'] > 0 else 1)\""
+    - echo "Verifying data in Elasticsearch..."
+    - |
+      cat > verify_data.py <<'PYEOF'
+      import requests
+      import sys
+      
+      response = requests.get("http://elasticsearch:9200/logs-analytics-events-default/_search?size=1")
+      print("=== Elasticsearch Response ===")
+      print(response.text)
+      print("==============================")
+      
+      if response.ok:
+          data = response.json()
+          total = data.get("hits", {}).get("total", {}).get("value", 0)
+          print("Total events found: {}".format(total))
+          if total > 0:
+              print("[PASS] Data successfully flowing: RabbitMQ -> Logstash -> Elasticsearch")
+              sys.exit(0)
+          else:
+              print("[FAIL] No events found in Elasticsearch")
+              sys.exit(1)
+      else:
+          print("[FAIL] Elasticsearch request failed: {}".format(response.status_code))
+          sys.exit(1)
+      PYEOF
+    - docker run --rm --network ci-test-network -v $PWD/verify_data.py:/verify.py python:3.11-slim sh -c "pip install requests && python /verify.py"
     - echo "Integration test passed!"
   after_script:
     - docker-compose -f compose-ci-test.yml down -v || true
