@@ -84,6 +84,21 @@ export function ChatBody({
     return () => el.removeEventListener('scroll', handleScroll);
   }, [messages, hasMore, loadMoreMessages, nextCursor]);
 
+  const gameStartedMessage = () => {
+    return (
+      <div className="flex flex-col items-center gap-3 p-3 self-center">
+        <img
+          src={conversation.gameCoverImageUrl}
+          alt={conversation.gameTitle}
+          className="w-10 h-10 rounded-md object-cover"
+        />
+        <span className="font-medium text-muted-foreground">
+          {conversation.gameTitle} started
+        </span>
+      </div>
+    );
+  };
+
   const renderMessageList = (
     groups: MessageGroup[],
     isSkeleton: boolean = false
@@ -97,6 +112,10 @@ export function ChatBody({
           <Spinner className="w-6 h-6 text-muted-foreground" />
         </div>
       )}
+
+      {conversation.gameTitle &&
+        conversation.gameCoverImageUrl &&
+        gameStartedMessage()}
 
       {!isFetchingMore &&
         !isSkeleton &&
@@ -142,8 +161,11 @@ export function ChatBody({
   if (!messages || messages.length === 0) {
     return (
       <div className="flex flex-col h-full px-3 overflow-y-scroll">
+        {conversation.gameTitle &&
+          conversation.gameCoverImageUrl &&
+          gameStartedMessage()}
         <div className="flex-grow flex items-center justify-center">
-          <p className="text-muted-foreground text-md">
+          <p className="text-muted-foreground text-md text-center">
             No messages yet. Start the conversation!
           </p>
         </div>

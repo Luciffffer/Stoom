@@ -7,6 +7,9 @@ export interface Conversation {
   participants: ChatUser[];
   type: ConversationType;
   created: string;
+  gameId?: string;
+  gameTitle?: string;
+  gameCoverImageUrl?: string;
 }
 
 export interface NewConversationDto {
