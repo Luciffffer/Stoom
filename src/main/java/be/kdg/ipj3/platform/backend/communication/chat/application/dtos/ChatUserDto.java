@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos;
+package be.kdg.ipj3.platform.backend.communication.chat.application.dtos;
 
 import java.util.UUID;
 

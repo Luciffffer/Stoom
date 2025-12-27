@@ -80,7 +80,7 @@ class ConversationTest {
             List<UserId> participants = List.of(userA, userB, userC);
 
             // Act
-            Conversation conversation = Conversation.createGroupChat(participants);
+            Conversation conversation = Conversation.createGroupChat(participants, null);
 
             // Assert
             assertNotNull(conversation.getId());
@@ -94,7 +94,7 @@ class ConversationTest {
         void createGroupChatShouldThrowWhenParticipantsIsNull() {
             // Act + Assert
             assertThrows(IllegalArgumentException.class,
-                    () -> Conversation.createGroupChat(null)
+                    () -> Conversation.createGroupChat(null, null)
             );
         }
 
@@ -102,7 +102,7 @@ class ConversationTest {
         void createGroupChatShouldThrowWhenParticipantsIsEmpty() {
             // Act + Assert
             assertThrows(IllegalArgumentException.class,
-                    () -> Conversation.createGroupChat(Collections.emptyList())
+                    () -> Conversation.createGroupChat(Collections.emptyList(), null)
             );
         }
 
@@ -113,7 +113,7 @@ class ConversationTest {
 
             // Act + Assert
             assertThrows(IllegalArgumentException.class,
-                    () -> Conversation.createGroupChat(participantsWithDuplicates)
+                    () -> Conversation.createGroupChat(participantsWithDuplicates, null)
             );
         }
 
@@ -124,7 +124,7 @@ class ConversationTest {
 
             // Act + Assert
             assertThrows(IllegalArgumentException.class,
-                    () -> Conversation.createGroupChat(participants)
+                    () -> Conversation.createGroupChat(participants, null)
             );
         }
     }
@@ -139,7 +139,7 @@ class ConversationTest {
         void constructorShouldThrowWhenParticipantsListIsNull() {
             // Act + Assert
             assertThrows(IllegalArgumentException.class,
-                    () -> new Conversation(convoId, null, ConversationType.GROUP, now)
+                    () -> new Conversation(convoId, null, ConversationType.GROUP, now, null)
             );
         }
 
@@ -147,7 +147,7 @@ class ConversationTest {
         void constructorShouldThrowWhenParticipantsListIsEmpty() {
             // Act + Assert
             assertThrows(IllegalArgumentException.class,
-                    () -> new Conversation(convoId, Collections.emptyList(), ConversationType.GROUP, now)
+                    () -> new Conversation(convoId, Collections.emptyList(), ConversationType.GROUP, now, null)
             );
         }
 
@@ -158,7 +158,7 @@ class ConversationTest {
 
             // Act + Assert
             assertThrows(IllegalArgumentException.class,
-                    () -> new Conversation(convoId, participantsWithDuplicates, ConversationType.GROUP, now)
+                    () -> new Conversation(convoId, participantsWithDuplicates, ConversationType.GROUP, now, null)
             );
         }
 
@@ -168,7 +168,8 @@ class ConversationTest {
             List<UserId> participants = List.of(userA, userB);
 
             // Act
-            Conversation conversation = new Conversation(convoId, participants, ConversationType.DIRECT, now);
+            Conversation conversation =
+                    new Conversation(convoId, participants, ConversationType.DIRECT, now, null);
 
             // Assert
             assertNotNull(conversation);
@@ -182,7 +183,7 @@ class ConversationTest {
 
             // Act + Assert
             assertThrows(IllegalArgumentException.class,
-                    () -> new Conversation(convoId, participants, ConversationType.DIRECT, now)
+                    () -> new Conversation(convoId, participants, ConversationType.DIRECT, now, null)
             );
         }
 
@@ -193,7 +194,7 @@ class ConversationTest {
 
             // Act + Assert
             assertThrows(IllegalArgumentException.class,
-                    () -> new Conversation(convoId, participants, ConversationType.DIRECT, now)
+                    () -> new Conversation(convoId, participants, ConversationType.DIRECT, now, null)
             );
         }
 
@@ -203,7 +204,8 @@ class ConversationTest {
             List<UserId> participants = List.of(userA, userB, userC);
 
             // Act
-            Conversation conversation = new Conversation(convoId, participants, ConversationType.GROUP, now);
+            Conversation conversation =
+                    new Conversation(convoId, participants, ConversationType.GROUP, now, null);
 
             // Assert
             assertNotNull(conversation);
@@ -217,7 +219,7 @@ class ConversationTest {
 
             // Act + Assert
             assertThrows(IllegalArgumentException.class,
-                    () -> new Conversation(convoId, participants, ConversationType.GROUP, now)
+                    () -> new Conversation(convoId, participants, ConversationType.GROUP, now, null)
             );
         }
 
@@ -228,13 +230,14 @@ class ConversationTest {
 
             // Act + Assert
             assertThrows(IllegalArgumentException.class,
-                    () -> new Conversation(convoId, participants, ConversationType.GROUP, now)
+                    () -> new Conversation(convoId, participants, ConversationType.GROUP, now, null)
             );
         }
     }
 
     @Nested
     class UtilityMethodTests {
+
         @Test
         void isParticipantShouldReturnTrueForExistingParticipant() {
             // Arrange
@@ -258,14 +261,18 @@ class ConversationTest {
         @Test
         void getParticipantsShouldReturnImmutableList() {
             // Arrange
-            List<UserId> originalParticipants = Stream.of(userA, userB, userC).collect(Collectors.toList());
-            Conversation conversation = Conversation.createGroupChat(originalParticipants);
+            List<UserId> originalParticipants =
+                    Stream.of(userA, userB, userC).collect(Collectors.toList());
+            Conversation conversation =
+                    Conversation.createGroupChat(originalParticipants, null);
 
             // Act
             List<UserId> returnedList = conversation.getParticipants();
 
             // Assert
-            assertThrows(UnsupportedOperationException.class, () -> returnedList.add(userD));
+            assertThrows(UnsupportedOperationException.class,
+                    () -> returnedList.add(userD)
+            );
         }
     }
 }

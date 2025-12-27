@@ -54,7 +54,7 @@ public class GameApiImpl implements GameApi {
                 .map(game -> GameDto.fromDomain(
                         game,
                         healthChecks.isGameOnline(game.getGameId()),
-                        publicFileManager, true))
+                        publicFileManager, false))
                 .toList();
     }
 
@@ -86,5 +86,14 @@ public class GameApiImpl implements GameApi {
         log.info("Updated rulesDocumentId for game {} to {}", gameId.value(), documentId);
     }
 
+    @Override
+    public GameDto getGameById(GameId gameId) {
+        Game game = gameRepository.findById(gameId)
+                .orElseThrow(() -> new NotFoundException("Game with id " + gameId.value() + " not found"));
 
+        return GameDto.fromDomain(
+                game,
+                healthChecks.isGameOnline(game.getGameId()),
+                publicFileManager, false);
+    }
 }

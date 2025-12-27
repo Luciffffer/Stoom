@@ -24,7 +24,7 @@ public class DisabledPaymentProvider implements PaymentProvider {
 
     @PostConstruct
     public void init() {
-        log.warn("⚠️⚠️⚠️ Payment provider is DISABLED. All orders will be automatically marked as PAID! ⚠️⚠️⚠️");
+        log.fatal("⚠️⚠️⚠️ Payment provider is DISABLED. All orders will be automatically marked as PAID! ⚠️⚠️⚠️");
     }
 
     private String baseUrl;
