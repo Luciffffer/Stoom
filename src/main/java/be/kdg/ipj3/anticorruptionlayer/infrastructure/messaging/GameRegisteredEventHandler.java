@@ -17,11 +17,17 @@ public class GameRegisteredEventHandler {
     @Value("${service.platform.registration.baseUrl}")
     private String baseUrl;
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GameRegisteredEventHandler.class);
+
     public GameRegisteredEventHandler(GameRegistrationService gameRegistrationService) {
         this.gameRegistrationService = gameRegistrationService;
     }
 
     public void handleGameRegistered(GameRegisteredMessage message) {
+        if (message.registrationId() == null || message.availableAchievements() == null) {
+            log.error("Received incomplete or invalid data from message broker for game registration. Incompatible data identified.");
+            return;
+        }
 
         List<Achievement> achievements = message.availableAchievements().stream()
                 .map(dto -> new Achievement(
