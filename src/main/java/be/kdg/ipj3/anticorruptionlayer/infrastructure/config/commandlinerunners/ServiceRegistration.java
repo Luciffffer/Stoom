@@ -22,6 +22,9 @@ public class ServiceRegistration implements CommandLineRunner {
     @Value("${service.platform.registration.required}")
     private boolean registrationRequired;
 
+    @Value("${service.game-server.frontend-url}")
+    private String gameFrontendUrl;
+
     public ServiceRegistration(
             GameServerClient gameServerClient
     ) {
@@ -46,7 +49,7 @@ public class ServiceRegistration implements CommandLineRunner {
         //
         // This feels a bit hacky, but it's the only way to get the data from the game server
 
-        ExternalRegistrationRequestResponse test = gameServerClient.registerService(UUID.randomUUID(), new ExternalRegistrationRequest("placeholder"));
+        ExternalRegistrationRequestResponse test = gameServerClient.registerService(UUID.randomUUID(), new ExternalRegistrationRequest(gameFrontendUrl));
 
         if (!test.status().equals("success")) {
             log.error("Error registering service to game server");

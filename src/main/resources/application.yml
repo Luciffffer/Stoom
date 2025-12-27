@@ -23,15 +23,15 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
 
-#  datasource:
-#    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/postgres?currentSchema=chess
-#    username: ${DB_USER:user}
-#    password: ${DB_PASS:password}
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/postgres?currentSchema=anti-corruption-layer
+    username: ${DB_USER:user}
+    password: ${DB_PASS:password}
 
-  sql:
-    init:
-      mode: ${SQL_INIT_MODE:never}
-      data-locations: classpath:sql/init.sql
+#  sql:
+#    init:
+#      mode: ${SQL_INIT_MODE:never}
+#      data-locations: classpath:sql/init.sql
 
   jpa:
     hibernate:
@@ -40,7 +40,7 @@ spring:
     defer-datasource-initialization: ${DEFER_DATASOURCE_INIT:false}
     properties:
       hibernate:
-        default_schema: chess
+        default_schema: anti-corruption-layer
 
   rabbitmq:
     host: ${RABBIT_HOST:localhost}
@@ -66,6 +66,7 @@ service:
       version: ${VERSION:1}
   game-server:
     url: ${GAME_SERVER_URL:http://localhost:8080}
+    frontend-url: ${FRONTEND_MOUNT_URL:http://localhost:3333/game/placeholder}
 
 #  ai:
 #    url: ${AI_SERVICE_URL:http://localhost:8000}
