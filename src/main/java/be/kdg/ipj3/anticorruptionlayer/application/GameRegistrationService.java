@@ -27,12 +27,18 @@ public class GameRegistrationService {
     @Value("${service.platform.registration.baseUrl}")
     private String baseUrl;
 
+    @Value("${service.platform.registration.healthCheckUrl}")
+    private String healthCheckUrl;
+
+    @Value("${service.platform.registration.version}")
+    private String version;
+
     private static final GameSpecsDto INITIAL_GAME_SPECS = new GameSpecsDto(
-            "Blitz Chess",
+            "KdG Chess",
             "Immerse yourself in a sleek and intuitive online chess experience where players of all skill levels can challenge opponents " +
                     "from around the world, sharpen their strategy against adaptive AI, and explore a variety of game modes—from rapid matches to deep, " +
                     "contemplative classics—all within a clean interface that makes every move seamless, engaging, and endlessly replayable.",
-            "Stoom",
+            "Karel de Grote Hogeschool",
             new ArrayList<>(
                     List.of("1v1", "Strategy", "Competitive", "Fast-Paced")
             ),
@@ -61,25 +67,30 @@ public class GameRegistrationService {
 
         var request = new RegistrationRequest(
                 registrationId.value().toString(),
-                "http://localhost:8080", // Hardcoded backend URL
-                "http://localhost:8080/actuator/health", // Hardcoded health check
+                baseUrl,
+                healthCheckUrl,
                 frontendUrl,
-                1, // Version
+                Integer.parseInt(version),
                 new GameSpecsDto(
-                        "Chess",
-                        "A classic strategy game",
-                        "KDG",
-                        List.of("Strategy"),
+                        INITIAL_GAME_SPECS.title(),
+                        INITIAL_GAME_SPECS.description(),
+                        INITIAL_GAME_SPECS.publisher(),
+                        INITIAL_GAME_SPECS.categories(),
                         INITIAL_GAME_SPECS.playerCount(),
-                        baseUrl + "/header.jpg",
-                        baseUrl + "/header.jpg",
-                        List.of(),
-                        java.math.BigDecimal.ZERO
+                        baseUrl + "/kdg-chess-cover.jpg",
+                        baseUrl + "/kdg-chess-header.jpg",
+                        new ArrayList<>(
+                                List.of(
+                                        this.baseUrl + "/screenshots/kdg-chess-screenshot-1.jpg",
+                                        this.baseUrl + "/screenshots/kdg-chess-screenshot-2.jpg"
+                                )
+                        ),
+                        INITIAL_GAME_SPECS.price()
                 ),
                 achievements.stream()
                         .map(AchievementDto::fromDomain)
                         .toList(),
-                List.of(), // Supported AI bots
+                List.of(), // Empty list because no AI bots supported
                 "Standard Chess Rules"
         );
 

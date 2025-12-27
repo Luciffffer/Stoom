@@ -41,7 +41,7 @@ public class GameRegisteredEventHandler {
     }
 
     private String formatAchievementName(String code) {
-        String rawCode = code.replace("-", " ").toLowerCase();
+        String rawCode = code.replace("_", " ").toLowerCase();
         return rawCode.substring(0, 1).toUpperCase() + rawCode.substring(1);
     }
 }
