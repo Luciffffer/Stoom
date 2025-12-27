@@ -61,6 +61,13 @@ export function ChatCard({
               : otherParticipants.map((p: ChatUser) => p.username).join(', ')}
           </h5>
         </div>
+        {conversation.gameId && conversation.gameCoverImageUrl && (
+          <img
+            src={conversation.gameCoverImageUrl}
+            alt="Game cover"
+            className="w-8 h-8 aspect-square object-cover rounded-md"
+          />
+        )}
       </div>
     );
   }

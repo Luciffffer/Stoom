@@ -82,7 +82,7 @@ export function ChatHeader({
   })();
 
   return (
-    <div className="flex gap-2 items-center pb-3 ">
+    <div className="flex gap-2 items-center pb-3">
       {onNavigateBack && (
         <Button variant="ghost" size="icon" onClick={onNavigateBack}>
           <ArrowLeftIcon />
