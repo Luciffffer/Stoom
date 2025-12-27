@@ -14,6 +14,18 @@ variables:
   DOCKER_TLS_CERTDIR: ""
   ELASTIC_VERSION: "8.15.1"
   PUSH_LATEST: "true"
+  ES_IMAGE_TAG_SHA: "$CI_REGISTRY_IMAGE/elasticsearch:$CI_COMMIT_SHA"
+  ES_IMAGE_TAG_VERSION: "$CI_REGISTRY_IMAGE/elasticsearch:$ELASTIC_VERSION"
+  ES_IMAGE_TAG_LATEST: "$CI_REGISTRY_IMAGE/elasticsearch:latest"
+  KIBANA_IMAGE_TAG_SHA: "$CI_REGISTRY_IMAGE/kibana:$CI_COMMIT_SHA"
+  KIBANA_IMAGE_TAG_VERSION: "$CI_REGISTRY_IMAGE/kibana:$ELASTIC_VERSION"
+  KIBANA_IMAGE_TAG_LATEST: "$CI_REGISTRY_IMAGE/kibana:latest"
+  LOGSTASH_IMAGE_TAG_SHA: "$CI_REGISTRY_IMAGE/logstash:$CI_COMMIT_SHA"
+  LOGSTASH_IMAGE_TAG_VERSION: "$CI_REGISTRY_IMAGE/logstash:$ELASTIC_VERSION"
+  LOGSTASH_IMAGE_TAG_LATEST: "$CI_REGISTRY_IMAGE/logstash:latest"
+  INIT_IMAGE_TAG_SHA: "$CI_REGISTRY_IMAGE/elk-init:$CI_COMMIT_SHA"
+  INIT_IMAGE_TAG_VERSION: "$CI_REGISTRY_IMAGE/elk-init:$ELASTIC_VERSION"
+  INIT_IMAGE_TAG_LATEST: "$CI_REGISTRY_IMAGE/elk-init:latest"
 
 # ==============================================================================
 # STAGE: BUILD (build images and save as artifacts)
@@ -259,12 +271,18 @@ docker_elasticsearch:
   image: docker:27
   services:
     - docker:27-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375/
+    DOCKER_TLS_CERTDIR: ""
   script:
+    - echo "Logging in to GitLab Container Registry..."
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - docker build --build-arg ELASTIC_VERSION=$ELASTIC_VERSION -t "$CI_REGISTRY_IMAGE/elasticsearch:$ELASTIC_VERSION" -f elasticsearch/Dockerfile .
-    - if [ "$PUSH_LATEST" = "true" ]; then docker tag "$CI_REGISTRY_IMAGE/elasticsearch:$ELASTIC_VERSION" "$CI_REGISTRY_IMAGE/elasticsearch:latest"; fi
-    - docker push "$CI_REGISTRY_IMAGE/elasticsearch:$ELASTIC_VERSION"
-    - if [ "$PUSH_LATEST" = "true" ]; then docker push "$CI_REGISTRY_IMAGE/elasticsearch:latest"; fi
+    - echo "Building Elasticsearch Docker image..."
+    - docker build --build-arg ELASTIC_VERSION=$ELASTIC_VERSION -t $ES_IMAGE_TAG_SHA -t $ES_IMAGE_TAG_VERSION -t $ES_IMAGE_TAG_LATEST -f elasticsearch/Dockerfile .
+    - echo "Pushing Elasticsearch Docker images to registry..."
+    - docker push $ES_IMAGE_TAG_SHA
+    - docker push $ES_IMAGE_TAG_VERSION
+    - docker push $ES_IMAGE_TAG_LATEST
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_TAG'
 
@@ -273,12 +291,18 @@ docker_kibana:
   image: docker:27
   services:
     - docker:27-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375/
+    DOCKER_TLS_CERTDIR: ""
   script:
+    - echo "Logging in to GitLab Container Registry..."
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - docker build --build-arg ELASTIC_VERSION=$ELASTIC_VERSION -t "$CI_REGISTRY_IMAGE/kibana:$ELASTIC_VERSION" -f kibana/Dockerfile .
-    - if [ "$PUSH_LATEST" = "true" ]; then docker tag "$CI_REGISTRY_IMAGE/kibana:$ELASTIC_VERSION" "$CI_REGISTRY_IMAGE/kibana:latest"; fi
-    - docker push "$CI_REGISTRY_IMAGE/kibana:$ELASTIC_VERSION"
-    - if [ "$PUSH_LATEST" = "true" ]; then docker push "$CI_REGISTRY_IMAGE/kibana:latest"; fi
+    - echo "Building Kibana Docker image..."
+    - docker build --build-arg ELASTIC_VERSION=$ELASTIC_VERSION -t $KIBANA_IMAGE_TAG_SHA -t $KIBANA_IMAGE_TAG_VERSION -t $KIBANA_IMAGE_TAG_LATEST -f kibana/Dockerfile .
+    - echo "Pushing Kibana Docker images to registry..."
+    - docker push $KIBANA_IMAGE_TAG_SHA
+    - docker push $KIBANA_IMAGE_TAG_VERSION
+    - docker push $KIBANA_IMAGE_TAG_LATEST
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_TAG'
@@ -288,12 +312,18 @@ docker_logstash:
   image: docker:27
   services:
     - docker:27-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375/
+    DOCKER_TLS_CERTDIR: ""
   script:
+    - echo "Logging in to GitLab Container Registry..."
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - docker build --build-arg ELASTIC_VERSION=$ELASTIC_VERSION -t "$CI_REGISTRY_IMAGE/logstash:$ELASTIC_VERSION" -f logstash/Dockerfile .
-    - if [ "$PUSH_LATEST" = "true" ]; then docker tag "$CI_REGISTRY_IMAGE/logstash:$ELASTIC_VERSION" "$CI_REGISTRY_IMAGE/logstash:latest"; fi
-    - docker push "$CI_REGISTRY_IMAGE/logstash:$ELASTIC_VERSION"
-    - if [ "$PUSH_LATEST" = "true" ]; then docker push "$CI_REGISTRY_IMAGE/logstash:latest"; fi
+    - echo "Building Logstash Docker image..."
+    - docker build --build-arg ELASTIC_VERSION=$ELASTIC_VERSION -t $LOGSTASH_IMAGE_TAG_SHA -t $LOGSTASH_IMAGE_TAG_VERSION -t $LOGSTASH_IMAGE_TAG_LATEST -f logstash/Dockerfile .
+    - echo "Pushing Logstash Docker images to registry..."
+    - docker push $LOGSTASH_IMAGE_TAG_SHA
+    - docker push $LOGSTASH_IMAGE_TAG_VERSION
+    - docker push $LOGSTASH_IMAGE_TAG_LATEST
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_TAG'
@@ -303,12 +333,18 @@ docker_init:
   image: docker:27
   services:
     - docker:27-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375/
+    DOCKER_TLS_CERTDIR: ""
   script:
+    - echo "Logging in to GitLab Container Registry..."
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - docker build -t "$CI_REGISTRY_IMAGE/elk-init:$ELASTIC_VERSION" -f init/Dockerfile .
-    - if [ "$PUSH_LATEST" = "true" ]; then docker tag "$CI_REGISTRY_IMAGE/elk-init:$ELASTIC_VERSION" "$CI_REGISTRY_IMAGE/elk-init:latest"; fi
-    - docker push "$CI_REGISTRY_IMAGE/elk-init:$ELASTIC_VERSION"
-    - if [ "$PUSH_LATEST" = "true" ]; then docker push "$CI_REGISTRY_IMAGE/elk-init:latest"; fi
+    - echo "Building ELK Init Docker image..."
+    - docker build -t $INIT_IMAGE_TAG_SHA -t $INIT_IMAGE_TAG_VERSION -t $INIT_IMAGE_TAG_LATEST -f init/Dockerfile .
+    - echo "Pushing ELK Init Docker images to registry..."
+    - docker push $INIT_IMAGE_TAG_SHA
+    - docker push $INIT_IMAGE_TAG_VERSION
+    - docker push $INIT_IMAGE_TAG_LATEST
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_TAG'
