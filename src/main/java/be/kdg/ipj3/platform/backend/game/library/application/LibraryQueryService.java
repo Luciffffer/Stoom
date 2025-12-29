@@ -1,6 +1,8 @@
 package be.kdg.ipj3.platform.backend.game.library.application;
 
 
+import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
+import be.kdg.ipj3.platform.backend.game.gameregistry.application.health.GameHealthCheckService;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameQuery;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameRepository;
@@ -12,8 +14,6 @@ import be.kdg.ipj3.platform.backend.game.order.domain.OrderStatus;
 import be.kdg.ipj3.platform.backend.user.internalapi.FavouriteGameApi;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -26,25 +26,39 @@ public class LibraryQueryService {
     private final FavouriteGameApi favouriteGameApi;
     private final GameRepository gameRepository;
 
-    public LibraryQueryService(FavouriteGameApi favouriteGameApi, OrderRepository orderRepository, GameRepository gameRepository) {
+    private final PublicFileManager publicFileManager;
+    private final GameHealthCheckService healthChecks;
+
+    public LibraryQueryService(FavouriteGameApi favouriteGameApi, OrderRepository orderRepository, GameRepository gameRepository, PublicFileManager publicFileManager, GameHealthCheckService healthChecks) {
         this.favouriteGameApi = favouriteGameApi;
         this.orderRepository = orderRepository;
         this.gameRepository = gameRepository;
+        this.publicFileManager = publicFileManager;
+        this.healthChecks = healthChecks;
     }
 
-    public List<Game> getAllGames(UserId userId) {
-//        orderRepositoryposi.findbyuser
+    public List<GameDto> getAllGames(UserId userId) {
+        List<Order> orders = orderRepository.findByUserAndOrderStatus(userId, OrderStatus.PAID);
+        List<GameId> ownedGameIds = orders.stream()
+                .map(Order::getGameId).toList();
 
-        return List.of();
+        Set<String> favouriteIds = favouriteGameApi.getFavouriteGameIdsForUser(userId).stream()
+                    .map(GameId::value)
+                    .collect(Collectors.toSet());
+
+        // Map to GameDtos
+        List<Game> games = gameRepository.findAllByIds(ownedGameIds);
+
+        return mapToGameDtos(games, favouriteIds);
     }
 
 
-    public List<Game> getUserLibrary(UserId userId, LibraryQuery query) {
+    public List<GameDto> getUserLibrary(UserId userId, LibraryQuery query) {
+
         // Get orders and extract gameIds
         List<Order> orders = orderRepository.findByUserAndOrderStatus(userId, OrderStatus.PAID);
-        Set<GameId> ownedGameIds = orders.stream()
-                .map(Order::getGameId)
-                .collect(Collectors.toSet());
+        List<GameId> ownedGameIds = orders.stream()
+                .map(Order::getGameId).toList();
 
         // Get favourite IDs if needed
         Set<String> favouriteIds = new HashSet<>();
@@ -54,28 +68,24 @@ public class LibraryQueryService {
                     .collect(Collectors.toSet());
         }
 
-        // Convert LibraryQuery.SortOrder to GameQuery.SortOrder
-        GameQuery.SortOrder gameSortOrder = mapToGameSortOrder(query.sortOrder());
-
         // Build GameQuery
-        GameQuery gameQuery = new GameQuery(
-                query.searchTerm(),
-                query.categories(),
-                gameSortOrder,
-                query.favouriteCategory(),
-                favouriteIds
-        );
+        GameQuery gameQuery = query.toGameQuery(favouriteIds);
 
-        return gameRepository.findByQueryAndIds(gameQuery, new ArrayList<>(ownedGameIds));
+        List<Game> games = gameRepository.findByQueryAndIds(gameQuery, ownedGameIds);
+
+        return mapToGameDtos(games, favouriteIds);
     }
 
-    private GameQuery.SortOrder mapToGameSortOrder(LibraryQuery.SortOrder librarySortOrder) {
-        return switch(librarySortOrder) {
-            case TITLE_ASC -> GameQuery.SortOrder.TITLE_ASC;
-            case TITLE_DESC -> GameQuery.SortOrder.TITLE_DESC;
-            case OLDEST -> GameQuery.SortOrder.OLDEST;
-            case NEWEST -> GameQuery.SortOrder.NEWEST;
-        };
+
+    private List<GameDto> mapToGameDtos(List<Game> games, Set<String> favouriteIds) {
+        return games.stream()
+                .map(game -> GameDto.fromDomain(
+                        game,
+                        healthChecks.isGameOnline(game.getGameId()),
+                        publicFileManager,
+                        favouriteIds.contains(game.getGameId().value())
+                ))
+                .toList();
     }
 }
 
