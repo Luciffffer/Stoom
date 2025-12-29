@@ -2,7 +2,7 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.api.game;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
 import be.kdg.ipj3.platform.backend.common.domain.match.MatchId;
-import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameTicketDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameServiceFacade;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;

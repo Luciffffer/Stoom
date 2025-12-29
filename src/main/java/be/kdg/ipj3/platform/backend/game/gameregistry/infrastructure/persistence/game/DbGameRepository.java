@@ -70,63 +70,7 @@ public class DbGameRepository implements GameRepository {
 
     @Override
     public List<Game> findByQuery(GameQuery query) {
-        Specification<JpaGameEntity> spec = Specification.unrestricted();
-
-        // Search
-        if (query.searchTerm().isPresent()) {
-            String search = "%" + query.searchTerm().get().toLowerCase() + "%";
-            spec = spec.and((root, cq, cb) -> cb.or(
-                    cb.like(cb.lower(root.get("information").get("title")), search),
-                    cb.like(cb.lower(root.get("information").get("description")), search),
-                    cb.like(cb.lower(root.get("information").get("publisher")), search)
-            ));
-        }
-
-        // Filter by categories
-        if (!query.categories().isEmpty()) {
-            var categoryNames = query.categories()
-                    .stream()
-                    .map(Category::name)
-                    .toList();
-            spec = spec.and((root, cq, cb) -> {
-                var join = root.join("information").join("categories");
-                return join.in(categoryNames);
-            });
-        }
-
-
-        // Filter by favourite games (only if enabled)
-        if (query.favouriteCategory()) {
-            Set<String> favouriteGameIds = query.favouriteGameIds();
-            spec = spec.and((root, cq, cb) -> {
-                if (favouriteGameIds.isEmpty()) {
-                    return cb.disjunction();
-                }
-                return root.get("id").in(favouriteGameIds);
-            });
-        }
-
-
-        // Sort
-        spec = spec.and((root, cq, cb) -> {
-            switch (query.sortOrder()) {
-                case TITLE_ASC -> {
-                    cq.orderBy(cb.asc(root.get("information").get("title")));
-                }
-                case TITLE_DESC -> {
-                    cq.orderBy(cb.desc(root.get("information").get("title")));
-                }
-                case OLDEST -> {
-                    cq.orderBy(cb.asc(root.get("lastUpdatedAt")));
-                }
-                case NEWEST -> {
-                    cq.orderBy(cb.desc(root.get("lastUpdatedAt")));
-                }
-            }
-            return cb.conjunction();
-        });
-
-
+        Specification<JpaGameEntity> spec = buildQuerySpecification(query);
 
         log.debug("Finding games by query: {}", query);
         try {
@@ -139,6 +83,36 @@ public class DbGameRepository implements GameRepository {
             throw e;
         }
     }
+
+    @Override
+    public List<Game> findByQueryAndIds(GameQuery query, List<GameId> gameIds) {
+        log.debug("Finding games by query and ids: {}, ids count: {}", query, gameIds.size());
+
+        if (gameIds.isEmpty()) {
+            log.debug("No game IDs provided, returning empty list");
+            return List.of();
+        }
+
+        try {
+            Specification<JpaGameEntity> spec = buildQuerySpecification(query);
+
+            // Add ID filter
+            List<String> ids = gameIds.stream()
+                    .map(GameId::value)
+                    .toList();
+            spec = spec.and((root, cq, cb) -> root.get("id").in(ids));
+
+            return jpaGameRepository.findAll(spec)
+                    .stream()
+                    .map(JpaGameEntity::toDomain)
+                    .toList();
+        } catch (Exception e) {
+            log.error("Error finding games by query and ids: {}", query, e);
+            throw e;
+        }
+    }
+
+
 
     @Override
     public List<Category> findAllDistinctCategories() {
@@ -207,5 +181,78 @@ public class DbGameRepository implements GameRepository {
             throw e;
         }
     }
+
+
+
+
+    // Helpers
+
+    private Specification<JpaGameEntity> buildQuerySpecification(GameQuery query) {
+        Specification<JpaGameEntity> spec = Specification.unrestricted();
+
+        spec = spec.and(buildSearchSpecification(query));
+        spec = spec.and(buildCategorySpecification(query));
+        spec = spec.and(buildFavouriteSpecification(query));
+        spec = spec.and(buildSortSpecification(query));
+
+        return spec;
+    }
+
+    private Specification<JpaGameEntity> buildSearchSpecification(GameQuery query) {
+        if (query.searchTerm().isEmpty()) {
+            return Specification.unrestricted();
+        }
+
+        String search = "%" + query.searchTerm().get().toLowerCase() + "%";
+        return (root, cq, cb) -> cb.or(
+                cb.like(cb.lower(root.get("information").get("title")), search),
+                cb.like(cb.lower(root.get("information").get("description")), search),
+                cb.like(cb.lower(root.get("information").get("publisher")), search)
+        );
+    }
+
+    private Specification<JpaGameEntity> buildCategorySpecification(GameQuery query) {
+        if (query.categories().isEmpty()) {
+            return Specification.unrestricted();
+        }
+
+        var categoryNames = query.categories()
+                .stream()
+                .map(Category::name)
+                .toList();
+
+        return (root, cq, cb) -> {
+            var join = root.join("information").join("categories");
+            return join.in(categoryNames);
+        };
+    }
+
+    private Specification<JpaGameEntity> buildFavouriteSpecification(GameQuery query) {
+        if (!query.favouriteCategory()) {
+            return Specification.unrestricted();
+        }
+
+        Set<String> favouriteGameIds = query.favouriteGameIds();
+        return (root, cq, cb) -> {
+            if (favouriteGameIds.isEmpty()) {
+                return cb.disjunction(); // No matches if no favourites
+            }
+            return root.get("id").in(favouriteGameIds);
+        };
+    }
+
+    private Specification<JpaGameEntity> buildSortSpecification(GameQuery query) {
+        return (root, cq, cb) -> {
+            switch (query.sortOrder()) {
+                case TITLE_ASC -> cq.orderBy(cb.asc(root.get("information").get("title")));
+                case TITLE_DESC -> cq.orderBy(cb.desc(root.get("information").get("title")));
+                case OLDEST -> cq.orderBy(cb.asc(root.get("lastUpdatedAt")));
+                case NEWEST -> cq.orderBy(cb.desc(root.get("lastUpdatedAt")));
+            }
+            return cb.conjunction();
+        };
+    }
+
+
 
 }

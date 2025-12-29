@@ -1,7 +1,6 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.application.achievement;
 
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegistryService;
-import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignment;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignmentRepository;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.exception.AchievementNotInGameException;
@@ -10,6 +9,7 @@ import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;

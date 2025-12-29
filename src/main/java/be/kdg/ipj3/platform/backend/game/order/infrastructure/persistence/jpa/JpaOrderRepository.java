@@ -15,5 +15,7 @@ public interface JpaOrderRepository extends JpaRepository<JpaOrderEntity, UUID> 
     List<JpaOrderEntity> findByUserIdAndGameIdOrderByOrderPlacedDesc(UUID userId, String gameId);
 
     List<JpaOrderEntity> findByUserIdAndGameIdAndStatusOrderByOrderPlacedDesc(UUID userId, String gameId, OrderStatus status);
+
+    List<JpaOrderEntity> findByUserIdAndStatusOrderByOrderPlacedDesc(UUID userId, OrderStatus status);
 }
 
