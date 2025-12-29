@@ -40,7 +40,6 @@ public class GameRegisteredEventHandler {
 
         gameRegistrationService.registerGame(
                 new GameRegistrationId(message.registrationId()),
-                message.frontendUrl(),
                 message.timestamp(),
                 message.pictureUrl(),
                 achievements);

@@ -49,7 +49,7 @@ public class ServiceRegistration implements CommandLineRunner {
         //
         // This feels a bit hacky, but it's the only way to get the data from the game server
 
-        ExternalRegistrationRequestResponse test = gameServerClient.registerService(UUID.randomUUID(), new ExternalRegistrationRequest(gameFrontendUrl));
+        ExternalRegistrationRequestResponse test = gameServerClient.registerService(UUID.randomUUID(), new ExternalRegistrationRequest(gameFrontendUrl + "/" + UUID.randomUUID()));
 
         if (!test.status().equals("success")) {
             log.error("Error registering service to game server");
