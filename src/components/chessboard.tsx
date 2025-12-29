@@ -22,6 +22,7 @@ import DraggablePiece from './draggable-piece';
 import PieceDragOverlay from './piece-drag-overlay';
 import { useMatch } from '@/contexts/match';
 import { ChessboardContext } from '@/contexts/chessboard';
+import PromotionDialog from './promotion-dialog';
 
 // Measuring config for better performance
 const measuringConfig = {
@@ -38,10 +39,13 @@ function Chessboard() {
     selectedSquare,
     possibleMoves,
     lastMove,
+    pendingPromotion,
     handleSquareClick: originalHandleSquareClick,
     handleDragStart,
     handleDragEnd,
     canDrag: originalCanDrag,
+    confirmPromotion,
+    cancelPromotion,
   } = useChessGame({
     matchState,
     onMove,
@@ -190,6 +194,13 @@ function Chessboard() {
 
           <PieceDragOverlay piece={activePiece} squareSize={squareSize} />
         </DndContext>
+
+        <PromotionDialog
+          isOpen={pendingPromotion !== null}
+          color={pendingPromotion?.color ?? 'w'}
+          onSelect={confirmPromotion}
+          onCancel={cancelPromotion}
+        />
       </ChessboardContext.Provider>
     </div>
   );

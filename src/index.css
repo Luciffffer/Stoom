@@ -50,6 +50,10 @@
       font-sans bg-background text-foreground;
   }
 
+  body[data-scroll-locked] {
+    @apply px-12! py-6!;
+  }
+
   #root {
     @apply w-full h-full;
   }

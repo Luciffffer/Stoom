@@ -4,6 +4,7 @@ import SockJS from "sockjs-client";
 import type { MatchState } from "../models/match-state";
 import type { Move } from "../models/move";
 import { toast } from "sonner";
+import type { ErrorMessage } from "@/models/error-message";
 
 interface JoinResponse {
   matchState: MatchState;
@@ -27,8 +28,6 @@ export function usePlay({ ticket }: UsePlayOptions) {
         ticket
       },
       onConnect: () => {
-        console.log("Connected to WebSocket");
-        
         client.subscribe('/user/queue/match.join', (message) => {
           const joinResponse: JoinResponse = JSON.parse(message.body);
           setMatchState(joinResponse.matchState);
@@ -40,8 +39,13 @@ export function usePlay({ ticket }: UsePlayOptions) {
         });
 
         client.subscribe('/user/queue/errors', (message) => {
+          const error: ErrorMessage = JSON.parse(message.body);
           console.error("Error message from server:", message.body);
-          toast.error(`Error: ${message.body}`);
+          if (error.code === 'INVALID_MOVE') {
+            toast.error(`Invalid move: ${error.message}`);
+          } else {
+            toast.error(`Error: ${error.message}`);
+          }
         });
       },
       onStompError: (frame) => {
@@ -60,13 +64,10 @@ export function usePlay({ ticket }: UsePlayOptions) {
 
   useEffect(() => {
     if (matchState?.matchId && clientRef.current?.connected) {
-      console.log("Subscribing to: ", `/topic/match.${matchState.matchId}`);
-
       const subscription = clientRef.current.subscribe(
         `/topic/match.${matchState.matchId}`,
         (message) => {
           const updatedState = JSON.parse(message.body);
-          console.log("Received match update:", updatedState);
           setMatchState(updatedState);
         }
       );
@@ -79,7 +80,6 @@ export function usePlay({ ticket }: UsePlayOptions) {
 
   const publishMove = (move: Move) => {
     if (matchState?.matchId && clientRef.current?.connected) {
-      console.log("Publishing move:", move);
       clientRef.current.publish({
         destination: `/app/match.${matchState.matchId}.move`,
         body: JSON.stringify(move)
@@ -91,7 +91,6 @@ export function usePlay({ ticket }: UsePlayOptions) {
 
   const publishResignation = () => {
     if (matchState?.matchId && clientRef.current?.connected) {
-      console.log("Publishing resignation");;
       clientRef.current.publish({
         destination: `/app/match.${matchState.matchId}.resign`
       });

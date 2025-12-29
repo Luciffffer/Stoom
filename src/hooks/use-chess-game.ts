@@ -1,11 +1,17 @@
-import { Chess, type Square } from 'chess.js';
-import { useEffect, useState } from 'react';
+import { Chess, type Color, type Square } from 'chess.js';
+import { useCallback, useEffect, useState } from 'react';
 import type { Move } from '../models/move';
 import type { MatchState } from '../models/match-state';
 
 export interface LastMove {
   from: Square;
   to: Square;
+}
+
+export interface PendingPromotion {
+  from: Square;
+  to: Square;
+  color: Color;
 }
 
 interface UseChessGameOptions {
@@ -18,6 +24,7 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
   const [possibleMoves, setPossibleMoves] = useState<Square[]>([]);
   const [lastMove, setLastMove] = useState<LastMove | null>(null);
+  const [pendingPromotion, setPendingPromotion] = useState<PendingPromotion | null>(null);
 
   useEffect(() => {
     if (matchState?.fen) {
@@ -35,17 +42,23 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
     }
   }, [matchState?.fen, matchState?.lastMove]);
 
-  const makeMove = (from: Square, to: Square, promotion?: string) => {
+  const isPromotionMove = useCallback((from: Square, to: Square): boolean => {
+    const piece = game.get(from);
+    if (!piece || piece.type !== 'p') return false;
+    
+    const toRank = to[1];
+    return (piece.color === 'w' && toRank === '8') || 
+           (piece.color === 'b' && toRank === '1');
+  }, [game]);
+
+  const makeMove = useCallback((from: Square, to: Square, promotion?: string) => {
     const newGame = new Chess(game.fen());
 
     try {
       const result = newGame.move({ from, to, promotion });
 
       if (result) {
-        if (onMove) {
-          onMove({ from, to, promotion });
-        }
-
+        onMove?.({ from, to, promotion });
         setLastMove({ from, to });
         setGame(newGame);
         setSelectedSquare(null);
@@ -57,9 +70,34 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
       return false;
     }
     return false;
-  };
+  }, [game, onMove]);
 
-  const handleSquareClick = (square: Square, playerColor: 'w' | 'b') => {
+  const attemptMove = useCallback((from: Square, to: Square) => {
+    // Check if this is a promotion move
+    if (isPromotionMove(from, to)) {
+      const piece = game.get(from);
+      setPendingPromotion({ from, to, color: piece!.color });
+      return true;
+    }
+    return makeMove(from, to);
+  }, [game, isPromotionMove, makeMove]);
+
+  const confirmPromotion = useCallback((piece: 'q' | 'r' | 'b' | 'n') => {
+    if (!pendingPromotion) return;
+    makeMove(pendingPromotion.from, pendingPromotion.to, piece);
+    setPendingPromotion(null);
+  }, [pendingPromotion, makeMove]);
+
+  const cancelPromotion = useCallback(() => {
+    setPendingPromotion(null);
+    setSelectedSquare(null);
+    setPossibleMoves([]);
+  }, []);
+
+  const handleSquareClick = useCallback((square: Square, playerColor: 'w' | 'b') => {
+    // Don't allow moves while promotion dialog is open
+    if (pendingPromotion) return;
+
     if (selectedSquare === square) {
       setSelectedSquare(null);
       setPossibleMoves([]);
@@ -67,7 +105,7 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
     }
 
     if (selectedSquare) {
-      const moveSuccess = makeMove(selectedSquare, square);
+      const moveSuccess = attemptMove(selectedSquare, square);
       if (moveSuccess) return;
     }
 
@@ -80,36 +118,41 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
       setSelectedSquare(null);
       setPossibleMoves([]);
     }
-  };
+  }, [game, selectedSquare, pendingPromotion, attemptMove]);
 
-  const handleDragStart = (square: Square) => {
+  const handleDragStart = useCallback((square: Square) => {
+    if (pendingPromotion) return;
     const moves = game.moves({ square, verbose: true });
     setPossibleMoves(moves.map(m => m.to));
     setSelectedSquare(square);
-  };
+  }, [game, pendingPromotion]);
 
-  const handleDragEnd = (from: Square | null, to: Square | null) => {
+  const handleDragEnd = useCallback((from: Square | null, to: Square | null) => {
     if (from && to && possibleMoves.includes(to)) {
-      makeMove(from, to);
+      attemptMove(from, to);
     } else {
       setSelectedSquare(null);
       setPossibleMoves([]);
     }
-  };
+  }, [possibleMoves, attemptMove]);
 
-  const canDrag = (square: Square, playerColor: 'w' | 'b') => {
+  const canDrag = useCallback((square: Square, playerColor: 'w' | 'b') => {
+    if (pendingPromotion) return false;
     const piece = game.get(square);
-    return piece !== null && piece?.color === game.turn() && piece.color === playerColor;
-  };
+    return piece !== null && piece!.color === game.turn() && piece!.color === playerColor;
+  }, [game, pendingPromotion]);
 
   return {
     game,
     selectedSquare,
     possibleMoves,
     lastMove,
+    pendingPromotion,
     handleSquareClick,
     handleDragStart,
     handleDragEnd,
     canDrag,
+    confirmPromotion,
+    cancelPromotion,
   };
 }
