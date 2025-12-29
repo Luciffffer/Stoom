@@ -16,6 +16,7 @@ import { WebSocketContextProvider } from '@/context/websockets';
 import Settings from '@/pages/Settings.tsx';
 import { RouteGuard } from '@/components/security/route-guard.tsx';
 import Account from '@/pages/Account.tsx';
+import Library from '@/pages/Library.tsx';
 
 function App() {
   return (
@@ -28,6 +29,14 @@ function App() {
                 <Route element={<Layout />}>
                   <Route path="/" element={<Home />} />
                   <Route path="/games" element={<Games />} />
+                  <Route
+                    path="/library"
+                    element={
+                      <RouteGuard>
+                        <Library />
+                      </RouteGuard>
+                    }
+                  />
                   <Route path="/games/:id" element={<GameDetail />} />
                   <Route
                     path="/games/:id/lobby"

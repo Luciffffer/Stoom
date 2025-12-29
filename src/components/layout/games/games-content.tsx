@@ -8,8 +8,6 @@ import CategoriesList from './categories-list';
 import GameSearch from './game-search';
 import { useContext } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
-import { useFavouriteGames } from '@/hooks/favourite/use-favourite.ts';
-import FavouriteGameList from '@/components/layout/games/favourite-game-list.tsx';
 
 function GamesContent() {
   const { selectedCategories, searchQuery, sortOption, favourites } =
@@ -35,13 +33,7 @@ function GamesContent() {
     )
   );
 
-  const {
-    games: favouriteGames,
-    isLoading: isLoadingFavourites,
-    isError: isErrorFavourites,
-  } = useFavouriteGames(loggedInUser?.id, !!loggedInUser?.id);
-
-  if (isError || isErrorFavourites) {
+  if (isError) {
     toast.error('Failed to load games. Please try again later.');
   }
 
@@ -51,20 +43,13 @@ function GamesContent() {
   return (
     <div className="px-6 mt-9 pb-24 flex flex-col gap-12 *:w-full">
       <div className="flex justify-between mx-auto max-w-7xl -mb-3">
-        <h1 className="text-3xl font-bold">Games</h1>
+        <h1 className="text-4xl font-bold tracking-wide">Store</h1>
         <GameSearch />
       </div>
 
       <FeaturedGame
         game={onlineGames[0] ?? null}
         shouldShowSkeleton={isLoading || isError || !isInitialised}
-      />
-
-      <FavouriteGameList
-        games={favouriteGames ?? null}
-        shouldShowSkeleton={
-          isLoadingFavourites || isErrorFavourites || !isInitialised
-        }
       />
 
       <CategoriesList loggedInUser={loggedInUser} />
