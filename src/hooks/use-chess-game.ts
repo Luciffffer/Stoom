@@ -26,11 +26,10 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
       setGame(newGame);
       setSelectedSquare(null);
       setPossibleMoves([]);
-      // Set lastMove from matchState if available
       if (matchState.lastMove) {
         setLastMove({
-          from: matchState.lastMove.from as Square,
-          to: matchState.lastMove.to as Square,
+          from: matchState.lastMove.from.toLocaleLowerCase() as Square,
+          to: matchState.lastMove.to.toLocaleLowerCase() as Square,
         });
       }
     }

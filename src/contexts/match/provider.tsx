@@ -1,5 +1,5 @@
 import { usePlay } from '@/hooks/use-play';
-import { MatchContext } from './match-context';
+import { MatchContext } from './context';
 
 interface MatchProviderProps {
   ticket: string;

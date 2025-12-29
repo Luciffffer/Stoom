@@ -1,7 +1,9 @@
-import { useMatch } from '@/contexts/use-match';
+import { useMatch } from '@/contexts/match/use-match';
 import type { Player } from '../models/match-state';
 import { Skeleton } from './ui/skeleton';
 import { useCountdownTimer } from '@/hooks/use-countdown-timer';
+import { Button } from './ui/button';
+import { DoorOpen } from 'lucide-react';
 
 interface PlayerDisplayProps {
   player: Player | null;
@@ -15,7 +17,11 @@ function formatTime(seconds: number): string {
   return `${mins}:${secs.toString().padStart(2, '0')}`;
 }
 
-function PlayerDisplay({ player, isActive = false }: PlayerDisplayProps) {
+function PlayerDisplay({
+  player,
+  isActive = false,
+  publishResign,
+}: PlayerDisplayProps) {
   const { matchState } = useMatch();
 
   const timeRemaining = useCountdownTimer({
@@ -78,18 +84,26 @@ function PlayerDisplay({ player, isActive = false }: PlayerDisplayProps) {
       </div>
 
       {/* Timer */}
-      <div
-        className={`text-xl font-bold px-4 h-10 w-20 flex justify-center items-center rounded ${
-          isActive
-            ? 'bg-foreground text-background'
-            : 'bg-muted text-muted-foreground'
-        } ${
-          isActive && displayTime !== null && displayTime <= 30
-            ? 'bg-red-500/50 text-white'
-            : ''
-        }`}
-      >
-        {player.isAi && !isActive ? 'AI' : formatTime(displayTime)}
+      <div className="flex items-center gap-3">
+        {publishResign && !player.isAi && (
+          <Button onClick={publishResign} variant="outline" size="lg">
+            <DoorOpen />
+            <span className="hidden md:block">Resign</span>
+          </Button>
+        )}
+        <div
+          className={`text-xl font-bold px-4 h-9 w-20 flex justify-center items-center rounded ${
+            isActive
+              ? 'bg-foreground text-background'
+              : 'bg-muted text-muted-foreground'
+          } ${
+            isActive && displayTime !== null && displayTime <= 30
+              ? 'bg-red-500/50 text-white'
+              : ''
+          }`}
+        >
+          {player.isAi && !isActive ? 'AI' : formatTime(displayTime)}
+        </div>
       </div>
     </div>
   );

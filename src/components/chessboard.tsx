@@ -9,19 +9,19 @@ import {
   MeasuringStrategy,
 } from '@dnd-kit/core';
 import { type Color, type Piece, type Square } from 'chess.js';
-import { useCallback, useMemo, useState, useRef } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useBoardSize } from '../hooks/use-board-size';
-import { useChessGame, type LastMove } from '../hooks/use-chess-game';
+import { useChessGame } from '../hooks/use-chess-game';
 import {
   FILES,
   getDisplayPosition,
   getSquareNotation,
-  getAnimationOffset,
 } from '../lib/chess-utils';
 import DroppableSquare from './droppable-square';
 import DraggablePiece from './draggable-piece';
 import PieceDragOverlay from './piece-drag-overlay';
-import { useMatch } from '@/contexts/use-match';
+import { useMatch } from '@/contexts/match';
+import { ChessboardContext } from '@/contexts/chessboard';
 
 // Measuring config for better performance
 const measuringConfig = {
@@ -38,34 +38,20 @@ function Chessboard() {
     selectedSquare,
     possibleMoves,
     lastMove,
-    handleSquareClick,
+    handleSquareClick: originalHandleSquareClick,
     handleDragStart,
     handleDragEnd,
-    canDrag,
+    canDrag: originalCanDrag,
   } = useChessGame({
     matchState,
     onMove,
   });
 
   const [activePiece, setActivePiece] = useState<Piece | null>(null);
-  const prevLastMoveRef = useRef<LastMove | null>(null);
-  const animatingMoveRef = useRef<LastMove | null>(null);
 
   const playerColor: Color = color === 'BLACK' ? 'b' : 'w';
   const board = game.board();
   const squareSize = boardSize / 8;
-
-  // Track when lastMove changes to trigger animation
-  if (lastMove !== prevLastMoveRef.current) {
-    animatingMoveRef.current = lastMove;
-    prevLastMoveRef.current = lastMove;
-    // Clear the animating move after a short delay
-    if (lastMove) {
-      setTimeout(() => {
-        animatingMoveRef.current = null;
-      }, 200);
-    }
-  }
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -107,6 +93,33 @@ function Chessboard() {
     [possibleMoves]
   );
 
+  // Context value with memoized helpers
+  const contextValue = useMemo(
+    () => ({
+      playerColor,
+      selectedSquare,
+      possibleMoves,
+      lastMove,
+      squareSize,
+      handleSquareClick: (square: Square) =>
+        originalHandleSquareClick(square, playerColor),
+      canDrag: (square: Square) => originalCanDrag(square, playerColor),
+      isPossibleMove: (square: Square) => possibleMovesSet.has(square),
+      isLastMoveSquare: (square: Square) =>
+        lastMove?.from === square || lastMove?.to === square,
+    }),
+    [
+      playerColor,
+      selectedSquare,
+      possibleMoves,
+      lastMove,
+      squareSize,
+      originalHandleSquareClick,
+      originalCanDrag,
+      possibleMovesSet,
+    ]
+  );
+
   // Pre-calculate square data
   const squares = useMemo(() => {
     return board.flatMap((row, rowIndex) =>
@@ -136,78 +149,48 @@ function Chessboard() {
       className="flex-1 flex items-center justify-center w-full"
       ref={containerRef}
     >
-      <DndContext
-        sensors={sensors}
-        onDragStart={onDragStart}
-        onDragEnd={onDragEnd}
-        measuring={measuringConfig}
-      >
-        <div
-          className="grid grid-cols-8 grid-rows-8 shadow-lg rounded-sm overflow-hidden"
-          style={{ width: boardSize, height: boardSize }}
+      <ChessboardContext.Provider value={contextValue}>
+        <DndContext
+          sensors={sensors}
+          onDragStart={onDragStart}
+          onDragEnd={onDragEnd}
+          measuring={measuringConfig}
         >
-          {squares.map(
-            ({
-              squareNotation,
-              piece,
-              displayRow,
-              displayCol,
-              isDark,
-              actualRank,
-              actualFile,
-            }) => {
-              const isSelected = selectedSquare === squareNotation;
-              const isPossibleMove = possibleMovesSet.has(squareNotation);
-              const canDragPiece = piece
-                ? canDrag(squareNotation, playerColor)
-                : false;
-
-              // Calculate animation offset if this piece just moved to this square
-              const animateFrom =
-                animatingMoveRef.current?.to === squareNotation &&
-                squareSize > 0
-                  ? getAnimationOffset(
-                      animatingMoveRef.current.from,
-                      animatingMoveRef.current.to,
-                      squareSize,
-                      playerColor === 'w'
-                    )
-                  : null;
-
-              return (
+          <div
+            className="grid grid-cols-8 grid-rows-8 shadow-lg rounded-sm overflow-hidden"
+            style={{ width: boardSize, height: boardSize }}
+          >
+            {squares.map(
+              ({
+                squareNotation,
+                piece,
+                displayRow,
+                displayCol,
+                isDark,
+                actualRank,
+                actualFile,
+              }) => (
                 <DroppableSquare
                   key={squareNotation}
                   square={squareNotation}
                   isDark={isDark}
-                  isSelected={isSelected}
-                  isPossibleMove={isPossibleMove}
                   displayRow={displayRow}
                   displayCol={displayCol}
                   actualRank={actualRank}
                   actualFile={actualFile}
                   hasPiece={piece !== null}
-                  isLastMoveSquare={
-                    lastMove?.from === squareNotation ||
-                    lastMove?.to === squareNotation
-                  }
-                  onClick={() => handleSquareClick(squareNotation, playerColor)}
                 >
                   {piece && (
-                    <DraggablePiece
-                      piece={piece}
-                      square={squareNotation}
-                      canDrag={canDragPiece}
-                      animateFrom={animateFrom}
-                    />
+                    <DraggablePiece piece={piece} square={squareNotation} />
                   )}
                 </DroppableSquare>
-              );
-            }
-          )}
-        </div>
+              )
+            )}
+          </div>
 
-        <PieceDragOverlay piece={activePiece} squareSize={squareSize} />
-      </DndContext>
+          <PieceDragOverlay piece={activePiece} squareSize={squareSize} />
+        </DndContext>
+      </ChessboardContext.Provider>
     </div>
   );
 }

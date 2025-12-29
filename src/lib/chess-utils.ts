@@ -30,28 +30,3 @@ export function squareToCoords(square: Square): { file: number; rank: number } {
   const rank = parseInt(square[1]) - 1;
   return { file, rank };
 }
-
-export function getAnimationOffset(
-  from: Square,
-  to: Square,
-  squareSize: number,
-  isWhite: boolean
-): { x: number; y: number } {
-  const fromCoords = squareToCoords(from);
-  const toCoords = squareToCoords(to);
-  
-  // Calculate the difference in squares
-  let fileDiff = fromCoords.file - toCoords.file;
-  let rankDiff = fromCoords.rank - toCoords.rank;
-  
-  // Flip for black's perspective
-  if (!isWhite) {
-    fileDiff = -fileDiff;
-    rankDiff = -rankDiff;
-  }
-  
-  return {
-    x: fileDiff * squareSize,
-    y: -rankDiff * squareSize, // Negative because screen Y is inverted
-  };
-}

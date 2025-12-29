@@ -1,11 +1,11 @@
-import { useMatch } from '@/contexts/use-match';
+import { useMatch } from '@/contexts/match/use-match';
 import Chessboard from '../components/chessboard';
 import PlayerDisplay from '../components/player-display';
 import LoadingChessboard from '@/components/loading-chessboard';
 import { Chess } from 'chess.js';
 
 function MatchContent() {
-  const { matchState, color } = useMatch();
+  const { matchState, color, publishResignation } = useMatch();
 
   // Determine whose turn it is
   const game = matchState ? new Chess(matchState.fen) : null;
@@ -38,6 +38,7 @@ function MatchContent() {
       <PlayerDisplay
         player={bottomPlayer || null}
         isActive={isBottomPlayerActive}
+        publishResign={publishResignation}
       />
     </div>
   );

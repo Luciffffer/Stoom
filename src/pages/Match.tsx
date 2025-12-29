@@ -1,5 +1,5 @@
 import MatchContent from '@/components/match-content';
-import { MatchProvider } from '@/contexts/match-context-provider';
+import { MatchProvider } from '@/contexts/match';
 import { useParams } from 'react-router';
 
 function MatchPage() {
