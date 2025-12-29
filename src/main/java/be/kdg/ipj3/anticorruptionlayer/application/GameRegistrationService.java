@@ -109,7 +109,7 @@ public class GameRegistrationService {
     }
 
     public void registerGameFallback(GameRegistrationId registrationId, Timestamp timestamp, String pictureUrl, List<Achievement> achievements, Throwable throwable) {
-        logger.error("Failed to register game with ID {} after retries. Error: {}", registrationId, throwable.getMessage());
-        throw new ServiceUnavailableException("Platform Service is unavailable", throwable);
+        logger.warn("Failed to register game with ID {} after retries. Error: {}", registrationId, throwable.getMessage());
+        throw new ServiceUnavailableException("Platform Service", throwable);
     }
 }
