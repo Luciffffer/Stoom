@@ -21,7 +21,6 @@ public class Match extends be.kdg.ipj3.anticorruptionlayer.domain.AggregateRoot 
     private MatchStatus status;
 
     private Instant startedAt;
-    //    private Instant lastMoveAt;
     private Instant endedAt;
 
     public Match(
@@ -29,7 +28,6 @@ public class Match extends be.kdg.ipj3.anticorruptionlayer.domain.AggregateRoot 
             final MatchStatus status,
             final MatchResult result,
             final Instant startedAt,
-//            final Instant lastMoveAt,
             final Instant endedAt,
             final List<UserId> players
     ) {
@@ -82,4 +80,7 @@ public class Match extends be.kdg.ipj3.anticorruptionlayer.domain.AggregateRoot 
         return endedAt;
     }
 
+    public boolean hasPlayer(UserId userId) {
+        return players.contains(userId);
+    }
 }
