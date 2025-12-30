@@ -29,13 +29,16 @@ public class ConversationService {
     private final PublicFileManager publicFileManager;
     private final GameApi gameApi;
     private final DomainEventPublisher domainEventPublisher;
+    private final MessageService messageService;
 
-    public ConversationService(ConversationRepository conversationRepository, UserApi userApi, PublicFileManager publicFileManager, GameApi gameApi, ApplicationEventPublisher eventPublisher, DomainEventPublisher domainEventPublisher) {
+
+    public ConversationService(ConversationRepository conversationRepository, UserApi userApi, PublicFileManager publicFileManager, GameApi gameApi, ApplicationEventPublisher eventPublisher, DomainEventPublisher domainEventPublisher, MessageService messageService) {
         this.conversationRepository = conversationRepository;
         this.userApi = userApi;
         this.publicFileManager = publicFileManager;
         this.gameApi = gameApi;
         this.domainEventPublisher = domainEventPublisher;
+        this.messageService = messageService;
     }
 
     public ConversationDto getConversationById(UserId requesterId, ConversationId conversationId) {
@@ -55,7 +58,6 @@ public class ConversationService {
         List<Conversation> conversations =  conversationRepository.findAllOfUser(userId);
         return mapToDto(conversations);
     }
-
 
     public void removeParticipant(ConversationId conversationId, UserId userId) {
         Conversation conversation = conversationRepository.findById(conversationId)

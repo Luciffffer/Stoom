@@ -51,6 +51,5 @@ public class ConversationController {
         MessageDto messageDto = MessageDto.from(message);
 
         messagePublisher.publish(WebSocketTopics.conversation(conversationId), messageDto);
-
     }
 }

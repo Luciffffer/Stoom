@@ -121,12 +121,8 @@ public class Conversation extends AggregateRoot {
         // Remove participant
         this.participants.remove(userId);
 
-        // Publish domain event if last participant left, for deletion of conversation
-        if(participants.size() == 0){
-            addDomainEvent(new ConversationLastParticipantLeftEvent(
-                    this.id
-            ));
-        }
+        // Publish domain event
+        addDomainEvent(new ParticipantLeftConversationEvent(this.id, userId));
     }
 
     public boolean isParticipant(UserId userId) {
