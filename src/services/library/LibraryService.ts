@@ -11,7 +11,7 @@ export type LibrarySearchParams = {
 export async function searchLibrary(
   params: LibrarySearchParams
 ): Promise<Game[]> {
-  const { data } = await api.get<Game[]>('/library/games/search', {
+  const { data } = await api.get<Game[]>('/library/games', {
     params,
   });
 
