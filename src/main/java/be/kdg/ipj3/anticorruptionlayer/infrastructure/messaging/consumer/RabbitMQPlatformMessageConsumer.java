@@ -11,12 +11,12 @@ import org.springframework.stereotype.Component;
 import be.kdg.ipj3.messages.LobbyStartRequestMessage;
 
 @Component
-public class RabbitMQGameQueueMessageConsumer {
+public class RabbitMQPlatformMessageConsumer {
 
-    private static final Logger log = LoggerFactory.getLogger(RabbitMQGameQueueMessageConsumer.class);
+    private static final Logger log = LoggerFactory.getLogger(RabbitMQPlatformMessageConsumer.class);
     private final GameQueueMessageEventHandler handler;
 
-    public RabbitMQGameQueueMessageConsumer(GameQueueMessageEventHandler handler) {
+    public RabbitMQPlatformMessageConsumer(GameQueueMessageEventHandler handler) {
         this.handler = handler;
     }
 

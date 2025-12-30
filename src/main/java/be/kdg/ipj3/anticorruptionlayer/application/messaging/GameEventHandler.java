@@ -6,6 +6,6 @@ import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistrationI
 import java.sql.Timestamp;
 import java.util.List;
 
-public interface GameRegisteredEventHandler {
+public interface GameEventHandler {
     void handleGameRegistered(GameRegistrationId registrationId, Timestamp timestamp, String pictureUrl, List<Achievement> achievements);
 }
