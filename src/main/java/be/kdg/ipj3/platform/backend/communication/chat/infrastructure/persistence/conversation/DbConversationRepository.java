@@ -61,4 +61,11 @@ public class DbConversationRepository implements ConversationRepository {
                 .map(JpaConversationEntity::toDomain)
                 .toList();
     }
+
+    @Override
+    public void delete(Conversation conversation) {
+        JpaConversationEntity jpaEntity = JpaConversationEntity.fromDomain(conversation);
+        jpaConversationRepository.delete(jpaEntity);
+    }
+
 }

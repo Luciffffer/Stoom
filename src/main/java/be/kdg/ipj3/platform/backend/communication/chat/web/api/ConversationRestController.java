@@ -32,7 +32,6 @@ public class ConversationRestController {
     private final AuthenticatedUserProvider authenticatedUserProvider;
     private final MessageService messageService;
 
-
     public ConversationRestController(AuthenticatedUserProvider authenticatedUserProvider, ConversationService conversationService , MessageService messageService) {
         this.authenticatedUserProvider = authenticatedUserProvider;
         this.conversationService = conversationService;
@@ -55,6 +54,23 @@ public class ConversationRestController {
         return conversationService.create(dto.type(), participantIds, null);
     }
 
+
+
+    @DeleteMapping("conversations/{conversationId}/participants/{userId}")
+    public void leaveConversation(
+            @PathVariable UUID conversationId,
+            @PathVariable UUID userId
+    ) {
+        final UserId requesterId = new UserId(authenticatedUserProvider.getUserId());
+
+        if(requesterId!= new UserId(userId)) {
+            throw new ForbiddenException("You can only remove yourself from a conversation.");
+        }
+        conversationService.removeParticipant(
+                new ConversationId(conversationId),
+                requesterId
+        );
+    }
 
     @GetMapping("/{conversationId}")
     public ConversationDto getConversation(@PathVariable UUID conversationId) {

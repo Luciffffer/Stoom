@@ -1,9 +1,9 @@
 package be.kdg.ipj3.platform.backend.communication.chat.domain.conversation;
 
+import be.kdg.ipj3.platform.backend.common.domain.AggregateRoot;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
-import org.jmolecules.ddd.annotation.AggregateRoot;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -12,14 +12,16 @@ import java.util.List;
  * Represents a conversation between users. A conversation can be a direct message
  * between two users or a group chat with three or more users.
  */
-@AggregateRoot
-public class Conversation {
+@org.jmolecules.ddd.annotation.AggregateRoot
+public class Conversation extends AggregateRoot {
 
     private final ConversationId id;
     private final List<UserId> participants;
     private final ConversationType type;
     private final LocalDateTime created;
     private final GameId gameId;
+
+
 
 
     /**
@@ -99,6 +101,39 @@ public class Conversation {
                 List.of(user),
                 ConversationType.AIBOT,
                 LocalDateTime.now()
+        );
+    }
+
+    /**
+     * Removes a participant from a GROUP conversation.
+     */
+    public Conversation removeParticipant(UserId userId) {
+        if (type != ConversationType.GROUP) {
+            throw new UnsupportedOperationException("Can only remove participants from GROUP conversations.");
+        }
+
+        if(!participants.contains(userId)) {
+            throw new IllegalArgumentException("User is not a participant in this conversation.");
+        }
+
+        // Delete the participant
+        List<UserId> updatedParticipants = participants.stream()
+                .filter(participant -> !participant.equals(userId))
+                .toList();
+
+        // Publish domain event if last participant left, for deletion of conversation
+        if(participants.size() == 0){
+            addDomainEvent(new ConversationLastParticipantLeftEvent(
+                    this.id
+            ));
+        }
+
+        return new Conversation(
+                this.id,
+                updatedParticipants,
+                this.type,
+                this.created,
+                this.gameId
         );
     }
 
