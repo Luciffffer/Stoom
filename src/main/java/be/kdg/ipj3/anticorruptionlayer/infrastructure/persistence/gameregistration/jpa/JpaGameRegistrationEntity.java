@@ -1,9 +1,9 @@
 package be.kdg.ipj3.anticorruptionlayer.infrastructure.persistence.gameregistration.jpa;
 
-import be.kdg.ipj3.anticorruptionlayer.domain.Achievement;
-import be.kdg.ipj3.anticorruptionlayer.domain.AchievementId;
-import be.kdg.ipj3.anticorruptionlayer.domain.GameRegistration;
-import be.kdg.ipj3.anticorruptionlayer.domain.GameRegistrationId;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.Achievement;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.AchievementId;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistration;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistrationId;
 import jakarta.persistence.*;
 
 import java.sql.Timestamp;

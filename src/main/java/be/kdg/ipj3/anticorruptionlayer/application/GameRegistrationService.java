@@ -1,9 +1,9 @@
 package be.kdg.ipj3.anticorruptionlayer.application;
 
-import be.kdg.ipj3.anticorruptionlayer.domain.Achievement;
-import be.kdg.ipj3.anticorruptionlayer.domain.GameRegistration;
-import be.kdg.ipj3.anticorruptionlayer.domain.GameRegistrationId;
-import be.kdg.ipj3.anticorruptionlayer.domain.GameRegistrationRepository;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.Achievement;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistration;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistrationId;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistrationRepository;
 import be.kdg.ipj3.anticorruptionlayer.domain.exception.ServiceUnavailableException;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.client.platform.PlatformClient;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.client.platform.dto.AchievementDto;
@@ -41,6 +41,9 @@ public class GameRegistrationService {
     @Value("${service.platform.registration.version}")
     private String version;
 
+    @Value("${service.platform.registration.gameId}")
+    private String gameId;
+
     private static final GameSpecsDto INITIAL_GAME_SPECS = new GameSpecsDto(
             "KdG Chess",
             "Immerse yourself in a sleek and intuitive online chess experience where players of all skill levels can challenge opponents " +
@@ -73,7 +76,7 @@ public class GameRegistrationService {
         }
 
         var request = new RegistrationRequest(
-                registrationId.value().toString(),
+                gameId,
                 baseUrl,
                 healthCheckUrl,
                 frontendMountUrl,

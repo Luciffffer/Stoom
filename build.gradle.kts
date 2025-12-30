@@ -15,6 +15,21 @@ java {
 }
 
 repositories {
+    maven {
+        url = uri("https://gitlab.com/api/v4/projects/76105594/packages/maven")
+
+        val token = System.getenv("GITLAB_MAVEN_READ_TOKEN")
+            ?: (project.findProperty("GITLAB_MAVEN_READ_TOKEN") as? String)
+            ?: throw GradleException("Environment variable GITLAB_MAVEN_READ_TOKEN is not set.")
+
+        credentials(HttpHeaderCredentials::class) {
+            name = "Deploy-Token"
+            value = token
+        }
+        authentication {
+            create("header", HttpHeaderAuthentication::class)
+        }
+    }
     mavenCentral()
 }
 
@@ -42,7 +57,11 @@ dependencies {
     testImplementation("org.springframework.amqp:spring-rabbit-test")
     runtimeOnly("org.postgresql:postgresql")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+    // Custom integration events library
+    implementation("be.kdg.ipj3:integration-events:1.0-SNAPSHOT")
 }
+
 
 dependencyManagement {
     imports {

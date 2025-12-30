@@ -1,6 +1,6 @@
 package be.kdg.ipj3.anticorruptionlayer.infrastructure.client.platform.dto;
 
-import be.kdg.ipj3.anticorruptionlayer.domain.Achievement;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.Achievement;
 
 public record AchievementDto(
     String id,

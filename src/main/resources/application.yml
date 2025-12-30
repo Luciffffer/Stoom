@@ -28,10 +28,10 @@ spring:
     username: ${DB_USER:user}
     password: ${DB_PASS:password}
 
-#  sql:
-#    init:
-#      mode: ${SQL_INIT_MODE:never}
-#      data-locations: classpath:sql/init.sql
+  #  sql:
+  #    init:
+  #      mode: ${SQL_INIT_MODE:never}
+  #      data-locations: classpath:sql/init.sql
 
   jpa:
     hibernate:
@@ -61,12 +61,15 @@ service:
     url: ${PLATFORM_SERVICE_URL:http://localhost:8090}
     registration:
       required: true
+      gameId: ${GAME_ID:kdg-chess}
       baseUrl: ${BASE_URL:http://localhost:8050}
       healthCheckUrl: ${HEALTH_CHECK_URL:http://localhost:8050/actuator/health}
       version: ${VERSION:1}
   game-server:
     url: ${GAME_SERVER_URL:http://localhost:8080}
     frontend-url: ${FRONTEND_MOUNT_URL:http://localhost:3333/game}
+
+
 
 #  ai:
 #    url: ${AI_SERVICE_URL:http://localhost:8000}
