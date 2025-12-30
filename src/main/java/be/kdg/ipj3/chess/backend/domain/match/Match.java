@@ -97,7 +97,7 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
     ) {
         validatePlayers(players);
 
-        // Assign colors randomly
+        // Assign colors randomly to players
         List<Player> shuffledPlayers = new ArrayList<>(players);
         Collections.shuffle(shuffledPlayers);
 
