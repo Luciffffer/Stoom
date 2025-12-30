@@ -1,24 +1,24 @@
-#stages:
+stages:
 #  - compile
 #  - build
 #  - test
 #  - docker
-#
-#variables:
-#  DEFAULT_GRADLE_JDK_IMAGE: gradle:8.5-jdk21
-#  DEFAULT_DOCKER_IMAGE: docker:27-dind
-#  IMAGE_TAG: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/chess/backend:latest
-#
-#cache:
-#  key: gradle-cache
-#  paths:
-#    - .gradle/
-#    - build/
-#
-#.gradle-job-template:
-#  image: $DEFAULT_GRADLE_JDK_IMAGE
-#  before_script:
-#    - chmod +x gradlew
+
+variables:
+  DEFAULT_GRADLE_JDK_IMAGE: gradle:8.5-jdk21
+  DEFAULT_DOCKER_IMAGE: docker:27-dind
+  IMAGE_TAG: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/chess/backend:latest
+
+cache:
+  key: gradle-cache
+  paths:
+    - .gradle/
+    - build/
+
+.gradle-job-template:
+  image: $DEFAULT_GRADLE_JDK_IMAGE
+  before_script:
+    - chmod +x gradlew
 #
 #compile-job:
 #  stage: compile
