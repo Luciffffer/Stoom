@@ -28,10 +28,10 @@ spring:
     username: ${DB_USER:user}
     password: ${DB_PASS:password}
 
-#  sql:
-#    init:
-#      mode: ${SQL_INIT_MODE:never}
-#      data-locations: classpath:sql/init.sql
+  #  sql:
+  #    init:
+  #      mode: ${SQL_INIT_MODE:never}
+  #      data-locations: classpath:sql/init.sql
 
   jpa:
     hibernate:
@@ -61,12 +61,15 @@ service:
     url: ${PLATFORM_SERVICE_URL:http://localhost:8090}
     registration:
       required: true
+      gameId: ${GAME_ID:kdg-chess}
       baseUrl: ${BASE_URL:http://localhost:8050}
       healthCheckUrl: ${HEALTH_CHECK_URL:http://localhost:8050/actuator/health}
       version: ${VERSION:1}
   game-server:
     url: ${GAME_SERVER_URL:http://localhost:8080}
-    frontend-url: ${FRONTEND_MOUNT_URL:http://localhost:3333/game/placeholder}
+    frontend-url: ${FRONTEND_MOUNT_URL:http://localhost:3333/game}
+
+
 
 #  ai:
 #    url: ${AI_SERVICE_URL:http://localhost:8000}
@@ -74,21 +77,25 @@ service:
 #  jwt:
 #    secret: ${JWT_SECRET:at-least-32-characters-long-secret-key-for-hs256}
 #
-#resilience4j:
-#  circuitbreaker:
-#    instances:
-#      aiPlayerService:
-#        register-health-indicator: true
-#        sliding-window-size: 10
-#        failure-rate-threshold: 50
-#        wait-duration-in-open-state: 10s
-#        permitted-number-of-calls-in-half-open-state: 3
-#        minimum-number-of-calls: 5
-#  retry:
-#    instances:
-#      aiPlayerService:
-#        max-attempts: 3
-#        wait-duration: 500ms
+resilience4j:
+  circuitbreaker:
+    instances:
+      gameRegistrationService:
+        register-health-indicator: true
+        sliding-window-size: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 5s
+        permitted-number-of-calls-in-half-open-state: 3
+        minimum-number-of-calls: 5
+  retry:
+    instances:
+      gameRegistrationService:
+        max-attempts: 3
+        wait-duration: 1s
+      gameServerRegistration:
+        max-attempts: 10
+        wait-duration: 2s
+
 
 server:
   port: ${SERVER_PORT:8050}

@@ -1,6 +1,5 @@
 package be.kdg.ipj3.anticorruptionlayer.infrastructure.client.platform;
 
-
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.client.platform.dto.RegistrationRequest;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.config.OAuth2FeignConfig;
 import org.springframework.cloud.openfeign.FeignClient;

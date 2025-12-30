@@ -1,9 +1,9 @@
 package be.kdg.ipj3.anticorruptionlayer.infrastructure.persistence.gameregistration.jpa;
 
-import be.kdg.ipj3.anticorruptionlayer.domain.Achievement;
-import be.kdg.ipj3.anticorruptionlayer.domain.AchievementId;
-import be.kdg.ipj3.anticorruptionlayer.domain.GameRegistration;
-import be.kdg.ipj3.anticorruptionlayer.domain.GameRegistrationId;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.Achievement;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.AchievementId;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistration;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistrationId;
 import jakarta.persistence.*;
 
 import java.sql.Timestamp;
@@ -17,9 +17,6 @@ import java.util.stream.Collectors;
 public class JpaGameRegistrationEntity {
     @Id
     private UUID id;
-
-    @Column(nullable = false)
-    private String frontendUrl;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
@@ -39,13 +36,11 @@ public class JpaGameRegistrationEntity {
 
     public JpaGameRegistrationEntity(
             UUID id,
-            String frontendUrl,
             List<JpaAchievement> achievements,
             Timestamp registrationTimestamp,
             String pictureUrl
     ) {
         this.id = id;
-        this.frontendUrl = frontendUrl;
         this.achievements = achievements;
         this.registrationTimestamp = registrationTimestamp;
         this.pictureUrl = pictureUrl;
@@ -63,7 +58,6 @@ public class JpaGameRegistrationEntity {
 
         return new JpaGameRegistrationEntity(
                 gameRegistration.getRegistrationId().value(),
-                gameRegistration.getFrontendUrl(),
                 jpaAchievements,
                 gameRegistration.getRegistrationTimestamp(),
                 gameRegistration.getPictureUrl()
@@ -82,7 +76,6 @@ public class JpaGameRegistrationEntity {
 
         return new GameRegistration(
                 new GameRegistrationId(this.id),
-                this.frontendUrl,
                 domainAchievements,
                 this.registrationTimestamp,
                 this.pictureUrl

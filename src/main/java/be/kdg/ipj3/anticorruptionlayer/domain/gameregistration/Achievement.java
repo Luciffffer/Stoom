@@ -1,4 +1,4 @@
-package be.kdg.ipj3.anticorruptionlayer.domain;
+package be.kdg.ipj3.anticorruptionlayer.domain.gameregistration;
 
 import org.jmolecules.ddd.annotation.Entity;
 import org.jmolecules.ddd.annotation.Identity;

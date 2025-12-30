@@ -15,6 +15,21 @@ java {
 }
 
 repositories {
+    maven {
+        url = uri("https://gitlab.com/api/v4/projects/76105594/packages/maven")
+
+        val token = System.getenv("GITLAB_MAVEN_READ_TOKEN")
+            ?: (project.findProperty("GITLAB_MAVEN_READ_TOKEN") as? String)
+            ?: throw GradleException("Environment variable GITLAB_MAVEN_READ_TOKEN is not set.")
+
+        credentials(HttpHeaderCredentials::class) {
+            name = "Deploy-Token"
+            value = token
+        }
+        authentication {
+            create("header", HttpHeaderAuthentication::class)
+        }
+    }
     mavenCentral()
 }
 
@@ -27,8 +42,11 @@ dependencies {
     implementation("org.springframework.cloud:spring-cloud-starter-openfeign")
     implementation("org.springframework.boot:spring-boot-starter-oauth2-client")
     implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
+    implementation("org.springframework.boot:spring-boot-starter-aop")
+    implementation("io.github.resilience4j:resilience4j-spring-boot3:2.2.0")
     implementation("org.jmolecules.integrations:jmolecules-starter-ddd:0.29.0")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    implementation("org.springframework.cloud:spring-cloud-starter-circuitbreaker-resilience4j")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.wiremock.integrations:wiremock-spring-boot:3.10.0")
@@ -39,7 +57,11 @@ dependencies {
     testImplementation("org.springframework.amqp:spring-rabbit-test")
     runtimeOnly("org.postgresql:postgresql")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+    // Custom integration events library
+    implementation("be.kdg.ipj3:integration-events:1.0-SNAPSHOT")
 }
+
 
 dependencyManagement {
     imports {

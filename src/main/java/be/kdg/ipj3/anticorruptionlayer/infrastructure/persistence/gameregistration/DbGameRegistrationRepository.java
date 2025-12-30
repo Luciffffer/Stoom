@@ -1,8 +1,8 @@
 package be.kdg.ipj3.anticorruptionlayer.infrastructure.persistence.gameregistration;
 
-import be.kdg.ipj3.anticorruptionlayer.domain.GameRegistration;
-import be.kdg.ipj3.anticorruptionlayer.domain.GameRegistrationId;
-import be.kdg.ipj3.anticorruptionlayer.domain.GameRegistrationRepository;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistration;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistrationId;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistrationRepository;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.persistence.gameregistration.jpa.JpaGameRegistrationEntity;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.persistence.gameregistration.jpa.JpaGameRegistryRepository;
 import org.springframework.stereotype.Repository;

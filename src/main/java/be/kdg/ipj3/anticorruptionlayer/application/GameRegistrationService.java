@@ -1,13 +1,17 @@
 package be.kdg.ipj3.anticorruptionlayer.application;
 
-import be.kdg.ipj3.anticorruptionlayer.domain.Achievement;
-import be.kdg.ipj3.anticorruptionlayer.domain.GameRegistration;
-import be.kdg.ipj3.anticorruptionlayer.domain.GameRegistrationId;
-import be.kdg.ipj3.anticorruptionlayer.domain.GameRegistrationRepository;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.Achievement;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistration;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistrationId;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistrationRepository;
+import be.kdg.ipj3.anticorruptionlayer.domain.exception.ServiceUnavailableException;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.client.platform.PlatformClient;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.client.platform.dto.AchievementDto;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.client.platform.dto.GameSpecsDto;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.client.platform.dto.RegistrationRequest;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
+import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,6 +22,7 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 
+@Transactional
 @Service
 public class GameRegistrationService {
     private static final Logger logger = LoggerFactory.getLogger(GameRegistrationService.class);
@@ -27,11 +32,17 @@ public class GameRegistrationService {
     @Value("${service.platform.registration.baseUrl}")
     private String baseUrl;
 
+    @Value("${service.game-server.frontend-url}")
+    private String frontendMountUrl;
+
     @Value("${service.platform.registration.healthCheckUrl}")
     private String healthCheckUrl;
 
     @Value("${service.platform.registration.version}")
     private String version;
+
+    @Value("${service.platform.registration.gameId}")
+    private String gameId;
 
     private static final GameSpecsDto INITIAL_GAME_SPECS = new GameSpecsDto(
             "KdG Chess",
@@ -54,22 +65,21 @@ public class GameRegistrationService {
         this.gameRegistrationRepository = gameRegistrationRepository;
     }
 
-    public void registerGame(GameRegistrationId registrationId, String frontendUrl, Timestamp timestamp, String pictureUrl, List<Achievement> achievements) {
+    @Transactional
+    @Retry(name = "gameRegistrationService")
+    @CircuitBreaker(name = "gameRegistrationService", fallbackMethod = "registerGameFallback")
+    public void registerGame(GameRegistrationId registrationId, Timestamp timestamp, String pictureUrl, List<Achievement> achievements) {
 
         if (gameRegistrationRepository.findById(registrationId).isPresent()) {
-            logger.warn("Game registration with ID {} already exists. Skipping registration.", registrationId);
+            logger.info("Game registration with ID {} already exists. Skipping registration.", registrationId);
             return;
         }
 
-        var registration = GameRegistration.create(registrationId, frontendUrl, achievements, timestamp, pictureUrl);
-        gameRegistrationRepository.save(registration);
-        logger.info("Game registration with ID {} saved to repository.", registrationId);
-
         var request = new RegistrationRequest(
-                registrationId.value().toString(),
+                gameId,
                 baseUrl,
                 healthCheckUrl,
-                frontendUrl,
+                frontendMountUrl,
                 Integer.parseInt(version),
                 new GameSpecsDto(
                         INITIAL_GAME_SPECS.title(),
@@ -95,5 +105,14 @@ public class GameRegistrationService {
         );
 
         platformClient.registerService(request);
+
+        var registration = GameRegistration.create(registrationId, achievements, timestamp, pictureUrl);
+        gameRegistrationRepository.save(registration);
+        logger.info("Game registration with ID {} saved to repository.", registrationId);
+    }
+
+    public void registerGameFallback(GameRegistrationId registrationId, Timestamp timestamp, String pictureUrl, List<Achievement> achievements, Throwable throwable) {
+        logger.warn("Failed to register game with ID {} after retries. Error: {}", registrationId, throwable.getMessage());
+        throw new ServiceUnavailableException("Platform Service", throwable);
     }
 }
