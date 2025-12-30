@@ -1,0 +1,83 @@
+# stages:
+#   - compile
+#   - build
+#   - test
+#   - docker
+#
+# variables:
+#   DEFAULT_GRADLE_JDK_IMAGE: gradle:8.5-jdk21
+#   DEFAULT_DOCKER_IMAGE: docker:27-dind
+#   IMAGE_TAG: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/anti-corruption-layer:latest
+#
+# cache:
+#   key: gradle-cache
+#   paths:
+#     - .gradle/
+#     - build/
+#
+# .gradle-job-template:
+#   image: $DEFAULT_GRADLE_JDK_IMAGE
+#   before_script:
+#     - chmod +x gradlew
+#
+# compile-job:
+#   stage: compile
+#   extends: .gradle-job-template
+#   script:
+#     - echo "Checking compilation..."
+#     - ./gradlew compileJava --no-daemon
+#   rules:
+#     - if: '$CI_COMMIT_BRANCH != "main" && $CI_PIPELINE_SOURCE != "merge_request_event"'
+#
+# build-job:
+#   stage: build
+#   extends: .gradle-job-template
+#   script:
+#     - echo "Building the project..."
+#     - ./gradlew clean build -x test --no-daemon
+#   artifacts:
+#     paths:
+#       - build/libs/*.jar
+#     expire_in: 1 week
+#   rules:
+#     - if: '$CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+#
+# test-job:
+#   stage: test
+#   extends: .gradle-job-template
+#   script:
+#     - echo "Running project tests..."
+#     - ./gradlew test --no-daemon
+#   dependencies:
+#     - build-job
+#   artifacts:
+#     reports:
+#       junit:
+#         - build/test-results/test/*.xml
+#     expire_in: 1 week
+#   services:
+#     - name: $DEFAULT_DOCKER_IMAGE
+#   variables:
+#     DOCKER_HOST: tcp://docker:2375/
+#     DOCKER_TLS_CERTDIR: ""
+#   rules:
+#     - if: '$CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+#
+# docker-job:
+#   stage: docker
+#   image: $DEFAULT_DOCKER_IMAGE
+#   services:
+#     - $DEFAULT_DOCKER_IMAGE
+#   variables:
+#     DOCKER_HOST: tcp://docker:2375/
+#     DOCKER_TLS_CERTDIR: ""
+#     DOCKER_BUILDKIT: 1
+#   script:
+#     - echo "Logging in to GitLab Container Registry..."
+#     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+#     - echo "Building Docker image..."
+#     - docker build --secret id=gitlab_maven_read_token,env=GITLAB_MAVEN_READ_TOKEN -t $IMAGE_TAG .
+#     - echo "Pushing Docker image to registry..."
+#     - docker push $IMAGE_TAG
+#   rules:
+#     - if: '$CI_COMMIT_BRANCH == "main"'
