@@ -118,6 +118,7 @@ public class Conversation extends AggregateRoot {
             throw new IllegalArgumentException("User is not a participant in this conversation.");
         }
 
+        
         // Remove participant
         this.participants.remove(userId);
 

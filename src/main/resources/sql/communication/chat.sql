@@ -13,9 +13,8 @@ INSERT INTO conversation_participants (conversation_id, user_id) VALUES
                                                                      ('22222222-2222-2222-2222-222222222222', '25307410-8a9e-4a34-a846-c14ea1c40fda'), -- Jiri
                                                                      ('22222222-2222-2222-2222-222222222222', 'c9b44fcb-47c6-4fc3-8bd2-445701d232c7'), -- Tim
 
-                                                                     -- Conversation Jiri & Tim & siebe
+                                                                     -- Conversation Jiri & siebe
                                                                      ('1a321cff-b5e2-4a32-b3d6-8fc70e9a4790', '25307410-8a9e-4a34-a846-c14ea1c40fda'), -- Jiri
-                                                                     ('1a321cff-b5e2-4a32-b3d6-8fc70e9a4790', 'c9b44fcb-47c6-4fc3-8bd2-445701d232c7'), -- Tim
                                                                      ('1a321cff-b5e2-4a32-b3d6-8fc70e9a4790', '21c3f2fe-5a0e-407a-be8a-d6227ce13d0f'); -- Siebe
 
 

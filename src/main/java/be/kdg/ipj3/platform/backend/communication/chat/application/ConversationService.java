@@ -24,21 +24,20 @@ import java.util.Optional;
 @Transactional
 @Service
 public class ConversationService {
+
     private final ConversationRepository conversationRepository;
     private final UserApi userApi;
     private final PublicFileManager publicFileManager;
     private final GameApi gameApi;
     private final DomainEventPublisher domainEventPublisher;
-    private final MessageService messageService;
 
 
-    public ConversationService(ConversationRepository conversationRepository, UserApi userApi, PublicFileManager publicFileManager, GameApi gameApi, ApplicationEventPublisher eventPublisher, DomainEventPublisher domainEventPublisher, MessageService messageService) {
+    public ConversationService(ConversationRepository conversationRepository, UserApi userApi, PublicFileManager publicFileManager, GameApi gameApi, ApplicationEventPublisher eventPublisher, DomainEventPublisher domainEventPublisher) {
         this.conversationRepository = conversationRepository;
         this.userApi = userApi;
         this.publicFileManager = publicFileManager;
         this.gameApi = gameApi;
         this.domainEventPublisher = domainEventPublisher;
-        this.messageService = messageService;
     }
 
     public ConversationDto getConversationById(UserId requesterId, ConversationId conversationId) {

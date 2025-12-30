@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.communication.chat.application;
 
+import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
@@ -222,6 +223,82 @@ class ConversationServiceTest {
             // Arrange + Act + Assert
             assertThatThrownBy(() ->
                     sut.create(ConversationType.GROUP, List.of(), null)
+            ).isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
+    @Nested
+    class RemoveParticipantTests {
+
+        @Mock private DomainEventPublisher domainEventPublisher;
+
+        @BeforeEach
+        void setUpRemoveParticipant() {
+            sut = new ConversationService(conversationRepository, userApi, publicFileManager, null, null, domainEventPublisher);
+        }
+
+        @Test
+        void shouldRemoveParticipantAndPublishEvents() {
+            // Arrange
+            Conversation conversation = mockConversation(List.of(userA, userB));
+            given(conversationRepository.findById(conversationId)).willReturn(Optional.of(conversation));
+
+            // Act
+            sut.removeParticipant(conversationId, userA);
+
+            // Assert
+            verify(conversation).removeParticipant(userA);
+            verify(domainEventPublisher).publishEvents(conversation);
+            verify(conversationRepository).save(conversation);
+        }
+
+        @Test
+        void shouldThrowWhenConversationNotFound() {
+            // Arrange
+            given(conversationRepository.findById(conversationId)).willReturn(Optional.empty());
+
+            // Act + Assert
+            assertThatThrownBy(() ->
+                    sut.removeParticipant(conversationId, userA)
+            ).isInstanceOf(NotFoundException.class);
+        }
+    }
+
+    @Nested
+    class CreateAIBotConversationTests {
+
+        @Test
+        void shouldCreateAIBotConversationWhenNotExists() {
+            // Arrange
+            given(conversationRepository.findAiBotFor(userA)).willReturn(Optional.empty());
+
+            // Act
+            ConversationDto dto = sut.create(ConversationType.AIBOT, List.of(userA), null);
+
+            // Assert
+            assertThat(dto).isNotNull();
+            verify(conversationRepository).save(any());
+        }
+
+        @Test
+        void shouldReturnExistingAIBotConversationIfExists() {
+            // Arrange
+            Conversation existing = mockConversation(List.of(userA));
+            given(conversationRepository.findAiBotFor(userA)).willReturn(Optional.of(existing));
+
+            // Act
+            ConversationDto dto = sut.create(ConversationType.AIBOT, List.of(userA), null);
+
+            // Assert
+            assertThat(dto).isNotNull();
+            verify(conversationRepository, never()).save(any());
+        }
+
+        @Test
+        void shouldThrowWhenAIBotConversationHasNotOneParticipant() {
+            // Act + Assert
+            assertThatThrownBy(() ->
+                    sut.create(ConversationType.AIBOT, List.of(userA, userB), null)
             ).isInstanceOf(IllegalArgumentException.class);
         }
     }
