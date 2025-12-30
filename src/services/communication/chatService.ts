@@ -43,3 +43,10 @@ export async function createConversation(
   );
   return conversation;
 }
+
+export async function leaveConversation(
+  userId: string,
+  conversationId: string
+) {
+  await api.delete(`/conversations/${conversationId}/participants/${userId}`);
+}

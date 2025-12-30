@@ -1,4 +1,7 @@
-import { createConversation } from '@/services/communication/chatService.ts';
+import {
+  createConversation,
+  leaveConversation,
+} from '@/services/communication/chatService.ts';
 import type { NewConversationDto } from '@/model/chat/conversation.ts';
 
 export const conversationMutations = {
@@ -7,4 +10,8 @@ export const conversationMutations = {
       mutationFn: (newConversation: NewConversationDto) =>
         createConversation(newConversation),
     }) as const,
+  leaveConversation: () => ({
+    mutationFn: (userId: string, conversationId: string) =>
+      leaveConversation(userId, conversationId),
+  }),
 };

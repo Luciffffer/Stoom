@@ -99,3 +99,30 @@ export function useConversationMessages(
     isFetchingMore,
   };
 }
+
+export function useLeaveConversation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      userId,
+      conversationId,
+    }: {
+      userId: string;
+      conversationId: string;
+    }) =>
+      conversationMutations
+        .leaveConversation()
+        .mutationFn(userId, conversationId),
+
+    onSuccess: (
+      _,
+      { conversationId }: { userId: string; conversationId: string }
+    ) => {
+      queryClient.invalidateQueries({
+        queryKey: conversationKey.byId(conversationId),
+      });
+      queryClient.invalidateQueries({ queryKey: conversationKey.all });
+    },
+  });
+}
