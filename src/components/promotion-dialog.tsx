@@ -24,7 +24,7 @@ function PromotionDialog({
 }: PromotionDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={open => !open && onCancel()}>
-      <DialogContent className="sm:max-w-xs border-foreground/30">
+      <DialogContent className="sm:max-w-sm border-foreground/30">
         <DialogHeader>
           <DialogTitle>Promote Pawn</DialogTitle>
         </DialogHeader>
