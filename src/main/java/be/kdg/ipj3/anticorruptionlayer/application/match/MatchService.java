@@ -35,7 +35,7 @@ public class MatchService {
             throw new NotFoundException("Player not found in match");
         }
 
-        String gameTicket = matchId.toString();
+        String gameTicket = matchId.value().toString();
         log.info("Generated game ticket for matchId: {} and userId: {}", matchId, userId);
 
         // In the external game system, the game ticket is simply the match ID as a string
