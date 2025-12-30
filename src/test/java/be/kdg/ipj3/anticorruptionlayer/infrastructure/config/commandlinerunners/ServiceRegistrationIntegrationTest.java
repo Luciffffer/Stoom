@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
@@ -39,6 +40,9 @@ import static org.awaitility.Awaitility.await;
         "service.game-server.url=http://localhost:${wiremock.server.port}"
 })
 class ServiceRegistrationIntegrationTest {
+
+    @Value("${service.platform.registration.gameId}")
+    private String gameId;
 
     @Autowired
     private ServiceRegistration serviceRegistration;
@@ -95,7 +99,7 @@ class ServiceRegistrationIntegrationTest {
         // Assert
         await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> {
             verify(postRequestedFor(urlEqualTo("/api/games/register"))
-                    .withRequestBody(matchingJsonPath("$.gameId", equalTo(registrationId.toString())))
+                    .withRequestBody(matchingJsonPath("$.gameId", equalTo(gameId)))
             );
         });
     }
