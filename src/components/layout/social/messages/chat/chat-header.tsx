@@ -1,10 +1,14 @@
-import { ArrowLeftIcon, ChevronRightIcon } from 'lucide-react';
+import { ArrowLeftIcon, ChevronRightIcon, LogOutIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button.tsx';
 import { getOtherParticipant } from '@/lib/chat-helpers.ts';
 import type { Conversation } from '@/model/chat/conversation.ts';
 import { Link } from 'react-router';
 import { Skeleton } from '@/components/ui/skeleton.tsx';
 import { ChatHeaderUsers } from '@/components/layout/social/messages/chat/chat-header-users.tsx';
+import { useLeaveConversation } from '@/hooks/chat/use-conversations.ts';
+import { toast } from 'sonner';
+import { useContext } from 'react';
+import { LayoutContext } from '@/context/layout/layout-context.tsx';
 
 interface ChatHeaderProps {
   conversation: Conversation;
@@ -23,6 +27,32 @@ export function ChatHeader({
     conversation.participants,
     loggedInUserId
   );
+
+  const { mutate } = useLeaveConversation();
+
+  const { closeConversation } = useContext(LayoutContext);
+
+  function handleLeaveConversation(
+    conversationId: string,
+    userId: string,
+    mutate: ReturnType<typeof useLeaveConversation>['mutate'],
+    closeConversation: (id: string) => void
+  ) {
+    mutate(
+      { conversationId, userId },
+      {
+        onSuccess: () => {
+          toast.success('You left the conversation');
+          closeConversation(conversationId);
+        },
+        onError: () => {
+          toast.error(
+            'Failed to leave the conversation. Please try again later.'
+          );
+        },
+      }
+    );
+  }
 
   if (otherParticipants.length === 0 && conversation.type != 'AIBOT')
     return null;
@@ -82,14 +112,33 @@ export function ChatHeader({
   })();
 
   return (
-    <div className="flex gap-2 items-center pb-3">
-      {onNavigateBack && (
-        <Button variant="ghost" size="icon" onClick={onNavigateBack}>
-          <ArrowLeftIcon />
+    <div className="flex gap-2 items-center pb-3 justify-between">
+      <div className="flex gap-2 items-center">
+        {onNavigateBack && (
+          <Button variant="ghost" size="icon" onClick={onNavigateBack}>
+            <ArrowLeftIcon />
+          </Button>
+        )}
+
+        {headerContent}
+      </div>
+      {conversation.type === 'GROUP' && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="hover:text-destructive transition-all duration-300"
+          onClick={() =>
+            handleLeaveConversation(
+              conversation.id,
+              loggedInUserId,
+              mutate,
+              closeConversation
+            )
+          }
+        >
+          <LogOutIcon />
         </Button>
       )}
-
-      {headerContent}
     </div>
   );
 }
