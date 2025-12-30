@@ -1,18 +1,27 @@
-import { Skeleton } from '@/components/ui/skeleton';
 import type { Game } from '@/model/game';
 import { Columns3 } from 'lucide-react';
-import GameCard from './game-card';
 import { useGameFilter } from '@/context/game-filter';
 import { Button } from '@/components/ui/button';
 import GameSort from './game-sort';
+import GameToggleView from '@/components/layout/games/game-toggle-view.tsx';
+import { useState } from 'react';
+import GameGridView from '@/components/layout/games/game-grid-view.tsx';
+import GameListView from '@/components/layout/games/game-list-view.tsx';
 
 interface GameListProps {
   allGames: Game[] | null;
+  showViewToggle?: boolean;
   shouldShowSkeleton: boolean;
 }
 
-function GameList({ allGames: games, shouldShowSkeleton }: GameListProps) {
+function GameList({
+  allGames: games,
+  showViewToggle = false,
+  shouldShowSkeleton,
+}: GameListProps) {
   const { searchQuery, selectedCategories, clearFilters } = useGameFilter();
+
+  const [view, setView] = useState<'grid' | 'list'>('grid');
 
   return (
     <section className="max-w-7xl mx-auto">
@@ -29,31 +38,19 @@ function GameList({ allGames: games, shouldShowSkeleton }: GameListProps) {
               Clear Filters
             </Button>
           )}
-          <GameSort />
+
+          <div className="flex gap-4">
+            {showViewToggle && <GameToggleView view={view} setView={setView} />}
+            <GameSort />
+          </div>
         </div>
       </div>
-      <ul className="grid grid-cols-4 gap-3">
-        {shouldShowSkeleton &&
-          Array.from({ length: 8 }).map((_, index) => (
-            <li key={index}>
-              <Skeleton className="bg-muted rounded-lg aspect-video"></Skeleton>
-            </li>
-          ))}
 
-        {!shouldShowSkeleton && games?.length === 0 && (
-          <p className="text-center col-span-4 text-muted-foreground py-32">
-            No games found.
-          </p>
-        )}
-
-        {!shouldShowSkeleton &&
-          games &&
-          games.map(game => (
-            <li key={game.id}>
-              <GameCard game={game} key={game.id} />
-            </li>
-          ))}
-      </ul>
+      {view === 'grid' ? (
+        <GameGridView games={games} shouldShowSkeleton={shouldShowSkeleton} />
+      ) : (
+        <GameListView games={games} shouldShowSkeleton={shouldShowSkeleton} />
+      )}
     </section>
   );
 }

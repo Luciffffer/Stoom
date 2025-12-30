@@ -62,6 +62,7 @@ export default function LibraryContent() {
 
       <GameList
         allGames={[...onlineGames, ...offlineGames]}
+        showViewToggle={true}
         shouldShowSkeleton={isLoading || isError || !isInitialised}
       />
     </div>
