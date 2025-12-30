@@ -6,6 +6,7 @@ import be.kdg.ipj3.chess.backend.domain.match.board.Move;
 public record MoveRecord(
         Move move,
         Color colorMoved,
-        int moveNumber
+        int moveNumber,
+        String fenSnapshot
 ) {
 }

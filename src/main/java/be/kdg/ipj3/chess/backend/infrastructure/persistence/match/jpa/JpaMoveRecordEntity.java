@@ -35,6 +35,9 @@ public class JpaMoveRecordEntity {
     @Column(nullable = false)
     private int moveNumber;
 
+    @Column(nullable = false)
+    private String fenSnapshot;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "match_id", nullable = false)
     private JpaMatchEntity match;
@@ -46,13 +49,15 @@ public class JpaMoveRecordEntity {
             final Square toSquare,
             final Piece.PieceType promotionType,
             final Color colorMoved,
-            final int moveNumber
+            final int moveNumber,
+            final String fenSnapshot
     ) {
         this.fromSquare = fromSquare;
         this.toSquare = toSquare;
         this.promotionType = promotionType;
         this.colorMoved = colorMoved;
         this.moveNumber = moveNumber;
+        this.fenSnapshot = fenSnapshot;
     }
 
     // Setters
@@ -69,7 +74,8 @@ public class JpaMoveRecordEntity {
                 moveRecord.move().to(),
                 moveRecord.move().promotionType(),
                 moveRecord.colorMoved(),
-                moveRecord.moveNumber()
+                moveRecord.moveNumber(),
+                moveRecord.fenSnapshot()
         );
     }
 
@@ -81,7 +87,8 @@ public class JpaMoveRecordEntity {
                         this.promotionType
                 ),
                 this.colorMoved,
-                this.moveNumber
+                this.moveNumber,
+                this.fenSnapshot
         );
     }
 
