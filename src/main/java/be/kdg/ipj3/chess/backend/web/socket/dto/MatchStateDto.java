@@ -1,4 +1,4 @@
-package be.kdg.ipj3.chess.backend.api.socket.dto;
+package be.kdg.ipj3.chess.backend.web.socket.dto;
 
 import be.kdg.ipj3.chess.backend.domain.match.MatchResult;
 import be.kdg.ipj3.chess.backend.domain.match.MatchStatus;

@@ -1,6 +1,6 @@
 package be.kdg.ipj3.chess.backend.application.handlers;
 
-import be.kdg.ipj3.chess.backend.api.socket.dto.MatchStateDto;
+import be.kdg.ipj3.chess.backend.web.socket.dto.MatchStateDto;
 import be.kdg.ipj3.chess.backend.application.match.MatchQueryService;
 import be.kdg.ipj3.chess.backend.domain.match.events.MatchFinishedEvent;
 import be.kdg.ipj3.chess.backend.domain.match.events.MoveMadeEvent;

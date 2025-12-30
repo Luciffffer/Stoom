@@ -5,7 +5,6 @@ import be.kdg.ipj3.chess.backend.domain.match.board.Color;
 import be.kdg.ipj3.chess.backend.domain.match.board.Piece;
 import be.kdg.ipj3.chess.backend.domain.match.board.Square;
 
-import java.security.SecureRandom;
 import java.util.Random;
 
 public class ZobristCalculator {

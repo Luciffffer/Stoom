@@ -59,7 +59,7 @@ public class RabbitMQGameEventPublisher implements GameEventPublisher {
     // --- Domain Event Propagators ---
 
     @TransactionalEventListener
-    public void onMatchEnded(MatchFinishedEvent event) {
+    public void onMatchFinished(MatchFinishedEvent event) {
         var message = new GameFinishedMessage(
                 "lol",
                 event.getMatchId().value(),

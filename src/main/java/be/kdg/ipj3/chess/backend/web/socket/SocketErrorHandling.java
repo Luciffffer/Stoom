@@ -1,4 +1,4 @@
-package be.kdg.ipj3.chess.backend.api.socket;
+package be.kdg.ipj3.chess.backend.web.socket;
 
 import be.kdg.ipj3.chess.backend.domain.exception.ForbiddenException;
 import be.kdg.ipj3.chess.backend.domain.exception.IllegalMoveException;
