@@ -32,24 +32,6 @@ export default function GameListView({
             <GameListCard game={game} />
           </li>
         ))}
-      {!shouldShowSkeleton &&
-        games?.map(game => (
-          <li key={game.id}>
-            <GameListCard game={game} />
-          </li>
-        ))}
-      {!shouldShowSkeleton &&
-        games?.map(game => (
-          <li key={game.id}>
-            <GameListCard game={game} />
-          </li>
-        ))}
-      {!shouldShowSkeleton &&
-        games?.map(game => (
-          <li key={game.id}>
-            <GameListCard game={game} />
-          </li>
-        ))}
     </ul>
   );
 }

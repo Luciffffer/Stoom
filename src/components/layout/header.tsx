@@ -60,11 +60,13 @@ export default function Header() {
                   <Link to="/games">Store</Link>
                 </NavigationMenuLink>
               </NavigationMenuItem>
-              <NavigationMenuItem>
-                <NavigationMenuLink asChild>
-                  <Link to="/library">Library</Link>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
+              {isAuthenticated() && (
+                <NavigationMenuItem>
+                  <NavigationMenuLink asChild>
+                    <Link to="/library">Library</Link>
+                  </NavigationMenuLink>
+                </NavigationMenuItem>
+              )}
             </NavigationMenuList>
           </NavigationMenu>
         </div>
