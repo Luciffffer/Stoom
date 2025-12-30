@@ -448,7 +448,12 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
 
         this.repetitionHistory.add(positionHash);
 
-        this.moveHistory.add(new MoveRecord(move, colorMoved, moveHistory.size() / 2 + 1));
+        this.moveHistory.add(new MoveRecord(
+                move,
+                colorMoved,
+                moveHistory.size() / 2 + 1,
+                FENGenerator.generate(this.board)
+        ));
     }
 
 }
