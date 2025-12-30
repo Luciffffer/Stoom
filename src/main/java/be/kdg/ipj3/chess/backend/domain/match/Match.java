@@ -23,27 +23,32 @@ import java.util.List;
 public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
 
     public static final Duration BLITZ_TIME_CONTROL = Duration.ofMinutes(5);
+    public static final Duration ABANDONMENT_TIME_LIMIT = Duration.ofSeconds(30);
 
     @Id
     private final MatchId id;
 
     private Board board;
+    private final List<MoveRecord> moveHistory;
+    private final List<Long> repetitionHistory;
 
     // Players
-    private Player whitePlayer;
-    private Player blackPlayer;
+    private final Player whitePlayer;
+    private final Player blackPlayer;
 
     // State
     private MatchStatus status;
     private MatchResult result;
 
-    private Instant startedAt;
+    private final Instant startedAt;
     private Instant lastMoveAt;
     private Instant endedAt;
 
     public Match(
             final MatchId id,
             final Board board,
+            final List<MoveRecord> moveHistory,
+            final List<Long> repetitionHistory,
             final Player whitePlayer,
             final Player blackPlayer,
             final MatchStatus status,
@@ -54,6 +59,8 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
     ) {
         this.id = id;
         this.board = board;
+        this.moveHistory = moveHistory != null ? new ArrayList<>(moveHistory) : new ArrayList<>();
+        this.repetitionHistory = repetitionHistory != null ? new ArrayList<>(repetitionHistory) : new ArrayList<>();
         this.whitePlayer = whitePlayer;
         this.blackPlayer = blackPlayer;
         this.status = status;
@@ -72,6 +79,8 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
         this(
                 id,
                 board,
+                new ArrayList<>(),
+                new ArrayList<>(),
                 whitePlayer,
                 blackPlayer,
                 MatchStatus.IN_PROGRESS,
@@ -88,7 +97,7 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
     ) {
         validatePlayers(players);
 
-        // Assign colors randomly
+        // Assign colors randomly to players
         List<Player> shuffledPlayers = new ArrayList<>(players);
         Collections.shuffle(shuffledPlayers);
 
@@ -108,6 +117,49 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
 
     // Setters & Updaters
 
+    // =================================================================================
+    // Time Management
+    // =================================================================================
+
+    public Instant calculateNextTimeOut() {
+        if (!isOngoing()) return null;
+
+        // Phase 1: Abandonment Phase
+        if (moveHistory.size() < 2) {
+            return lastMoveAt == null
+                    ? startedAt.plus(ABANDONMENT_TIME_LIMIT)
+                    : lastMoveAt.plus(ABANDONMENT_TIME_LIMIT);
+        }
+
+        // Phase 2: Blitz Phase (Active Timers)
+        Player playerToMove = getNextToMovePlayer();
+        if (playerToMove.isAi()) return Instant.now().plus(ABANDONMENT_TIME_LIMIT); // AI gets a 30s buffer
+        return Instant.now().plus(playerToMove.getTimeRemaining());
+    }
+
+    public void handleTimeout() {
+        if (!isOngoing()) return;
+        Player playerWhoseTurnItIs = getNextToMovePlayer();
+        Color winnerColor = playerWhoseTurnItIs.equals(whitePlayer) ? Color.BLACK : Color.WHITE;
+
+        // Case 1: Abandonment Timeout
+        if (moveHistory.size() < 2) {
+            finishMatch(MatchResult.winner(
+                    winnerColor,
+                    TerminationReason.ABANDONMENT
+            ));
+            return;
+        }
+
+        // Case 2: Blitz Timeout (Flag Fall)
+        // If we are here, the current player failed to move before their time expired.
+        finishMatch(MatchResult.winner(winnerColor, TerminationReason.TIMEOUT));
+    }
+
+    // =================================================================================
+    // Core Logic
+    // =================================================================================
+
     public void makeMove(
             final Move move,
             final UserId userId,
@@ -118,26 +170,28 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
         var player = this.getHumanPlayer(userId);
         var playerColor = player.equals(whitePlayer) ? Color.WHITE : Color.BLACK;
 
-        // Validate the move
+        // 1. Validate the move
         moveValidator.validate(board, move, playerColor);
 
-        // Apply the move
-        board = board.apply(move);
-
-        // Update player clocks
+        // 2. Time Deduction logic
         Instant now = Instant.now();
-        Duration elapsed = Duration.between(lastMoveAt != null ? lastMoveAt : startedAt, now);
 
-        if (playerColor == Color.WHITE) {
-            whitePlayer.consumeTime(elapsed);
-        } else {
-            blackPlayer.consumeTime(elapsed);
+        if (moveHistory.size() >= 2) {
+            // Only deduct time if beyond abandonment phase
+            Duration elapsed = Duration.between(lastMoveAt, now);
+            player.consumeTime(elapsed);
+
+            if (player.hasRunOutOfTime()) {
+                handleTimeout();
+                return;
+            }
         }
 
-        // Check for time forfeit
-        if (player.hasRunOutOfTime()) {
-            // TODO: Handle time forfeit (end match, declare winner, etc.)
-        }
+        // 3. Apply the move
+        board = board.apply(move);
+        updateMatchHistory(move, playerColor);
+
+        // 4. Update last move time
 
         lastMoveAt = now;
 
@@ -162,6 +216,9 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
 
         // Apply the move
         board = board.apply(move);
+
+        // Update history
+        updateMatchHistory(move, board.getToMove().opposite());
 
         lastMoveAt = Instant.now();
 
@@ -208,6 +265,8 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
     }
 
     private void finishMatch(MatchResult result) {
+        if (this.status == MatchStatus.FINISHED) return;
+
         this.status = MatchStatus.FINISHED;
         this.result = result;
         this.endedAt = Instant.now();
@@ -227,6 +286,14 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
 
     public Board getBoard() {
         return board;
+    }
+
+    public List<MoveRecord> getMoveHistory() {
+        return Collections.unmodifiableList(moveHistory);
+    }
+
+    public List<Long> getRepetitionHistory() {
+        return Collections.unmodifiableList(repetitionHistory);
     }
 
     public Player getWhitePlayer() {
@@ -290,6 +357,17 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
         return nextColor == Color.WHITE ? whitePlayer : blackPlayer;
     }
 
+    public MoveRecord getLastMoveRecord() {
+        if (moveHistory.isEmpty()) {
+            return null;
+        }
+        return moveHistory.getLast();
+    }
+
+    public int getMoveNumber() {
+        return moveHistory.size();
+    }
+
     // Helpers
 
     private static void validatePlayers(List<Player> players) {
@@ -317,6 +395,21 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
         if (!isOngoing()) {
             throw new IllegalStateException("Match is not ongoing.");
         }
+    }
+
+    private void updateMatchHistory(Move move, Color colorMoved) {
+        long positionHash = ZobristCalculator.calculate(this.board);
+
+        int occurrences = Collections.frequency(repetitionHistory, positionHash);
+        if (occurrences >= 2) {
+            finishMatch(MatchResult.draw(
+                    TerminationReason.THREEFOLD_REPETITION
+            ));
+        }
+
+        this.repetitionHistory.add(positionHash);
+
+        this.moveHistory.add(new MoveRecord(move, colorMoved, moveHistory.size() / 2 + 1));
     }
 
 }

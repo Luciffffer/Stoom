@@ -27,13 +27,14 @@ public class RabbitMQGameQueueMessageConsumer {
     @RabbitListener(queues = RabbitMQConstants.GAME_QUEUE_NAME)
     void onLobbyStartRequestMessage(LobbyStartRequestMessage message) {
         log.info("Received LobbyStartRequestMessage for lobbyId: {}", message.lobbyId());
+        log.info("Players: {}", message.players());
         handler.handleLobbyStartRequest(
                 new LobbyId(message.lobbyId()),
                 message.players().stream()
                         .map(playerDto -> new HumanPlayerDto(
                                 new UserId(playerDto.playerId()),
                                 playerDto.username(),
-                                URI.create(playerDto.profilePictureUrl())
+                                playerDto.profilePictureUrl() == null ? null : URI.create(playerDto.profilePictureUrl())
                         ))
                         .toList(),
                 message.aiPlayers().stream()

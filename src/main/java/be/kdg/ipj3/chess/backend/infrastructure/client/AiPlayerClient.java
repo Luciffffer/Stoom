@@ -6,7 +6,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-@FeignClient(name = "ai-player-client", url = "${service.ai.url}")
+@FeignClient(name = "aiPlayerService", url = "${service.ai.url}")
 public interface AiPlayerClient {
 
     @PostMapping("/games/best-move")

@@ -6,6 +6,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -13,13 +15,15 @@ class StandardMoveValidatorTest {
 
     private StandardMoveValidator validator;
 
-    @BeforeEach
-    void setUp() {
-        validator = new StandardMoveValidator();
-    }
-
     private Board board(String fen) {
         return FENParser.parse(fen);
+    }
+
+    @BeforeEach
+    void setUp() {
+        PieceMoveValidator pieceRules = new PieceMoveValidator();
+        AttackDetectionService attackDetection = new AttackDetectionService(pieceRules);
+        validator = new StandardMoveValidator(pieceRules, attackDetection);
     }
 
     @Nested

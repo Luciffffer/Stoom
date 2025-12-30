@@ -1,7 +1,7 @@
-package be.kdg.ipj3.chess.backend.api.rest.match;
+package be.kdg.ipj3.chess.backend.web.api.match;
 
-import be.kdg.ipj3.chess.backend.api.rest.match.dto.GameTicketRequest;
-import be.kdg.ipj3.chess.backend.api.rest.match.dto.GameTicketResponse;
+import be.kdg.ipj3.chess.backend.web.api.match.dto.GameTicketRequest;
+import be.kdg.ipj3.chess.backend.web.api.match.dto.GameTicketResponse;
 import be.kdg.ipj3.chess.backend.application.auth.GameTicketService;
 import be.kdg.ipj3.chess.backend.application.match.MatchService;
 import be.kdg.ipj3.chess.backend.domain.match.MatchId;

@@ -12,5 +12,7 @@ public record RegistrationRequest(
         GameSpecsDto gameSpecs,
 
         List<AchievementDto> achievements,
-        List<AiBotDto> supportedAiBots
+        List<AiBotDto> supportedAiBots,
+
+        String gameRules
 ) { }

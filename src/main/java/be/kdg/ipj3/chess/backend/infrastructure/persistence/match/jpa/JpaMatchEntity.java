@@ -12,6 +12,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "matches")
@@ -22,6 +23,19 @@ public class JpaMatchEntity {
 
     @Convert(converter = BoardFenConverter.class)
     private Board board;
+
+    @OneToMany(mappedBy = "match", cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
+    @OrderColumn(name = "move_order")
+    private List<JpaMoveRecordEntity> moveHistory;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+            name = "match_repetition_history",
+            joinColumns = @JoinColumn(name = "match_id")
+    )
+    @OrderColumn(name = "position_order")
+    @Column(name = "position_hash", nullable = false)
+    private List<Long> repetitionHistory = new ArrayList<>();
 
     // Players
 
@@ -53,6 +67,7 @@ public class JpaMatchEntity {
     public JpaMatchEntity(
         final UUID id,
         final Board board,
+        final List<Long> repetitionHistory,
         final MatchStatus status,
         final JpaMatchResultEmbeddable result,
         final Instant startedAt,
@@ -61,6 +76,7 @@ public class JpaMatchEntity {
     ) {
         this.id = id;
         this.board = board;
+        this.repetitionHistory = repetitionHistory;
         this.status = status;
         this.result = result;
         this.startedAt = startedAt;
@@ -80,6 +96,15 @@ public class JpaMatchEntity {
         aiPlayers.forEach(aiPlayer -> aiPlayer.setMatch(this));
     }
 
+    public void setMoveHistory(final List<JpaMoveRecordEntity> moveHistory) {
+        if (this.moveHistory == null) {
+            this.moveHistory = new ArrayList<>();
+        }
+        this.moveHistory.clear();
+        this.moveHistory.addAll(moveHistory);
+        moveHistory.forEach(moveRecord -> moveRecord.setMatch(this));
+    }
+
     // Getters
 
     public UUID getId() {
@@ -92,12 +117,15 @@ public class JpaMatchEntity {
         var entity = new JpaMatchEntity(
             match.getId().value(),
             match.getBoard(),
+            match.getRepetitionHistory(),
             match.getStatus(),
             match.getResult() == null ? null : JpaMatchResultEmbeddable.fromDomain(match.getResult()),
             match.getStartedAt(),
             match.getLastMoveAt(),
             match.getEndedAt()
         );
+
+        // Players
 
         var humanPlayers = new ArrayList<JpaHumanPlayerEntity>();
         var aiPlayers = new ArrayList<JpaAiBotPlayerEntity>();
@@ -120,6 +148,14 @@ public class JpaMatchEntity {
 
         entity.setHumanPlayers(humanPlayers);
         entity.setAiPlayers(aiPlayers);
+
+        // Move history
+
+        var moveHistory = match.getMoveHistory().stream()
+                .map(JpaMoveRecordEntity::fromDomain)
+                .collect(Collectors.toCollection(ArrayList::new));
+
+        entity.setMoveHistory(moveHistory);
 
         return entity;
     }
@@ -147,6 +183,10 @@ public class JpaMatchEntity {
         return new Match(
             new MatchId(this.id),
             this.board,
+            new ArrayList<>(this.moveHistory.stream()
+                    .map(JpaMoveRecordEntity::toDomain)
+                    .toList()),
+            new ArrayList<>(this.repetitionHistory),
             whitePlayer,
             blackPlayer,
             this.status,

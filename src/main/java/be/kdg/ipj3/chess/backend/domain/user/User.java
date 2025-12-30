@@ -39,10 +39,6 @@ public class User extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
             throw new IllegalArgumentException("Display name cannot be null");
         }
 
-        if (profilePictureUrl == null) {
-            throw new IllegalArgumentException("Profile picture URL cannot be null");
-        }
-
         // Since this is a projection, no further validation is needed
 
         this.displayName = displayName;

@@ -1,8 +1,8 @@
-package be.kdg.ipj3.chess.backend.api.socket;
+package be.kdg.ipj3.chess.backend.web.socket;
 
-import be.kdg.ipj3.chess.backend.api.socket.dto.JoinResponse;
-import be.kdg.ipj3.chess.backend.api.socket.dto.MatchStateDto;
-import be.kdg.ipj3.chess.backend.api.socket.dto.MoveRequest;
+import be.kdg.ipj3.chess.backend.web.socket.dto.JoinResponse;
+import be.kdg.ipj3.chess.backend.web.socket.dto.MatchStateDto;
+import be.kdg.ipj3.chess.backend.web.socket.dto.MoveRequest;
 import be.kdg.ipj3.chess.backend.application.match.MatchQueryService;
 import be.kdg.ipj3.chess.backend.application.match.MatchService;
 import be.kdg.ipj3.chess.backend.domain.exception.ForbiddenException;
@@ -12,7 +12,6 @@ import be.kdg.ipj3.chess.backend.domain.match.board.Move;
 import be.kdg.ipj3.chess.backend.domain.match.board.Piece;
 import be.kdg.ipj3.chess.backend.domain.match.board.Square;
 import be.kdg.ipj3.chess.backend.infrastructure.config.websocket.MatchPrincipal;
-import be.kdg.ipj3.chess.backend.infrastructure.websocket.WebSocketMessagePublisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.messaging.handler.annotation.DestinationVariable;

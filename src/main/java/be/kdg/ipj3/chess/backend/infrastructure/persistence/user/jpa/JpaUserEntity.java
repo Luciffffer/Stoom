@@ -20,7 +20,7 @@ public class JpaUserEntity {
     @Column(nullable = false, unique = true)
     private String displayName;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String profilePictureUrl;
 
     protected JpaUserEntity() {} // For JPA
@@ -41,7 +41,7 @@ public class JpaUserEntity {
         return new JpaUserEntity(
                 user.getId().value(),
                 user.getDisplayName(),
-                user.getProfilePictureUrl().toString()
+                user.getProfilePictureUrl() == null ? null : user.getProfilePictureUrl().toString()
         );
     }
 
@@ -49,7 +49,7 @@ public class JpaUserEntity {
         return new User(
                 new UserId(this.id),
                 this.displayName,
-                URI.create(this.profilePictureUrl)
+                this.profilePictureUrl == null ? null : URI.create(this.profilePictureUrl)
         );
     }
 

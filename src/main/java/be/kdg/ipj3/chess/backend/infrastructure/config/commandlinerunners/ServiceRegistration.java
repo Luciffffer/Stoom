@@ -30,6 +30,13 @@ public class ServiceRegistration implements CommandLineRunner {
 
     private static final String GAME_ID = "blitz-chess";
 
+    private static final String GAME_RULES = """
+            Standard chess rules apply. Players alternate turns moving one piece at a time with the objective of checkmating the opponent's king. 
+            Special moves such as castling, en passant, and pawn promotion are included. The game supports blitz time control of 5 minutes. 
+            There are no draws by agreement; stalemate and threefold repetition rules are enforced automatically. Players can resign at any time.
+            There are 4 supported AI difficulty levels: Easy, Medium, Hard, and Impossible. Players can also play against other human opponents.
+            """;
+
     @Value("${service.registration.version}")
     private String version;
 
@@ -58,7 +65,7 @@ public class ServiceRegistration implements CommandLineRunner {
             null,
             null,
             null,
-            BigDecimal.valueOf(124.99)
+            BigDecimal.valueOf(1.99)
     );
 
     public ServiceRegistration(
@@ -107,8 +114,8 @@ public class ServiceRegistration implements CommandLineRunner {
                             INITIAL_GAME_SPECS.publisher(),
                             INITIAL_GAME_SPECS.categories(),
                             INITIAL_GAME_SPECS.playerCount(),
-                            this.baseUrl + "/chess-cover.jpg",
-                            this.baseUrl + "/chess-banner.jpg",
+                            this.baseUrl + "/chess-cover.png",
+                            this.baseUrl + "/chess-banner.png",
                             new ArrayList<>(
                                     List.of(
                                             this.baseUrl + "/screenshots/chess-screenshot-1.jpg",
@@ -122,7 +129,8 @@ public class ServiceRegistration implements CommandLineRunner {
                             .toList(),
                     allAiBots.stream()
                             .map(aiBot -> AiBotDto.fromDomain(aiBot, this.baseUrl))
-                            .toList()
+                            .toList(),
+                    GAME_RULES
             );
             registrationClient.registerService(request);
         } catch (Exception e) {

@@ -65,7 +65,9 @@ public class MatchService {
         var match = matches.findById(matchId)
                 .orElseThrow(() -> new NotFoundException("Match with id " + matchId.value() + " not found"));
 
+        log.info("Match move count before move: {}", match.getMoveNumber());
         match.makeMove(move, userId, moveValidator);
+        log.info("Match move count after move: {}", match.getMoveNumber());
 
         matches.save(match);
         publisher.publishEvents(match);
