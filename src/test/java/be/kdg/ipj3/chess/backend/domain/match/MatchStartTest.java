@@ -15,9 +15,8 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.*;
 
-class MatchTest {
+class MatchStartTest {
 
     @Nested
     @DisplayName("Match start tests")
@@ -110,12 +109,6 @@ class MatchTest {
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessage("Players must be distinct.");
         }
-
-    }
-
-    @Nested
-    @DisplayName("Match make move tests")
-    class MakeMoveTests {
 
     }
 

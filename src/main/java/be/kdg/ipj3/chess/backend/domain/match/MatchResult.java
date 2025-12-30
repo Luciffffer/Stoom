@@ -13,4 +13,8 @@ public record MatchResult(
     public static MatchResult draw(TerminationReason reason) {
         return new MatchResult(null, reason);
     }
+
+    public boolean isDraw() {
+        return winner == null;
+    }
 }

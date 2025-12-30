@@ -8,5 +8,13 @@ public interface GameStatusEvaluator {
     /**
      * Returns the new status of the match based on the board state.
      */
-    MatchStatus evaluate(Board board, Color nextToMove);
+    BoardState evaluate(Board board, Color nextToMove);
+
+    enum BoardState {
+        ACTIVE,
+        CHECKMATE,
+        STALEMATE,
+        DRAW_INSUFFICIENT_MATERIAL,
+        DRAW_FIFTY_MOVE_RULE
+    }
 }

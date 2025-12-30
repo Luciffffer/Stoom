@@ -12,6 +12,7 @@ import be.kdg.ipj3.chess.backend.domain.match.MatchRepository;
 import be.kdg.ipj3.chess.backend.domain.match.board.Move;
 import be.kdg.ipj3.chess.backend.domain.match.events.MatchStartedEvent;
 import be.kdg.ipj3.chess.backend.domain.match.events.MoveMadeEvent;
+import be.kdg.ipj3.chess.backend.domain.match.service.GameStatusEvaluator;
 import be.kdg.ipj3.chess.backend.domain.match.service.MoveValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,17 +34,20 @@ public class AiMoveHandler {
     private final AiBotServiceFacade aiServiceFacade;
     private final DomainEventPublisher publisher;
     private final MoveValidator moveValidator;
+    private final GameStatusEvaluator evaluator;
 
     public AiMoveHandler(
             final MatchRepository matches,
             final AiBotServiceFacade aiServiceFacade,
             final DomainEventPublisher publisher,
-            final MoveValidator moveValidator
+            final MoveValidator moveValidator,
+            final GameStatusEvaluator evaluator
     ) {
         this.matches = matches;
         this.aiServiceFacade = aiServiceFacade;
         this.publisher = publisher;
         this.moveValidator = moveValidator;
+        this.evaluator = evaluator;
     }
 
     @Async
@@ -131,7 +135,7 @@ public class AiMoveHandler {
     private void applyAiMoveWithRetry(Match match, Move aiMove) {
         for (int attempt = 1; true; attempt++) {
             try {
-                match.makeAiMove(aiMove, moveValidator);
+                match.makeAiMove(aiMove, moveValidator, evaluator);
                 return;
             } catch (IllegalMoveException e) {
                 log.warn("Attempt {}/{}: Illegal AI move '{}' for match {}: {}",
