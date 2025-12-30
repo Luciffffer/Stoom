@@ -14,6 +14,7 @@ import be.kdg.ipj3.chess.backend.domain.match.board.Move;
 import be.kdg.ipj3.chess.backend.domain.match.events.MatchStartedEvent;
 import be.kdg.ipj3.chess.backend.domain.match.events.MoveMadeEvent;
 import be.kdg.ipj3.chess.backend.domain.match.player.Player;
+import be.kdg.ipj3.chess.backend.domain.match.service.GameStatusEvaluator;
 import be.kdg.ipj3.chess.backend.domain.match.service.MoveValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,9 @@ class AiMoveHandlerTest {
 
     @Mock
     private MoveValidator moveValidator;
+
+    @Mock
+    private GameStatusEvaluator evaluator;
 
     @Mock
     private Match match;
@@ -86,7 +90,7 @@ class AiMoveHandlerTest {
 
         // Then
         verify(aiServiceFacade).getBestMove(board, aiBotId);
-        verify(match).makeAiMove(aiMove, moveValidator);
+        verify(match).makeAiMove(aiMove, moveValidator, evaluator);
         verify(eventPublisher).publishEvents(match);
         verify(matchRepository).save(match);
     }
@@ -111,7 +115,7 @@ class AiMoveHandlerTest {
 
         // Then
         verify(aiServiceFacade).getBestMove(board, aiBotId);
-        verify(match).makeAiMove(aiMove, moveValidator);
+        verify(match).makeAiMove(aiMove, moveValidator, evaluator);
         verify(eventPublisher).publishEvents(match);
         verify(matchRepository).save(match);
     }
@@ -138,14 +142,14 @@ class AiMoveHandlerTest {
 
         doThrow(new IllegalMoveException("Invalid move"))
                 .doNothing()
-                .when(match).makeAiMove(any(Move.class), eq(moveValidator));
+                .when(match).makeAiMove(any(Move.class), eq(moveValidator), eq(evaluator));
 
         // When
         aiMoveHandler.onMoveMade(event);
 
         // Then
         verify(aiServiceFacade, times(2)).getBestMove(board, aiBotId);
-        verify(match, times(2)).makeAiMove(any(Move.class), eq(moveValidator));
+        verify(match, times(2)).makeAiMove(any(Move.class), eq(moveValidator), eq(evaluator));
         verify(match, never()).abort();
         verify(matchRepository).save(match);
     }
@@ -166,14 +170,14 @@ class AiMoveHandlerTest {
         when(aiServiceFacade.getBestMove(board, aiBotId)).thenReturn(aiMove);
 
         doThrow(new IllegalMoveException("Invalid move"))
-                .when(match).makeAiMove(aiMove, moveValidator);
+                .when(match).makeAiMove(aiMove, moveValidator, evaluator);
 
         // When
         aiMoveHandler.onMoveMade(event);
 
         // Then
         verify(aiServiceFacade, times(3)).getBestMove(board, aiBotId);
-        verify(match, times(3)).makeAiMove(aiMove, moveValidator);
+        verify(match, times(3)).makeAiMove(aiMove, moveValidator, evaluator);
         verify(match).abort();
         verify(eventPublisher).publishEvents(match);
         verify(matchRepository).save(match);
@@ -201,7 +205,7 @@ class AiMoveHandlerTest {
 
         // Then
         verify(aiServiceFacade).getBestMove(board, aiBotId);
-        verify(match, never()).makeAiMove(any(), any());
+        verify(match, never()).makeAiMove(any(), any(), any());
         verify(match).abort();
         verify(eventPublisher).publishEvents(match);
         verify(matchRepository).save(match);
@@ -221,7 +225,7 @@ class AiMoveHandlerTest {
 
         // Then
         verify(aiServiceFacade, never()).getBestMove(any(), any());
-        verify(match, never()).makeAiMove(any(), any());
+        verify(match, never()).makeAiMove(any(), any(), any());
         verify(matchRepository, never()).save(any());
     }
 
@@ -242,7 +246,7 @@ class AiMoveHandlerTest {
 
         // Then
         verify(aiServiceFacade, never()).getBestMove(any(), any());
-        verify(match, never()).makeAiMove(any(), any());
+        verify(match, never()).makeAiMove(any(), any(), any());
         verify(matchRepository, never()).save(any());
     }
 
@@ -258,7 +262,7 @@ class AiMoveHandlerTest {
 
         // Then
         verify(aiServiceFacade, never()).getBestMove(any(), any());
-        verify(match, never()).makeAiMove(any(), any());
+        verify(match, never()).makeAiMove(any(), any(), any());
         verify(matchRepository, never()).save(any());
     }
 

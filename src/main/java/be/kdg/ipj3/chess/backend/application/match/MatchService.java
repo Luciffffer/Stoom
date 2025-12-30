@@ -7,6 +7,7 @@ import be.kdg.ipj3.chess.backend.domain.match.Match;
 import be.kdg.ipj3.chess.backend.domain.match.MatchId;
 import be.kdg.ipj3.chess.backend.domain.match.MatchRepository;
 import be.kdg.ipj3.chess.backend.domain.match.board.Move;
+import be.kdg.ipj3.chess.backend.domain.match.service.GameStatusEvaluator;
 import be.kdg.ipj3.chess.backend.domain.match.service.MoveValidator;
 import be.kdg.ipj3.chess.backend.domain.user.UserId;
 import org.slf4j.Logger;
@@ -22,17 +23,20 @@ public class MatchService {
     private final MatchRepository matches;
     private final GameTicketService tokenService;
     private final MoveValidator moveValidator;
+    private final GameStatusEvaluator evaluator;
     private final DomainEventPublisher publisher;
 
     public MatchService(
             final MatchRepository matches,
             final GameTicketService tokenService,
             final MoveValidator moveValidator,
+            final GameStatusEvaluator evaluator,
             final DomainEventPublisher publisher
     ) {
         this.matches = matches;
         this.tokenService = tokenService;
         this.moveValidator = moveValidator;
+        this.evaluator = evaluator;
         this.publisher = publisher;
     }
 
@@ -66,7 +70,7 @@ public class MatchService {
                 .orElseThrow(() -> new NotFoundException("Match with id " + matchId.value() + " not found"));
 
         log.info("Match move count before move: {}", match.getMoveNumber());
-        match.makeMove(move, userId, moveValidator);
+        match.makeMove(move, userId, moveValidator, evaluator);
         log.info("Match move count after move: {}", match.getMoveNumber());
 
         matches.save(match);
