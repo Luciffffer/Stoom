@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SpringBootTest
 @ActiveProfiles("test")
-class MatchMakeMoveTest {
+class MatchMakeMoveIntegrationTest {
 
     @Autowired
     private MoveValidator moveValidator;
