@@ -36,7 +36,6 @@ public class LibraryRestController {
         this.libraryQueryService = libraryQueryService;
     }
 
-
     @GetMapping("/games/search")
     public List<GameDto> searchLibrary(
             @RequestParam(required = false) String query,
@@ -49,6 +48,5 @@ public class LibraryRestController {
         LibraryQuery libraryQuery = LibraryQuery.fromRequest(query, category, sort, favouriteCategory);
 
         return libraryQueryService.getUserLibrary(authenticatedUserId, libraryQuery);
-
     }
 }

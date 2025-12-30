@@ -37,22 +37,6 @@ public class LibraryQueryService {
         this.healthChecks = healthChecks;
     }
 
-    public List<GameDto> getAllGames(UserId userId) {
-        List<Order> orders = orderRepository.findByUserAndOrderStatus(userId, OrderStatus.PAID);
-        List<GameId> ownedGameIds = orders.stream()
-                .map(Order::getGameId).toList();
-
-        Set<String> favouriteIds = favouriteGameApi.getFavouriteGameIdsForUser(userId).stream()
-                    .map(GameId::value)
-                    .collect(Collectors.toSet());
-
-        // Map to GameDtos
-        List<Game> games = gameRepository.findAllByIds(ownedGameIds);
-
-        return mapToGameDtos(games, favouriteIds);
-    }
-
-
     public List<GameDto> getUserLibrary(UserId userId, LibraryQuery query) {
 
         // Get orders and extract gameIds
