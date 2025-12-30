@@ -3,7 +3,7 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.api.game;
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.gcs.GCSPublicFileManager;
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
-import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.*;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.health.GameHealthRepository;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.client.GameClient;

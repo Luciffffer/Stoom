@@ -1,6 +1,6 @@
 package be.kdg.ipj3.platform.backend.game.order.domain.exception;
 
-import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 
 public class PaymentException extends RuntimeException {
 

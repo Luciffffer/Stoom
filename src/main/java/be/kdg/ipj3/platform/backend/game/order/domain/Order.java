@@ -1,8 +1,8 @@
 package be.kdg.ipj3.platform.backend.game.order.domain;
 
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
-import be.kdg.ipj3.platform.backend.game.common.domain.UserId;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 
 import java.time.LocalDateTime;
 

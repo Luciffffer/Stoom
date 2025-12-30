@@ -134,7 +134,7 @@ public class ConversationService {
         String gameTitle = null;
         String gameCoverUrl = null;
 
-        if (conversation.getGameId() != null) {
+        if (conversation.getGameId().value() != null) {
             gameIdValue = conversation.getGameId().value();
             var game = gameApi.getGameById(conversation.getGameId());
             gameTitle = game.gameSpecs().title();
