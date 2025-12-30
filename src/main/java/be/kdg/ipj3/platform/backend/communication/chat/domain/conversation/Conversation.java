@@ -6,6 +6,7 @@ import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -20,6 +21,7 @@ public class Conversation extends AggregateRoot {
     private final ConversationType type;
     private final LocalDateTime created;
     private final GameId gameId;
+
 
 
 
@@ -43,8 +45,8 @@ public class Conversation extends AggregateRoot {
         if (type == ConversationType.DIRECT && participants.size() != 2) {
         throw new IllegalArgumentException("A direct conversation must have exactly 2 participants.");
         }
-        if (type == ConversationType.GROUP && participants.size() < 2) {
-            throw new IllegalArgumentException("A group chat must have at least 2 participants.");
+        if (type == ConversationType.GROUP && participants.size() < 1) {
+            throw new IllegalArgumentException("A group chat must have at least 1 participants.");
         }
         if(type == ConversationType.AIBOT && participants.size() != 1) {
             throw new IllegalArgumentException("An AI bot conversation must have exactly 1 participant.");
@@ -53,7 +55,7 @@ public class Conversation extends AggregateRoot {
         // We dont enforce any rules for gameId here, it can be null if in futute we support non-game related group conversations.
 
         this.id = id;
-        this.participants = List.copyOf(participants);
+        this.participants = new ArrayList<>(participants);
         this.type = type;
         this.created = created;
         this.gameId = gameId;
@@ -107,7 +109,7 @@ public class Conversation extends AggregateRoot {
     /**
      * Removes a participant from a GROUP conversation.
      */
-    public Conversation removeParticipant(UserId userId) {
+    public void removeParticipant(UserId userId) {
         if (type != ConversationType.GROUP) {
             throw new UnsupportedOperationException("Can only remove participants from GROUP conversations.");
         }
@@ -116,10 +118,8 @@ public class Conversation extends AggregateRoot {
             throw new IllegalArgumentException("User is not a participant in this conversation.");
         }
 
-        // Delete the participant
-        List<UserId> updatedParticipants = participants.stream()
-                .filter(participant -> !participant.equals(userId))
-                .toList();
+        // Remove participant
+        this.participants.remove(userId);
 
         // Publish domain event if last participant left, for deletion of conversation
         if(participants.size() == 0){
@@ -127,14 +127,6 @@ public class Conversation extends AggregateRoot {
                     this.id
             ));
         }
-
-        return new Conversation(
-                this.id,
-                updatedParticipants,
-                this.type,
-                this.created,
-                this.gameId
-        );
     }
 
     public boolean isParticipant(UserId userId) {

@@ -56,15 +56,18 @@ public class ConversationRestController {
 
 
 
-    @DeleteMapping("conversations/{conversationId}/participants/{userId}")
+    @DeleteMapping("/{conversationId}/participants/{userId}")
     public void leaveConversation(
             @PathVariable UUID conversationId,
             @PathVariable UUID userId
     ) {
         final UserId requesterId = new UserId(authenticatedUserProvider.getUserId());
 
-        if(requesterId!= new UserId(userId)) {
-            throw new ForbiddenException("You can only remove yourself from a conversation.");
+        if (!requesterId.equals(new UserId(userId))) {
+            throw new ForbiddenException(
+                    String.format("You can only remove yourself from a conversation. %s tried to remove %s",
+                            requesterId.id(), userId)
+            );
         }
         conversationService.removeParticipant(
                 new ConversationId(conversationId),

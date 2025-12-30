@@ -218,10 +218,10 @@ class ConversationServiceTest {
         }
 
         @Test
-        void shouldThrowWhenGroupHasLessThanTwoParticipants() {
+        void shouldThrowWhenGroupHasLessThanOneParticipants() {
             // Arrange + Act + Assert
             assertThatThrownBy(() ->
-                    sut.create(ConversationType.GROUP, List.of(userA), null)
+                    sut.create(ConversationType.GROUP, List.of(), null)
             ).isInstanceOf(IllegalArgumentException.class);
         }
     }

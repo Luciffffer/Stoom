@@ -85,8 +85,8 @@ public class ConversationService {
             return createDirectConversation(userA, userB);
         }
         if(type == ConversationType.GROUP) {
-            if( participantIds.size() < 2) {
-                throw new IllegalArgumentException("Group chat conversations must have at least 2 participants.");
+            if( participantIds.size() < 1) {
+                throw new IllegalArgumentException("Group chat conversations must have at least 1 participants.");
             }
             return createGroupConversation(participantIds, gameId);
         }
@@ -151,7 +151,7 @@ public class ConversationService {
         String gameTitle = null;
         String gameCoverUrl = null;
 
-        if (conversation.getGameId().value() != null) {
+        if (conversation.getGameId() != null && conversation.getGameId().value() != null) {
             gameIdValue = conversation.getGameId().value();
             var game = gameApi.getGameById(conversation.getGameId());
             gameTitle = game.gameSpecs().title();
