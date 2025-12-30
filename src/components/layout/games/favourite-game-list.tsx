@@ -25,7 +25,7 @@ function FavouriteGameList({
         </div>
       )}
 
-      <ul className="grid grid-cols-4 gap-3">
+      <ul className="flex gap-3 overflow-x-auto ">
         {/* Loading Skeleton */}
         {shouldShowSkeleton &&
           Array.from({ length: 4 }).map((_, index) => (
@@ -52,7 +52,10 @@ function FavouriteGameList({
         {!shouldShowSkeleton &&
           !isPrivate &&
           games?.map(game => (
-            <li key={game.id}>
+            <li
+              key={game.id}
+              className="flex-shrink-0 w-[33.333%] md:w-[33.333%] lg:w-[33.333%]"
+            >
               <GameCard game={game} />
             </li>
           ))}
