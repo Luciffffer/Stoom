@@ -33,10 +33,11 @@ public class LibraryRestController {
 
     public LibraryRestController(AuthenticatedUserProvider authenticatedUserProvider, LibraryQueryService libraryQueryService) {
         this.authenticatedUserProvider = authenticatedUserProvider;
+        
         this.libraryQueryService = libraryQueryService;
     }
 
-    @GetMapping("/games/search")
+    @GetMapping("/games")
     public List<GameDto> searchLibrary(
             @RequestParam(required = false) String query,
             @RequestParam(required = false) List<String> category,
