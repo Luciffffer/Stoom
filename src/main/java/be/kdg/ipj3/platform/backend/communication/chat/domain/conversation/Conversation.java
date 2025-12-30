@@ -1,25 +1,29 @@
 package be.kdg.ipj3.platform.backend.communication.chat.domain.conversation;
 
+import be.kdg.ipj3.platform.backend.common.domain.AggregateRoot;
 import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
-import org.jmolecules.ddd.annotation.AggregateRoot;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Represents a conversation between users. A conversation can be a direct message
  * between two users or a group chat with three or more users.
  */
-@AggregateRoot
-public class Conversation {
+@org.jmolecules.ddd.annotation.AggregateRoot
+public class Conversation extends AggregateRoot {
 
     private final ConversationId id;
     private final List<UserId> participants;
     private final ConversationType type;
     private final LocalDateTime created;
     private final GameId gameId;
+
+
+
 
 
     /**
@@ -41,8 +45,8 @@ public class Conversation {
         if (type == ConversationType.DIRECT && participants.size() != 2) {
         throw new IllegalArgumentException("A direct conversation must have exactly 2 participants.");
         }
-        if (type == ConversationType.GROUP && participants.size() < 2) {
-            throw new IllegalArgumentException("A group chat must have at least 2 participants.");
+        if (type == ConversationType.GROUP && participants.size() < 1) {
+            throw new IllegalArgumentException("A group chat must have at least 1 participants.");
         }
         if(type == ConversationType.AIBOT && participants.size() != 1) {
             throw new IllegalArgumentException("An AI bot conversation must have exactly 1 participant.");
@@ -51,7 +55,7 @@ public class Conversation {
         // We dont enforce any rules for gameId here, it can be null if in futute we support non-game related group conversations.
 
         this.id = id;
-        this.participants = List.copyOf(participants);
+        this.participants = new ArrayList<>(participants);
         this.type = type;
         this.created = created;
         this.gameId = gameId;
@@ -100,6 +104,26 @@ public class Conversation {
                 ConversationType.AIBOT,
                 LocalDateTime.now()
         );
+    }
+
+    /**
+     * Removes a participant from a GROUP conversation.
+     */
+    public void removeParticipant(UserId userId) {
+        if (type != ConversationType.GROUP) {
+            throw new UnsupportedOperationException("Can only remove participants from GROUP conversations.");
+        }
+
+        if(!participants.contains(userId)) {
+            throw new IllegalArgumentException("User is not a participant in this conversation.");
+        }
+
+        
+        // Remove participant
+        this.participants.remove(userId);
+
+        // Publish domain event
+        addDomainEvent(new ParticipantLeftConversationEvent(this.id, userId));
     }
 
     public boolean isParticipant(UserId userId) {

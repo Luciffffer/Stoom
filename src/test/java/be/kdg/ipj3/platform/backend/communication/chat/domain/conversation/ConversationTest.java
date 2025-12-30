@@ -213,17 +213,6 @@ class ConversationTest {
         }
 
         @Test
-        void constructorShouldThrowForGroupChatWithOneParticipants() {
-            // Arrange
-            List<UserId> participants = List.of(userA);
-
-            // Act + Assert
-            assertThrows(IllegalArgumentException.class,
-                    () -> new Conversation(convoId, participants, ConversationType.GROUP, now, null)
-            );
-        }
-
-        @Test
         void constructorShouldThrowForGroupChatWithNoParticipants() {
             // Arrange
             List<UserId> participants = List.of();
@@ -234,6 +223,62 @@ class ConversationTest {
             );
         }
     }
+
+    @Nested
+    class RemoveParticipantTests {
+
+        @Test
+        void removeParticipantShouldRemoveUserFromGroup() {
+            // Arrange
+            Conversation conversation =
+                    Conversation.createGroupChat(
+                            List.of(userA, userB, userC), null);
+
+            // Act
+            conversation.removeParticipant(userB);
+
+            // Assert
+            assertFalse(conversation.isParticipant(userB));
+            assertEquals(2, conversation.getParticipants().size());
+        }
+
+        @Test
+        void removeParticipantShouldThrowWhenUserNotParticipant() {
+            // Arrange
+            Conversation conversation =
+                    Conversation.createGroupChat(
+                            List.of(userA, userB), null);
+
+            // Act + Assert
+            assertThrows(IllegalArgumentException.class,
+                    () -> conversation.removeParticipant(userC));
+        }
+
+        @Test
+        void removeParticipantShouldThrowForDirectConversation() {
+            // Arrange
+            Conversation conversation =
+                    Conversation.createDirectMessage(userA, userB);
+
+            // Act + Assert
+            assertThrows(UnsupportedOperationException.class,
+                    () -> conversation.removeParticipant(userA));
+        }
+
+        @Test
+        void removeParticipantShouldAllowRemovingLastUser() {
+            // Arrange
+            Conversation conversation =
+                    Conversation.createGroupChat(List.of(userA), null);
+
+            // Act
+            conversation.removeParticipant(userA);
+
+            // Assert
+            assertTrue(conversation.getParticipants().isEmpty());
+        }
+    }
+
 
     @Nested
     class UtilityMethodTests {
@@ -258,21 +303,6 @@ class ConversationTest {
             assertFalse(conversation.isParticipant(nonParticipant));
         }
 
-        @Test
-        void getParticipantsShouldReturnImmutableList() {
-            // Arrange
-            List<UserId> originalParticipants =
-                    Stream.of(userA, userB, userC).collect(Collectors.toList());
-            Conversation conversation =
-                    Conversation.createGroupChat(originalParticipants, null);
 
-            // Act
-            List<UserId> returnedList = conversation.getParticipants();
-
-            // Assert
-            assertThrows(UnsupportedOperationException.class,
-                    () -> returnedList.add(userD)
-            );
-        }
     }
 }

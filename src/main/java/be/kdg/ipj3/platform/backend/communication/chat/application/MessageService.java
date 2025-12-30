@@ -75,7 +75,6 @@ public class MessageService {
         return messageRepository.existsOlderMessage(conversationId, oldestMessageId);
     }
 
-
     public Message addMessageToConversation(String content, UserId authenticatedUserId, ConversationId conversationId) {
         Conversation conversation = conversationRepository.findById(conversationId)
                 .orElseThrow(conversationId::notFound);
@@ -94,6 +93,19 @@ public class MessageService {
             // Only save message for non-AI bot conversations,
             messageRepository.save(message);
         }
+
+        return  message;
+    }
+
+    public Message addLeftMessageToConversation(UserId userId, ConversationId conversationId) {
+        Conversation conversation = conversationRepository.findById(conversationId)
+                .orElseThrow(conversationId::notFound);
+
+
+        Message message = Message.create("Left the conversation", userId, conversationId);
+
+        // Save message
+        messageRepository.save(message);
 
         return  message;
     }

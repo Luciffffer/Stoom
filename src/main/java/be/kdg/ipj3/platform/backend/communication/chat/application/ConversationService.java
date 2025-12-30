@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.communication.chat.application;
 
+import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.communication.chat.application.dtos.ChatUserDto;
@@ -14,6 +15,7 @@ import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserView;
 import jakarta.transaction.Transactional;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,16 +24,20 @@ import java.util.Optional;
 @Transactional
 @Service
 public class ConversationService {
+
     private final ConversationRepository conversationRepository;
     private final UserApi userApi;
     private final PublicFileManager publicFileManager;
     private final GameApi gameApi;
+    private final DomainEventPublisher domainEventPublisher;
 
-    public ConversationService(ConversationRepository conversationRepository, UserApi userApi, PublicFileManager publicFileManager, GameApi gameApi) {
+
+    public ConversationService(ConversationRepository conversationRepository, UserApi userApi, PublicFileManager publicFileManager, GameApi gameApi, ApplicationEventPublisher eventPublisher, DomainEventPublisher domainEventPublisher) {
         this.conversationRepository = conversationRepository;
         this.userApi = userApi;
         this.publicFileManager = publicFileManager;
         this.gameApi = gameApi;
+        this.domainEventPublisher = domainEventPublisher;
     }
 
     public ConversationDto getConversationById(UserId requesterId, ConversationId conversationId) {
@@ -52,6 +58,18 @@ public class ConversationService {
         return mapToDto(conversations);
     }
 
+    public void removeParticipant(ConversationId conversationId, UserId userId) {
+        Conversation conversation = conversationRepository.findById(conversationId)
+                .orElseThrow(conversationId::notFound);
+
+        conversation.removeParticipant(userId);
+
+        // publish domain events
+        domainEventPublisher.publishEvents(conversation);
+
+        conversationRepository.save(conversation);
+    }
+
 
     /*
      * For DIRECT conversations, exactly 2 participants are required.
@@ -68,8 +86,8 @@ public class ConversationService {
             return createDirectConversation(userA, userB);
         }
         if(type == ConversationType.GROUP) {
-            if( participantIds.size() < 2) {
-                throw new IllegalArgumentException("Group chat conversations must have at least 2 participants.");
+            if( participantIds.size() < 1) {
+                throw new IllegalArgumentException("Group chat conversations must have at least 1 participants.");
             }
             return createGroupConversation(participantIds, gameId);
         }
@@ -134,7 +152,7 @@ public class ConversationService {
         String gameTitle = null;
         String gameCoverUrl = null;
 
-        if (conversation.getGameId().value() != null) {
+        if (conversation.getGameId() != null && conversation.getGameId().value() != null) {
             gameIdValue = conversation.getGameId().value();
             var game = gameApi.getGameById(conversation.getGameId());
             gameTitle = game.gameSpecs().title();
