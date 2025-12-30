@@ -309,7 +309,11 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
         this.addDomainEvent(new MatchFinishedEvent(
                 this.id,
                 this.result,
-                FENGenerator.generate(this.board)
+                FENGenerator.generate(this.board),
+                this.startedAt,
+                this.endedAt,
+                this.whitePlayer.isHuman() ? this.whitePlayer.getUserId() : null,
+                this.blackPlayer.isHuman() ? this.blackPlayer.getUserId() : null
         ));
     }
 

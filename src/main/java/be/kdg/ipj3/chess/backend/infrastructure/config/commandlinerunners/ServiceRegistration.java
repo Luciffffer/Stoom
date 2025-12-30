@@ -58,9 +58,7 @@ public class ServiceRegistration implements CommandLineRunner {
                     "from around the world, sharpen their strategy against adaptive AI, and explore a variety of game modes—from rapid matches to deep, " +
                     "contemplative classics—all within a clean interface that makes every move seamless, engaging, and endlessly replayable.",
             "Stoom",
-            new ArrayList<>(
-                    List.of("1v1", "Strategy", "Competitive", "Fast-Paced")
-            ),
+            List.of("1v1", "Strategy", "Competitive", "Fast-Paced"),
             2,
             null,
             null,

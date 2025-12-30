@@ -1,6 +1,9 @@
 package be.kdg.ipj3.chess.backend.infrastructure.messaging.publisher;
 
+import be.kdg.ipj3.chess.backend.domain.match.TerminationReason;
+import be.kdg.ipj3.chess.backend.domain.match.board.Color;
 import be.kdg.ipj3.chess.backend.domain.match.events.MatchFinishedEvent;
+import be.kdg.ipj3.chess.backend.infrastructure.config.commandlinerunners.ServiceRegistration;
 import be.kdg.ipj3.messages.GameFinishedMessage;
 import be.kdg.ipj3.messages.GameMatchCreatedMessage;
 import be.kdg.ipj3.messages.GameMatchCreationErrorMessage;
@@ -11,15 +14,20 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 
 @Component
 public class RabbitMQGameEventPublisher implements GameEventPublisher {
+
     private static final Logger log = LoggerFactory.getLogger(RabbitMQGameEventPublisher.class);
     private final RabbitTemplate rabbitTemplate;
 
-    public RabbitMQGameEventPublisher(RabbitTemplate rabbitTemplate) {
+    public RabbitMQGameEventPublisher(
+            final RabbitTemplate rabbitTemplate
+    ) {
         this.rabbitTemplate = rabbitTemplate;
     }
 
@@ -61,20 +69,71 @@ public class RabbitMQGameEventPublisher implements GameEventPublisher {
     @TransactionalEventListener
     public void onMatchFinished(MatchFinishedEvent event) {
         var message = new GameFinishedMessage(
-                "lol",
+                "game.finished",
                 event.getMatchId().value(),
                 event.getOccurredOn(),
                 new GameFinishedMessage.Game(
-                    "blitz-chess",
-                    "Blitz Chess",
-                        List.of("strategy")
+                    ServiceRegistration.getGameId(),
+                    ServiceRegistration.getInitialGameSpecs().title(),
+                    ServiceRegistration.getInitialGameSpecs().categories()
                 ),
-                null,
-                null,
-                null
+                buildUserResults(event),
+                LocalDateTime.ofInstant(event.getStartTime(), java.time.ZoneId.systemDefault()),
+                LocalDateTime.ofInstant(event.getEndTime(), java.time.ZoneId.systemDefault())
         );
 
         publishGameFinished(message);
+    }
+
+    // --- Helpers ---
+
+    private List<GameFinishedMessage.UserResult> buildUserResults(MatchFinishedEvent event) {
+        var results = new ArrayList<GameFinishedMessage.UserResult>();
+
+        var isDraw = event.getResult().isDraw();
+
+        // White player result
+        String result = "draw";
+
+        if (event.getWhitePlayerId() != null) {
+
+            if (!isDraw) {
+                if (event.getResult().winner() == Color.WHITE) {
+                    result = "win";
+                } else if (event.getResult().reason() == TerminationReason.ABANDONMENT) {
+                    result = "abandoned";
+                } else {
+                    result = "lose";
+                }
+            }
+
+            results.add(new GameFinishedMessage.UserResult(
+                    new GameFinishedMessage.User(event.getWhitePlayerId().value()),
+                    result
+            ));
+        }
+
+        // Black player result
+        result = "draw";
+
+        if (event.getBlackPlayerId() != null) {
+            if (!isDraw) {
+                if (event.getResult().winner() == Color.BLACK) {
+                    result = "win";
+                } else if (event.getResult().reason() == TerminationReason.ABANDONMENT) {
+                    result = "abandoned";
+                } else {
+                    result = "lose";
+                }
+            }
+
+            results.add(new GameFinishedMessage.UserResult(
+                    new GameFinishedMessage.User(event.getBlackPlayerId().value()),
+                    result
+            ));
+        }
+
+        return results;
     }
 
 }
