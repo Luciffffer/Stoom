@@ -4,6 +4,8 @@ import SockJS from "sockjs-client";
 import type { MatchState } from "../models/match-state";
 import type { Move } from "../models/move";
 import { toast } from "sonner";
+import type { ErrorMessage } from "@/models/error-message";
+import type { Color } from "@/models/color";
 
 interface JoinResponse {
   matchState: MatchState;
@@ -16,7 +18,7 @@ interface UsePlayOptions {
 
 export function usePlay({ ticket }: UsePlayOptions) {
   const [matchState, setMatchState] = useState<MatchState | null>(null);
-  const [color, setColor] = useState<'WHITE' | 'BLACK' | null>(null);
+  const [color, setColor] = useState<Color | null>(null);
   const clientRef = useRef<Client | null>(null);
 
   useEffect(() => {
@@ -27,8 +29,6 @@ export function usePlay({ ticket }: UsePlayOptions) {
         ticket
       },
       onConnect: () => {
-        console.log("Connected to WebSocket");
-        
         client.subscribe('/user/queue/match.join', (message) => {
           const joinResponse: JoinResponse = JSON.parse(message.body);
           setMatchState(joinResponse.matchState);
@@ -40,8 +40,13 @@ export function usePlay({ ticket }: UsePlayOptions) {
         });
 
         client.subscribe('/user/queue/errors', (message) => {
+          const error: ErrorMessage = JSON.parse(message.body);
           console.error("Error message from server:", message.body);
-          toast.error(`Error: ${message.body}`);
+          if (error.code === 'INVALID_MOVE') {
+            toast.error(`Invalid move: ${error.message}`);
+          } else {
+            toast.error(`Error: ${error.message}`);
+          }
         });
       },
       onStompError: (frame) => {
@@ -60,8 +65,6 @@ export function usePlay({ ticket }: UsePlayOptions) {
 
   useEffect(() => {
     if (matchState?.matchId && clientRef.current?.connected) {
-      console.log("Subscribing to: ", `/topic/match.${matchState.matchId}`);
-
       const subscription = clientRef.current.subscribe(
         `/topic/match.${matchState.matchId}`,
         (message) => {
@@ -79,7 +82,6 @@ export function usePlay({ ticket }: UsePlayOptions) {
 
   const publishMove = (move: Move) => {
     if (matchState?.matchId && clientRef.current?.connected) {
-      console.log("Publishing move:", move);
       clientRef.current.publish({
         destination: `/app/match.${matchState.matchId}.move`,
         body: JSON.stringify(move)
@@ -89,9 +91,20 @@ export function usePlay({ ticket }: UsePlayOptions) {
     }
   };
 
+  const publishResignation = () => {
+    if (matchState?.matchId && clientRef.current?.connected) {
+      clientRef.current.publish({
+        destination: `/app/match.${matchState.matchId}.resign`
+      });
+    } else {
+      console.warn("Cannot publish resignation: client not connected or matchId not available");
+    }
+  }
+
   return {
     matchState,
     color,
-    publishMove
+    publishMove,
+    publishResignation
   };
 }

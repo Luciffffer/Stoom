@@ -47,7 +47,11 @@
 @layer base {
   body {
     @apply h-svh max-h-svh overflow-hidden flex items-center justify-center px-12 py-6
-      font-sans bg-white;
+      font-sans bg-background text-foreground;
+  }
+
+  body[data-scroll-locked] {
+    @apply px-12! py-6!;
   }
 
   #root {
@@ -97,7 +101,7 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
+  --primary: #42b411;
   --primary-foreground: oklch(0.205 0 0);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);

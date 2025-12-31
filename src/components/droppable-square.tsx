@@ -1,40 +1,45 @@
 import { useDroppable } from '@dnd-kit/core';
 import type { Square } from 'chess.js';
 import { memo } from 'react';
+import { useChessboard } from '@/contexts/chessboard';
 
 interface DroppableSquareProps {
   square: Square;
   isDark: boolean;
-  isSelected: boolean;
-  isPossibleMove: boolean;
   displayRow: number;
   displayCol: number;
   actualRank: number;
   actualFile: string;
   hasPiece: boolean;
-  onClick: () => void;
   children?: React.ReactNode;
 }
 
 const DroppableSquare = memo(function DroppableSquare({
   square,
   isDark,
-  isSelected,
-  isPossibleMove,
   displayRow,
   displayCol,
   actualRank,
   actualFile,
   hasPiece,
-  onClick,
   children,
 }: DroppableSquareProps) {
+  const {
+    selectedSquare,
+    isPossibleMove,
+    isLastMoveSquare,
+    handleSquareClick,
+  } = useChessboard();
+
   const { setNodeRef, isOver } = useDroppable({
     id: square,
     data: { square },
   });
 
-  const showHoverHighlight = isOver && isPossibleMove;
+  const isSelected = selectedSquare === square;
+  const isPossible = isPossibleMove(square);
+  const isLastMove = isLastMoveSquare(square);
+  const showHoverHighlight = isOver && isPossible;
 
   return (
     <div
@@ -47,7 +52,7 @@ const DroppableSquare = memo(function DroppableSquare({
         gridRow: displayRow + 1,
         gridColumn: displayCol + 1,
       }}
-      onClick={onClick}
+      onClick={() => handleSquareClick(square)}
     >
       {/* Selection highlight */}
       {isSelected && (
@@ -55,7 +60,7 @@ const DroppableSquare = memo(function DroppableSquare({
       )}
 
       {/* Move indicator - empty square */}
-      {isPossibleMove && !hasPiece && (
+      {isPossible && !hasPiece && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div
             className={`w-[30%] h-[30%] rounded-full bg-black/20 transition-transform duration-150
@@ -65,7 +70,7 @@ const DroppableSquare = memo(function DroppableSquare({
       )}
 
       {/* Move indicator - capture */}
-      {isPossibleMove && hasPiece && (
+      {isPossible && hasPiece && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div
             className={`w-[85%] h-[85%] rounded-full ring-[6px] ring-black/20 transition-transform duration-150
@@ -77,7 +82,13 @@ const DroppableSquare = memo(function DroppableSquare({
       {/* Piece */}
       {children}
 
-      {/* Last move highlight - you could add this later */}
+      {/* Last move highlight */}
+      {isLastMove && !isSelected && (
+        <div
+          className={`absolute inset-0 pointer-events-none
+          ${isDark ? 'bg-yellow-500/40' : 'bg-yellow-400/40'}`}
+        />
+      )}
 
       {/* Coordinates */}
       {displayCol === 0 && (
