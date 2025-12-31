@@ -28,3 +28,8 @@ export async function respondToFriendRequest(
 export async function cancelFriendRequest(requestId: string): Promise<void> {
   await api.delete(`/friendrequests/${requestId}`);
 }
+
+export async function sendFriendRequest(receiverId: string): Promise<FriendRequest> {
+  const { data } = await api.post<FriendRequest>('/friendrequests', { receiverId });
+  return data;
+}
