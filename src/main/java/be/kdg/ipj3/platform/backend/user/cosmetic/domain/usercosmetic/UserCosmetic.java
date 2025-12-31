@@ -1,19 +1,19 @@
-package be.kdg.ipj3.platform.backend.user.cosmetic.domain.UserCosmetic;
+package be.kdg.ipj3.platform.backend.user.cosmetic.domain.usercosmetic;
 
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.Cosmetic.CosmeticId;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticId;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 
 import java.time.LocalDateTime;
 
 public class UserCosmetic {
-    private UserCosmetic id;
+    private UserCosmeticId id;
     private CosmeticId cosmeticId;
     private UserId userId;
     private LocalDateTime purchasedAt;
     private int tokensPaid;
     private boolean active;
 
-    public UserCosmetic(boolean active, CosmeticId cosmeticId, UserCosmetic id, LocalDateTime purchasedAt, int tokensPaid, UserId userId) {
+    public UserCosmetic(boolean active, CosmeticId cosmeticId, UserCosmeticId id, LocalDateTime purchasedAt, int tokensPaid, UserId userId) {
         this.active = active;
         this.cosmeticId = cosmeticId;
         this.id = id;
@@ -29,7 +29,8 @@ public class UserCosmetic {
 
     public CosmeticId getCosmeticId() {return cosmeticId;}
 
-    public UserCosmetic getId() {return id;}
+
+    public UserCosmeticId getId() {return id;}
 
     public LocalDateTime getPurchasedAt() {return purchasedAt;}
 

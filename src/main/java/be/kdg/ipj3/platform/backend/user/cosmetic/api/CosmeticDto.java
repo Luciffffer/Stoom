@@ -1,8 +1,8 @@
 package be.kdg.ipj3.platform.backend.user.cosmetic.api;
 
 
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.Cosmetic.Cosmetic;
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.Cosmetic.CosmeticType;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.Cosmetic;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticType;
 
 import java.util.UUID;
 

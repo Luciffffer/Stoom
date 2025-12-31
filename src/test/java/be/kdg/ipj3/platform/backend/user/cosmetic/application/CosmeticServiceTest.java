@@ -1,8 +1,8 @@
 package be.kdg.ipj3.platform.backend.user.cosmetic.application;
 
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.Cosmetic.Cosmetic;
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.Cosmetic.CosmeticRepository;
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.Cosmetic.CosmeticType;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.Cosmetic;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticRepository;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

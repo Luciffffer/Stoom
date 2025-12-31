@@ -1,0 +1,12 @@
+package be.kdg.ipj3.platform.backend.user.cosmetic.domain.usercosmetic;
+
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticType;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+
+import java.util.List;
+
+public interface UserCosmeticRepository {
+    void save(UserCosmetic userCosmetic);
+    List<UserCosmetic> findAllByUser(UserId userId);
+    List<UserCosmetic> findAllByUserAndType(UserId userId, CosmeticType cosmeticType);
+}

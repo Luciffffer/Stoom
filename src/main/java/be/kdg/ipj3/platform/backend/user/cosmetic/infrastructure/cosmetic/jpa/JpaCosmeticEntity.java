@@ -1,7 +1,7 @@
-package be.kdg.ipj3.platform.backend.user.cosmetic.infrastructure.jpa;
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.Cosmetic.Cosmetic;
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.Cosmetic.CosmeticId;
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.Cosmetic.CosmeticType;
+package be.kdg.ipj3.platform.backend.user.cosmetic.infrastructure.cosmetic.jpa;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.Cosmetic;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticId;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticType;
 import jakarta.persistence.*;
 
 import java.util.UUID;
