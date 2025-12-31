@@ -25,4 +25,5 @@ public class CosmeticService {
     public List<Cosmetic> getCosmeticsByType(CosmeticType cosmeticType) {
         return cosmeticRepository.findAllByCosmeticType(cosmeticType);
     }
+
 }
