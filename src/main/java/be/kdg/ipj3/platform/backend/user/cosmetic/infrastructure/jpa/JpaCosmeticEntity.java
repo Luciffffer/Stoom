@@ -19,10 +19,10 @@ public class JpaCosmeticEntity {
     @Column(nullable = false, length = 1000)
     private String description;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 500)
     private String imageUrl;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 500)
     private String previewImageUrl;
 
     @Column(nullable = false)
