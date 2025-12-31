@@ -1,14 +1,11 @@
 package be.kdg.ipj3.platform.backend.user.cosmetic.api;
 
 import be.kdg.ipj3.platform.backend.user.cosmetic.application.CosmeticService;
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.Cosmetic;
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.CosmeticId;
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.CosmeticType;
-import org.springframework.http.ResponseEntity;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.Cosmetic.Cosmetic;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.Cosmetic.CosmeticType;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/cosmetics")

@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.user.cosmetic.domain;
+package be.kdg.ipj3.platform.backend.user.cosmetic.domain.Cosmetic;
 
 import java.util.List;
 

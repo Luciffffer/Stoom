@@ -1,8 +1,8 @@
 package be.kdg.ipj3.platform.backend.user.cosmetic.infrastructure;
 
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.Cosmetic;
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.CosmeticRepository;
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.CosmeticType;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.Cosmetic.Cosmetic;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.Cosmetic.CosmeticRepository;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.Cosmetic.CosmeticType;
 import be.kdg.ipj3.platform.backend.user.cosmetic.infrastructure.jpa.JpaCosmeticEntity;
 import be.kdg.ipj3.platform.backend.user.cosmetic.infrastructure.jpa.JpaCosmeticRepository;
 import org.springframework.stereotype.Repository;
