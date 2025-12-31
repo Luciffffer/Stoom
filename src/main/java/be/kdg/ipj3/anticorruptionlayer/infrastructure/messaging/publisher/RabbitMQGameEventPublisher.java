@@ -1,6 +1,7 @@
 package be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.publisher;
 
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.RabbitMQConstants;
+import be.kdg.ipj3.messages.AchievementUnlockedMessage;
 import be.kdg.ipj3.messages.GameMatchCreatedMessage;
 import be.kdg.ipj3.messages.GameMatchCreationErrorMessage;
 import org.slf4j.Logger;
@@ -28,6 +29,16 @@ public class RabbitMQGameEventPublisher implements GameEventPublisher {
         );
 
         log.info("Published GameMatchCreated event to RabbitMQ: {}", message);
+    }
+
+    public void publishAchievementUnlocked(AchievementUnlockedMessage message) {
+        rabbitTemplate.convertAndSend(
+                RabbitMQConstants.ACHIEVEMENT_EVENTS_EXCHANGE_NAME,
+                "achievement.unlocked",
+                message
+        );
+
+        log.info("Published AchievementUnlocked event to RabbitMQ: {}", message);
     }
 
     @Override
