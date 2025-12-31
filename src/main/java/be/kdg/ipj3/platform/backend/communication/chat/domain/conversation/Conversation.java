@@ -52,7 +52,7 @@ public class Conversation extends AggregateRoot {
             throw new IllegalArgumentException("An AI bot conversation must have exactly 1 participant.");
         }
 
-        // We dont enforce any rules for gameId here, it can be null if in futute we support non-game related group conversations.
+        // We dont enforce any rules for gameId here, it can be null if in future we support non-game related group conversations.
 
         this.id = id;
         this.participants = new ArrayList<>(participants);
