@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { deleteFriendship } from '@/services/friend/friendService.ts';
 import { friendKeys } from '@/api/keys/friend.ts';
+import { friendRequestKeys } from '@/api/keys/friendRequest.ts';
 import { toast } from 'sonner';
 
 export function useUnfriend() {
@@ -12,6 +13,7 @@ export function useUnfriend() {
     onSuccess: () => {
       toast.success('Friend removed');
       queryClient.invalidateQueries({ queryKey: friendKeys.all });
+      queryClient.invalidateQueries({ queryKey: friendRequestKeys.all });
     },
 
     onError: () => {
