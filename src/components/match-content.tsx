@@ -3,6 +3,7 @@ import Chessboard from '../components/chessboard';
 import PlayerDisplay from '../components/player-display';
 import LoadingChessboard from '@/components/loading-chessboard';
 import { Chess } from 'chess.js';
+import GameOverDialog from './game-over-dialog';
 
 function MatchContent() {
   const { matchState, color, publishResignation } = useMatch();
@@ -39,7 +40,9 @@ function MatchContent() {
         player={bottomPlayer || null}
         isActive={isBottomPlayerActive}
         publishResign={publishResignation}
+        isBottom
       />
+      {matchState?.status === 'FINISHED' && <GameOverDialog />}
     </div>
   );
 }

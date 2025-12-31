@@ -26,6 +26,8 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
   const [lastMove, setLastMove] = useState<LastMove | null>(null);
   const [pendingPromotion, setPendingPromotion] = useState<PendingPromotion | null>(null);
 
+  const isMutable = matchState?.status === 'IN_PROGRESS';
+
   useEffect(() => {
     if (matchState?.fen) {
       const newGame = new Chess(matchState.fen);
@@ -52,6 +54,7 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
   }, [game]);
 
   const makeMove = useCallback((from: Square, to: Square, promotion?: string) => {
+    if (!isMutable) return false;
     const newGame = new Chess(game.fen());
 
     try {
@@ -70,9 +73,10 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
       return false;
     }
     return false;
-  }, [game, onMove]);
+  }, [game, onMove, isMutable]);
 
   const attemptMove = useCallback((from: Square, to: Square) => {
+    if (!isMutable) return false;
     // Check if this is a promotion move
     if (isPromotionMove(from, to)) {
       const piece = game.get(from);
@@ -80,13 +84,17 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
       return true;
     }
     return makeMove(from, to);
-  }, [game, isPromotionMove, makeMove]);
+  }, [game, isPromotionMove, makeMove, isMutable]);
 
   const confirmPromotion = useCallback((piece: 'q' | 'r' | 'b' | 'n') => {
     if (!pendingPromotion) return;
+    if (!isMutable) {
+      setPendingPromotion(null);
+      return;
+    };
     makeMove(pendingPromotion.from, pendingPromotion.to, piece);
     setPendingPromotion(null);
-  }, [pendingPromotion, makeMove]);
+  }, [pendingPromotion, makeMove, isMutable]);
 
   const cancelPromotion = useCallback(() => {
     setPendingPromotion(null);
@@ -95,6 +103,8 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
   }, []);
 
   const handleSquareClick = useCallback((square: Square, playerColor: 'w' | 'b') => {
+    if (!isMutable) return;
+    
     // Don't allow moves while promotion dialog is open
     if (pendingPromotion) return;
 
@@ -118,29 +128,37 @@ export function useChessGame({ matchState, onMove }: UseChessGameOptions) {
       setSelectedSquare(null);
       setPossibleMoves([]);
     }
-  }, [game, selectedSquare, pendingPromotion, attemptMove]);
+  }, [game, selectedSquare, pendingPromotion, attemptMove, isMutable]);
 
   const handleDragStart = useCallback((square: Square) => {
+    if (!isMutable) return;
     if (pendingPromotion) return;
     const moves = game.moves({ square, verbose: true });
     setPossibleMoves(moves.map(m => m.to));
     setSelectedSquare(square);
-  }, [game, pendingPromotion]);
+  }, [game, pendingPromotion, isMutable]);
 
   const handleDragEnd = useCallback((from: Square | null, to: Square | null) => {
+    if (!isMutable) {
+      setSelectedSquare(null);
+      setPossibleMoves([]);
+      return;
+    }
+    
     if (from && to && possibleMoves.includes(to)) {
       attemptMove(from, to);
     } else {
       setSelectedSquare(null);
       setPossibleMoves([]);
     }
-  }, [possibleMoves, attemptMove]);
+  }, [possibleMoves, attemptMove, isMutable]);
 
   const canDrag = useCallback((square: Square, playerColor: 'w' | 'b') => {
+    if (!isMutable) return false;
     if (pendingPromotion) return false;
     const piece = game.get(square);
     return piece !== null && piece!.color === game.turn() && piece!.color === playerColor;
-  }, [game, pendingPromotion]);
+  }, [game, pendingPromotion, isMutable]);
 
   return {
     game,

@@ -5,6 +5,7 @@ import type { MatchState } from "../models/match-state";
 import type { Move } from "../models/move";
 import { toast } from "sonner";
 import type { ErrorMessage } from "@/models/error-message";
+import type { Color } from "@/models/color";
 
 interface JoinResponse {
   matchState: MatchState;
@@ -17,7 +18,7 @@ interface UsePlayOptions {
 
 export function usePlay({ ticket }: UsePlayOptions) {
   const [matchState, setMatchState] = useState<MatchState | null>(null);
-  const [color, setColor] = useState<'WHITE' | 'BLACK' | null>(null);
+  const [color, setColor] = useState<Color | null>(null);
   const clientRef = useRef<Client | null>(null);
 
   useEffect(() => {
@@ -68,6 +69,7 @@ export function usePlay({ ticket }: UsePlayOptions) {
         `/topic/match.${matchState.matchId}`,
         (message) => {
           const updatedState = JSON.parse(message.body);
+          console.log("Received match update:", updatedState);
           setMatchState(updatedState);
         }
       );

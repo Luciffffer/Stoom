@@ -2,12 +2,12 @@ import { useMatch } from '@/contexts/match/use-match';
 import type { Player } from '../models/match-state';
 import { Skeleton } from './ui/skeleton';
 import { useCountdownTimer } from '@/hooks/use-countdown-timer';
-import { Button } from './ui/button';
-import { DoorOpen } from 'lucide-react';
+import ResignButton from './resign-button';
 
 interface PlayerDisplayProps {
   player: Player | null;
   isActive?: boolean;
+  isBottom?: boolean;
   publishResign?: () => void;
 }
 
@@ -20,9 +20,10 @@ function formatTime(seconds: number): string {
 function PlayerDisplay({
   player,
   isActive = false,
+  isBottom = false,
   publishResign,
 }: PlayerDisplayProps) {
-  const { matchState } = useMatch();
+  const { matchState, color } = useMatch();
 
   const timeRemaining = useCountdownTimer({
     deadline: matchState?.deadlineForNextMove
@@ -47,6 +48,12 @@ function PlayerDisplay({
       </div>
     );
   }
+
+  const playerColor: 'WHITE' | 'BLACK' = isBottom
+    ? color ?? 'WHITE'
+    : color === 'WHITE'
+    ? 'BLACK'
+    : 'WHITE';
 
   const displayTime =
     isActive && timeRemaining !== null && timeRemaining !== undefined
@@ -84,27 +91,50 @@ function PlayerDisplay({
       </div>
 
       {/* Timer */}
-      <div className="flex items-center gap-3">
-        {publishResign && !player.isAi && (
-          <Button onClick={publishResign} variant="outline" size="lg">
-            <DoorOpen />
-            <span className="hidden md:block">Resign</span>
-          </Button>
-        )}
-        <div
-          className={`text-xl font-bold px-4 h-9 w-20 flex justify-center items-center rounded ${
-            isActive
-              ? 'bg-foreground text-background'
-              : 'bg-muted text-muted-foreground'
-          } ${
-            isActive && displayTime !== null && displayTime <= 30
-              ? 'bg-red-500/50 text-white'
-              : ''
-          }`}
-        >
-          {player.isAi && !isActive ? 'AI' : formatTime(displayTime)}
+      {matchState?.status === 'IN_PROGRESS' && (
+        <div className="flex items-center gap-3">
+          {publishResign && !player.isAi && (
+            <ResignButton onResign={publishResign} />
+          )}
+          <div
+            className={`text-xl font-bold px-4 h-9 w-20 flex justify-center items-center rounded ${
+              isActive
+                ? 'bg-foreground text-background'
+                : 'bg-muted text-muted-foreground'
+            } ${
+              isActive && displayTime !== null && displayTime <= 30
+                ? 'bg-red-500/50 text-white'
+                : ''
+            }`}
+          >
+            {player.isAi && !isActive ? 'AI' : formatTime(displayTime)}
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* Finished match result */}
+      {matchState?.status === 'FINISHED' &&
+        matchState.matchResult &&
+        (() => {
+          let resultText = 'Draw';
+          if (!matchState.matchResult.draw) {
+            resultText =
+              matchState.matchResult.winner === playerColor ? 'Win' : 'Loss';
+          }
+          return (
+            <div
+              className={`font-bold px-4 h-9 w-20 flex justify-center items-center rounded text-foreground ${
+                resultText === 'Win'
+                  ? 'bg-primary/50'
+                  : resultText === 'Loss'
+                  ? 'bg-red-500/50'
+                  : 'bg-muted'
+              }`}
+            >
+              {resultText}
+            </div>
+          );
+        })()}
     </div>
   );
 }
