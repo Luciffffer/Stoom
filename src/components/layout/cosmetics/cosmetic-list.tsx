@@ -11,7 +11,10 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
-import { usePurchaseCosmetic } from '@/hooks/cosmetic/use-user-cosmetic.ts';
+import {
+  useActivateCosmetic,
+  usePurchaseCosmetic,
+} from '@/hooks/cosmetic/use-user-cosmetic.ts';
 import SecurityContext from '@/context/security/security-context.ts';
 import type { User } from '@/model/user.ts';
 
@@ -22,7 +25,9 @@ export interface CosmeticListProps {
 export interface CosmeticCardProps {
   cosmetic?: Cosmetic;
   isLoadingPurchase?: boolean;
+  isLoadingActivate?: boolean;
   onBuy?: () => void;
+  onActivate?: () => void;
   shouldShowSkeleton?: boolean;
   loggedInUser?: User;
 }
@@ -63,12 +68,22 @@ export default function CosmeticList() {
     isPending: isLoadingPurchase,
   } = usePurchaseCosmetic(loggedInUser?.id);
 
+  const {
+    mutate: activateCosmetic,
+    isError: isErrorActivate,
+    isPending: isLoadingActivate,
+  } = useActivateCosmetic(loggedInUser?.id);
+
   if (isError) {
     toast.error('Failed to load cosmetics, please try again later.');
   }
 
   if (isErrorPurchase) {
     toast.error('Failed to purchase cosmetic, please try again later.');
+  }
+
+  if (isErrorActivate) {
+    toast.error('Failed to activate cosmetic, please try again later.');
   }
 
   // Group cosmetics by type
@@ -163,11 +178,19 @@ export default function CosmeticList() {
                       className="basis-1/2 md:basis-1/3 lg:basis-1/5"
                     >
                       <CardComponent
+                        key={cosmetic.id}
                         cosmetic={cosmetic}
                         isLoadingPurchase={isLoadingPurchase}
+                        isLoadingActivate={isLoadingActivate}
                         loggedInUser={loggedInUser}
+                        onActivate={() => {
+                          console.log('activating cosmetic', cosmetic.id);
+                          activateCosmetic({
+                            cosmeticId: cosmetic.id,
+                            active: !cosmetic.active,
+                          });
+                        }}
                         onBuy={() => {
-                          console.log('purchasing cosmetic', cosmetic.id);
                           purchaseCosmetic(cosmetic.id);
                         }}
                       />
@@ -184,9 +207,16 @@ export default function CosmeticList() {
                     key={cosmetic.id}
                     cosmetic={cosmetic}
                     isLoadingPurchase={isLoadingPurchase}
+                    isLoadingActivate={isLoadingActivate}
                     loggedInUser={loggedInUser}
+                    onActivate={() => {
+                      console.log('activating cosmetic', cosmetic.id);
+                      activateCosmetic({
+                        cosmeticId: cosmetic.id,
+                        active: !cosmetic.active,
+                      });
+                    }}
                     onBuy={() => {
-                      console.log('purchasing cosmetic', cosmetic.id);
                       purchaseCosmetic(cosmetic.id);
                     }}
                   />
