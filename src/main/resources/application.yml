@@ -92,5 +92,6 @@ payment:
 chatbot:
   api-url: ${CHATBOT_API_URL:http://localhost:8000/api}
 
-achievements:
-  reward-tokens: 100 # Number of tokens rewarded per achievement unlocked
+tokens:
+  achievement-reward: 100 # Number of tokens rewarded per achievement unlocked
+  starting-balance: 500  # Number of tokens new users start with

@@ -32,12 +32,13 @@ public class User extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
             final UserId userId,
             final Email email,
             final Username username,
-            final Name name
+            final Name name,
+            final int tokenBalance
     ) {
 
         Profile profile = Profile.create();
 
-        User user = new User(userId, email, username, name, profile, 0);
+        User user = new User(userId, email, username, name, profile, tokenBalance);
 
         user.addDomainEvent(new UserCreatedEvent(
                 userId.id(),

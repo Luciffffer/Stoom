@@ -30,7 +30,7 @@ public class AchievementService {
     private final GameRegistryService gameRegistryService;
     private final ApplicationEventPublisher applicationEventPublisher;
 
-    @Value("${achievements.reward-tokens}")
+    @Value("${tokens.achievement-reward}")
     private int rewardTokens;
 
 
