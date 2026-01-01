@@ -6,6 +6,7 @@ export type User = {
   lastName: string;
   roles: string[];
   profile?: Profile;
+  tokenBalance: number;
 };
 
 export type UserSettingsData = {
