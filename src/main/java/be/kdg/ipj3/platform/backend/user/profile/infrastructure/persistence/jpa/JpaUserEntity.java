@@ -23,6 +23,9 @@ public class JpaUserEntity {
     @Column(nullable = false)
     private String lastName;
 
+    @Column(nullable = false)
+    private int tokenBalance;
+
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "id")
     private JpaProfileEntity profile;
@@ -30,12 +33,13 @@ public class JpaUserEntity {
     protected JpaUserEntity() {
     } // For JPA
 
-    public JpaUserEntity(UUID id, String email, String username, String firstName, String lastName) {
+    public JpaUserEntity(UUID id, String email, String username, String firstName, String lastName, int tokenBalance) {
         this.id = id;
         this.email = email;
         this.username = username;
         this.firstName = firstName;
         this.lastName = lastName;
+        this.tokenBalance = tokenBalance;
     }
 
 
@@ -45,7 +49,8 @@ public class JpaUserEntity {
                 user.getEmail().email(),
                 user.getUsername().username(),
                 user.getName().firstName(),
-                user.getName().lastName()
+                user.getName().lastName(),
+                user.getTokenBalance()
         );
 
         JpaProfileEntity jpaProfileEntity = JpaProfileEntity.fromDomain(
@@ -63,7 +68,8 @@ public class JpaUserEntity {
                 new Email(this.email),
                 new Username(this.username),
                 new Name(this.firstName, this.lastName),
-                this.profile.toDomain()
+                this.profile.toDomain(),
+                this.tokenBalance
         );
     }
 

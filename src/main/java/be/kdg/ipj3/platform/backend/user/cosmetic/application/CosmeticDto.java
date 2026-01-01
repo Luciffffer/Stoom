@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.user.cosmetic.api;
+package be.kdg.ipj3.platform.backend.user.cosmetic.application;
 
 
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.Cosmetic;
@@ -13,10 +13,11 @@ public record CosmeticDto(
         String imageUrl,
         String previewImageUrl,
         int tokenPrice,
-        CosmeticType cosmeticType
+        CosmeticType cosmeticType,
+        boolean owned
 ) {
 
-    public static CosmeticDto fromDomain(Cosmetic cosmetic) {
+    public static CosmeticDto fromDomain(Cosmetic cosmetic, boolean owned) {
         return new CosmeticDto(
                 cosmetic.getCosmeticId().id(),
                 cosmetic.getName(),
@@ -24,7 +25,8 @@ public record CosmeticDto(
                 cosmetic.getImageUrl(),
                 cosmetic.getPreviewImageUrl(),
                 cosmetic.getTokenPrice(),
-                cosmetic.getCosmeticType()
+                cosmetic.getCosmeticType(),
+                owned
         );
     }
 }

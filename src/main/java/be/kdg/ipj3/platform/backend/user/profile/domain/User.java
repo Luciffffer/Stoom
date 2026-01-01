@@ -18,13 +18,15 @@ public class User extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
     private Username username;
     private Name name;
     private Profile profile;
+    private int tokenBalance;
 
-    public User(final UserId userId, final Email email, final Username username, final Name name, final Profile profile) {
+    public User(final UserId userId, final Email email, final Username username, final Name name, final Profile profile, final int tokenBalance) {
         this.userId = userId;
         this.email = email;
         this.name = name;
         this.username = username;
         this.profile = profile;
+        this.tokenBalance = tokenBalance;
     }
 
     public static User create(
@@ -36,7 +38,7 @@ public class User extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
 
         Profile profile = Profile.create();
 
-        User user = new User(userId, email, username, name, profile);
+        User user = new User(userId, email, username, name, profile, 0);
 
         user.addDomainEvent(new UserCreatedEvent(
                 userId.id(),
@@ -89,6 +91,27 @@ public class User extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         }
         return updated;
     }
+
+    public int addTokens(int amount) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        this.tokenBalance += amount;
+        return this.tokenBalance;
+    }
+
+    public int deductTokens(int amount) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        if (this.tokenBalance < amount) {
+            throw new IllegalArgumentException("Insufficient token balance");
+        }
+        this.tokenBalance -= amount;
+        return this.tokenBalance;
+    }
+
+    public int getTokenBalance() {return tokenBalance;}
 
     public UserId getUserId() {
         return userId;

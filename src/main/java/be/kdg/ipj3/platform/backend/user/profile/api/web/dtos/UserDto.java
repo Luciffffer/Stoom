@@ -12,7 +12,8 @@ public record UserDto(
         String username,
         String firstName,
         String lastName,
-        ProfileDto profile
+        ProfileDto profile,
+        int tokenBalance
 ) {
 
 
@@ -25,7 +26,8 @@ public record UserDto(
                 user.getUsername().username(),
                 user.getName().firstName(),
                 user.getName().lastName(),
-                ProfileDto.from(profile, publicFileManager)
+                ProfileDto.from(profile, publicFileManager),
+                user.getTokenBalance()
         );
     }
 }

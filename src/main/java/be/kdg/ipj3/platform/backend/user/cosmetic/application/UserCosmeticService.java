@@ -7,6 +7,8 @@ import be.kdg.ipj3.platform.backend.user.cosmetic.domain.usercosmetic.UserCosmet
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.usercosmetic.UserCosmeticRepository;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticType;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.profile.domain.User;
+import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,10 +20,12 @@ public class UserCosmeticService {
 
     private final UserCosmeticRepository userCosmeticRepository;
     private final CosmeticRepository cosmeticRepository;
+    private final UserRepository userRepository;
 
-    public UserCosmeticService(UserCosmeticRepository userCosmeticRepository, CosmeticRepository cosmeticRepository) {
+    public UserCosmeticService(UserCosmeticRepository userCosmeticRepository, CosmeticRepository cosmeticRepository, UserRepository userRepository) {
         this.userCosmeticRepository = userCosmeticRepository;
         this.cosmeticRepository = cosmeticRepository;
+        this.userRepository = userRepository;
     }
 
     public List<UserCosmetic> getUserCosmetics(UserId userId) {
@@ -46,6 +50,16 @@ public class UserCosmeticService {
 
         // Find cosmetic
         Cosmetic cosmetic = cosmeticRepository.findById(cosmeticId).orElseThrow(cosmeticId::notFound);
+
+        // Check if user has enough tokens
+        User user = userRepository.findById(userId).orElseThrow(userId::notFound);
+        if (user.getTokenBalance() < cosmetic.getTokenPrice()) {
+            throw new RuntimeException("User does not have enough tokens to purchase this cosmetic.");
+        }
+
+        // Deduct tokens from user
+        user.deductTokens(cosmetic.getTokenPrice());
+        userRepository.save(user);
 
 
         UserCosmetic userCosmetic = UserCosmetic.Create(cosmeticId, userId, cosmetic.getTokenPrice());

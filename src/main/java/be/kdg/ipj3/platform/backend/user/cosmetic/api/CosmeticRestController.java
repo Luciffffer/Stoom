@@ -1,8 +1,11 @@
 package be.kdg.ipj3.platform.backend.user.cosmetic.api;
 
+import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
+import be.kdg.ipj3.platform.backend.user.cosmetic.application.CosmeticDto;
 import be.kdg.ipj3.platform.backend.user.cosmetic.application.CosmeticService;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.Cosmetic;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticType;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,9 +15,11 @@ import java.util.List;
 public class CosmeticRestController {
 
     private final CosmeticService cosmeticService;
+    private final AuthenticatedUserProvider authenticatedUserProvider;
 
-    public CosmeticRestController(CosmeticService cosmeticService) {
+    public CosmeticRestController(CosmeticService cosmeticService, AuthenticatedUserProvider authenticatedUserProvider) {
         this.cosmeticService = cosmeticService;
+        this.authenticatedUserProvider = authenticatedUserProvider;
     }
 
     /*/api/cosmetics?type=AVATAR */
@@ -22,14 +27,7 @@ public class CosmeticRestController {
     public List<CosmeticDto> getAllCosmetics(
             @RequestParam(value = "type", required = false) CosmeticType type
     ) {
-        List<Cosmetic> cosmetics =
-                (type == null)
-                ? cosmeticService.getAllCosmetics()
-                : cosmeticService.getCosmeticsByType(type);
-
-        return cosmetics.stream()
-                        .map(CosmeticDto::fromDomain)
-                        .toList();
-
+        UserId userId = new UserId(authenticatedUserProvider.getUserId());
+        return cosmeticService.getAllCosmeticsWithOwnership(userId, type);
     }
 }

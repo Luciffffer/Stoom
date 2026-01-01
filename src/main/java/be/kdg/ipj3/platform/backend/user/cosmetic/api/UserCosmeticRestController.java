@@ -6,6 +6,7 @@ import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticId;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.usercosmetic.UserCosmetic;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticType;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -47,22 +48,27 @@ public class UserCosmeticRestController {
                 .toList();
     }
 
-    @PostMapping("/user-cosmetics/{cosmeticId}")
+    @PostMapping("/user-cosmetics")
     public UserCosmeticDto purchaseCosmetic(
             @PathVariable("userId") UUID userIdParam,
-            @PathVariable("cosmeticId") UUID cosmeticIdParam
+            @Valid @RequestBody NewUserCosmeticDto request
     ) {
         UserId authenticatedUserId = new UserId(authenticatedUserProvider.getUserId());
         UserId requestedUserId = new UserId(userIdParam);
 
         // Only allow access if user is requesting their own cosmetics
-        if (!authenticatedUserId.equals(requestedUserId)) {
-            throw new RuntimeException("You are not allowed to purchase cosmetics for another user.");
+        if (!authenticatedUserId.id().equals(requestedUserId.id())) {
+            throw new RuntimeException(
+                    String.format(
+                            "Access denied: authenticatedUserId=%s cannot purchase cosmetics for requestedUserId=%s",
+                            authenticatedUserId.id(), requestedUserId.id()
+                    )
+            );
         }
 
         UserCosmetic userCosmetic = userCosmeticService.purchaseCosmetic(
                 requestedUserId,
-                new CosmeticId(cosmeticIdParam)
+                new CosmeticId(request.cosmeticId())
         );
 
         return UserCosmeticDto.fromDomain(userCosmetic);

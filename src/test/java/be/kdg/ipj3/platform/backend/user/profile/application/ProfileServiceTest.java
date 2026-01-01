@@ -89,7 +89,7 @@ class ProfileServiceTest {
         UserId userId = UserId.create();
         String oldAvatarPath = "profiles/1111/avatar.png";
         Profile existingProfile = new Profile(oldAvatarPath, "bio", "banner", Visibility.PUBLIC, Visibility.PUBLIC);
-        User user = new User(userId, new Email("alice@kdg.be"), new Username("alicev"), new Name("Alice", "Ve"), existingProfile);
+        User user = new User(userId, new Email("alice@kdg.be"), new Username("alicev"), new Name("Alice", "Ve"), existingProfile, 100);
 
         MockMultipartFile file = new MockMultipartFile(
                 "avatar",
@@ -156,7 +156,7 @@ class ProfileServiceTest {
         String oldPath = "profiles/3333/avatar.jpg";
 
         Profile profile = new Profile(oldPath, "bio", "banner", Visibility.PUBLIC, Visibility.PUBLIC);
-        User user = new User(userId, new Email("chloe@kdg.be"), new Username("chloeds"), new Name("Chloe", "De"), profile);
+        User user = new User(userId, new Email("chloe@kdg.be"), new Username("chloeds"), new Name("Chloe", "De"), profile, 100);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
@@ -208,7 +208,7 @@ class ProfileServiceTest {
         UserId userId = UserId.create();
         String oldBannerPath = "profiles/1111/banner.png";
         Profile existingProfile = new Profile("avatar", "bio", oldBannerPath, Visibility.PUBLIC, Visibility.PUBLIC);
-        User user = new User(userId, new Email("alice@kdg.be"), new Username("alicev"), new Name("Alice", "Ve"), existingProfile);
+        User user = new User(userId, new Email("alice@kdg.be"), new Username("alicev"), new Name("Alice", "Ve"), existingProfile, 100);
 
         MockMultipartFile file = new MockMultipartFile(
                 "banner",
@@ -274,7 +274,7 @@ class ProfileServiceTest {
         String oldPath = "profiles/3333/banner.jpg";
 
         Profile profile = new Profile("avatar", "bio", oldPath, Visibility.PUBLIC, Visibility.PUBLIC);
-        User user = new User(userId, new Email("chloe@kdg.be"), new Username("chloeds"), new Name("Chloe", "De"), profile);
+        User user = new User(userId, new Email("chloe@kdg.be"), new Username("chloeds"), new Name("Chloe", "De"), profile, 100);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
