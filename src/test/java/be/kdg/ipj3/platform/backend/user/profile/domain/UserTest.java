@@ -51,4 +51,59 @@ class UserTest {
         assertEquals(firstName, user.getName().firstName());
         assertEquals(lastName, user.getName().lastName());
     }
+
+    @Test
+    void shouldAddTokens() {
+        // Arrange
+        final User user = User.create(new UserId(java.util.UUID.randomUUID()), new Email("user@email.com"), new Username("user"), new Name("Random", "Name"));
+
+        // Act
+        int newBalance = user.addTokens(50);
+
+        // Assert
+        assertEquals(50, newBalance);
+        assertEquals(50, user.getTokenBalance());
+    }
+
+    @Test
+    void shouldDeductTokens() {
+        // Arrange
+        final User user = User.create(new UserId(java.util.UUID.randomUUID()), new Email("user@email.com"), new Username("user"), new Name("Random", "Name"));
+        user.addTokens(100);
+
+        // Act
+        int newBalance = user.deductTokens(30);
+
+        // Assert
+        assertEquals(70, newBalance);
+        assertEquals(70, user.getTokenBalance());
+    }
+
+    @Test
+    void shouldNotAllowDeductingMoreThanBalance() {
+        // Arrange
+        final User user = User.create(new UserId(java.util.UUID.randomUUID()), new Email("user@email.com"), new Username("user"), new Name("Random", "Name"));
+        user.addTokens(20);
+
+        // Act & Assert
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> user.deductTokens(50));
+    }
+
+    @Test
+    void shouldNotAllowAddingNegativeTokens() {
+        // Arrange
+        final User user = User.create(new UserId(java.util.UUID.randomUUID()), new Email("user@email.com"), new Username("user"), new Name("Random", "Name"));
+
+        // Act & Assert
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> user.addTokens(-10));
+    }
+
+    @Test
+    void shouldNotAllowDeductingNegativeTokens() {
+        // Arrange
+        final User user = User.create(new UserId(java.util.UUID.randomUUID()), new Email("user@email.com"), new Username("user"), new Name("Random", "Name"));
+
+        // Act & Assert
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> user.deductTokens(-10));
+    }
 }
