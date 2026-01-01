@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.user.cosmetic.infrastructure.usercosmetic;
 
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.Cosmetic;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticId;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticRepository;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticType;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.usercosmetic.UserCosmetic;
@@ -43,6 +44,14 @@ public class DbUserCosmeticRepository implements UserCosmeticRepository {
     @Override
     public List<UserCosmetic> findAllByUserAndType(UserId userId, CosmeticType cosmeticType) {
         return jpaUserCosmeticRepository.findAllByUserIdAndCosmeticType(userId.id(), cosmeticType)
+                .stream()
+                .map(JpaUserCosmeticEntity::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<UserCosmetic> findByUserAndCosmeticId(UserId userId, CosmeticId cosmeticId) {
+        return jpaUserCosmeticRepository.findAllByUserIdAndCosmeticId(userId.id(), cosmeticId.id())
                 .stream()
                 .map(JpaUserCosmeticEntity::toDomain)
                 .collect(Collectors.toList());

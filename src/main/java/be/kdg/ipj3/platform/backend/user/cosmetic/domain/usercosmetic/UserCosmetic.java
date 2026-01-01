@@ -25,6 +25,11 @@ public class UserCosmetic {
         this.userId = userId;
     }
 
+
+    public static UserCosmetic Create(CosmeticId cosmeticId, UserId userId, int tokensPaid) {
+        return new UserCosmetic(false, cosmeticId, UserCosmeticId.create(), LocalDateTime.now(), tokensPaid, userId);
+    }
+
     public boolean isActive() {return active;}
 
     public CosmeticId getCosmeticId() {return cosmeticId;}

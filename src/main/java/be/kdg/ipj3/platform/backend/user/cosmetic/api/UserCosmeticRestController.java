@@ -2,6 +2,7 @@ package be.kdg.ipj3.platform.backend.user.cosmetic.api;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
 import be.kdg.ipj3.platform.backend.user.cosmetic.application.UserCosmeticService;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticId;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.usercosmetic.UserCosmetic;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticType;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
@@ -44,5 +45,26 @@ public class UserCosmeticRestController {
         return userCosmetics.stream()
                 .map(UserCosmeticDto::fromDomain)
                 .toList();
+    }
+
+    @PostMapping("/user-cosmetics/{cosmeticId}")
+    public UserCosmeticDto purchaseCosmetic(
+            @PathVariable("userId") UUID userIdParam,
+            @PathVariable("cosmeticId") UUID cosmeticIdParam
+    ) {
+        UserId authenticatedUserId = new UserId(authenticatedUserProvider.getUserId());
+        UserId requestedUserId = new UserId(userIdParam);
+
+        // Only allow access if user is requesting their own cosmetics
+        if (!authenticatedUserId.equals(requestedUserId)) {
+            throw new RuntimeException("You are not allowed to purchase cosmetics for another user.");
+        }
+
+        UserCosmetic userCosmetic = userCosmeticService.purchaseCosmetic(
+                requestedUserId,
+                new CosmeticId(cosmeticIdParam)
+        );
+
+        return UserCosmeticDto.fromDomain(userCosmetic);
     }
 }
