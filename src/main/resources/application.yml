@@ -31,7 +31,7 @@ spring:
   sql:
     init:
       mode: ${SQL_INIT_MODE:never}
-      data-locations: classpath:sql/user/friend.sql, classpath:sql/user/user.sql, classpath:sql/game/game.sql, classpath:sql/game/achievements.sql, classpath:sql/game/ai_bots.sql, classpath:sql/game/orders.sql, classpath:sql/communication/chat.sql
+      data-locations: classpath:sql/user/friend.sql, classpath:sql/user/user.sql, classpath:sql/game/game.sql, classpath:sql/game/achievements.sql, classpath:sql/game/ai_bots.sql, classpath:sql/game/orders.sql, classpath:sql/communication/chat.sql, classpath:sql/user/cosmetics.sql
 
   jpa:
     hibernate:
