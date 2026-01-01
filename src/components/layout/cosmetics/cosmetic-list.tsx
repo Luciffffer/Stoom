@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/carousel';
 import { usePurchaseCosmetic } from '@/hooks/cosmetic/use-user-cosmetic.ts';
 import SecurityContext from '@/context/security/security-context.ts';
+import type { User } from '@/model/user.ts';
 
 export interface CosmeticListProps {
   title?: string;
@@ -23,6 +24,7 @@ export interface CosmeticCardProps {
   isLoadingPurchase?: boolean;
   onBuy?: () => void;
   shouldShowSkeleton?: boolean;
+  loggedInUser?: User;
 }
 
 const COSMETIC_TYPE_CONFIG: Record<
@@ -163,6 +165,7 @@ export default function CosmeticList() {
                       <CardComponent
                         cosmetic={cosmetic}
                         isLoadingPurchase={isLoadingPurchase}
+                        loggedInUser={loggedInUser}
                         onBuy={() => {
                           console.log('purchasing cosmetic', cosmetic.id);
                           purchaseCosmetic(cosmetic.id);
@@ -181,6 +184,7 @@ export default function CosmeticList() {
                     key={cosmetic.id}
                     cosmetic={cosmetic}
                     isLoadingPurchase={isLoadingPurchase}
+                    loggedInUser={loggedInUser}
                     onBuy={() => {
                       console.log('purchasing cosmetic', cosmetic.id);
                       purchaseCosmetic(cosmetic.id);

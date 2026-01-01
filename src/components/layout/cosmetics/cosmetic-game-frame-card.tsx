@@ -10,6 +10,7 @@ export default function CosmeticGameFrameCard({
   onBuy,
   isLoadingPurchase,
   shouldShowSkeleton,
+  loggedInUser,
 }: CosmeticCardProps) {
   const [showBuyDialog, setShowBuyDialog] = useState(false);
 
@@ -109,6 +110,7 @@ export default function CosmeticGameFrameCard({
           open={showBuyDialog}
           onOpenChange={setShowBuyDialog}
           onConfirm={() => onBuy?.()}
+          userTokenBalance={loggedInUser?.tokenBalance}
         />
       )}
     </>

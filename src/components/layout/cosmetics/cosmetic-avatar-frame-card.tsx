@@ -1,20 +1,19 @@
 import { Skeleton } from '@/components/ui/skeleton.tsx';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar.tsx';
 import { AvatarImage } from '@radix-ui/react-avatar';
-import { useContext, useState } from 'react';
-import securityContext from '@/context/security/security-context.ts';
 import type { CosmeticCardProps } from '@/components/layout/cosmetics/cosmetic-list.tsx';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner.tsx';
 import { CosmeticBuyDialog } from '@/components/layout/cosmetics/cosmetic-buy-dialog.tsx';
+import { useState } from 'react';
 
 export default function CosmeticAvatarFrameCard({
   cosmetic,
   onBuy,
   isLoadingPurchase,
   shouldShowSkeleton,
+  loggedInUser,
 }: CosmeticCardProps) {
-  const { loggedInUser } = useContext(securityContext);
   const [showBuyDialog, setShowBuyDialog] = useState(false);
 
   if (shouldShowSkeleton) {
@@ -119,6 +118,7 @@ export default function CosmeticAvatarFrameCard({
           open={showBuyDialog}
           onOpenChange={setShowBuyDialog}
           onConfirm={() => onBuy?.()}
+          userTokenBalance={loggedInUser?.tokenBalance}
         />
       )}
     </>
