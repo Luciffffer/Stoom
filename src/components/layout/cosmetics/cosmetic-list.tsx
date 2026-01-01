@@ -1,9 +1,9 @@
 import { useCosmetics } from '@/hooks/cosmetic/use-cosmetic.ts';
 import { toast } from 'sonner';
-import CosmeticAvatarFrameCard from '@/components/layout/cosmetics/cosmetic-avatar-frame-card.tsx';
+import CosmeticAvatarFrameCard from '@/components/layout/cosmetics/card/cosmetic-avatar-frame-card.tsx';
 import type { Cosmetic } from '@/model/cosmetic.ts';
 import { type ComponentType, useContext } from 'react';
-import CosmeticGameFrameCard from '@/components/layout/cosmetics/cosmetic-game-frame-card.tsx';
+import CosmeticGameFrameCard from '@/components/layout/cosmetics/card/cosmetic-game-frame-card.tsx';
 import {
   Carousel,
   CarouselContent,
@@ -59,7 +59,6 @@ const COSMETIC_TYPE_CONFIG: Record<
 
 export default function CosmeticList() {
   const { cosmetics, isLoading, isError } = useCosmetics();
-
   const { loggedInUser } = useContext(SecurityContext);
 
   const {
@@ -98,6 +97,37 @@ export default function CosmeticList() {
     {} as Record<string, Cosmetic[]>
   );
 
+  // Common handlers
+  const handleActivate = (cosmetic: Cosmetic) => {
+    console.log('activating cosmetic', cosmetic.id);
+    activateCosmetic({
+      cosmeticId: cosmetic.id,
+      active: !cosmetic.active,
+    });
+  };
+
+  const handleBuy = (cosmeticId: string) => {
+    purchaseCosmetic(cosmeticId);
+  };
+
+  // Render a single card with common props
+  const renderCard = (
+    CardComponent: ComponentType<CosmeticCardProps>,
+    cosmetic?: Cosmetic,
+    shouldShowSkeleton = false
+  ) => (
+    <CardComponent
+      cosmetic={cosmetic}
+      isLoadingPurchase={isLoadingPurchase}
+      isLoadingActivate={isLoadingActivate}
+      loggedInUser={loggedInUser}
+      shouldShowSkeleton={shouldShowSkeleton}
+      onActivate={cosmetic ? () => handleActivate(cosmetic) : undefined}
+      onBuy={cosmetic ? () => handleBuy(cosmetic.id) : undefined}
+    />
+  );
+
+  // Render skeleton state
   if (isLoading || isError) {
     return (
       <div className="space-y-8">
@@ -113,27 +143,25 @@ export default function CosmeticList() {
                 }}
               >
                 <CarouselContent>
-                  {Array.from({ length: 8 }).map((_, i) => {
-                    const CardComponent = config.component;
-                    return (
-                      <CarouselItem
-                        key={i}
-                        className="basis-1/2 md:basis-1/3 lg:basis-1/5"
-                      >
-                        <CardComponent shouldShowSkeleton={true} />
-                      </CarouselItem>
-                    );
-                  })}
+                  {Array.from({ length: 8 }).map((_, i) => (
+                    <CarouselItem
+                      key={i}
+                      className="basis-1/2 md:basis-1/3 lg:basis-1/5"
+                    >
+                      {renderCard(config.component, undefined, true)}
+                    </CarouselItem>
+                  ))}
                 </CarouselContent>
                 <CarouselPrevious />
                 <CarouselNext />
               </Carousel>
             ) : (
               <div className={config.gridClassName}>
-                {Array.from({ length: 8 }).map((_, i) => {
-                  const CardComponent = config.component;
-                  return <CardComponent key={i} shouldShowSkeleton={true} />;
-                })}
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div key={i}>
+                    {renderCard(config.component, undefined, true)}
+                  </div>
+                ))}
               </div>
             )}
           </div>
@@ -155,10 +183,8 @@ export default function CosmeticList() {
       {Object.entries(COSMETIC_TYPE_CONFIG).map(([type, config]) => {
         const cosmeticsForType = cosmeticsByType?.[type] || [];
         if (cosmeticsForType.length === 0) {
-          return null; // Don't show empty sections
+          return null;
         }
-
-        const CardComponent = config.component;
 
         return (
           <div key={type}>
@@ -172,28 +198,12 @@ export default function CosmeticList() {
                 }}
               >
                 <CarouselContent>
-                  {cosmeticsForType.map((cosmetic: Cosmetic) => (
+                  {cosmeticsForType.map(cosmetic => (
                     <CarouselItem
                       key={cosmetic.id}
                       className="basis-1/2 md:basis-1/3 lg:basis-1/5"
                     >
-                      <CardComponent
-                        key={cosmetic.id}
-                        cosmetic={cosmetic}
-                        isLoadingPurchase={isLoadingPurchase}
-                        isLoadingActivate={isLoadingActivate}
-                        loggedInUser={loggedInUser}
-                        onActivate={() => {
-                          console.log('activating cosmetic', cosmetic.id);
-                          activateCosmetic({
-                            cosmeticId: cosmetic.id,
-                            active: !cosmetic.active,
-                          });
-                        }}
-                        onBuy={() => {
-                          purchaseCosmetic(cosmetic.id);
-                        }}
-                      />
+                      {renderCard(config.component, cosmetic)}
                     </CarouselItem>
                   ))}
                 </CarouselContent>
@@ -202,24 +212,10 @@ export default function CosmeticList() {
               </Carousel>
             ) : (
               <div className={config.gridClassName}>
-                {cosmeticsForType.map((cosmetic: Cosmetic) => (
-                  <CardComponent
-                    key={cosmetic.id}
-                    cosmetic={cosmetic}
-                    isLoadingPurchase={isLoadingPurchase}
-                    isLoadingActivate={isLoadingActivate}
-                    loggedInUser={loggedInUser}
-                    onActivate={() => {
-                      console.log('activating cosmetic', cosmetic.id);
-                      activateCosmetic({
-                        cosmeticId: cosmetic.id,
-                        active: !cosmetic.active,
-                      });
-                    }}
-                    onBuy={() => {
-                      purchaseCosmetic(cosmetic.id);
-                    }}
-                  />
+                {cosmeticsForType.map(cosmetic => (
+                  <div key={cosmetic.id}>
+                    {renderCard(config.component, cosmetic)}
+                  </div>
                 ))}
               </div>
             )}
