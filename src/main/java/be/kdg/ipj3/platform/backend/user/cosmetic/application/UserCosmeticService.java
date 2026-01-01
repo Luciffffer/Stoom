@@ -67,22 +67,26 @@ public class UserCosmeticService {
     }
 
     public UserCosmetic updateCosmeticActiveState(UserId userId, CosmeticId cosmeticId, boolean active) {
-        Cosmetic cosmetic = cosmeticRepository.findById(cosmeticId)
-                .orElseThrow(cosmeticId::notFound);
-
-        UserCosmetic userCosmetic = userCosmeticRepository.findByUserAndCosmeticId(userId, cosmeticId)
+        UserCosmetic userCosmetic = userCosmeticRepository
+                .findByUserAndCosmeticId(userId, cosmeticId)
                 .stream()
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("User does not own this cosmetic."));
 
-        if(!userCosmetic.isActive()) {
-            userCosmeticRepository.deactivateAllByUserAndType(userId, cosmetic.getCosmeticType());
+        if (active && !userCosmetic.isActive()) {
+            Cosmetic cosmetic = cosmeticRepository.findById(cosmeticId)
+                    .orElseThrow(cosmeticId::notFound);
+
+            userCosmeticRepository.deactivateAllByUserAndType(
+                    userId, cosmetic.getCosmeticType()
+            );
         }
 
         userCosmetic.updateActive(active);
         userCosmeticRepository.save(userCosmetic);
         return userCosmetic;
     }
+
 
 
 
