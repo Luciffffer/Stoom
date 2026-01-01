@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button.tsx';
 import { Spinner } from '@/components/ui/spinner.tsx';
-import { Check } from 'lucide-react';
+import { XIcon } from 'lucide-react';
 
 interface CosmeticCardButtonProps {
   isActive?: boolean;
@@ -24,7 +24,7 @@ export function CosmeticCardButton({
     if (isActive) {
       return (
         <>
-          <Check className="w-3 h-3" />
+          <XIcon className="w-3 h-3" />
           Deactivate
         </>
       );
