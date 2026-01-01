@@ -1,15 +1,11 @@
 import type { User } from '@/model/user.ts';
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '@/components/ui/avatar.tsx';
 import { Button } from '@/components/ui/button.tsx';
 import FriendButton from '@/components/layout/profile/friend-button.tsx';
 import { Skeleton } from '@/components/ui/skeleton.tsx';
 import { Edit2Icon } from 'lucide-react';
 import { useSendMessage } from '@/hooks/chat/use-send-message.ts';
 import { Link } from 'react-router';
+import UserAvatar from '@/components/layout/user-avatar.tsx';
 
 interface ProfileHeaderProps {
   user?: User;
@@ -52,15 +48,7 @@ export function ProfileHeader({
     <div className="w-full mt-[125px]">
       <div className="flex justify-between items-center mb-10">
         <div className="flex items-center gap-6">
-          <Avatar className="w-30 h-30">
-            <AvatarImage
-              src={user?.profile?.avatarUrl}
-              alt={`${user?.username} avatar`}
-            />
-            <AvatarFallback className="text-4xl">
-              {user?.username?.[0].toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
+          <UserAvatar user={user} size="sm" />
           <div>
             <h2 className="text-3xl font-medium mb-1">
               {' '}
