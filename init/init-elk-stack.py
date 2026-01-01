@@ -58,11 +58,17 @@ def load_transforms(path="/usr/share/elasticsearch/transforms"):
         tid = body.pop("id", os.path.basename(f).replace(".json", ""))
         for k in ["authorization", "version", "create_time"]: body.pop(k, None)
 
+        # Check of transform bestaat
         if requests.get(f"{ES}/_transform/{tid}", auth=AUTH).ok:
-            log(f"  ⊘ {tid} (bestaat)")
-            requests.post(f"{ES}/_transform/{tid}/_start", auth=AUTH)
-            continue
+            log(f"  ⊘ {tid} (bestaat al, wordt opnieuw aangemaakt)")
+            # Stop de transform
+            requests.post(f"{ES}/_transform/{tid}/_stop?force=true&wait_for_completion=true", auth=AUTH)
+            # Verwijder de transform
+            requests.delete(f"{ES}/_transform/{tid}", auth=AUTH)
+            # Wacht even
+            time.sleep(2)
 
+        # Maak nieuwe transform aan
         r = requests.put(f"{ES}/_transform/{tid}", auth=AUTH, json=body)
         if r.ok:
             requests.post(f"{ES}/_transform/{tid}/_start", auth=AUTH)
