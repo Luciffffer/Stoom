@@ -62,6 +62,7 @@ public class UserCosmeticService {
         userRepository.save(user);
 
 
+
         UserCosmetic userCosmetic = UserCosmetic.Create(cosmeticId, userId, cosmetic.getTokenPrice());
         userCosmeticRepository.save(userCosmetic);
         return userCosmetic;
