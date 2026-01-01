@@ -1,8 +1,7 @@
 package be.kdg.ipj3.platform.backend.user.profile.domain;
 
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyUpdatedEvent;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserCreatedEvent;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserUpdatedEvent;
+import be.kdg.ipj3.platform.backend.user.internalapi.events.UserCreatedEvent;
+import be.kdg.ipj3.platform.backend.user.internalapi.events.UserUpdatedEvent;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Name;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;

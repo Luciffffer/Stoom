@@ -82,14 +82,15 @@ email:
     templates:
       order-confirmation: ${SENDGRID_ORDER_CONFIRMATION_TEMPLATE_ID:}
 
-
-
 payment:
   stripe:
     secret-key: ${STRIPE_SECRET_KEY:}
     webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
-  provider: ${PAYMENT_PROVIDER_ENABLED:enabled} # enabled or disabled
+  provider: ${PAYMENT_PROVIDER_ENABLED:disabled} # enabled or disabled
   frontend-base-url: ${APP_BASE_URL:http://localhost:5173}  # frontend base url
 
 chatbot:
   api-url: ${CHATBOT_API_URL:http://localhost:8000/api}
+
+achievements:
+  reward-tokens: 100 # Number of tokens rewarded per achievement unlocked
