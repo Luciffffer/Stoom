@@ -30,6 +30,10 @@ public class UserCosmetic {
         return new UserCosmetic(false, cosmeticId, UserCosmeticId.create(), LocalDateTime.now(), tokensPaid, userId);
     }
 
+    public void updateActive(boolean active) {
+        this.active = active;
+    }
+
     public boolean isActive() {return active;}
 
     public CosmeticId getCosmeticId() {return cosmeticId;}

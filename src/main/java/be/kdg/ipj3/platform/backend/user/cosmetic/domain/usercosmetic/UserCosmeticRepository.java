@@ -11,4 +11,5 @@ public interface UserCosmeticRepository {
     List<UserCosmetic> findAllByUser(UserId userId);
     List<UserCosmetic> findAllByUserAndType(UserId userId, CosmeticType cosmeticType);
     List<UserCosmetic> findByUserAndCosmeticId(UserId userId, CosmeticId cosmeticId);
+    void deactivateAllByUserAndType(UserId userId, CosmeticType cosmeticType);
 }
