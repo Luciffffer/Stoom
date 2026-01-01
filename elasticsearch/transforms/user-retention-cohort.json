@@ -42,9 +42,12 @@
           "field": "@timestamp"
         }
       },
-      "all_timestamps": {
+      "all_game_dates": {
         "terms": {
-          "field": "@timestamp",
+          "script": {
+            "source": "doc['@timestamp'].value.toInstant().toEpochMilli()"
+          },
+          "size": 1000,
           "order": {
             "_key": "asc"
           }
