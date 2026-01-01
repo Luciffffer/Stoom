@@ -14,10 +14,11 @@ public record CosmeticDto(
         String previewImageUrl,
         int tokenPrice,
         CosmeticType cosmeticType,
-        boolean owned
+        boolean owned,
+        boolean active
 ) {
 
-    public static CosmeticDto fromDomain(Cosmetic cosmetic, boolean owned) {
+    public static CosmeticDto fromDomain(Cosmetic cosmetic, boolean owned, boolean active) {
         return new CosmeticDto(
                 cosmetic.getCosmeticId().id(),
                 cosmetic.getName(),
@@ -26,7 +27,8 @@ public record CosmeticDto(
                 cosmetic.getPreviewImageUrl(),
                 cosmetic.getTokenPrice(),
                 cosmetic.getCosmeticType(),
-                owned
+                owned,
+                active
         );
     }
 }

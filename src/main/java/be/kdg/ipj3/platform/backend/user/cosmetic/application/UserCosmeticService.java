@@ -75,7 +75,7 @@ public class UserCosmeticService {
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("User does not own this cosmetic."));
 
-        if(!active){
+        if(!userCosmetic.isActive()) {
             userCosmeticRepository.deactivateAllByUserAndType(userId, cosmetic.getCosmeticType());
         }
 

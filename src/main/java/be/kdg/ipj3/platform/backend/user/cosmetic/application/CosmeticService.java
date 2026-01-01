@@ -3,11 +3,13 @@ package be.kdg.ipj3.platform.backend.user.cosmetic.application;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.Cosmetic;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticRepository;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticType;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.usercosmetic.UserCosmetic;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -38,18 +40,23 @@ public class CosmeticService {
                 ? getAllCosmetics()
                 : getCosmeticsByType(type);
 
-        // Get user's owned cosmetic IDs
-        Set<UUID> ownedCosmeticIds = userCosmeticService.getUserCosmetics(userId)
+        // Get user's cosmetics with active flag
+        Map<UUID, Boolean> userCosmeticActiveMap = userCosmeticService.getUserCosmetics(userId)
                 .stream()
-                .map(uc -> uc.getCosmeticId().id())
-                .collect(Collectors.toSet());
+                .collect(Collectors.toMap(
+                        uc -> uc.getCosmeticId().id(),
+                        UserCosmetic::isActive
+                ));
 
-        // Map to DTOs with ownership flag
+        // Map to DTOs with ownership and active flag
         return cosmetics.stream()
-                .map(cosmetic -> CosmeticDto.fromDomain(
-                        cosmetic,
-                        ownedCosmeticIds.contains(cosmetic.getCosmeticId().id())
-                ))
+                .map(cosmetic -> {
+                    UUID cosmeticId = cosmetic.getCosmeticId().id();
+                    boolean owned = userCosmeticActiveMap.containsKey(cosmeticId);
+                    boolean active = userCosmeticActiveMap.getOrDefault(cosmeticId, false);
+
+                    return CosmeticDto.fromDomain(cosmetic, owned, active);
+                })
                 .toList();
     }
 
