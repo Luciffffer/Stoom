@@ -44,7 +44,7 @@ export function CosmeticCardButton({
     <div className="absolute bottom-2.5 left-2.5 right-2.5 translate-y-full opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 ease-in-out z-30">
       <Button
         size="sm"
-        className={`w-full text-xs flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
+        className={`w-full text-xs flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100 transition-all duration-300 ${
           isActive ? 'bg-blue-600 hover:bg-blue-700' : ''
         }`}
         onClick={onClick}

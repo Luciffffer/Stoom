@@ -6,6 +6,7 @@ import { CosmeticCardInfo } from '@/components/layout/cosmetics/card/layout/cosm
 import { CosmeticCardButton } from '@/components/layout/cosmetics/card/layout/cosmetic-card-button.tsx';
 import { CosmeticCardImageLayers } from '@/components/layout/cosmetics/card/layout/cosmetic-card-image-layers.tsx';
 import { CosmeticCardWrapper } from '@/components/layout/cosmetics/card/layout/cosmetic-card-wrapper.tsx';
+import { CosmeticCardBadge } from '@/components/layout/cosmetics/card/layout/cosmetic-card-badge.tsx';
 
 export default function CosmeticGameFrameCard({
   cosmetic,
@@ -53,6 +54,8 @@ export default function CosmeticGameFrameCard({
         isOwned={cosmetic?.owned}
         className="aspect-square"
       >
+        <CosmeticCardBadge isActive={cosmetic?.active} />
+
         <CosmeticCardImageLayers
           previewImageUrl={cosmetic?.previewImageUrl}
           imageUrl={cosmetic?.imageUrl}
