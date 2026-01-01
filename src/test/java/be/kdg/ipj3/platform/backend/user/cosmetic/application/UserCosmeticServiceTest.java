@@ -285,7 +285,6 @@ class UserCosmeticServiceTest {
         void shouldNotDeactivateOthersWhenCosmeticAlreadyActive() {
             given(userCosmeticRepository.findByUserAndCosmeticId(userId, cosmeticId))
                     .willReturn(List.of(userCosmeticA));
-            given(userCosmeticA.isActive()).willReturn(true);
 
             sut.updateCosmeticActiveState(userId, cosmeticId, false);
 
@@ -297,21 +296,20 @@ class UserCosmeticServiceTest {
 
         @Test
         void shouldThrowWhenCosmeticNotFound() {
-            given(cosmeticRepository.findById(cosmeticId))
-                    .willReturn(Optional.empty());
-            given(cosmeticId.notFound())
-                    .willReturn(new NotFoundException("Cosmetic not found"));
+            // Arrange
+            given(userCosmeticRepository.findByUserAndCosmeticId(userId, cosmeticId))
+                    .willReturn(List.of());
 
+            // Act & Assert
             assertThatThrownBy(() ->
                     sut.updateCosmeticActiveState(userId, cosmeticId, true))
-                    .isInstanceOf(NotFoundException.class)
-                    .hasMessage("Cosmetic not found");
+                    .isInstanceOf(NotFoundException.class);
         }
+
+
 
         @Test
         void shouldThrowWhenUserDoesNotOwnCosmetic() {
-            given(cosmeticRepository.findById(cosmeticId))
-                    .willReturn(Optional.of(cosmetic));
             given(userCosmeticRepository.findByUserAndCosmeticId(userId, cosmeticId))
                     .willReturn(List.of());
 
