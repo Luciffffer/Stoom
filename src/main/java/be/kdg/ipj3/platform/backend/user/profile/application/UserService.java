@@ -22,7 +22,7 @@ public class UserService {
     private final DomainEventPublisher domainEventPublisher;
 
 
-    @Value("${tokens.starting-balance}")
+    @Value("${tokens.starting-balance:500}")
     private int startingTokenBalance;
 
     public UserService(final UserRepository userRepository, DomainEventPublisher domainEventPublisher) {

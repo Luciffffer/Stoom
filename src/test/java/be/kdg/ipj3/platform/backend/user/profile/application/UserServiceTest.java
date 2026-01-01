@@ -69,7 +69,7 @@ class UserServiceTest {
         var firstName = "Test";
         var lastName = "User";
 
-        User existingUser = User.create(userId, email, new Username(username), new Name(firstName, lastName));
+        User existingUser = User.create(userId, email, new Username(username), new Name(firstName, lastName), 100);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));
 
@@ -96,7 +96,7 @@ class UserServiceTest {
         var newLastName = "UserChanged";
 
 
-        User existingUser = User.create(userId, oldEmail, new Username(oldUsername), new Name(oldFirstName, oldLastName));
+        User existingUser = User.create(userId, oldEmail, new Username(oldUsername), new Name(oldFirstName, oldLastName), 100);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));
 
@@ -189,7 +189,7 @@ class UserServiceTest {
         var firstName = "Jiri";
         var lastName = "Van Steen";
 
-        User user = User.create(userId, email, new Username(username), new Name(firstName, lastName));
+        User user = User.create(userId, email, new Username(username), new Name(firstName, lastName), 100);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
