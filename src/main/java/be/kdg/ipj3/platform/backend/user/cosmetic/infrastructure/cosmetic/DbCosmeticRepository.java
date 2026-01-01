@@ -1,13 +1,16 @@
-package be.kdg.ipj3.platform.backend.user.cosmetic.infrastructure;
+package be.kdg.ipj3.platform.backend.user.cosmetic.infrastructure.cosmetic;
 
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.Cosmetic;
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.CosmeticRepository;
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.CosmeticType;
-import be.kdg.ipj3.platform.backend.user.cosmetic.infrastructure.jpa.JpaCosmeticEntity;
-import be.kdg.ipj3.platform.backend.user.cosmetic.infrastructure.jpa.JpaCosmeticRepository;
+
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.Cosmetic;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticId;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticRepository;
+import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticType;
+import be.kdg.ipj3.platform.backend.user.cosmetic.infrastructure.cosmetic.jpa.JpaCosmeticEntity;
+import be.kdg.ipj3.platform.backend.user.cosmetic.infrastructure.cosmetic.jpa.JpaCosmeticRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class DbCosmeticRepository implements CosmeticRepository {
@@ -37,6 +40,11 @@ public class DbCosmeticRepository implements CosmeticRepository {
                 .stream()
                 .map(JpaCosmeticEntity::toDomain)
                 .toList();
+    }
+
+    @Override
+    public Optional<Cosmetic> findById(CosmeticId id) {
+        return jpaCosmeticRepository.findById(id.id()).map(JpaCosmeticEntity::toDomain);
     }
 }
 

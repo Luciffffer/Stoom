@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.user.cosmetic.domain;
+package be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic;
 
 public class Cosmetic {
     private CosmeticId cosmeticId;
