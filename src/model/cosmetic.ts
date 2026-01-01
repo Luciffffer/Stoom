@@ -8,4 +8,6 @@ export interface Cosmetic {
   previewImageUrl: string;
   tokenPrice: number;
   cosmeticType: CosmeticType;
+  owned: boolean;
+  active: boolean;
 }

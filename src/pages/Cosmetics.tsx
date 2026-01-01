@@ -1,4 +1,5 @@
 import CosmeticList from '@/components/layout/cosmetics/cosmetic-list.tsx';
+import { CosmeticUserBalanceCard } from '@/components/layout/cosmetics/cosmetic-user-balance-card.tsx';
 
 export default function Cosmetics() {
   return (
@@ -7,6 +8,7 @@ export default function Cosmetics() {
         <h1 className="text-4xl font-bold tracking-wide">Cosmetics</h1>
       </div>
       <section className="max-w-7xl mx-auto">
+        <CosmeticUserBalanceCard />
         <CosmeticList />
       </section>
     </div>
