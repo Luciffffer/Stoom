@@ -2,7 +2,7 @@ import { useCosmetics } from '@/hooks/cosmetic/use-cosmetic.ts';
 import { toast } from 'sonner';
 import CosmeticAvatarFrameCard from '@/components/layout/cosmetics/cosmetic-avatar-frame-card.tsx';
 import type { Cosmetic } from '@/model/cosmetic.ts';
-import type { ComponentType } from 'react';
+import { type ComponentType, useContext } from 'react';
 import CosmeticGameFrameCard from '@/components/layout/cosmetics/cosmetic-game-frame-card.tsx';
 import {
   Carousel,
@@ -11,6 +11,8 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
+import { usePurchaseCosmetic } from '@/hooks/cosmetic/use-user-cosmetic.ts';
+import SecurityContext from '@/context/security/security-context.ts';
 
 export interface CosmeticListProps {
   title?: string;
@@ -18,7 +20,8 @@ export interface CosmeticListProps {
 
 export interface CosmeticCardProps {
   cosmetic?: Cosmetic;
-  onClick?: () => void;
+  isLoadingPurchase?: boolean;
+  onBuy?: () => void;
   shouldShowSkeleton?: boolean;
 }
 
@@ -50,8 +53,20 @@ const COSMETIC_TYPE_CONFIG: Record<
 export default function CosmeticList() {
   const { cosmetics, isLoading, isError } = useCosmetics();
 
+  const { loggedInUser } = useContext(SecurityContext);
+
+  const {
+    mutate: purchaseCosmetic,
+    isError: isErrorPurchase,
+    isPending: isLoadingPurchase,
+  } = usePurchaseCosmetic(loggedInUser?.id);
+
   if (isError) {
     toast.error('Failed to load cosmetics, please try again later.');
+  }
+
+  if (isErrorPurchase) {
+    toast.error('Failed to purchase cosmetic, please try again later.');
   }
 
   // Group cosmetics by type
@@ -145,7 +160,14 @@ export default function CosmeticList() {
                       key={cosmetic.id}
                       className="basis-1/2 md:basis-1/3 lg:basis-1/5"
                     >
-                      <CardComponent cosmetic={cosmetic} />
+                      <CardComponent
+                        cosmetic={cosmetic}
+                        isLoadingPurchase={isLoadingPurchase}
+                        onBuy={() => {
+                          console.log('purchasing cosmetic', cosmetic.id);
+                          purchaseCosmetic(cosmetic.id);
+                        }}
+                      />
                     </CarouselItem>
                   ))}
                 </CarouselContent>
@@ -155,7 +177,15 @@ export default function CosmeticList() {
             ) : (
               <div className={config.gridClassName}>
                 {cosmeticsForType.map((cosmetic: Cosmetic) => (
-                  <CardComponent key={cosmetic.id} cosmetic={cosmetic} />
+                  <CardComponent
+                    key={cosmetic.id}
+                    cosmetic={cosmetic}
+                    isLoadingPurchase={isLoadingPurchase}
+                    onBuy={() => {
+                      console.log('purchasing cosmetic', cosmetic.id);
+                      purchaseCosmetic(cosmetic.id);
+                    }}
+                  />
                 ))}
               </div>
             )}

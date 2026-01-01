@@ -7,7 +7,7 @@ export default function Cosmetics() {
         <h1 className="text-4xl font-bold tracking-wide">Cosmetics</h1>
       </div>
       <section className="max-w-7xl mx-auto">
-        <CosmeticList title="Avatar frames" />
+        <CosmeticList />
       </section>
     </div>
   );
