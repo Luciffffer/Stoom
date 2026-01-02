@@ -11,6 +11,7 @@ export interface HumanPlayer {
   isReady: boolean;
   username: string;
   avatarUrl: string;
+  avatarFrameUrl: string;
 }
 
 export interface Lobby {
