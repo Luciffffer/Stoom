@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.modulith.events.amqp.enabled=false"
 })
 @AutoConfigureMockMvc
-@EnableWireMock(@ConfigureWireMock(port = 8100))
+@EnableWireMock(@ConfigureWireMock(port = 0))
 class NotificationRestControllerTest {
 
     @Autowired
@@ -134,8 +134,8 @@ class NotificationRestControllerTest {
 
         // Act & Assert
         mockMvc.perform(patch("/api/notifications/" + notificationId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"read\": true}"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"read\": true}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.read").value(true));
     }
@@ -149,8 +149,8 @@ class NotificationRestControllerTest {
 
         // Act & Assert - currently only supporting mark as read
         mockMvc.perform(patch("/api/notifications/" + notificationId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"read\": false}"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"read\": false}"))
                 .andExpect(status().isBadRequest());
     }
 
