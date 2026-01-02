@@ -10,6 +10,7 @@ import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.RabbitMQConstant
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.AchievementAcquiredMessage;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.GameCreatedMessage;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.GameRegisteredMessage;
+import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.GameUpdatedMessage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -80,7 +81,7 @@ public class RabbitMQGameEventConsumer {
     }
 
     @RabbitListener(queues = RabbitMQConstants.GAME_UPDATED_QUEUE)
-    public void onGameUpdatedEventReceived(GameCreatedMessage message) {
+    public void onGameUpdatedEventReceived(GameUpdatedMessage message) {
         try {
             log.info("RabbitMQ: Received a message on queue {}: {}",
                     RabbitMQConstants.GAME_UPDATED_QUEUE,
