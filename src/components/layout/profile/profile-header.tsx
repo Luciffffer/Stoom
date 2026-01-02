@@ -48,7 +48,12 @@ export function ProfileHeader({
     <div className="w-full mt-[125px]">
       <div className="flex justify-between items-center mb-10">
         <div className="flex items-center gap-6">
-          <UserAvatar user={user} size="sm" />
+          <UserAvatar
+            username={user?.username}
+            avatarFrameUrl={user?.avatarFrameUrl}
+            avatarUrl={user?.profile?.avatarUrl}
+            size="lg"
+          />
           <div>
             <h2 className="text-3xl font-medium mb-1">
               {' '}

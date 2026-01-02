@@ -1,17 +1,12 @@
 import type { User } from '@/model/user.ts';
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '@/components/ui/avatar.tsx';
 import { Button } from '@/components/ui/button.tsx';
 import { Skeleton } from '@/components/ui/skeleton.tsx';
 import { Pencil, Wallpaper } from 'lucide-react';
+import UserAvatar from '@/components/layout/user-avatar.tsx';
 
 interface ProfileHeaderProps {
   loggedInUser?: User;
   shouldShowSkeleton: boolean;
-  avatarPreviewUrl?: string | null;
   onAvatarChange?: (file: File) => void;
   onBannerChange?: (file: File) => void;
   marginTopDisabled?: boolean;
@@ -20,7 +15,6 @@ interface ProfileHeaderProps {
 export function SettingsHeader({
   loggedInUser,
   shouldShowSkeleton,
-  avatarPreviewUrl,
   onAvatarChange,
   onBannerChange,
   marginTopDisabled = false,
@@ -69,15 +63,12 @@ export function SettingsHeader({
               htmlFor="avatar-upload"
               className="cursor-pointer relative inline-block group"
             >
-              <Avatar className="w-30 h-30 transition group-hover:opacity-80">
-                <AvatarImage
-                  src={avatarPreviewUrl ?? loggedInUser?.profile?.avatarUrl}
-                  alt={`${loggedInUser?.username} avatar`}
-                />
-                <AvatarFallback className="text-4xl">
-                  {loggedInUser?.username?.[0]}
-                </AvatarFallback>
-              </Avatar>
+              <UserAvatar
+                username={loggedInUser?.username}
+                avatarFrameUrl={loggedInUser?.avatarFrameUrl}
+                avatarUrl={loggedInUser?.profile?.avatarUrl}
+                size="lg"
+              />
 
               {/* Edit Icon Overlay */}
               <div className="absolute inset-0 flex items-center justify-center">
