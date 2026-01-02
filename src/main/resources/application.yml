@@ -63,7 +63,7 @@ service:
       required: true
       gameId: ${GAME_ID:kdg-chess}
       baseUrl: ${BASE_URL:http://localhost:8050}
-      healthCheckUrl: ${HEALTH_CHECK_URL:http://localhost:8050/actuator/health}
+      healthCheckUrl: ${HEALTH_CHECK_URL:${service.platform.registration.baseurl}/actuator/health}
       version: ${VERSION:1}
   game-server:
     url: ${GAME_SERVER_URL:http://localhost:8080}
