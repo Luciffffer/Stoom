@@ -57,8 +57,8 @@ export default function CosmeticGameFrameCard({
         <CosmeticCardBadge isActive={cosmetic?.active} />
 
         <CosmeticCardImageLayers
-          previewImageUrl={cosmetic?.previewImageUrl}
-          imageUrl={cosmetic?.imageUrl}
+          previewImageUrl={`/img/${cosmetic?.previewImageUrl}`}
+          imageUrl={`/img/${cosmetic?.imageUrl}`}
           backgroundElement={gamePreviewBackground}
           containerClassName="w-[70%] aspect-[6/5]"
           imageClassName="w-[100%] aspect-[6/5] object-cover rounded-full top-0 left-0"
