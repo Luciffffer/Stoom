@@ -9,11 +9,15 @@ public class RabbitMQConstants {
 
     // Queues
     public static final String GAME_REGISTERED_QUEUE = "acl.game-registration";
+    public static final String GAME_CREATED_QUEUE = "acl.match-creation";
+    public static final String GAME_UPDATED_QUEUE = "acl.game-updates";
     public static final String ACHIEVEMENT_ACQUIRED_QUEUE = "acl.achievement-acquisition";
     public static final String GAME_QUEUE_NAME = "game.chess";
 
     // Routing keys
     public static final String GAME_REGISTERED = "game.registered";
+    public static final String GAME_CREATED = "game.created";
+    public static final String GAME_UPDATED = "game.player.names.updated";
     public static final String ACHIEVEMENT_ACQUIRED = "achievement.acquired";
 
     private RabbitMQConstants() {

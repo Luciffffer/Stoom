@@ -1,5 +1,6 @@
 package be.kdg.ipj3.anticorruptionlayer.application.match;
 
+import be.kdg.ipj3.anticorruptionlayer.domain.DomainEventPublisher;
 import be.kdg.ipj3.anticorruptionlayer.domain.exception.NotFoundException;
 import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.AchievementId;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.*;
@@ -33,8 +34,44 @@ class MatchServiceTest {
     @Mock
     private GameEventPublisher gameEventPublisher;
 
+    @Mock
+    private DomainEventPublisher domainEventPublisher;
+
     @InjectMocks
     private MatchService matchService;
+// ...
+    @Test
+    void shouldSaveAndPublishEventsWhenUpdatingMatch() {
+        // Arrange
+        MatchId matchId = MatchId.create();
+        UserId alice = new UserId(UUID.randomUUID());
+        UserId bob = new UserId(UUID.randomUUID());
+        Match match = Match.start(matchId, List.of(alice, bob));
+        
+        given(matchRepository.findById(matchId)).willReturn(Optional.of(match));
+        Timestamp now = new Timestamp(System.currentTimeMillis());
+
+        // Act
+        matchService.updateMatch(matchId, alice, bob, now);
+
+        // Assert
+        verify(matchRepository).save(match);
+        verify(domainEventPublisher).publishEvents(match);
+        assertEquals(alice, match.getWhitePlayerId());
+        assertEquals(bob, match.getBlackPlayerId());
+    }
+
+    @Test
+    void shouldThrowNotFoundExceptionWhenUpdatingNonExistentMatch() {
+        // Arrange
+        MatchId matchId = MatchId.create();
+        given(matchRepository.findById(matchId)).willReturn(Optional.empty());
+
+        // Act & Assert
+        assertThrows(NotFoundException.class, () -> 
+            matchService.updateMatch(matchId, new UserId(UUID.randomUUID()), new UserId(UUID.randomUUID()), new Timestamp(System.currentTimeMillis()))
+        );
+    }
 
     private final String gameId = "game-789";
 
@@ -44,7 +81,7 @@ class MatchServiceTest {
     }
 
     @Test
-    void systemProcessesAchievementFromGameServer() {
+    void shouldPublishAchievementUnlockedMessage() {
         // Arrange
         UUID matchUuid = UUID.fromString("00000000-0000-0000-0000-000000000456");
         UUID playerUuid = UUID.fromString("00000000-0000-0000-0000-000000000123");
@@ -60,10 +97,7 @@ class MatchServiceTest {
         matchService.unlockAchievement(
                 matchId,
                 userId,
-                "Player One",
                 achievementId,
-                "Capture your opponent's first piece",
-                "ACHIEVEMENT_ACQUIRED",
                 timestamp
         );
 
@@ -78,7 +112,7 @@ class MatchServiceTest {
     }
 
     @Test
-    void systemReceivesAchievementForPlayerNotInMatch() {
+    void shouldThrowNotFoundExceptionWhenUnlockingAchievementForPlayerNotInMatch() {
         // Arrange
         UUID matchUuid = UUID.fromString("00000000-0000-0000-0000-000000000456");
         UUID playerUuid = UUID.fromString("00000000-0000-0000-0000-000000000999");
@@ -96,10 +130,7 @@ class MatchServiceTest {
                 matchService.unlockAchievement(
                         matchId,
                         userId,
-                        "Straggler",
                         achievementId,
-                        "Capture your opponent's first piece",
-                        "ACHIEVEMENT_ACQUIRED",
                         timestamp
                 )
         );

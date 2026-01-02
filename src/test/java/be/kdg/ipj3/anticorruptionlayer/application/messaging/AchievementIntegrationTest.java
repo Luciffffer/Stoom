@@ -5,10 +5,14 @@ import be.kdg.ipj3.anticorruptionlayer.domain.match.Match;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.MatchId;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.MatchRepository;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.UserId;
+import be.kdg.ipj3.anticorruptionlayer.infrastructure.client.gameserver.GameServerClient;
+import be.kdg.ipj3.anticorruptionlayer.infrastructure.client.gameserver.dto.ExternalRegistrationRequestResponse;
+import be.kdg.ipj3.anticorruptionlayer.infrastructure.client.platform.PlatformClient;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.RabbitMQConstants;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.AchievementAcquiredMessage;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.publisher.RabbitMQGameEventPublisher;
 import be.kdg.ipj3.messages.AchievementUnlockedMessage;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -29,7 +33,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @SpringBootTest(properties = {
-        "service.platform.registration.gameId=test-game-123"
+        "service.platform.registration.gameId=test-game-123",
+        "service.platform.registration.required=false"
 })
 @ActiveProfiles("test")
 @Import(TestContainersConfig.class)
@@ -43,6 +48,18 @@ public class AchievementIntegrationTest {
 
     @MockitoBean
     private RabbitMQGameEventPublisher gameEventPublisher;
+
+    @MockitoBean
+    private PlatformClient platformClient;
+
+    @MockitoBean
+    private GameServerClient gameServerClient;
+
+    @BeforeEach
+    void setUp() {
+        when(gameServerClient.registerService(any(), any()))
+                .thenReturn(new ExternalRegistrationRequestResponse("success", "OK", null));
+    }
 
     @Test
     void systemShouldForwardAchievementToPlatformWhenReceivedFromGameServer() {

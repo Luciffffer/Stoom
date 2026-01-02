@@ -1,5 +1,6 @@
 package be.kdg.ipj3.anticorruptionlayer.application.match;
 
+import be.kdg.ipj3.anticorruptionlayer.domain.DomainEventPublisher;
 import be.kdg.ipj3.anticorruptionlayer.domain.exception.NotFoundException;
 import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.AchievementId;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.Match;
@@ -23,6 +24,8 @@ public class MatchService {
     private static final Logger log = LoggerFactory.getLogger(MatchService.class);
     private final MatchRepository matches;
 
+    private final DomainEventPublisher domainEventPublisher;
+
     private final GameEventPublisher publisher;
 
     @Value("${service.platform.registration.gameId}")
@@ -30,9 +33,10 @@ public class MatchService {
 
 
     public MatchService(
-            final MatchRepository matches, GameEventPublisher publisher
+            final MatchRepository matches, DomainEventPublisher domainEventPublisher, GameEventPublisher publisher
     ) {
         this.matches = matches;
+        this.domainEventPublisher = domainEventPublisher;
         this.publisher = publisher;
     }
 
@@ -55,12 +59,29 @@ public class MatchService {
         return gameTicket;
     }
 
-    public void unlockAchievement(MatchId matchId, UserId playerId, String playerName, AchievementId achievementId, String achievementDescription, String messageType, Timestamp timestamp) {
-        log.debug("Unlocking achievement {} for player {} in match {}", achievementId, playerId, matchId);
+    public void updateMatch(MatchId matchId, UserId whitePlayer, UserId blackPlayer, Timestamp timestamp) {
+        log.debug("Updating match {} with players {} and {}", matchId, whitePlayer, blackPlayer);
 
         Match match = matches.findById(matchId)
                 .orElseThrow(() -> new NotFoundException("Match not found"));
 
+        match.updatePlayers(whitePlayer, blackPlayer);
+
+        if (match.hasIntegrityViolation()) {
+            log.warn("Integrity issue detected in match {}", matchId);
+        }
+
+        matches.save(match);
+        domainEventPublisher.publishEvents(match);
+
+        log.info("Match {} updated with players {} and {}", matchId, whitePlayer, blackPlayer);
+    }
+
+    public void unlockAchievement(MatchId matchId, UserId playerId, AchievementId achievementId, Timestamp timestamp) {
+        log.debug("Unlocking achievement {} for player {} in match {}", achievementId, playerId, matchId);
+
+        Match match = matches.findById(matchId)
+                .orElseThrow(() -> new NotFoundException("Match not found"));
 
         // Ensure player is part of the match
 
@@ -68,6 +89,9 @@ public class MatchService {
             log.warn("Player with id {} not found in match {}", playerId.value(), matchId.value());
             throw new NotFoundException("Player not found in match");
         }
+
+        //ToDO: also domain event?
+        //TODO: please turn all of these into domain events later for clean code
 
         publisher.publishAchievementUnlocked(
                 new AchievementUnlockedMessage(
@@ -77,5 +101,6 @@ public class MatchService {
                         timestamp.toLocalDateTime()));
 
         log.info("Achievement {} unlocked for player {} in match {}", achievementId, playerId, matchId);
+
     }
 }

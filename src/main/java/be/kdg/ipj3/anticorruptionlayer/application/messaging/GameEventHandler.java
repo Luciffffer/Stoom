@@ -13,4 +13,8 @@ public interface GameEventHandler {
     void handleGameRegistered(GameRegistrationId registrationId, Timestamp timestamp, String pictureUrl, List<Achievement> achievements);
 
     void handleAchievementAcquired(MatchId matchId, UserId playerId, String playerName, AchievementId achievementId, String achievementDescription, String messageType, Timestamp timestamp);
+
+    void handleGameCreated(MatchId matchId, UserId whitePlayer, UserId blackPlayer, Timestamp timestamp);
+
+    void handleGameUpdated(MatchId matchId, UserId whitePlayer, UserId blackPlayer, Timestamp timestamp);
 }

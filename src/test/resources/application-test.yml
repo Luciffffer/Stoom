@@ -11,9 +11,26 @@ spring:
       hibernate:
         default_schema: public
 
-  security:
-    oauth2:
-      client:
-        registration:
-          keycloak:
-            client-id: test-client
+    security:
+
+      oauth2:
+
+        client:
+
+          registration:
+
+            keycloak:
+
+              client-id: test-client
+
+  
+
+  service:
+
+    platform:
+
+      registration:
+
+        required: false
+
+  
