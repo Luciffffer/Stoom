@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.user.cosmetic.api;
+package be.kdg.ipj3.platform.backend.user.cosmetic.api.dtos;
 
 
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.usercosmetic.UserCosmetic;

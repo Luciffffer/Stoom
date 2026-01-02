@@ -255,4 +255,68 @@ class UserCosmeticServiceTest {
         }
 
     }
+
+    @Nested
+    class UpdateCosmeticActiveStateTests {
+
+        @Test
+        void shouldActivateCosmeticAndDeactivateOthersOfSameType() {
+            CosmeticType type = CosmeticType.AVATAR_FRAME;
+
+            given(cosmeticRepository.findById(cosmeticId))
+                    .willReturn(Optional.of(cosmetic));
+            given(cosmetic.getCosmeticType()).willReturn(type);
+            given(userCosmeticRepository.findByUserAndCosmeticId(userId, cosmeticId))
+                    .willReturn(List.of(userCosmeticA));
+            given(userCosmeticA.isActive()).willReturn(false);
+
+            UserCosmetic result =
+                    sut.updateCosmeticActiveState(userId, cosmeticId, true);
+
+            assertThat(result).isEqualTo(userCosmeticA);
+
+            verify(userCosmeticRepository)
+                    .deactivateAllByUserAndType(userId, type);
+            verify(userCosmeticA).updateActive(true);
+            verify(userCosmeticRepository).save(userCosmeticA);
+        }
+
+        @Test
+        void shouldNotDeactivateOthersWhenCosmeticAlreadyActive() {
+            given(userCosmeticRepository.findByUserAndCosmeticId(userId, cosmeticId))
+                    .willReturn(List.of(userCosmeticA));
+
+            sut.updateCosmeticActiveState(userId, cosmeticId, false);
+
+            verify(userCosmeticRepository, never())
+                    .deactivateAllByUserAndType(any(), any());
+            verify(userCosmeticA).updateActive(false);
+            verify(userCosmeticRepository).save(userCosmeticA);
+        }
+
+        @Test
+        void shouldThrowWhenCosmeticNotFound() {
+            // Arrange
+            given(userCosmeticRepository.findByUserAndCosmeticId(userId, cosmeticId))
+                    .willReturn(List.of());
+
+            // Act & Assert
+            assertThatThrownBy(() ->
+                    sut.updateCosmeticActiveState(userId, cosmeticId, true))
+                    .isInstanceOf(NotFoundException.class);
+        }
+
+
+
+        @Test
+        void shouldThrowWhenUserDoesNotOwnCosmetic() {
+            given(userCosmeticRepository.findByUserAndCosmeticId(userId, cosmeticId))
+                    .willReturn(List.of());
+
+            assertThatThrownBy(() ->
+                    sut.updateCosmeticActiveState(userId, cosmeticId, true))
+                    .isInstanceOf(RuntimeException.class)
+                    .hasMessage("User does not own this cosmetic.");
+        }
+    }
 }

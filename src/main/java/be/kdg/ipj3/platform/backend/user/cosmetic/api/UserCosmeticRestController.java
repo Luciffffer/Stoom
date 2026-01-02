@@ -1,6 +1,9 @@
 package be.kdg.ipj3.platform.backend.user.cosmetic.api;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
+import be.kdg.ipj3.platform.backend.user.cosmetic.api.dtos.EquipCosmeticDto;
+import be.kdg.ipj3.platform.backend.user.cosmetic.api.dtos.NewUserCosmeticDto;
+import be.kdg.ipj3.platform.backend.user.cosmetic.api.dtos.UserCosmeticDto;
 import be.kdg.ipj3.platform.backend.user.cosmetic.application.UserCosmeticService;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticId;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.usercosmetic.UserCosmetic;
@@ -13,10 +16,12 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/users/{userId}")
+@RequestMapping("/api/users/{userId}/user-cosmetics")
 public class UserCosmeticRestController {
 
     private final UserCosmeticService userCosmeticService;
+    
+    
     private final AuthenticatedUserProvider authenticatedUserProvider;
 
     public UserCosmeticRestController(UserCosmeticService userCosmeticService,
@@ -26,7 +31,7 @@ public class UserCosmeticRestController {
     }
 
     /* GET /api/users/{userId}/user-cosmetics?type=AVATAR */
-    @GetMapping("/user-cosmetics")
+    @GetMapping
     public List<UserCosmeticDto> getUserCosmetics(
             @PathVariable("userId") UUID userIdParam,
             @RequestParam(value = "type", required = false) CosmeticType type
@@ -48,7 +53,7 @@ public class UserCosmeticRestController {
                 .toList();
     }
 
-    @PostMapping("/user-cosmetics")
+    @PostMapping
     public UserCosmeticDto purchaseCosmetic(
             @PathVariable("userId") UUID userIdParam,
             @Valid @RequestBody NewUserCosmeticDto request
@@ -69,6 +74,28 @@ public class UserCosmeticRestController {
         UserCosmetic userCosmetic = userCosmeticService.purchaseCosmetic(
                 requestedUserId,
                 new CosmeticId(request.cosmeticId())
+        );
+
+        return UserCosmeticDto.fromDomain(userCosmetic);
+    }
+
+    @PatchMapping("/{cosmeticId}")
+    public UserCosmeticDto toggleCosmeticActive(
+            @PathVariable("userId") UUID userIdParam,
+            @PathVariable("cosmeticId") UUID cosmeticId,
+            @RequestBody EquipCosmeticDto equipCosmeticDto
+    ) {
+        UserId authenticatedUserId = new UserId(authenticatedUserProvider.getUserId());
+        UserId requestedUserId = new UserId(userIdParam);
+
+        if (!authenticatedUserId.equals(requestedUserId)) {
+            throw new RuntimeException("You are not allowed to modify another user's cosmetics.");
+        }
+
+        UserCosmetic userCosmetic = userCosmeticService.updateCosmeticActiveState(
+                requestedUserId,
+                new CosmeticId(cosmeticId),
+                equipCosmeticDto.active()
         );
 
         return UserCosmeticDto.fromDomain(userCosmetic);

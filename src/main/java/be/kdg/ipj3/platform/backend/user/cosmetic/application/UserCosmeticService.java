@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.user.cosmetic.application;
 
+import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.Cosmetic;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticId;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticRepository;
@@ -65,5 +66,30 @@ public class UserCosmeticService {
         userCosmeticRepository.save(userCosmetic);
         return userCosmetic;
     }
+
+    public UserCosmetic updateCosmeticActiveState(UserId userId, CosmeticId cosmeticId, boolean active) {
+        UserCosmetic userCosmetic = userCosmeticRepository
+                .findByUserAndCosmeticId(userId, cosmeticId)
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException("User does not own this cosmetic."));
+
+
+        if (active && !userCosmetic.isActive()) {
+            Cosmetic cosmetic = cosmeticRepository.findById(cosmeticId)
+                    .orElseThrow(cosmeticId::notFound);
+
+            userCosmeticRepository.deactivateAllByUserAndType(
+                    userId, cosmetic.getCosmeticType()
+            );
+        }
+
+        userCosmetic.updateActive(active);
+        userCosmeticRepository.save(userCosmetic);
+        return userCosmetic;
+    }
+
+
+
 
 }
