@@ -80,40 +80,93 @@ def import_dashboards(path="/usr/share/kibana/saved_objects"):
     if not os.path.exists(path): return
     log("Importeren dashboards...")
 
-    # Import volgorde: data_views eerst (referenties voor dashboards), daarna dashboards
-    files = []
+    # Import volgorde: data_views eerst (referenties voor dashboards), daarna dashboards    # Filter: dashboard bestanden mogen alleen dashboard objecten bevatten, geen index-patterns
+    
+    # Eerst data_views importeren
     dv_root = os.path.join(path, 'data_views')
-    dash_root = os.path.join(path, 'dashboard')
     if os.path.isdir(dv_root):
         for root, _, fs in os.walk(dv_root):
             for f in fs:
                 if f.endswith('.ndjson'):
-                    files.append(os.path.join(root, f))
+                    full = os.path.join(root, f)
+                    with open(full, 'rb') as file:
+                        r = requests.post(
+                            f"{KIBANA}/api/saved_objects/_import?overwrite=true",
+                            headers={"kbn-xsrf": "true"},
+                            files={"file": (f, file, "application/ndjson")}
+                        )
+                    if r.ok:
+                        log(f"  ✓ {f}")
+                    else:
+                        log(f"  ✗ {f} [{r.status_code}] {r.text[:200]}")
+    
+    # Dan dashboards importeren, maar filter index-patterns eruit
+    dash_root = os.path.join(path, 'dashboard')
     if os.path.isdir(dash_root):
         for root, _, fs in os.walk(dash_root):
             for f in fs:
                 if f.endswith('.ndjson'):
-                    files.append(os.path.join(root, f))
+                    full = os.path.join(root, f)
+                    # Filter: alleen dashboard objecten, geen index-patterns
+                    filtered_lines = []
+                    with open(full, 'r', encoding='utf-8') as file:
+                        for line in file:
+                            line = line.strip()
+                            if not line:
+                                continue
+                            try:
+                                obj = json.loads(line)
+                                # Skip index-pattern en metadata regels, alleen dashboard objecten
+                                if obj.get('type') == 'dashboard':
+                                    filtered_lines.append(line)
+                                elif obj.get('type') == 'index-pattern':
+                                    # Skip index-patterns in dashboard bestanden
+                                    continue
+                                elif 'excludedObjects' in obj or 'exportedCount' in obj:
+                                    # Skip metadata regels
+                                    continue
+                            except json.JSONDecodeError:
+                                continue
+                    
+                    # Import alleen als er dashboard objecten zijn
+                    if filtered_lines:
+                        import_content = '\n'.join(filtered_lines)
+                        r = requests.post(
+                            f"{KIBANA}/api/saved_objects/_import?overwrite=true",
+                            headers={"kbn-xsrf": "true"},
+                            files={"file": (f, import_content.encode('utf-8'), "application/ndjson")}
+                        )
+                        if r.ok:
+                            # Check response voor eventuele warnings
+                            try:
+                                resp_data = r.json()
+                                if resp_data.get('success') == False or resp_data.get('successCount', 0) == 0:
+                                    log(f"  ⚠ {f} (import mogelijk gefaald: {resp_data.get('errors', [])[:1]})")
+                                else:
+                                    log(f"  ✓ {f}")
+                            except:
+                                log(f"  ✓ {f}")
+                        else:
+                            log(f"  ✗ {f} [{r.status_code}] {r.text[:200]}")
+                    else:
+                        log(f"  ⚠ {f} (geen dashboard objecten gevonden)")
 
-    # Fallback: alles onder path
-    if not files:
+    # Fallback: alles onder path (zonder filtering)
+    if not os.path.isdir(dv_root) and not os.path.isdir(dash_root):
         for root, _, fs in os.walk(path):
             for f in fs:
                 if f.endswith('.ndjson'):
-                    files.append(os.path.join(root, f))
-
-    for full in files:
-        f = os.path.basename(full)
-        with open(full, 'rb') as file:
-            r = requests.post(
-                f"{KIBANA}/api/saved_objects/_import?overwrite=true",
-                headers={"kbn-xsrf": "true"},
-                files={"file": (f, file, "application/ndjson")}
-            )
-        if r.ok:
-            log(f"  ✓ {f}")
-        else:
-            log(f"  ✗ {f} [{r.status_code}] {r.text[:200]}")
+                    full = os.path.join(root, f)
+                    with open(full, 'rb') as file:
+                        r = requests.post(
+                            f"{KIBANA}/api/saved_objects/_import?overwrite=true",
+                            headers={"kbn-xsrf": "true"},
+                            files={"file": (f, file, "application/ndjson")}
+                        )
+                    if r.ok:
+                        log(f"  ✓ {f}")
+                    else:
+                        log(f"  ✗ {f} [{r.status_code}] {r.text[:200]}")
 
 if __name__ == "__main__":
     log("=" * 40)
@@ -126,5 +179,14 @@ if __name__ == "__main__":
     import_dashboards()
     log("=" * 40)
     log("Setup compleet!")
-    log("Data generator container zal nu starten...")
-    log("=" * 40)
+    
+    # Start data generator if enabled
+    if os.getenv("RUN_GENERATOR", "false").lower() == "true":
+        log("Starting data generator...")
+        log("=" * 40)
+        import subprocess
+        result = subprocess.run(["python3", "/generate_test_data.py"])
+        sys.exit(result.returncode)
+    else:
+        log("Skipping data generator (RUN_GENERATOR=false)")
+        log("=" * 40)
