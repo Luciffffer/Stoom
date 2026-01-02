@@ -1,6 +1,5 @@
 package be.kdg.ipj3.platform.backend.common.infrastructure.websockets;
 
-
 import java.util.UUID;
 
 public final class WebSocketTopics {
@@ -17,5 +16,12 @@ public final class WebSocketTopics {
 
     public static String conversation(UUID conversationId) {
         return CONVERSATION_PREFIX + conversationId;
+    }
+
+    // User notification topics
+    private static final String USER_NOTIFICATION_PREFIX = "/topic/notifications.";
+
+    public static String userNotifications(UUID userId) {
+        return USER_NOTIFICATION_PREFIX + userId;
     }
 }
