@@ -1,6 +1,5 @@
-package be.kdg.ipj3.platform.backend.user.cosmetic.api;
+package be.kdg.ipj3.platform.backend.user.cosmetic.api.dtos;
 
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.util.UUID;

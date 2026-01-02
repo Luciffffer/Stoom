@@ -56,4 +56,9 @@ public class DbUserCosmeticRepository implements UserCosmeticRepository {
                 .map(JpaUserCosmeticEntity::toDomain)
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public void deactivateAllByUserAndType(UserId userId, CosmeticType cosmeticType) {
+        jpaUserCosmeticRepository.deactivateAllByUserIdAndCosmeticType(userId.id(), cosmeticType);
+    }
 }
