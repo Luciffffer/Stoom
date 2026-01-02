@@ -8,6 +8,7 @@ import be.kdg.ipj3.anticorruptionlayer.domain.match.MatchId;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.UserId;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.RabbitMQConstants;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.AchievementAcquiredMessage;
+import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.GameCreatedMessage;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.GameRegisteredMessage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -60,6 +61,36 @@ public class RabbitMQGameEventConsumer {
             );
         } catch (Exception e) {
             log.error("Error processing game registration event: {}", e.getMessage(), e);
+        }
+    }
+
+    @RabbitListener(queues = RabbitMQConstants.GAME_CREATED_QUEUE)
+    public void onGameCreatedEventReceived(GameCreatedMessage message) {
+        try {
+            log.info("RabbitMQ: Received a message on queue {}: {}",
+                    RabbitMQConstants.GAME_CREATED_QUEUE,
+                    message
+            );
+
+            gameEventHandler.handleGameCreated(new MatchId(message.gameId()), new UserId(message.whitePlayerId()), new UserId(message.blackPlayerId()), message.timestamp());
+
+        } catch (Exception e) {
+            log.error("Error processing game created event: {}", e.getMessage(), e);
+        }
+    }
+
+    @RabbitListener(queues = RabbitMQConstants.GAME_UPDATED_QUEUE)
+    public void onGameUpdatedEventReceived(GameCreatedMessage message) {
+        try {
+            log.info("RabbitMQ: Received a message on queue {}: {}",
+                    RabbitMQConstants.GAME_UPDATED_QUEUE,
+                    message
+            );
+
+            gameEventHandler.handleGameUpdated(new MatchId(message.gameId()), new UserId(message.whitePlayerId()), new UserId(message.blackPlayerId()), message.timestamp());
+
+        } catch (Exception e) {
+            log.error("Error processing game updated event: {}", e.getMessage(), e);
         }
     }
 

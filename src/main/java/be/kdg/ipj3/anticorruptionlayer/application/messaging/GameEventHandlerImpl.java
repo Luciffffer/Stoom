@@ -34,6 +34,24 @@ public class GameEventHandlerImpl implements GameEventHandler {
     }
 
     @Override
+    public void handleGameCreated(MatchId matchId, UserId whitePlayer, UserId blackPlayer, Timestamp timestamp) {
+        matchService.updateMatch(
+                matchId,
+                whitePlayer,
+                blackPlayer,
+                timestamp);
+    }
+
+    @Override
+    public void handleGameUpdated(MatchId matchId, UserId whitePlayer, UserId blackPlayer, Timestamp timestamp) {
+        matchService.updateMatch(
+                matchId,
+                whitePlayer,
+                blackPlayer,
+                timestamp);
+    }
+
+    @Override
     public void handleAchievementAcquired(MatchId matchId, UserId playerId, String playerName, AchievementId achievementId, String achievementDescription, String messageType, Timestamp timestamp) {
         matchService.unlockAchievement(
                 matchId,
@@ -44,4 +62,6 @@ public class GameEventHandlerImpl implements GameEventHandler {
                 messageType,
                 timestamp);
     }
+
+
 }

@@ -25,6 +25,11 @@ public class JpaMatchEntity {
     @Column(name = "player_id")
     private List<UUID> players = new ArrayList<>();
 
+    @Column(name = "white_player_id")
+    private UUID whitePlayerId;
+
+    @Column(name = "black_player_id")
+    private UUID blackPlayerId;
 
     // State
 
@@ -43,15 +48,18 @@ public class JpaMatchEntity {
     @Column(nullable = true)
     private Instant endedAt;
 
-    protected JpaMatchEntity() {} // For JPA
+    protected JpaMatchEntity() {
+    } // For JPA
 
     public JpaMatchEntity(
-        final UUID id,
-        final MatchStatus status,
-        final JpaMatchResultEmbeddable result,
-        final Instant startedAt,
+            final UUID id,
+            final MatchStatus status,
+            final JpaMatchResultEmbeddable result,
+            final Instant startedAt,
 //        final Instant lastMoveAt,
-        final Instant endedAt
+            final Instant endedAt,
+            final UUID whitePlayerId,
+            final UUID blackPlayerId
     ) {
         this.id = id;
         this.status = status;
@@ -59,6 +67,8 @@ public class JpaMatchEntity {
         this.startedAt = startedAt;
 //        this.lastMoveAt = lastMoveAt;
         this.endedAt = endedAt;
+        this.whitePlayerId = whitePlayerId;
+        this.blackPlayerId = blackPlayerId;
     }
 
     // Setters
@@ -79,7 +89,9 @@ public class JpaMatchEntity {
                 match.getStatus(),
                 match.getResult() != null ? JpaMatchResultEmbeddable.fromDomain(match.getResult()) : null,
                 match.getStartedAt(),
-                match.getEndedAt()
+                match.getEndedAt(),
+                match.getWhitePlayerId() != null ? match.getWhitePlayerId().value() : null,
+                match.getBlackPlayerId() != null ? match.getBlackPlayerId().value() : null
         );
         entity.setPlayers(match.getPlayers().stream().map(UserId::value).toList());
         return entity;
@@ -92,7 +104,9 @@ public class JpaMatchEntity {
                 result != null ? result.toDomain() : null,
                 startedAt,
                 endedAt,
-                players.stream().map(UserId::new).toList()
+                players.stream().map(UserId::new).toList(),
+                whitePlayerId != null ? new UserId(whitePlayerId) : null,
+                blackPlayerId != null ? new UserId(blackPlayerId) : null
         );
     }
 }

@@ -15,6 +15,8 @@ public class Match extends be.kdg.ipj3.anticorruptionlayer.domain.AggregateRoot 
 
     // Players
     private List<UserId> players;
+    private UserId whitePlayerId;
+    private UserId blackPlayerId;
 
     // State
     private MatchResult result;
@@ -29,7 +31,9 @@ public class Match extends be.kdg.ipj3.anticorruptionlayer.domain.AggregateRoot 
             final MatchResult result,
             final Instant startedAt,
             final Instant endedAt,
-            final List<UserId> players
+            final List<UserId> players,
+            final UserId whitePlayerId,
+            final UserId blackPlayerId
     ) {
         this.id = id;
         this.status = status;
@@ -37,6 +41,8 @@ public class Match extends be.kdg.ipj3.anticorruptionlayer.domain.AggregateRoot 
         this.startedAt = startedAt;
         this.endedAt = endedAt;
         this.players = players;
+        this.whitePlayerId = whitePlayerId;
+        this.blackPlayerId = blackPlayerId;
     }
 
 
@@ -47,8 +53,9 @@ public class Match extends be.kdg.ipj3.anticorruptionlayer.domain.AggregateRoot 
                 null,
                 Instant.now(),
                 null,
-                users
-        );
+                users,
+                null,
+                null);
 
         match.addDomainEvent(new MatchStartedEvent(matchId));
         return match;
@@ -82,5 +89,34 @@ public class Match extends be.kdg.ipj3.anticorruptionlayer.domain.AggregateRoot 
 
     public boolean hasPlayer(UserId userId) {
         return players.contains(userId);
+    }
+
+    public boolean hasIntegrityIssue() {
+        if (whitePlayerId == null || blackPlayerId == null) {
+            return false; // No integrity issue if players are not yet assigned
+        }
+
+        if (!players.contains(whitePlayerId)) {
+            return true;
+        }
+
+        if (!players.contains(blackPlayerId)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public UserId getWhitePlayerId() {
+        return whitePlayerId;
+    }
+
+    public UserId getBlackPlayerId() {
+        return blackPlayerId;
+    }
+
+    public void updatePlayers(UserId whitePlayer, UserId blackPlayer) {
+        this.whitePlayerId = whitePlayer;
+        this.blackPlayerId = blackPlayer;
     }
 }

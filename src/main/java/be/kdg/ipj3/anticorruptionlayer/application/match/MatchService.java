@@ -55,6 +55,23 @@ public class MatchService {
         return gameTicket;
     }
 
+    public void updateMatch(MatchId matchId, UserId whitePlayer, UserId blackPlayer, Timestamp timestamp) {
+        log.debug("Updating match {} with players {} and {}", matchId, whitePlayer, blackPlayer);
+
+        Match match = matches.findById(matchId)
+                .orElseThrow(() -> new NotFoundException("Match not found"));
+
+        match.updatePlayers(whitePlayer, blackPlayer);
+
+        if (match.hasIntegrityIssue()) {
+            log.warn("Integrity issue detected in match {}", matchId);
+        }
+
+        matches.save(match);
+
+        log.info("Match {} updated with players {} and {}", matchId, whitePlayer, blackPlayer);
+    }
+
     public void unlockAchievement(MatchId matchId, UserId playerId, String playerName, AchievementId achievementId, String achievementDescription, String messageType, Timestamp timestamp) {
         log.debug("Unlocking achievement {} for player {} in match {}", achievementId, playerId, matchId);
 
@@ -77,5 +94,6 @@ public class MatchService {
                         timestamp.toLocalDateTime()));
 
         log.info("Achievement {} unlocked for player {} in match {}", achievementId, playerId, matchId);
+
     }
 }
