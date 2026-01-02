@@ -2,7 +2,7 @@ package be.kdg.ipj3.platform.backend.user.notification.api;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
-import be.kdg.ipj3.platform.backend.user.notification.api.dto.NotificationDto;
+import be.kdg.ipj3.platform.backend.user.notification.application.dto.NotificationDto;
 import be.kdg.ipj3.platform.backend.user.notification.api.dto.UpdateNotificationDto;
 import be.kdg.ipj3.platform.backend.user.notification.application.NotificationService;
 import be.kdg.ipj3.platform.backend.user.notification.domain.NotificationId;
@@ -26,7 +26,6 @@ public class NotificationRestController {
         this.notificationService = notificationService;
     }
 
-
     @GetMapping
     public ResponseEntity<List<NotificationDto>> getNotifications() {
         UserId userId = new UserId(authenticatedUserProvider.getUserId());
@@ -34,14 +33,12 @@ public class NotificationRestController {
         return ResponseEntity.ok(notifications);
     }
 
-
     @GetMapping("/unread/count")
     public ResponseEntity<UnreadCountResponse> getUnreadCount() {
         UserId userId = new UserId(authenticatedUserProvider.getUserId());
         long count = notificationService.getUnreadCount(userId);
         return ResponseEntity.ok(new UnreadCountResponse(count));
     }
-
 
     @PatchMapping("/{notificationId}")
     public ResponseEntity<NotificationDto> updateNotification(
@@ -59,7 +56,6 @@ public class NotificationRestController {
         // Curently only supporting mark as read !!!
         return ResponseEntity.badRequest().build();
     }
-
 
     public record UnreadCountResponse(long count) {
     }

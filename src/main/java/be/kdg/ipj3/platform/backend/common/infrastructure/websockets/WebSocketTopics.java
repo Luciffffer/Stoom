@@ -19,10 +19,9 @@ public final class WebSocketTopics {
     }
 
     // User notification topics
-    private static final String USER_NOTIFICATION_PREFIX = "/topic/user.";
-    private static final String USER_NOTIFICATION_SUFFIX = ".notifications";
+    private static final String USER_NOTIFICATION_PREFIX = "/topic/notifications.";
 
     public static String userNotifications(UUID userId) {
-        return USER_NOTIFICATION_PREFIX + userId + USER_NOTIFICATION_SUFFIX;
+        return USER_NOTIFICATION_PREFIX + userId;
     }
 }

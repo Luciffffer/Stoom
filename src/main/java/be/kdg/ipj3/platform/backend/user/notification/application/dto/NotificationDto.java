@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.user.notification.api.dto;
+package be.kdg.ipj3.platform.backend.user.notification.application.dto;
 
 import be.kdg.ipj3.platform.backend.user.notification.domain.Notification;
 import be.kdg.ipj3.platform.backend.user.notification.domain.NotificationType;

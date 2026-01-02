@@ -4,7 +4,7 @@ import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketMessagePublisher;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketTopics;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
-import be.kdg.ipj3.platform.backend.user.notification.api.dto.NotificationDto;
+import be.kdg.ipj3.platform.backend.user.notification.application.dto.NotificationDto;
 import be.kdg.ipj3.platform.backend.user.notification.domain.Notification;
 import be.kdg.ipj3.platform.backend.user.notification.domain.NotificationId;
 import be.kdg.ipj3.platform.backend.user.notification.domain.NotificationRepository;
@@ -30,7 +30,6 @@ public class NotificationService {
         this.notificationRepository = notificationRepository;
         this.webSocketMessagePublisher = webSocketMessagePublisher;
     }
-
 
     public NotificationDto createNotification(
             UserId userId,
@@ -59,7 +58,6 @@ public class NotificationService {
         return dto;
     }
 
-
     public List<NotificationDto> getNotificationsForUser(UserId userId) {
         return notificationRepository.findByUserIdOrderByCreatedAtDesc(userId)
                 .stream()
@@ -67,11 +65,9 @@ public class NotificationService {
                 .toList();
     }
 
-
     public long getUnreadCount(UserId userId) {
         return notificationRepository.countUnreadByUserId(userId);
     }
-
 
     public NotificationDto markAsRead(NotificationId notificationId, UserId actingUserId) {
         Notification notification = notificationRepository.findById(notificationId)
