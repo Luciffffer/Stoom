@@ -1,5 +1,3 @@
-import { Avatar, AvatarFallback } from '@/components/ui/avatar.tsx';
-import { AvatarImage } from '@radix-ui/react-avatar';
 import { CheckIcon, XIcon, EllipsisVerticalIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button.tsx';
 import { Skeleton } from '@/components/ui/skeleton.tsx';
@@ -11,11 +9,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu.tsx';
+import UserAvatar from '@/components/layout/user-avatar.tsx';
 
 interface FriendCardProps {
   userId?: string;
   username?: string;
   avatarUrl?: string;
+  avatarFrameUrl?: string;
   variant?: 'default' | 'received-request' | 'sent-request';
 
   shouldShowSkeleton: boolean;
@@ -31,6 +31,7 @@ export function FriendCard({
   userId,
   username,
   avatarUrl,
+  avatarFrameUrl,
   variant = 'default',
   shouldShowSkeleton,
   onAccept,
@@ -66,10 +67,12 @@ export function FriendCard({
   return (
     <div className="flex justify-between items-center w-full p-2">
       <Link to={`/profile/${userId}`} className="flex items-center gap-4 group">
-        <Avatar className="w-10 h-10">
-          <AvatarImage src={avatarUrl} alt={`${username} avatar`} />
-          <AvatarFallback>{username?.[0]}</AvatarFallback>
-        </Avatar>
+        <UserAvatar
+          username={username}
+          avatarFrameUrl={avatarFrameUrl}
+          avatarUrl={avatarUrl}
+          size="sm"
+        />
 
         <h5 className="text-foreground font-medium text-sm">{username}</h5>
       </Link>
