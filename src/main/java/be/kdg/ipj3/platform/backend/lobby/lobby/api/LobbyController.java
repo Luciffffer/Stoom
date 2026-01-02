@@ -10,6 +10,7 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.application.LobbyService;
 import be.kdg.ipj3.platform.backend.lobby.lobby.application.LobbyWithPlayerProjectionData;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserCosmeticApi;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,10 +20,12 @@ import org.springframework.web.bind.annotation.*;
 public class LobbyController {
     private final LobbyService lobbyService;
     private final AuthenticatedUserProvider authenticatedUserProvider;
+    private final UserCosmeticApi userCosmeticApi;
 
-    public LobbyController(LobbyService lobbyService, AuthenticatedUserProvider authenticatedUserProvider) {
+    public LobbyController(LobbyService lobbyService, AuthenticatedUserProvider authenticatedUserProvider, UserCosmeticApi userCosmeticApi) {
         this.lobbyService = lobbyService;
         this.authenticatedUserProvider = authenticatedUserProvider;
+        this.userCosmeticApi = userCosmeticApi;
     }
 
     @PostMapping
@@ -35,7 +38,8 @@ public class LobbyController {
 
         return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
                 lobbyWithPlayerProjectionData.lobby(),
-                lobbyWithPlayerProjectionData.playerProjections()));
+                lobbyWithPlayerProjectionData.playerProjections(),
+                userCosmeticApi));
     }
 
     @GetMapping("/current/game/{gameId}")
@@ -48,7 +52,8 @@ public class LobbyController {
 
             return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
                     lobbyWithPlayerProjectionData.lobby(),
-                    lobbyWithPlayerProjectionData.playerProjections()));
+                    lobbyWithPlayerProjectionData.playerProjections(),
+                    userCosmeticApi));
 
         } catch (
                 NotFoundException e) {
@@ -67,7 +72,8 @@ public class LobbyController {
 
         return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
                 lobbyWithPlayerProjectionData.lobby(),
-                lobbyWithPlayerProjectionData.playerProjections()));
+                lobbyWithPlayerProjectionData.playerProjections(),
+                userCosmeticApi));
     }
 
     @PatchMapping("/current/game/{gameId}/leave")
@@ -97,7 +103,8 @@ public class LobbyController {
 
         return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
                 lobbyWithPlayerProjectionData.lobby(),
-                lobbyWithPlayerProjectionData.playerProjections()));
+                lobbyWithPlayerProjectionData.playerProjections(),
+                userCosmeticApi));
     }
 
     @PostMapping("/join-by-code")
@@ -108,7 +115,8 @@ public class LobbyController {
 
         return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
                 lobbyWithPlayerProjectionData.lobby(),
-                lobbyWithPlayerProjectionData.playerProjections()));
+                lobbyWithPlayerProjectionData.playerProjections(),
+                userCosmeticApi));
     }
 
     @PatchMapping("/current/game/{gameId}/ready")
@@ -119,6 +127,7 @@ public class LobbyController {
 
         return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
                 lobbyWithPlayerProjectionData.lobby(),
-                lobbyWithPlayerProjectionData.playerProjections()));
+                lobbyWithPlayerProjectionData.playerProjections(),
+                userCosmeticApi));
     }
 }

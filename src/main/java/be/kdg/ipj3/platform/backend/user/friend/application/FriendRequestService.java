@@ -9,6 +9,9 @@ import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendReque
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestStatus;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipRepository;
+import be.kdg.ipj3.platform.backend.user.internalapi.CosmeticDto;
+import be.kdg.ipj3.platform.backend.user.internalapi.CosmeticTypeDto;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserCosmeticApi;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
@@ -31,14 +34,16 @@ public class FriendRequestService {
     private final UserRepository userRepository;
     private final FriendshipRepository friendshipRepository;
     private final PublicFileManager publicFileManager;
+    private final UserCosmeticApi userCosmeticApi;
 
     private static final Logger log = LoggerFactory.getLogger(FriendRequestService.class);
 
-    public FriendRequestService(FriendRequestRepository friendRequestRepository, UserRepository userRepository, FriendshipRepository friendshipRepository, PublicFileManager publicFileManager) {
+    public FriendRequestService(FriendRequestRepository friendRequestRepository, UserRepository userRepository, FriendshipRepository friendshipRepository, PublicFileManager publicFileManager, UserCosmeticApi userCosmeticApi) {
         this.friendRequestRepository = friendRequestRepository;
         this.userRepository = userRepository;
         this.friendshipRepository = friendshipRepository;
         this.publicFileManager = publicFileManager;
+        this.userCosmeticApi = userCosmeticApi;
     }
 
     /**
@@ -48,7 +53,7 @@ public class FriendRequestService {
         List<FriendRequest> friendRequests =
                 friendRequestRepository.findAllByReceiverIdAndStatus(requesterId, FriendRequestStatus.PENDING);
 
-        // We need details of BOTH parties now.
+        // We need details of BOTH now.
         return mapToDtos(friendRequests);
     }
 
@@ -102,9 +107,19 @@ public class FriendRequestService {
                     }
 
 
+                    String senderAvatarFrameUrl = userCosmeticApi
+                            .getActiveUserCosmeticOfType(sender.getUserId(), CosmeticTypeDto.AVATAR_FRAME)
+                            .map(CosmeticDto::imageUrl)
+                            .orElse(null);
+
+                    String receiverAvatarFrameUrl = userCosmeticApi
+                            .getActiveUserCosmeticOfType(receiver.getUserId(), CosmeticTypeDto.AVATAR_FRAME)
+                            .map(CosmeticDto::imageUrl)
+                            .orElse(null);
+
                     String senderAvatarUrl = publicFileManager.getPublicUrl(sender.getProfile().getAvatarPath());
                     String receiverAvatarUrl = publicFileManager.getPublicUrl(receiver.getProfile().getAvatarPath());
-                    return FriendRequestDto.from(fs, sender, receiver, senderAvatarUrl, receiverAvatarUrl);
+                    return FriendRequestDto.from(fs, sender, receiver, senderAvatarUrl, receiverAvatarUrl, senderAvatarFrameUrl, receiverAvatarFrameUrl);
                 })
                 .filter(Objects::nonNull)
                 .toList();
@@ -143,7 +158,7 @@ public class FriendRequestService {
 
         String senderAvatarUrl = publicFileManager.getPublicUrl(sender.getProfile().getAvatarPath());
         String receiverAvatarUrl = publicFileManager.getPublicUrl(receiver.getProfile().getAvatarPath());
-        return FriendRequestDto.from(friendRequest, sender, receiver, senderAvatarUrl, receiverAvatarUrl);
+        return FriendRequestDto.from(friendRequest, sender, receiver, senderAvatarUrl, receiverAvatarUrl, "", "");
 
     }
 

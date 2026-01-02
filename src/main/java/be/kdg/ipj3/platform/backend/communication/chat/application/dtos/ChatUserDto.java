@@ -5,5 +5,6 @@ import java.util.UUID;
 public record ChatUserDto(
         UUID id,
         String username,
-        String avatarUrl
+        String avatarUrl,
+        String avatarFrameUrl
 ) {}

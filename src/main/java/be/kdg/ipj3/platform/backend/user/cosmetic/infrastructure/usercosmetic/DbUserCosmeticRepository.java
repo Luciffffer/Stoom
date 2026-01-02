@@ -16,6 +16,7 @@ import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -60,5 +61,11 @@ public class DbUserCosmeticRepository implements UserCosmeticRepository {
     @Override
     public void deactivateAllByUserAndType(UserId userId, CosmeticType cosmeticType) {
         jpaUserCosmeticRepository.deactivateAllByUserIdAndCosmeticType(userId.id(), cosmeticType);
+    }
+
+    @Override
+    public Optional<UserCosmetic> findActiveByUserAndType(UserId userId, CosmeticType cosmeticType) {
+        return jpaUserCosmeticRepository.findByUserIdAndCosmeticTypeAndActive(userId.id(), cosmeticType, true)
+                .map(JpaUserCosmeticEntity::toDomain);
     }
 }

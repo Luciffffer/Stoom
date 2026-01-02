@@ -16,14 +16,16 @@ public record FriendDto(
         UUID userId,
         String username,
         String avatarUrl,
+        String avatarFrameUrl,
         LocalDateTime since
 ) {
-    public static FriendDto from(Friendship fs, User friend, String avatarUrl) {
+    public static FriendDto from(Friendship fs, User friend, String avatarUrl, String avatarFrameUrl) {
         return new FriendDto(
                 fs.getId().id(),
                 friend.getUserId().id(),
                 friend.getUsername().username(),
                 avatarUrl,
+                avatarFrameUrl,
                 fs.getEstablishedAt()
         );
     }

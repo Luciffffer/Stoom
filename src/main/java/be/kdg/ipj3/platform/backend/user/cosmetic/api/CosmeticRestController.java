@@ -1,9 +1,8 @@
 package be.kdg.ipj3.platform.backend.user.cosmetic.api;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
-import be.kdg.ipj3.platform.backend.user.cosmetic.application.CosmeticDto;
+import be.kdg.ipj3.platform.backend.user.internalapi.CosmeticDto;
 import be.kdg.ipj3.platform.backend.user.cosmetic.application.CosmeticService;
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.Cosmetic;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticType;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.springframework.web.bind.annotation.*;
