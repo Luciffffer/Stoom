@@ -50,6 +50,12 @@
   /* Fonts */
   --font-sans: 'Inter', sans-serif;
   --font-heading: 'Poppins', sans-serif;
+
+  --color-cosmetic-card: var(--cosmetic-card-bg);
+  --color-cosmetic-card-border: var(--cosmetic-card-border);
+  --color-cosmetic-card-border-hover: var(--cosmetic-card-border-hover);
+
+
 }
 
 :root {
@@ -91,6 +97,10 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  --cosmetic-card-bg: linear-gradient(180deg, #2F3036 0%, #27282C 100%);
+  --cosmetic-card-border: oklch(0.97 0 0);
+  --cosmetic-card-border-hover: oklch(0.943 0 89.876);
 }
 
 .dark {
@@ -125,6 +135,10 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+
+  --cosmetic-card-bg: linear-gradient(180deg, #2f2f2f 0%, #252525 100%);
+  --cosmetic-card-border: oklch(0.349 0 0);
+  --cosmetic-card-border-hover: oklch(0.39 0.006 145.452);
 }
 
 @layer base {
