@@ -54,7 +54,7 @@ class ProfileServiceTest {
         UserId userId = UserId.create();
         String email = "bruno@kdg.be";
 
-        User user = User.create(userId, new Email(email), new Username("brunojs"), new Name("Bruno", "User"));
+        User user = User.create(userId, new Email(email), new Username("brunojs"), new Name("Bruno", "User"), 100);
 
         MockMultipartFile file = new MockMultipartFile(
                 "avatar",
@@ -174,7 +174,7 @@ class ProfileServiceTest {
         UserId userId = UserId.create();
         String email = "bruno@kdg.be";
 
-        User user = User.create(userId, new Email(email), new Username("brunojs"), new Name("Bruno", "User"));
+        User user = User.create(userId, new Email(email), new Username("brunojs"), new Name("Bruno", "User"), 100);
 
         MockMultipartFile file = new MockMultipartFile(
                 "banner",
@@ -295,7 +295,7 @@ class ProfileServiceTest {
         String oldFirstName = "Old";
         String oldLastName = "Name";
 
-        User user = User.create(userId, new Email(oldEmail), new Username(oldUsername), new Name(oldFirstName, oldLastName));
+        User user = User.create(userId, new Email(oldEmail), new Username(oldUsername), new Name(oldFirstName, oldLastName), 100);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
@@ -334,7 +334,7 @@ class ProfileServiceTest {
         String firstName = "Old";
         String lastName = "Name";
 
-        User user = User.create(userId, new Email(email), new Username(username), new Name(firstName, lastName));
+        User user = User.create(userId, new Email(email), new Username(username), new Name(firstName, lastName), 100);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
@@ -360,7 +360,7 @@ class ProfileServiceTest {
         String firstName = "Old";
         String lastName = "Name";
         // Favourite visibility is always public initially
-        User user = User.create(userId, new Email(email), new Username(username), new Name(firstName, lastName));
+        User user = User.create(userId, new Email(email), new Username(username), new Name(firstName, lastName), 100);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
@@ -387,7 +387,7 @@ class ProfileServiceTest {
         String oldFirstName = "Old";
         String oldLastName = "Name";
 
-        User user = User.create(userId, new Email(oldEmail), new Username(oldUsername), new Name(oldFirstName, oldLastName));
+        User user = User.create(userId, new Email(oldEmail), new Username(oldUsername), new Name(oldFirstName, oldLastName), 100);
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         String newEmail = "new@kdg.be";
@@ -425,7 +425,7 @@ class ProfileServiceTest {
         String lastName = "Name";
 
         // Favourite visibility is always public initially
-        User user = User.create(userId, new Email(email), new Username(username), new Name(firstName, lastName));
+        User user = User.create(userId, new Email(email), new Username(username), new Name(firstName, lastName), 100);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
@@ -451,7 +451,7 @@ class ProfileServiceTest {
         String firstName = "Old";
         String lastName = "Name";
         // Achievements visibility is always public initially
-        User user = User.create(userId, new Email(email), new Username(username), new Name(firstName, lastName));
+        User user = User.create(userId, new Email(email), new Username(username), new Name(firstName, lastName), 100);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
@@ -478,7 +478,7 @@ class ProfileServiceTest {
         String oldFirstName = "Old";
         String oldLastName = "Name";
 
-        User user = User.create(userId, new Email(oldEmail), new Username(oldUsername), new Name(oldFirstName, oldLastName));
+        User user = User.create(userId, new Email(oldEmail), new Username(oldUsername), new Name(oldFirstName, oldLastName), 100);
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         String newEmail = "new@kdg.be";
@@ -516,7 +516,7 @@ class ProfileServiceTest {
         String lastName = "Name";
 
         // Achievements visibility is always public initially
-        User user = User.create(userId, new Email(email), new Username(username), new Name(firstName, lastName));
+        User user = User.create(userId, new Email(email), new Username(username), new Name(firstName, lastName), 100);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 

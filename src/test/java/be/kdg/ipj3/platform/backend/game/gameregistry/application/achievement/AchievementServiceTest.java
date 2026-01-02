@@ -10,12 +10,14 @@ import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
+import be.kdg.ipj3.platform.backend.user.internalapi.events.AddTokensToUserEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -31,6 +33,7 @@ class AchievementServiceTest {
     @Mock private AchievementAssignmentRepository achievementAssignmentRepository;
     @Mock private UserApi userApi;
     @Mock private GameRegistryService gameRegistryService;
+    @Mock private ApplicationEventPublisher applicationEventPublisher;
 
     @InjectMocks private AchievementService sut;
 
@@ -53,7 +56,6 @@ class AchievementServiceTest {
     void assignAchievementShouldCreateNewAssignmentWhenValid() {
         // Arrange
         Achievement achievement = new Achievement(achievementId, "Test Achievement", "desc", "icon");
-
         Game game = mock(Game.class);
         given(game.getAchievements()).willReturn(List.of(achievement));
         given(gameRegistryService.getById(gameId)).willReturn(game);
@@ -80,7 +82,6 @@ class AchievementServiceTest {
     void assignAchievementShouldReturnExistingAssignmentWhenAlreadyAssigned() {
         // Arrange
         Achievement achievement = new Achievement(achievementId, "Test", "desc", "icon");
-
         Game game = mock(Game.class);
         given(game.getAchievements()).willReturn(List.of(achievement));
         given(gameRegistryService.getById(gameId)).willReturn(game);
@@ -88,7 +89,6 @@ class AchievementServiceTest {
         AchievementAssignment existing = new AchievementAssignment(
                 achievementId, gameId, userId, now.minusDays(1)
         );
-
         given(achievementAssignmentRepository
                 .findByAchievementIdAndGameIdAndUserId(achievementId, gameId, userId))
                 .willReturn(Optional.of(existing));
@@ -98,7 +98,6 @@ class AchievementServiceTest {
 
         // Assert
         assertThat(result).isSameAs(existing);
-
         verify(achievementAssignmentRepository, never())
                 .save(any());
     }
@@ -122,7 +121,6 @@ class AchievementServiceTest {
     void assignAchievementShouldVerifyUserExists() {
         // Arrange
         Achievement achievement = new Achievement(achievementId, "Test Achievement", "desc", "icon");
-
         Game game = mock(Game.class);
         given(game.getAchievements()).willReturn(List.of(achievement));
         given(gameRegistryService.getById(gameId)).willReturn(game);
@@ -136,6 +134,47 @@ class AchievementServiceTest {
 
         // Assert
         verify(userApi).getUserById(userId.id());
+    }
+
+    @Test
+    void assignAchievementShouldPublishAddTokensEventWhenNewAssignment() {
+        // Arrange
+        Achievement achievement = new Achievement(achievementId, "Test Achievement", "desc", "icon");
+        Game game = mock(Game.class);
+        given(game.getAchievements()).willReturn(List.of(achievement));
+        given(gameRegistryService.getById(gameId)).willReturn(game);
+
+        given(achievementAssignmentRepository
+                .findByAchievementIdAndGameIdAndUserId(achievementId, gameId, userId))
+                .willReturn(Optional.empty());
+
+        // Act
+        sut.assignAchievement(achievementId, gameId, userId, now);
+
+        // Assert
+        verify(applicationEventPublisher).publishEvent(any(AddTokensToUserEvent.class));
+    }
+
+    @Test
+    void assignAchievementShouldNotPublishEventWhenAssignmentAlreadyExists() {
+        // Arrange
+        Achievement achievement = new Achievement(achievementId, "Test", "desc", "icon");
+        Game game = mock(Game.class);
+        given(game.getAchievements()).willReturn(List.of(achievement));
+        given(gameRegistryService.getById(gameId)).willReturn(game);
+
+        AchievementAssignment existing = new AchievementAssignment(
+                achievementId, gameId, userId, now.minusDays(1)
+        );
+        given(achievementAssignmentRepository
+                .findByAchievementIdAndGameIdAndUserId(achievementId, gameId, userId))
+                .willReturn(Optional.of(existing));
+
+        // Act
+        sut.assignAchievement(achievementId, gameId, userId, now);
+
+        // Assert
+        verify(applicationEventPublisher, never()).publishEvent(any());
     }
 
     // endregion

@@ -111,7 +111,8 @@ class LobbyWebSocketIntegrationTest {
                 userId,
                 new Email("player" + userId.id() + "@test.com"),
                 new Username("player" + userId.id().toString().substring(0, 8)),
-                new Name("Test", "User")
+                new Name("Test", "User"),
+                100
         );
         userRepository.save(user);
         return new PlayerId(userId.id());

@@ -10,25 +10,35 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Ac
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.events.AddTokensToUserEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Transactional
 @Service
 public class AchievementService {
     private static final Logger log = LogManager.getLogger(AchievementService.class);
     private final AchievementAssignmentRepository achievementAssignmentRepository;
     private final UserApi userApi;
     private final GameRegistryService gameRegistryService;
+    private final ApplicationEventPublisher applicationEventPublisher;
+
+    @Value("${tokens.achievement-reward:100}")
+    private int rewardTokens;
 
 
-    public AchievementService(AchievementAssignmentRepository achievementAssignmentRepository, UserApi userApi, GameRegistryService gameRegistryService) {
+    public AchievementService(AchievementAssignmentRepository achievementAssignmentRepository, UserApi userApi, GameRegistryService gameRegistryService, ApplicationEventPublisher applicationEventPublisher) {
         this.achievementAssignmentRepository = achievementAssignmentRepository;
         this.userApi = userApi;
         this.gameRegistryService = gameRegistryService;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     public AchievementAssignment assignAchievement(AchievementId achievementId, GameId gameId, UserId userId, LocalDateTime unlockedAt) {
@@ -53,6 +63,13 @@ public class AchievementService {
 
         AchievementAssignment achievementAssignment = new AchievementAssignment(achievementId, gameId, userId, unlockedAt);
         log.info("Assigning achievement with id {} to user with id {}", achievementId.value(), userId.id());
+
+        // Publish event
+        applicationEventPublisher.publishEvent(
+                new AddTokensToUserEvent(userId, rewardTokens)
+        );
+
+
         achievementAssignmentRepository.save(achievementAssignment);
         return achievementAssignment;
     }

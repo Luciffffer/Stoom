@@ -8,6 +8,7 @@ import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Username;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
@@ -20,6 +21,9 @@ public class UserService {
     private static final Logger log = LoggerFactory.getLogger(UserService.class);
     private final DomainEventPublisher domainEventPublisher;
 
+
+    @Value("${tokens.starting-balance:500}")
+    private int startingTokenBalance;
 
     public UserService(final UserRepository userRepository, DomainEventPublisher domainEventPublisher) {
         this.userRepository = userRepository;
@@ -55,7 +59,7 @@ public class UserService {
     private User create(final UserId userId, final String email, final String username, final String firstName, final String lastName) {
         log.debug("Creating user with id {} and email {}, username {}", userId.id(), email, username);
         Assert.hasText(username, "Username must not be empty");
-        var newUser = User.create(userId, new Email(email), new Username(username), new Name(firstName, lastName));
+        var newUser = User.create(userId, new Email(email), new Username(username), new Name(firstName, lastName), startingTokenBalance);
         save(newUser);
 
         log.info("Created new user with id {} and email {}, username {}", userId.id(), email, username);

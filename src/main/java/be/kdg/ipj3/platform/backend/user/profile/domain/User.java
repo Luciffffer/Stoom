@@ -1,8 +1,7 @@
 package be.kdg.ipj3.platform.backend.user.profile.domain;
 
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyUpdatedEvent;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserCreatedEvent;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserUpdatedEvent;
+import be.kdg.ipj3.platform.backend.user.internalapi.events.UserCreatedEvent;
+import be.kdg.ipj3.platform.backend.user.internalapi.events.UserUpdatedEvent;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Name;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
@@ -33,12 +32,13 @@ public class User extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
             final UserId userId,
             final Email email,
             final Username username,
-            final Name name
+            final Name name,
+            final int tokenBalance
     ) {
 
         Profile profile = Profile.create();
 
-        User user = new User(userId, email, username, name, profile, 0);
+        User user = new User(userId, email, username, name, profile, tokenBalance);
 
         user.addDomainEvent(new UserCreatedEvent(
                 userId.id(),
