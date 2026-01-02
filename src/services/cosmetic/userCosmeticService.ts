@@ -14,3 +14,16 @@ export async function createUserCosmetic(
 
   return response.data;
 }
+
+export async function updateUserCosmetic(
+  cosmeticId: string,
+  userId: string,
+  active: boolean
+): Promise<UserCosmetic> {
+  const response = await api.patch<UserCosmetic>(
+    `/users/${userId}/user-cosmetics/${cosmeticId}`,
+    { active }
+  );
+
+  return response.data;
+}

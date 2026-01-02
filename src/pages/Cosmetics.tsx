@@ -1,5 +1,5 @@
 import CosmeticList from '@/components/layout/cosmetics/cosmetic-list.tsx';
-import { CosmeticUserBalanceCard } from '@/components/layout/cosmetics/cosmetic-user-balance-card.tsx';
+import { CosmeticUserBalanceCard } from '@/components/layout/cosmetics/card/cosmetic-user-balance-card.tsx';
 
 export default function Cosmetics() {
   return (
