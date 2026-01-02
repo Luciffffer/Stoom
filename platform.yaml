@@ -33,6 +33,18 @@ services:
         # Google Cloud Storage
       - GOOGLE_APPLICATION_CREDENTIALS=/app/gcp-credentials.json
       - GCP_CREDENTIALS_LOCATION= # MAKE SURE THIS IS SET TO AN EMPTY STRING!!!
+
+        # Emails
+      - EMAIL_SENDER=sendgrid
+      - SENDER_EMAIL=${SENDER_EMAIL}
+      - SENDGRID_API_KEY=${SENDGRID_API_KEY}
+      - SENDGRID_ORDER_CONFIRMATION_TEMPLATE_ID=d-1ce12b94f1604e4c8a2e82d8d97e6cbd
+
+        # Stripe
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}
+      - PAYMENT_PROVIDER_ENABLED=enabled
+      - APP_BASE_URL=http://localhost:80
     env_file:
       - .env
     volumes:

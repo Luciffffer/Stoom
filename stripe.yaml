@@ -1,0 +1,17 @@
+name: stoom-stripe
+
+services:
+  stripe-cli:
+    container_name: stripe-cli
+    image: stripe/stripe-cli:latest
+    command: listen --forward-to http://platform-backend:8080/api/webhooks/stripe --api-key ${STRIPE_SECRET_KEY} --print-secret
+    environment:
+      - STRIPE_API_KEY=${STRIPE_API_KEY}
+      - STRIPE_DEVICE_NAME=stoom-stripe-cli
+    networks:
+      - backend
+
+networks:
+  backend:
+    external: true
+    name: stoom_network

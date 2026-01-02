@@ -137,15 +137,6 @@ services:
       - elasticsearch
     restart: unless-stopped
 
-  ai-service:
-    container_name: ai-service
-    image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team4/ai-player
-    platform: linux/amd64
-    ports:
-      - "8000:8000"
-    networks:
-      - backend
-
 networks:
   backend:
     name: stoom_network
