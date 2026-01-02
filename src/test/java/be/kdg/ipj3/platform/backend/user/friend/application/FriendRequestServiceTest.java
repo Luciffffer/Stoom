@@ -70,12 +70,12 @@ class FriendRequestServiceTest {
         kwekId = new UserId(UUID.randomUUID());
 
 
-        alice = User.create(aliceId, new Email("alice@mail.com"), new Username("AliceUser"), new Name("Alice", "Anderson"));
-        bob = User.create(bobId, new Email("bob@mail.com"), new Username("BobUser"), new Name("Bob", "Brown"));
-        charlie = User.create(charlieId, new Email("charlie@mail.com"), new Username("CharlieUser"), new Name("Charlie", "Clark"));
-        kwik = User.create(kwikId, new Email("kwik@gmail.com"), new Username("Kwik"), new Name("KwikUser", "duck"));
-        kwak = User.create(kwakId, new Email("kwak@gmail.com"), new Username("Kwak"), new Name("KwakUser", "duck"));
-        kwek = User.create(kwekId, new Email("kwek@gmail.com"), new Username("Kwek"), new Name("KwekUser", "duck"));
+        alice = User.create(aliceId, new Email("alice@mail.com"), new Username("AliceUser"), new Name("Alice", "Anderson"), 100);
+        bob = User.create(bobId, new Email("bob@mail.com"), new Username("BobUser"), new Name("Bob", "Brown"), 100);
+        charlie = User.create(charlieId, new Email("charlie@mail.com"), new Username("CharlieUser"), new Name("Charlie", "Clark"), 100);
+        kwik = User.create(kwikId, new Email("kwik@gmail.com"), new Username("Kwik"), new Name("KwikUser", "duck"), 100);
+        kwak = User.create(kwakId, new Email("kwak@gmail.com"), new Username("Kwak"), new Name("KwakUser", "duck"), 100);
+        kwek = User.create(kwekId, new Email("kwek@gmail.com"), new Username("Kwek"), new Name("KwekUser", "duck"), 100);
     }
 
     // region getReceivedFriendRequests

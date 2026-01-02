@@ -20,7 +20,7 @@ class UserTest {
         final String lastName = "User";
 
         // Act
-        final User user = User.create(userId, email, new Username(username), new Name(firstName, lastName));
+        final User user = User.create(userId, email, new Username(username), new Name(firstName, lastName), 100);
 
         // Assert
         assertNotNull(user);
@@ -39,7 +39,8 @@ class UserTest {
         final String username = "testuser";
         final String firstName = "Test";
         final String lastName = "User";
-        final User user = User.create(userId, email, new Username(username), new Name(firstName, lastName));
+        final User user = User.create(userId, email, new Username(username), new Name(firstName, lastName), 100);
+
 
         // Act
         final String newEmailStr = "newemail@mail.com";
@@ -55,44 +56,44 @@ class UserTest {
     @Test
     void shouldAddTokens() {
         // Arrange
-        final User user = User.create(new UserId(java.util.UUID.randomUUID()), new Email("user@email.com"), new Username("user"), new Name("Random", "Name"));
+        final User user = User.create(new UserId(java.util.UUID.randomUUID()), new Email("user@email.com"), new Username("user"), new Name("Random", "Name"),100);
 
         // Act
         int newBalance = user.addTokens(50);
 
         // Assert
-        assertEquals(50, newBalance);
-        assertEquals(50, user.getTokenBalance());
+        assertEquals(150, newBalance);
+        assertEquals(150, user.getTokenBalance());
     }
 
     @Test
     void shouldDeductTokens() {
         // Arrange
-        final User user = User.create(new UserId(java.util.UUID.randomUUID()), new Email("user@email.com"), new Username("user"), new Name("Random", "Name"));
+        final User user = User.create(new UserId(java.util.UUID.randomUUID()), new Email("user@email.com"), new Username("user"), new Name("Random", "Name"),100);
         user.addTokens(100);
 
         // Act
         int newBalance = user.deductTokens(30);
 
         // Assert
-        assertEquals(70, newBalance);
-        assertEquals(70, user.getTokenBalance());
+        assertEquals(170, newBalance);
+        assertEquals(170, user.getTokenBalance());
     }
 
     @Test
     void shouldNotAllowDeductingMoreThanBalance() {
         // Arrange
-        final User user = User.create(new UserId(java.util.UUID.randomUUID()), new Email("user@email.com"), new Username("user"), new Name("Random", "Name"));
+        final User user = User.create(new UserId(java.util.UUID.randomUUID()), new Email("user@email.com"), new Username("user"), new Name("Random", "Name"),100);
         user.addTokens(20);
 
         // Act & Assert
-        Exception exception = assertThrows(IllegalArgumentException.class, () -> user.deductTokens(50));
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> user.deductTokens(200));
     }
 
     @Test
     void shouldNotAllowAddingNegativeTokens() {
         // Arrange
-        final User user = User.create(new UserId(java.util.UUID.randomUUID()), new Email("user@email.com"), new Username("user"), new Name("Random", "Name"));
+        final User user = User.create(new UserId(java.util.UUID.randomUUID()), new Email("user@email.com"), new Username("user"), new Name("Random", "Name"),100);
 
         // Act & Assert
         Exception exception = assertThrows(IllegalArgumentException.class, () -> user.addTokens(-10));
@@ -101,7 +102,7 @@ class UserTest {
     @Test
     void shouldNotAllowDeductingNegativeTokens() {
         // Arrange
-        final User user = User.create(new UserId(java.util.UUID.randomUUID()), new Email("user@email.com"), new Username("user"), new Name("Random", "Name"));
+        final User user = User.create(new UserId(java.util.UUID.randomUUID()), new Email("user@email.com"), new Username("user"), new Name("Random", "Name"),100);
 
         // Act & Assert
         Exception exception = assertThrows(IllegalArgumentException.class, () -> user.deductTokens(-10));
