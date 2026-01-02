@@ -36,8 +36,13 @@ public class RabbitMQTopology {
     }
 
     @Bean
-    Queue aclQueue() {
-        return QueueBuilder.durable(RabbitMQConstants.ACL_QUEUE).build();
+    Queue gameRegisteredQueue() {
+        return QueueBuilder.durable(RabbitMQConstants.GAME_REGISTERED_QUEUE).build();
+    }
+
+    @Bean
+    Queue achievementAcquiredQueue() {
+        return QueueBuilder.durable(RabbitMQConstants.ACHIEVEMENT_ACQUIRED_QUEUE).build();
     }
 
     // Bindings
@@ -53,9 +58,16 @@ public class RabbitMQTopology {
     @Bean
     Binding gameRegisteredBinding() {
         return BindingBuilder
-                .bind(aclQueue())
+                .bind(gameRegisteredQueue())
                 .to(gameExchange())
                 .with(RabbitMQConstants.GAME_REGISTERED);
     }
 
+    @Bean
+    Binding achievementAcquiredBinding() {
+        return BindingBuilder
+                .bind(achievementAcquiredQueue())
+                .to(gameExchange())
+                .with(RabbitMQConstants.ACHIEVEMENT_ACQUIRED);
+    }
 }

@@ -1,14 +1,20 @@
 package be.kdg.ipj3.anticorruptionlayer.application.match;
 
 import be.kdg.ipj3.anticorruptionlayer.domain.exception.NotFoundException;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.AchievementId;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.Match;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.MatchId;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.MatchRepository;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.UserId;
+import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.publisher.GameEventPublisher;
+import be.kdg.ipj3.messages.AchievementUnlockedMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.sql.Timestamp;
 
 @Service
 @Transactional
@@ -17,10 +23,17 @@ public class MatchService {
     private static final Logger log = LoggerFactory.getLogger(MatchService.class);
     private final MatchRepository matches;
 
+    private final GameEventPublisher publisher;
+
+    @Value("${service.platform.registration.gameId}")
+    private String gameId;
+
+
     public MatchService(
-            final MatchRepository matches
+            final MatchRepository matches, GameEventPublisher publisher
     ) {
         this.matches = matches;
+        this.publisher = publisher;
     }
 
     public String generateGameTicket(MatchId matchId, UserId userId) {
@@ -42,4 +55,27 @@ public class MatchService {
         return gameTicket;
     }
 
+    public void unlockAchievement(MatchId matchId, UserId playerId, String playerName, AchievementId achievementId, String achievementDescription, String messageType, Timestamp timestamp) {
+        log.debug("Unlocking achievement {} for player {} in match {}", achievementId, playerId, matchId);
+
+        Match match = matches.findById(matchId)
+                .orElseThrow(() -> new NotFoundException("Match not found"));
+
+
+        // Ensure player is part of the match
+
+        if (!match.hasPlayer(playerId)) {
+            log.warn("Player with id {} not found in match {}", playerId.value(), matchId.value());
+            throw new NotFoundException("Player not found in match");
+        }
+
+        publisher.publishAchievementUnlocked(
+                new AchievementUnlockedMessage(
+                        achievementId.value(),
+                        playerId.value(),
+                        this.gameId,
+                        timestamp.toLocalDateTime()));
+
+        log.info("Achievement {} unlocked for player {} in match {}", achievementId, playerId, matchId);
+    }
 }

@@ -11,24 +11,32 @@ import org.springframework.stereotype.Component;
 import be.kdg.ipj3.messages.LobbyStartRequestMessage;
 
 @Component
-public class RabbitMQGameQueueMessageConsumer {
+public class RabbitMQPlatformMessageConsumer {
 
-    private static final Logger log = LoggerFactory.getLogger(RabbitMQGameQueueMessageConsumer.class);
+    private static final Logger log = LoggerFactory.getLogger(RabbitMQPlatformMessageConsumer.class);
     private final GameQueueMessageEventHandler handler;
 
-    public RabbitMQGameQueueMessageConsumer(GameQueueMessageEventHandler handler) {
+    public RabbitMQPlatformMessageConsumer(GameQueueMessageEventHandler handler) {
         this.handler = handler;
     }
 
     @RabbitListener(queues = RabbitMQConstants.GAME_QUEUE_NAME)
     void onLobbyStartRequestMessage(LobbyStartRequestMessage message) {
         log.info("Received LobbyStartRequestMessage for lobbyId: {}", message.lobbyId());
-        handler.handleLobbyStartRequest(
-                new LobbyId(message.lobbyId()),
-                message.players().stream()
-                        .map(playerDto -> new UserId(playerDto.playerId())
-                        )
-                        .toList()
-        );
+        try {
+            if (message.players() == null) {
+                log.error("Received LobbyStartRequestMessage with null players list for lobbyId: {}", message.lobbyId());
+                return;
+            }
+            handler.handleLobbyStartRequest(
+                    new LobbyId(message.lobbyId()),
+                    message.players().stream()
+                            .map(playerDto -> new UserId(playerDto.playerId())
+                            )
+                            .toList()
+            );
+        } catch (Exception e) {
+            log.error("Error processing LobbyStartRequestMessage for lobbyId {}: {}", message.lobbyId(), e.getMessage(), e);
+        }
     }
 }
