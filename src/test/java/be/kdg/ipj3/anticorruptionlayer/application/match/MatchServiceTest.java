@@ -60,10 +60,7 @@ class MatchServiceTest {
         matchService.unlockAchievement(
                 matchId,
                 userId,
-                "Player One",
                 achievementId,
-                "Capture your opponent's first piece",
-                "ACHIEVEMENT_ACQUIRED",
                 timestamp
         );
 
@@ -96,10 +93,7 @@ class MatchServiceTest {
                 matchService.unlockAchievement(
                         matchId,
                         userId,
-                        "Straggler",
                         achievementId,
-                        "Capture your opponent's first piece",
-                        "ACHIEVEMENT_ACQUIRED",
                         timestamp
                 )
         );

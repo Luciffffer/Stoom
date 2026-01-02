@@ -1,14 +1,16 @@
 package be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.publisher;
 
+import be.kdg.ipj3.anticorruptionlayer.domain.match.events.MatchIntegrityEvent;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.RabbitMQConstants;
 import be.kdg.ipj3.messages.AchievementUnlockedMessage;
 import be.kdg.ipj3.messages.GameMatchCreatedMessage;
 import be.kdg.ipj3.messages.GameMatchCreationErrorMessage;
+import be.kdg.ipj3.messages.GameMatchIntegrityMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
-
+import org.springframework.transaction.event.TransactionalEventListener;
 
 
 @Component
@@ -50,5 +52,23 @@ public class RabbitMQGameEventPublisher implements GameEventPublisher {
         );
 
         log.info("Published GameMatchCreationError event to RabbitMQ: {}", message);
+    }
+
+    // --- Domain Event Propagators ---
+    @TransactionalEventListener
+    public void onMatchIntegrityEvent(MatchIntegrityEvent event) {
+        var message = new GameMatchIntegrityMessage(
+                event.getMatchId().value(),
+                event.getHasIntegrityViolation(),
+                event.getIntegrityViolation()
+        );
+
+        rabbitTemplate.convertAndSend(
+                RabbitMQConstants.GAME_EVENTS_EXCHANGE_NAME, // exchange
+                "match.integrity.violation",
+                message
+        );
+
+        log.info("Published GameMatchIntegrity event to RabbitMQ: {}", message);
     }
 }

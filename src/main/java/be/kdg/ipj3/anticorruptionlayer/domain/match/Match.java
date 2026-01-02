@@ -1,5 +1,6 @@
 package be.kdg.ipj3.anticorruptionlayer.domain.match;
 
+import be.kdg.ipj3.anticorruptionlayer.domain.match.events.MatchIntegrityEvent;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.events.MatchStartedEvent;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
@@ -91,7 +92,7 @@ public class Match extends be.kdg.ipj3.anticorruptionlayer.domain.AggregateRoot 
         return players.contains(userId);
     }
 
-    public boolean hasIntegrityIssue() {
+    public boolean hasIntegrityViolation() {
         if (whitePlayerId == null || blackPlayerId == null) {
             return false; // No integrity issue if players are not yet assigned
         }
@@ -118,5 +119,11 @@ public class Match extends be.kdg.ipj3.anticorruptionlayer.domain.AggregateRoot 
     public void updatePlayers(UserId whitePlayer, UserId blackPlayer) {
         this.whitePlayerId = whitePlayer;
         this.blackPlayerId = blackPlayer;
+
+        if (hasIntegrityViolation()) {
+            this.addDomainEvent(new MatchIntegrityEvent(this.id, true, "PlayerId mismatch detected for match."));
+        } else {
+            this.addDomainEvent(new MatchIntegrityEvent(this.id, false, null));
+        }
     }
 }

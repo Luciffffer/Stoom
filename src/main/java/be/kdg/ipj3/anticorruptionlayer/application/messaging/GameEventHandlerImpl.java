@@ -56,10 +56,7 @@ public class GameEventHandlerImpl implements GameEventHandler {
         matchService.unlockAchievement(
                 matchId,
                 playerId,
-                playerName,
                 achievementId,
-                achievementDescription,
-                messageType,
                 timestamp);
     }
 
