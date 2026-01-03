@@ -7,6 +7,7 @@ import UserAvatar from '@/components/layout/user-avatar.tsx';
 interface ProfileHeaderProps {
   loggedInUser?: User;
   shouldShowSkeleton: boolean;
+  avatarPreviewUrl?: string | null;
   onAvatarChange?: (file: File) => void;
   onBannerChange?: (file: File) => void;
   marginTopDisabled?: boolean;
@@ -15,6 +16,7 @@ interface ProfileHeaderProps {
 export function SettingsHeader({
   loggedInUser,
   shouldShowSkeleton,
+  avatarPreviewUrl,
   onAvatarChange,
   onBannerChange,
   marginTopDisabled = false,
@@ -66,7 +68,7 @@ export function SettingsHeader({
               <UserAvatar
                 username={loggedInUser?.username}
                 avatarFrameUrl={loggedInUser?.avatarFrameUrl}
-                avatarUrl={loggedInUser?.profile?.avatarUrl}
+                avatarUrl={avatarPreviewUrl ?? loggedInUser?.profile?.avatarUrl}
                 size="lg"
               />
 

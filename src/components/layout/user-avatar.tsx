@@ -68,7 +68,7 @@ export default function UserAvatar({
       {/* Preview image (visible by default, hidden on hover) */}
       {avatarFrameUrl && (
         <img
-          src={`/img/${avatarFrameUrl}`}
+          src={avatarFrameUrl}
           alt="Cosmetic"
           className="object-contain absolute z-5 pointer-events-none user-select-none"
           style={{

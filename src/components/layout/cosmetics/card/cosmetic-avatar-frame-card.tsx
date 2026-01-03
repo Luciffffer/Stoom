@@ -63,8 +63,8 @@ export default function CosmeticAvatarFrameCard({
         <CosmeticCardBadge isActive={cosmetic?.active} />
 
         <CosmeticCardImageLayers
-          previewImageUrl={`/img/${cosmetic?.previewImageUrl}`}
-          imageUrl={`/img/${cosmetic?.imageUrl}`}
+          previewImageUrl={cosmetic?.previewImageUrl}
+          imageUrl={cosmetic?.imageUrl}
           backgroundElement={avatarBackground}
           containerClassName="flex items-center justify-center w-[156px] h-[156px]"
           imageClassName="w-[156px] h-[156px]"

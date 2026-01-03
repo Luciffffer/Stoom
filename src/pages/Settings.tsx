@@ -133,6 +133,7 @@ export default function Settings({ marginTopDisabled = false }: SettingsProps) {
         <SettingsHeader
           loggedInUser={loggedInUser}
           shouldShowSkeleton={isUserLoading}
+          avatarPreviewUrl={avatarPreview}
           onAvatarChange={handleAvatarChange}
           onBannerChange={handleBannerChange}
           marginTopDisabled={marginTopDisabled}
