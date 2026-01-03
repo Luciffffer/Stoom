@@ -78,7 +78,8 @@ public class AchievementService {
                 userId.id(),
                 achievementId.value(),
                 achievement.name(),
-                gameId.value()));
+                gameId.value(),
+                rewardTokens));
 
         return achievementAssignment;
     }

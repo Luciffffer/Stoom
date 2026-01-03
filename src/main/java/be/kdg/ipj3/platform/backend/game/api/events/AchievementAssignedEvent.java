@@ -10,17 +10,20 @@ public class AchievementAssignedEvent extends DomainEvent {
     private final String achievementId;
     private final String achievementName;
     private final String gameId;
+    private final int rewardTokens;
 
     public AchievementAssignedEvent(
             final UUID userId,
             final String achievementId,
             final String achievementName,
-            final String gameId) {
+            final String gameId,
+            final int rewardTokens) {
         super();
         this.userId = userId;
         this.achievementId = achievementId;
         this.achievementName = achievementName;
         this.gameId = gameId;
+        this.rewardTokens = rewardTokens;
     }
 
     public UUID getUserId() {
@@ -37,5 +40,9 @@ public class AchievementAssignedEvent extends DomainEvent {
 
     public String getGameId() {
         return gameId;
+    }
+
+    public int getRewardTokens() {
+        return rewardTokens;
     }
 }

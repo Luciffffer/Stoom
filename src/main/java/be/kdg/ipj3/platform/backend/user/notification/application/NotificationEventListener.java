@@ -82,7 +82,7 @@ public class NotificationEventListener {
                 new UserId(event.getUserId()),
                 NotificationType.ACHIEVEMENT,
                 "Achievement Unlocked",
-                "You earned: " + event.getAchievementName(),
+                "You earned: " + event.getAchievementName() + " (+" + event.getRewardTokens() + " tokens)",
                 event.getAchievementId());
     }
 }

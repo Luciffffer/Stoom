@@ -374,12 +374,14 @@ class NotificationEventListenerTest {
         String achievementId = "first-win";
         String achievementName = "First Win";
         String gameId = "tictactoe";
+        int rewardTokens = 100;
 
         AchievementAssignedEvent event = new AchievementAssignedEvent(
                 userId,
                 achievementId,
                 achievementName,
-                gameId);
+                gameId,
+                rewardTokens);
 
         ArgumentCaptor<UserId> userIdCaptor = ArgumentCaptor.forClass(UserId.class);
 
@@ -404,7 +406,8 @@ class NotificationEventListenerTest {
                 UUID.randomUUID(),
                 "first-win",
                 "First Win",
-                "tictactoe");
+                "tictactoe",
+                100);
 
         // Act
         sut.handleAchievementAssigned(event);
@@ -419,14 +422,16 @@ class NotificationEventListenerTest {
     }
 
     @Test
-    void handleAchievementAssignedShouldIncludeAchievementNameInMessage() {
+    void handleAchievementAssignedShouldIncludeAchievementNameAndTokensInMessage() {
         // Arrange
         String achievementName = "First Win";
+        int rewardTokens = 100;
         AchievementAssignedEvent event = new AchievementAssignedEvent(
                 UUID.randomUUID(),
                 "first-win",
                 achievementName,
-                "tictactoe");
+                "tictactoe",
+                rewardTokens);
 
         ArgumentCaptor<String> messageCaptor = ArgumentCaptor.forClass(String.class);
 
@@ -442,6 +447,8 @@ class NotificationEventListenerTest {
                 any(String.class));
 
         assertThat(messageCaptor.getValue()).contains(achievementName);
+        assertThat(messageCaptor.getValue()).contains("100");
+        assertThat(messageCaptor.getValue()).contains("tokens");
     }
 
     @Test
@@ -452,7 +459,8 @@ class NotificationEventListenerTest {
                 UUID.randomUUID(),
                 achievementId,
                 "First Win",
-                "tictactoe");
+                "tictactoe",
+                100);
 
         ArgumentCaptor<String> relatedEntityIdCaptor = ArgumentCaptor.forClass(String.class);
 
