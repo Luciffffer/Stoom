@@ -329,7 +329,7 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
                         this.blackPlayer.getUserId(),
                         this.blackPlayer.getTimeRemaining()
                 ) : null,
-                this.moveHistory.getLast()
+                !this.moveHistory.isEmpty() ? this.moveHistory.getLast() : null
         ));
     }
 
