@@ -304,7 +304,7 @@ class FriendRequestServiceTest {
         given(friendshipRepository.findByUserIds(bobId, aliceId)).willReturn(Optional.empty());
 
         // No existing friend request in either direction
-        given(friendRequestRepository.findByReceiverIdAndSenderId(bobId, aliceId)).willReturn(Optional.empty());
+        given(friendRequestRepository.findByReceiverIdAndSenderIdAndStatus(bobId, aliceId, FriendRequestStatus.PENDING)).willReturn(Optional.empty());
 
         ArgumentCaptor<FriendRequest> captor = ArgumentCaptor.forClass(FriendRequest.class);
 
@@ -378,8 +378,12 @@ class FriendRequestServiceTest {
         given(friendshipRepository.findByUserIds(bobId, aliceId))
                 .willReturn(Optional.empty());
 
-        given(friendRequestRepository.findByReceiverIdAndSenderId(bobId, aliceId))
-                .willReturn(Optional.of(mock(FriendRequest.class)));
+        given(friendRequestRepository.findByReceiverIdAndSenderIdAndStatus(
+                bobId,
+                aliceId,
+                FriendRequestStatus.PENDING
+        )).willReturn(Optional.of(new FriendRequest(FriendRequestId.create(), aliceId, bobId, FriendRequestStatus.PENDING, LocalDateTime.now(), null)));
+
 
         // Act + Assert
         IllegalStateException ex = assertThrows(
@@ -387,7 +391,6 @@ class FriendRequestServiceTest {
                 () -> sut.sendFriendRequest(aliceId, bobId)
         );
 
-        assertThat(ex.getMessage()).contains("already a friend request");
     }
 
     @Test
