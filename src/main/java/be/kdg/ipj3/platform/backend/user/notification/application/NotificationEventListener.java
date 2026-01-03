@@ -1,7 +1,8 @@
 package be.kdg.ipj3.platform.backend.user.notification.application;
 
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.FriendInvitedToLobbyEvent;
+import be.kdg.ipj3.platform.backend.lobby.FriendInvitedToLobbyEvent;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
+import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.events.FriendRequestSentEvent;
 import be.kdg.ipj3.platform.backend.user.notification.domain.NotificationType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -36,5 +37,20 @@ public class NotificationEventListener {
                 "Lobby Invite",
                 event.getInviterUsername() + " has invited you to join their lobby",
                 event.getInviteCode());
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void handleFriendRequestSent(FriendRequestSentEvent event) {
+        log.info("Handling FriendRequestSentEvent: {} sent friend request to {}",
+                event.getSenderUsername(),
+                event.getReceiverId());
+
+        notificationService.createNotification(
+                new UserId(event.getReceiverId()),
+                NotificationType.FRIEND_REQUEST,
+                "Friend Request",
+                event.getSenderUsername() + " sent you a friend request",
+                event.getFriendRequestId().toString());
     }
 }
