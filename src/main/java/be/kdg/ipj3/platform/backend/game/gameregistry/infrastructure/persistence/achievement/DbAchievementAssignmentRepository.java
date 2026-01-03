@@ -3,7 +3,7 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistenc
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignment;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignmentRepository;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.achievement.jpa.JpaAchievementAssignmentEntity;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.achievement.jpa.JpaAchievementAssignmentRepository;

@@ -5,7 +5,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.Achieve
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignmentRepository;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.exception.AchievementNotInGameException;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
 import be.kdg.ipj3.platform.backend.user.api.UserApi;

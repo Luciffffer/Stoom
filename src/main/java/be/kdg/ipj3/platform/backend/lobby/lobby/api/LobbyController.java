@@ -9,7 +9,7 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.LobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.ReadyStatusRequestDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.application.LobbyService;
 import be.kdg.ipj3.platform.backend.lobby.lobby.application.LobbyWithPlayerProjectionData;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
 import be.kdg.ipj3.platform.backend.user.api.UserCosmeticApi;
 import jakarta.validation.Valid;

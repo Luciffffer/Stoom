@@ -2,8 +2,8 @@ package be.kdg.ipj3.platform.backend.user.favourite.api.web;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
-import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameDto;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.game.api.dtos.GameDto;
 import be.kdg.ipj3.platform.backend.user.favourite.api.web.dtos.NewFavouriteDto;
 import be.kdg.ipj3.platform.backend.user.favourite.application.FavouriteGameService;
 import be.kdg.ipj3.platform.backend.user.api.UserId;

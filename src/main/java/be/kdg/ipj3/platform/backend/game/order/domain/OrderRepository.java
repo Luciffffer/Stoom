@@ -1,6 +1,6 @@
 package be.kdg.ipj3.platform.backend.game.order.domain;
 
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 
 import java.util.List;

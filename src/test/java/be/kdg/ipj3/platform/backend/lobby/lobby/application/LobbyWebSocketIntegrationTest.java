@@ -3,7 +3,7 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.StompMessage;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketTopics;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.LobbyDto;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyStatus;

@@ -6,8 +6,8 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.application.health.GameHea
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameQuery;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameRepository;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
-import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameDto;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.game.api.dtos.GameDto;
 import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderRepository;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderStatus;

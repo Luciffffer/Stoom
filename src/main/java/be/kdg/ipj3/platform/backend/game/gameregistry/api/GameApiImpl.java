@@ -2,14 +2,13 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.api;
 
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
-import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegistryService;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.health.GameHealthCheckService;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameApi;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameApi;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameRepository;
-import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameDto;
+import be.kdg.ipj3.platform.backend.game.api.dtos.GameDto;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;

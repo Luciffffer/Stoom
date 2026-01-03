@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.scheduling;
 
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.health.GameHealthCheckScheduleExecutorService;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameRepository;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.health.GameHealthCheckTask;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.health.GameHealthRepository;

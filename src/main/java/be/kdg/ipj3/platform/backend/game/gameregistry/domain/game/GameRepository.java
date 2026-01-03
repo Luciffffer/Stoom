@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.domain.game;
 
 import be.kdg.ipj3.platform.backend.common.domain.EntityRepository;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 
 import java.util.List;
 

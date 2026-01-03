@@ -2,13 +2,13 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.api.game;
 
 import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.ChatBotClient;
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
-import be.kdg.ipj3.platform.backend.game.internalapi.dtos.AchievementDto;
-import be.kdg.ipj3.platform.backend.game.internalapi.dtos.AiBotDto;
+import be.kdg.ipj3.platform.backend.game.api.dtos.AchievementDto;
+import be.kdg.ipj3.platform.backend.game.api.dtos.AiBotDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.web.dto.GameRegistrationRequest;
-import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameSpecsDto;
+import be.kdg.ipj3.platform.backend.game.api.dtos.GameSpecsDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;

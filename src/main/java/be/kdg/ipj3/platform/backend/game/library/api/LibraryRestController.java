@@ -4,7 +4,7 @@ package be.kdg.ipj3.platform.backend.game.library.api;
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
 import be.kdg.ipj3.platform.backend.game.library.application.LibraryQuery;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
-import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameDto;
+import be.kdg.ipj3.platform.backend.game.api.dtos.GameDto;
 import be.kdg.ipj3.platform.backend.game.library.application.LibraryQueryService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

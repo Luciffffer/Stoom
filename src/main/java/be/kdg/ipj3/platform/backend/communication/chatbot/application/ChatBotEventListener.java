@@ -5,7 +5,7 @@ import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketTo
 import be.kdg.ipj3.platform.backend.communication.chat.application.events.AiChatMessageCreatedEvent;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.MessageDto;
 import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.dtos.FileUploadResponseDto;
-import be.kdg.ipj3.platform.backend.game.internalapi.events.GameRulesCreatedModuleEvent;
+import be.kdg.ipj3.platform.backend.game.api.events.GameRulesCreatedModuleEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.context.event.EventListener;

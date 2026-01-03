@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.order.api;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.game.order.application.OrderService;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -3,7 +3,7 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.domain.game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.exception.ImageTransferException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.client.GameClient;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;

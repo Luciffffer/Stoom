@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.persistence.lobby.jpa;
 
 import be.kdg.ipj3.platform.backend.communication.api.ConversationId;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyStatus;

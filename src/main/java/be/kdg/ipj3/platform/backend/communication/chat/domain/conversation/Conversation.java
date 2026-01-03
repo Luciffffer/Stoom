@@ -2,7 +2,7 @@ package be.kdg.ipj3.platform.backend.communication.chat.domain.conversation;
 
 import be.kdg.ipj3.platform.backend.common.domain.AggregateRoot;
 import be.kdg.ipj3.platform.backend.communication.api.ConversationId;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 
 import java.time.LocalDateTime;

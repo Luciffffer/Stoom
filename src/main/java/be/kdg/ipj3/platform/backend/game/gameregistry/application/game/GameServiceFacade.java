@@ -6,7 +6,7 @@ import be.kdg.ipj3.platform.backend.common.domain.exception.ServiceUnavailableEx
 import be.kdg.ipj3.platform.backend.common.domain.match.MatchId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.health.GameHealthCheckService;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameRepository;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.client.GameClient;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.client.dto.GameTicketDto;

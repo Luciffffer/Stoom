@@ -11,7 +11,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformatio
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.game.DbGameRepository;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import com.google.cloud.storage.Storage;
 import org.junit.jupiter.api.AfterEach;

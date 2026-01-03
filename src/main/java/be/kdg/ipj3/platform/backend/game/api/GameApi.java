@@ -1,6 +1,6 @@
-package be.kdg.ipj3.platform.backend.game.internalapi;
+package be.kdg.ipj3.platform.backend.game.api;
 
-import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameDto;
+import be.kdg.ipj3.platform.backend.game.api.dtos.GameDto;
 
 import java.util.List;
 

@@ -1,8 +1,8 @@
 package be.kdg.ipj3.platform.backend.user.favourite.application;
 
-import be.kdg.ipj3.platform.backend.game.internalapi.GameApi;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
-import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameDto;
+import be.kdg.ipj3.platform.backend.game.api.GameApi;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.game.api.dtos.GameDto;
 import be.kdg.ipj3.platform.backend.user.favourite.domain.FavouriteGame;
 import be.kdg.ipj3.platform.backend.user.favourite.domain.FavouriteGameId;
 import be.kdg.ipj3.platform.backend.user.favourite.domain.FavouriteGameRepository;
