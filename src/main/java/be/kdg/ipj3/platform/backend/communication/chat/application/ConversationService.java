@@ -87,7 +87,7 @@ public class ConversationService {
             return createDirectConversation(userA, userB);
         }
         if(type == ConversationType.GROUP) {
-            if( participantIds.size() < 1) {
+            if( participantIds.isEmpty()) {
                 throw new IllegalArgumentException("Group chat conversations must have at least 1 participants.");
             }
             return createGroupConversation(participantIds, gameId);

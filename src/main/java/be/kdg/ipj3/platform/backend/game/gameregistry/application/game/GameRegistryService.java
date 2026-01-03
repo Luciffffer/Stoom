@@ -71,13 +71,11 @@ public class GameRegistryService {
 
 
     public Set<String> getFavoriteGameIdsForUser(UserId userId) {
-        var favouriteIds = userId != null
+        return userId != null
                 ? Set.copyOf(favouriteGameApi.getFavouriteGameIdsForUser(userId).stream()
                 .map(GameId::value)
                 .toList())
                 : Set.<String>of();
-
-        return favouriteIds;
     }
 
     public List<Game> searchGames(GameQuery query) {
@@ -140,7 +138,7 @@ public class GameRegistryService {
         games.save(game);
         healthRepository.initializeGame(game.getGameId(), game.getHealthCheckUrl());
 
-        log.info("publishing GameRulesCreatedModuleEvent for game {} with document", game.getGameId().value(), game.getGameInformation().rulesDocumentId());
+        log.info("publishing GameRulesCreatedModuleEvent for game {} with document {}", game.getGameId().value(), game.getGameInformation().rulesDocumentId());
         eventPublisher.publishEvent(
                 new GameRulesCreatedModuleEvent(
                         game.getGameId(),

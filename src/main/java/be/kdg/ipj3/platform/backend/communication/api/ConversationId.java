@@ -16,10 +16,6 @@ public record ConversationId(UUID id) {
         return new NotFoundException("Conversation with id " + id + " not found");
     }
 
-    public static ConversationId fromString(String userId) {
-        return new ConversationId(UUID.fromString(userId));
-    }
-
     public static ConversationId create() {
         return new ConversationId(UUID.randomUUID());
     }

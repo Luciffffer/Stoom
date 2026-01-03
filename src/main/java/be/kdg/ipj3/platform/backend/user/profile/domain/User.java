@@ -16,7 +16,7 @@ public class User extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
     private Email email;
     private Username username;
     private Name name;
-    private Profile profile;
+    private final Profile profile;
     private int tokenBalance;
 
     public User(final UserId userId, final Email email, final Username username, final Name name, final Profile profile, final int tokenBalance) {

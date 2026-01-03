@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.order.application;
 
 import be.kdg.ipj3.platform.backend.common.application.email.EmailService;
-import be.kdg.ipj3.platform.backend.common.application.email.TemplateData.OrderConfirmationTemplateData;
+import be.kdg.ipj3.platform.backend.common.application.email.templatedata.OrderConfirmationTemplateData;
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.config.PaymentConfig;

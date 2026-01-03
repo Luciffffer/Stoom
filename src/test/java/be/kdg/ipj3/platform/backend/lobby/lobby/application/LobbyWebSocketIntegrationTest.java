@@ -145,7 +145,7 @@ class LobbyWebSocketIntegrationTest {
     }
 
     @Test
-    void shouldPublishWebSocketMessageWhenPlayerLeavesLobby() throws Exception {
+    void shouldPublishWebSocketMessageWhenPlayerLeavesLobby(){
         // Arrange
         var gameId = new GameId("game-1");
         var player1 = createPlayerWithUser();

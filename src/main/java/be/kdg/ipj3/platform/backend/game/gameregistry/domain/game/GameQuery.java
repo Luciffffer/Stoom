@@ -1,6 +1,5 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.domain.game;
 
-import javax.swing.*;
 import java.util.Collections;
 import java.util.Optional;
 import java.util.Set;

@@ -38,7 +38,7 @@ public interface JpaUserCosmeticRepository extends JpaRepository<JpaUserCosmetic
         SELECT uc
         FROM JpaUserCosmeticEntity uc
         JOIN JpaCosmeticEntity c ON uc.cosmeticId = c.id
-        WHERE uc.userId = :userId 
+        WHERE uc.userId = :userId
         AND c.cosmeticType = :cosmeticType 
         AND uc.active = :active
     """)

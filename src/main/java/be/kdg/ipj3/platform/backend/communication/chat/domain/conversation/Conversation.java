@@ -45,7 +45,7 @@ public class Conversation extends AggregateRoot {
         if (type == ConversationType.DIRECT && participants.size() != 2) {
         throw new IllegalArgumentException("A direct conversation must have exactly 2 participants.");
         }
-        if (type == ConversationType.GROUP && participants.size() < 1) {
+        if (type == ConversationType.GROUP && participants.isEmpty()) {
             throw new IllegalArgumentException("A group chat must have at least 1 participants.");
         }
         if(type == ConversationType.AIBOT && participants.size() != 1) {

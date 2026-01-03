@@ -1,7 +1,5 @@
 package be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persistence.message.jpa;
 
-import be.kdg.ipj3.platform.backend.communication.chat.domain.message.Message;
-import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageId;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

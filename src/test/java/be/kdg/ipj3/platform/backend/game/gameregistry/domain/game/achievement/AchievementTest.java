@@ -1,6 +1,5 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement;
 
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

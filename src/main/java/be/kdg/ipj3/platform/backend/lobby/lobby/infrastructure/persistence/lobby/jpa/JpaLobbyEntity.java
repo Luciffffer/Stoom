@@ -26,13 +26,11 @@ public class JpaLobbyEntity {
     @Enumerated(EnumType.STRING)
     private LobbyType lobbyType;
 
-    @Column(nullable = true)
     private String errorMessage;
 
     @Column(nullable = false)
     private int maxPlayers;
 
-    @Column(nullable = true)
     private UUID matchId;
 
     @Column(nullable = true)

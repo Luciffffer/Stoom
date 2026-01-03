@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.common.application.email.TemplateData;
+package be.kdg.ipj3.platform.backend.common.application.email.templatedata;
 
 public record OrderConfirmationTemplateData(
         String email,

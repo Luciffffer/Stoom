@@ -16,10 +16,6 @@ public record CosmeticId(UUID id) {
         return new NotFoundException("Cosmetic with id " + id + " not found");
     }
 
-    public static CosmeticId fromString(String userId) {
-        return new CosmeticId(UUID.fromString(userId));
-    }
-
     public static CosmeticId create() {
         return new CosmeticId(UUID.randomUUID());
     }
