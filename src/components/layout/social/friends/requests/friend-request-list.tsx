@@ -42,6 +42,7 @@ export function FriendRequestList() {
         userId={req.senderId}
         username={req.senderUsername}
         avatarUrl={req.senderAvatarUrl}
+        avatarFrameUrl={req.senderAvatarFrameUrl}
         variant="received-request"
         shouldShowSkeleton={false}
         onAccept={() =>
@@ -80,6 +81,7 @@ export function FriendRequestList() {
         userId={req.receiverId}
         username={req.receiverUsername}
         avatarUrl={req.receiverAvatarUrl}
+        avatarFrameUrl={req.receiverAvatarFrameUrl}
         variant="sent-request"
         shouldShowSkeleton={false}
         onCancel={() =>

@@ -47,6 +47,7 @@ const mapUserToChatUser = (user: User): ChatUser => ({
   id: user.id,
   username: user.username,
   avatarUrl: user.profile?.avatarUrl || '',
+  avatarFrameUrl: user.avatarFrameUrl || '',
 });
 
 export interface MessageGroup {
@@ -99,6 +100,7 @@ export const getSender = (
       id: senderId,
       username: 'Chatbot',
       avatarUrl: '/img/chatbot-avatar.png',
+      avatarFrameUrl: '',
     };
   }
 
@@ -113,6 +115,7 @@ export const getSender = (
       id: senderId,
       username: 'Unknown User',
       avatarUrl: '',
+      avatarFrameUrl: '',
     }
   );
 };

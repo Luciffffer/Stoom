@@ -27,6 +27,7 @@ export function FriendsList() {
         userId={f.userId}
         username={f.username}
         avatarUrl={f.avatarUrl}
+        avatarFrameUrl={f.avatarFrameUrl}
         shouldShowSkeleton={false}
         onRemoveFriend={() =>
           unfriendMutation.mutate({ friendshipId: f.friendshipId })

@@ -25,6 +25,7 @@ export function ChatNewList({ friends, shouldShowSkeleton }: ChatNewListProps) {
             id: friend.userId,
             username: friend.username,
             avatarUrl: friend.avatarUrl,
+            avatarFrameUrl: friend.avatarFrameUrl,
           };
 
           return (
