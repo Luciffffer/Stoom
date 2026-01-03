@@ -8,7 +8,6 @@ import be.kdg.ipj3.chess.backend.domain.match.board.Color;
 import be.kdg.ipj3.chess.backend.domain.match.board.Piece;
 import be.kdg.ipj3.chess.backend.domain.match.events.MatchFinishedEvent;
 import be.kdg.ipj3.chess.backend.domain.match.events.MoveMadeEvent;
-import be.kdg.ipj3.chess.backend.domain.user.UserId;
 import be.kdg.ipj3.chess.backend.infrastructure.messaging.publisher.AchievementPublisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,17 +22,15 @@ import java.time.Duration;
 public class AchievementHandler {
 
     private static final Logger log = LoggerFactory.getLogger(AchievementHandler.class);
-    private final AchievementPublisher achievementPublisher;
 
-    private MatchRepository matches;
-    private AchievementPublisher publisher;
+    private final MatchRepository matches;
+    private final AchievementPublisher achievementPublisher;
 
     public AchievementHandler(
             final MatchRepository matches,
-            final AchievementPublisher publisher,
-            AchievementPublisher achievementPublisher) {
+            final AchievementPublisher achievementPublisher
+    ) {
         this.matches = matches;
-        this.publisher = publisher;
         this.achievementPublisher = achievementPublisher;
     }
 
