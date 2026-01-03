@@ -4,6 +4,10 @@ import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameApi;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.user.internalapi.FriendApi;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserView;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
@@ -27,13 +31,16 @@ public class LobbyService {
     private final PlayerProjectionRepository playerProjectionRepository;
     private final DomainEventPublisher domainEventPublisher;
     private final GameApi gameApi;
+    private final FriendApi friendApi;
+    private final UserApi userApi;
 
-
-    public LobbyService(LobbyRepository lobbyRepository, PlayerProjectionRepository playerProjectionRepository, DomainEventPublisher domainEventPublisher, GameApi gameApi) {
+    public LobbyService(LobbyRepository lobbyRepository, PlayerProjectionRepository playerProjectionRepository, DomainEventPublisher domainEventPublisher, GameApi gameApi, FriendApi friendApi, UserApi userApi) {
         this.lobbyRepository = lobbyRepository;
         this.playerProjectionRepository = playerProjectionRepository;
         this.domainEventPublisher = domainEventPublisher;
         this.gameApi = gameApi;
+        this.friendApi = friendApi;
+        this.userApi = userApi;
     }
 
     public LobbyWithPlayerProjectionData createLobby(GameId gameId, LobbyType type, PlayerId hostPlayerId) {
@@ -162,6 +169,26 @@ public class LobbyService {
         lobby.updatePlayerReadyStatus(playerId, ready);
         save(lobby);
         return new LobbyWithPlayerProjectionData(lobby, fetchProjectionsForLobby(lobby));
+    }
+
+    public void sendInvitation(PlayerId hostId, GameId gameId, UserId friendId) {
+        log.debug("Player {} is inviting friend {} to lobby for game {}", hostId, friendId, gameId);
+
+        Lobby lobby = getActiveLobby(hostId, gameId);
+
+        // Validate that the user is a friend
+        if (!friendApi.areFriends(new UserId(hostId.id()), friendId)) {
+            log.warn("User {} is not a friend of host {}", friendId, hostId);
+            throw new IllegalArgumentException("You can only invite friends to your lobby");
+        }
+
+        // Get inviter's username
+        UserView inviter = userApi.getUserById(hostId.id());
+
+        lobby.inviteFriend(hostId, inviter.username(), friendId.id());
+        save(lobby);
+
+        log.info("Invitation sent from {} to {} for lobby {}", hostId, friendId, lobby.getId());
     }
 
     private void save(Lobby lobby) {

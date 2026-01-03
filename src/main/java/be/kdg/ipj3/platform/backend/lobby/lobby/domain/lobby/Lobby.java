@@ -6,6 +6,7 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyMergedE
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartRequestEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartedEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyUpdatedEvent;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.FriendInvitedToLobbyEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.AiPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.HumanPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
@@ -258,6 +259,29 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
             throw new IllegalArgumentException("Conversation already exists for this lobby");
         }
         this.conversationId = conversationId;
+    }
+
+    public void inviteFriend(PlayerId inviterId, String inviterUsername, java.util.UUID invitedUserId) {
+        if (type != LobbyType.PRIVATE) {
+            throw new IllegalArgumentException("Public lobbies don't require invites");
+        }
+
+        // first player is host
+        if (humanPlayers.isEmpty() || !humanPlayers.getFirst().getPlayerId().equals(inviterId)) {
+            throw new IllegalStateException("Only the host can invite friends to the lobby");
+        }
+
+        if (status != LobbyStatus.PREGAME) {
+            throw new IllegalStateException("Cannot invite friends to a lobby that has already started");
+        }
+
+        addDomainEvent(new FriendInvitedToLobbyEvent(
+                inviterId.id(),
+                inviterUsername,
+                invitedUserId,
+                this.id,
+                this.gameId)
+        );
     }
 
     private void validateReadyChangeAllowed() {
