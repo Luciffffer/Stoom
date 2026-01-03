@@ -110,7 +110,10 @@ class CosmeticServiceTest {
             UserId userId = UserId.create();
 
             given(cosmeticA.getCosmeticId()).willReturn(cosmeticAId);
+            given(cosmeticA.getCosmeticType()).willReturn(CosmeticType.AVATAR_FRAME);
+
             given(cosmeticB.getCosmeticId()).willReturn(cosmeticBId);
+            given(cosmeticB.getCosmeticType()).willReturn(CosmeticType.GAME_FRAME);
 
             UserCosmetic userCosmeticA = mock(UserCosmetic.class);
             given(userCosmeticA.getCosmeticId()).willReturn(cosmeticAId);
@@ -161,6 +164,7 @@ class CosmeticServiceTest {
             CosmeticType type = CosmeticType.AVATAR_FRAME;
 
             given(cosmeticA.getCosmeticId()).willReturn(cosmeticAId);
+            given(cosmeticA.getCosmeticType()).willReturn(CosmeticType.AVATAR_FRAME);
 
             UserCosmetic userCosmeticA = mock(UserCosmetic.class);
             given(userCosmeticA.getCosmeticId()).willReturn(cosmeticAId);

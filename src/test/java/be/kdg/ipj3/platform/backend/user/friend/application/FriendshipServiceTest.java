@@ -5,6 +5,8 @@ import be.kdg.ipj3.platform.backend.user.friend.application.dtos.FriendDto;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipId;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipRepository;
+import be.kdg.ipj3.platform.backend.user.internalapi.CosmeticTypeDto;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserCosmeticApi;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Name;
@@ -20,6 +22,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,6 +36,7 @@ class FriendshipServiceTest {
     @Mock private FriendshipRepository friendshipRepository;
     @Mock private UserRepository userRepository;
     @Mock private PublicFileManager publicFileManager;
+    @Mock private UserCosmeticApi userCosmeticApi;
 
 
     @InjectMocks private FriendshipService sut;
@@ -66,6 +70,8 @@ class FriendshipServiceTest {
 
         given(userRepository.findAllByIdIn(List.of(friendId)))
                 .willReturn(List.of(friend));
+        given(userCosmeticApi.getActiveUserCosmeticOfType(any(UserId.class), eq(CosmeticTypeDto.AVATAR_FRAME)))
+                .willReturn(Optional.empty());
 
         // Act
         List<FriendDto> result = sut.getFriends(requesterId);
