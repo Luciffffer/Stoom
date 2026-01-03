@@ -24,6 +24,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -44,6 +45,7 @@ class FriendRequestServiceTest {
     @Mock private FriendshipRepository friendshipRepository;
     @Mock private PublicFileManager publicFileManager;
     @Mock private UserCosmeticApi userCosmeticApi;
+    @Mock private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks private FriendRequestService sut;
 
