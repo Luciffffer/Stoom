@@ -56,6 +56,17 @@ function Play() {
       .catch(() => setIframeError(true));
   }, [gameUrl, iframeKey]);
 
+  useEffect(() => {
+    if (lobby?.matchIntegrityViolation) {
+      toast.warning(lobby?.matchIntegrityViolationMessage, {
+        id: 'match-integrity',
+        duration: Infinity,
+      });
+    } else {
+      toast.dismiss('match-integrity');
+    }
+  }, [lobby?.matchIntegrityViolation, lobby?.matchIntegrityViolationMessage]);
+
   // Auth check
   if (isInitialised && !isAuthenticated()) {
     return <Navigate to="/" replace />;

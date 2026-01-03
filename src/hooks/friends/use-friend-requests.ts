@@ -2,10 +2,11 @@ import { useContext } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { friendRequestQueries } from '@/api/queries/friendRequest.ts';
-import { cancelFriendRequest, respondToFriendRequest } from '@/services/friend/friendRequestService.ts';
+import { cancelFriendRequest, respondToFriendRequest, sendFriendRequest } from '@/services/friend/friendRequestService.ts';
 import { friendRequestKeys } from '@/api/keys/friendRequest.ts';
 import { friendKeys } from '@/api/keys/friend.ts';
 import { toast } from 'sonner';
+import type { FriendRequest } from '@/model/friendRequest.ts';
 
 export function useReceivedFriendRequests() {
   const { loggedInUser } = useContext(SecurityContext);
@@ -71,3 +72,24 @@ export function useCancelFriendRequest() {
     },
   });
 }
+
+
+
+export function useSendFriendRequest() {
+  const queryClient = useQueryClient();
+
+  return useMutation<FriendRequest, unknown, { receiverId: string }>({
+    mutationFn: ({ receiverId }) => sendFriendRequest(receiverId),
+
+    onSuccess: () => {
+      toast.success('Friend request sent!');
+
+      queryClient.invalidateQueries({ queryKey: friendRequestKeys.all });
+    },
+
+    onError: () => {
+      toast.error('Failed to send friend request.');
+    },
+  });
+}
+

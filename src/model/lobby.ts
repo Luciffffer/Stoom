@@ -25,6 +25,8 @@ export interface Lobby {
   inviteCode: string;
   humanPlayers: HumanPlayer[];
   aiPlayers: AiPlayer[];
+  matchIntegrityViolation: boolean;
+  matchIntegrityViolationMessage?: string;
   conversationId?: string;
 }
 

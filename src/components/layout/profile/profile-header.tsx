@@ -75,15 +75,17 @@ export function ProfileHeader({
           ) : (
             <>
               {user && (
-                <Button
-                  onClick={() => {
-                    handleSendMessage(user.id);
-                  }}
-                >
-                  Message
-                </Button>
+                <>
+                  <Button
+                    onClick={() => {
+                      handleSendMessage(user.id);
+                    }}
+                  >
+                    Message
+                  </Button>
+                  <FriendButton targetUserId={user.id} />
+                </>
               )}
-              <FriendButton />
             </>
           )}
         </div>
