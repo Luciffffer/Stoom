@@ -1,7 +1,8 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Game } from '@/model/game';
-import { Columns3 } from 'lucide-react';
+import { Columns3, Gamepad2 } from 'lucide-react';
 import GameCard from './game-card';
+import EmptyStateMessage from '@/components/layout/empty-state-message.tsx';
 
 interface FavouriteGameListProps {
   games: Game[] | null;
@@ -43,9 +44,11 @@ function FavouriteGameList({
 
         {/* Empty state */}
         {!shouldShowSkeleton && !isPrivate && games?.length === 0 && (
-          <p className="col-span-4 text-center text-muted-foreground py-32">
-            No favourite games found.
-          </p>
+          <EmptyStateMessage
+            icon={Gamepad2}
+            title="No Favourites Yet"
+            description="Start adding games to your favourites to see them here."
+          />
         )}
 
         {/* Games list */}

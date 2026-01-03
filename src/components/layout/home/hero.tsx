@@ -23,7 +23,7 @@ export default function Hero() {
 
       <div className="flex gap-4 items-center mt-12">
         <Button asChild>
-          <Link to="/games">All games</Link>
+          <Link to="/store">All games</Link>
         </Button>
 
         {!isAuthenticated() && (

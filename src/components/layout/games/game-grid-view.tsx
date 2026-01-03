@@ -1,16 +1,23 @@
 import { Skeleton } from '@/components/ui/skeleton.tsx';
 import type { Game } from '@/model/game.ts';
 import GameCard from '@/components/layout/games/game-card.tsx';
+import EmptyStateMessage from '@/components/layout/empty-state-message.tsx';
+import { Gamepad2 } from 'lucide-react';
+import { useNavigate } from 'react-router';
 
 interface GameGridViewProps {
   games: Game[] | null;
   shouldShowSkeleton: boolean;
+  showStoreLink?: boolean;
 }
 
 export default function GameGridView({
   games,
+  showStoreLink = false,
   shouldShowSkeleton,
 }: GameGridViewProps) {
+  const navigate = useNavigate();
+
   return (
     <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
       {shouldShowSkeleton &&
@@ -21,9 +28,16 @@ export default function GameGridView({
         ))}
 
       {!shouldShowSkeleton && games?.length === 0 && (
-        <p className="text-center col-span-4 text-muted-foreground py-32">
-          No games found.
-        </p>
+        <EmptyStateMessage
+          icon={Gamepad2}
+          title="No Games Found"
+          description="We couldn't find any games matching your criteria."
+          fullWidth
+          {...(showStoreLink && {
+            buttonText: 'Go to Store',
+            onButtonClick: () => navigate('/store'),
+          })}
+        />
       )}
 
       {!shouldShowSkeleton &&
