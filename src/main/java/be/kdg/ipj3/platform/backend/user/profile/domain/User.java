@@ -1,10 +1,10 @@
 package be.kdg.ipj3.platform.backend.user.profile.domain;
 
-import be.kdg.ipj3.platform.backend.user.internalapi.events.UserCreatedEvent;
-import be.kdg.ipj3.platform.backend.user.internalapi.events.UserUpdatedEvent;
+import be.kdg.ipj3.platform.backend.user.api.events.UserCreatedEvent;
+import be.kdg.ipj3.platform.backend.user.api.events.UserUpdatedEvent;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Name;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Username;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;

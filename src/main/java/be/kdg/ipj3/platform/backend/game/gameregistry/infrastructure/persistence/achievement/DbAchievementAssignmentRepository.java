@@ -1,6 +1,6 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.achievement;
 
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignment;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignmentRepository;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;

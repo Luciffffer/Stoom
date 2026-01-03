@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.application.achievement;
 
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegistryService;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignment;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignmentRepository;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.exception.AchievementNotInGameException;
@@ -9,8 +9,8 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
-import be.kdg.ipj3.platform.backend.user.internalapi.events.AddTokensToUserEvent;
+import be.kdg.ipj3.platform.backend.user.api.UserApi;
+import be.kdg.ipj3.platform.backend.user.api.events.AddTokensToUserEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

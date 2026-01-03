@@ -3,7 +3,7 @@ package be.kdg.ipj3.platform.backend.user.favourite.infrastructure.jpa;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.user.favourite.domain.FavouriteGame;
 import be.kdg.ipj3.platform.backend.user.favourite.domain.FavouriteGameId;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;

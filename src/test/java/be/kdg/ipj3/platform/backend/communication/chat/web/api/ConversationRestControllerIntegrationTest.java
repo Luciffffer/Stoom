@@ -8,7 +8,7 @@ import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageRepository;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.MessageDto;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.MessagesResponseDto;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.cloud.storage.Storage;
 import org.junit.jupiter.api.BeforeEach;

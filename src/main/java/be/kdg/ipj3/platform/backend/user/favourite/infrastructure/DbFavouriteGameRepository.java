@@ -6,7 +6,7 @@ import be.kdg.ipj3.platform.backend.user.favourite.domain.FavouriteGameId;
 import be.kdg.ipj3.platform.backend.user.favourite.domain.FavouriteGameRepository;
 import be.kdg.ipj3.platform.backend.user.favourite.infrastructure.jpa.JpaFavouriteGameEntity;
 import be.kdg.ipj3.platform.backend.user.favourite.infrastructure.jpa.JpaFavouriteGameRepository;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;

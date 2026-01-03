@@ -1,6 +1,6 @@
 package be.kdg.ipj3.platform.backend.user.friend.domain.friendship;
 
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;

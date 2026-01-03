@@ -8,8 +8,8 @@ import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Parti
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.Message;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.MessageDto;
-import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.communication.api.ConversationId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

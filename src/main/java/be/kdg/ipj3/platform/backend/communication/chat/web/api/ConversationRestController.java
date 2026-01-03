@@ -4,15 +4,14 @@ import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvide
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.communication.chat.application.ConversationService;
 import be.kdg.ipj3.platform.backend.communication.chat.application.MessageService;
-import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
-import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
+import be.kdg.ipj3.platform.backend.communication.api.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.Message;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageId;
 import be.kdg.ipj3.platform.backend.communication.chat.application.dtos.ConversationDto;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.MessageDto;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.MessagesResponseDto;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.NewConversationDto;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.apache.logging.log4j.LogManager;

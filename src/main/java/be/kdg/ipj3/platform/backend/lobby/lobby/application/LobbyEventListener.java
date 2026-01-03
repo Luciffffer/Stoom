@@ -3,8 +3,8 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketMessagePublisher;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketTopics;
-import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationApi;
-import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
+import be.kdg.ipj3.platform.backend.communication.api.ConversationApi;
+import be.kdg.ipj3.platform.backend.communication.api.ConversationId;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.LobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
@@ -15,7 +15,7 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyUpdated
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjection;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjectionId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjectionRepository;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserCosmeticApi;
+import be.kdg.ipj3.platform.backend.user.api.UserCosmeticApi;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;
@@ -107,7 +107,7 @@ public class LobbyEventListener {
                 .collect(Collectors.toList());
 
         // Create the conversation
-        ConversationId conversationId = conversationApi.createGroupConversation(userIds, new GameId(event.getGameId().id()));
+        ConversationId conversationId = conversationApi.createGroupConversation(userIds, new GameId(event.getGameId().value()));
         lobby.addConversation(conversationId);
         lobbyRepository.save(lobby);
 

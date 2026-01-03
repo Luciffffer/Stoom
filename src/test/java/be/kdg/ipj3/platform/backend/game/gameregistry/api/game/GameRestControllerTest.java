@@ -4,7 +4,7 @@ import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
 import be.kdg.ipj3.platform.backend.game.internalapi.dtos.AchievementDto;
 import be.kdg.ipj3.platform.backend.game.internalapi.dtos.AiBotDto;
-import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.GameRegistrationRequest;
+import be.kdg.ipj3.platform.backend.game.gameregistry.api.web.dto.GameRegistrationRequest;
 import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameSpecsDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;

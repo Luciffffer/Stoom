@@ -12,7 +12,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.client.Game
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.client.dto.GameTicketDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.client.dto.GameTicketRequest;
 import be.kdg.ipj3.platform.backend.game.order.application.OrderService;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import feign.FeignException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

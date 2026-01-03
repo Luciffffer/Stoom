@@ -4,10 +4,10 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyStatus;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjection;
-import be.kdg.ipj3.platform.backend.user.internalapi.CosmeticDto;
-import be.kdg.ipj3.platform.backend.user.internalapi.CosmeticTypeDto;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserCosmeticApi;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.dtos.CosmeticDto;
+import be.kdg.ipj3.platform.backend.user.api.dtos.CosmeticTypeDto;
+import be.kdg.ipj3.platform.backend.user.api.UserCosmeticApi;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 
 import java.util.List;
 import java.util.Map;
@@ -68,7 +68,7 @@ public record LobbyDto(
         return new LobbyDto(
                 lobby.getId().id(),
                 matchId,
-                lobby.getGameId().id(),
+                lobby.getGameId().value(),
                 lobby.getType(),
                 lobby.getErrorMessage(),
                 lobby.getMaxPlayers(),

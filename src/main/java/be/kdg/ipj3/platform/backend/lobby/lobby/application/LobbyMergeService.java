@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 
 import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyStatus;
@@ -51,7 +51,7 @@ public class LobbyMergeService {
             }
 
             mergeLobbiesForGame(lobbiesForGame);
-            log.info("Merged {} lobbies for game {}", lobbiesForGame.size(), entry.getKey().id());
+            log.info("Merged {} lobbies for game {}", lobbiesForGame.size(), entry.getKey().value());
 
         }
         log.info("Lobby merge process finished.");
@@ -64,7 +64,7 @@ public class LobbyMergeService {
                 .collect(Collectors.toCollection(ArrayList::new));
 
         if (remaining.isEmpty()) {
-            log.debug("No eligible lobbies to merge for game {}", lobbiesForGame.get(0).getGameId().id());
+            log.debug("No eligible lobbies to merge for game {}", lobbiesForGame.get(0).getGameId().value());
             return;
         }
 

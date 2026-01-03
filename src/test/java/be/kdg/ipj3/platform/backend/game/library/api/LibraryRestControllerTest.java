@@ -5,7 +5,7 @@ import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.
 import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameDto;
 import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameSpecsDto;
 import be.kdg.ipj3.platform.backend.game.library.application.LibraryQueryService;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import com.google.cloud.storage.Storage;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
