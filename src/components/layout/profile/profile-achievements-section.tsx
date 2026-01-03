@@ -9,6 +9,8 @@ import SecurityContext from '@/context/security/security-context';
 import type { User } from '@/model/user';
 import type { Achievement } from '@/model/achievement';
 import type { Game } from '@/model/game';
+import EmptyStateMessage from '@/components/layout/empty-state-message.tsx';
+import { Trophy } from 'lucide-react';
 
 interface ProfileAchievementsSectionProps {
   user: User | undefined;
@@ -114,7 +116,7 @@ export function ProfileAchievementsSection({
     return (
       <section>
         <h2 className="text-2xl text-accent-foreground mb-3">Achievements</h2>
-        <p className="text-muted-foreground">No achievements yet.</p>
+        <EmptyStateMessage icon={Trophy} title="No achievements Found" />
       </section>
     );
   }

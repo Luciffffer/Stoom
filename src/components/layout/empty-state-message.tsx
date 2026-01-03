@@ -4,7 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 interface EmptyStateMessageProps {
   icon: LucideIcon;
   title: string;
-  description: string;
+  description?: string;
   buttonText?: string;
   onButtonClick?: () => void;
   className?: string;
