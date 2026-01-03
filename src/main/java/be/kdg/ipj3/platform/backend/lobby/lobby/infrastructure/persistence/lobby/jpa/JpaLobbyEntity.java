@@ -41,7 +41,7 @@ public class JpaLobbyEntity {
             name = "lobby_human_players",
             joinColumns = @JoinColumn(name = "lobby_id"),
             uniqueConstraints = {
-                    @UniqueConstraint(columnNames = { "lobby_id", "user_id" })
+                    @UniqueConstraint(columnNames = {"lobby_id", "user_id"})
             }
     )
     private List<JpaHumanPlayerEmbeddable> humanPlayers;
@@ -52,6 +52,12 @@ public class JpaLobbyEntity {
             joinColumns = @JoinColumn(name = "lobby_id")
     )
     private List<JpaAiPlayerEmbeddable> aiPlayers;
+
+    @Column(nullable = false)
+    private boolean matchIntegrityViolation;
+
+    @Column
+    private String matchIntegrityViolationMessage;
 
     @Column
     private String inviteCode;
@@ -74,6 +80,8 @@ public class JpaLobbyEntity {
             UUID matchId,
             List<JpaHumanPlayerEmbeddable> humanPlayers,
             List<JpaAiPlayerEmbeddable> aiPlayers,
+            boolean matchIntegrityViolation,
+            String matchIntegrityViolationMessage,
             String inviteCode,
             LobbyStatus lobbyStatus,
             LocalDateTime lastUpdatedAt,
@@ -87,6 +95,8 @@ public class JpaLobbyEntity {
         this.matchId = matchId;
         this.humanPlayers = humanPlayers;
         this.aiPlayers = aiPlayers;
+        this.matchIntegrityViolation = matchIntegrityViolation;
+        this.matchIntegrityViolationMessage = matchIntegrityViolationMessage;
         this.inviteCode = inviteCode;
         this.lobbyStatus = lobbyStatus;
         this.lastUpdatedAt = lastUpdatedAt;
@@ -110,6 +120,8 @@ public class JpaLobbyEntity {
                 lobby.getAiPlayers().stream()
                         .map(JpaAiPlayerEmbeddable::fromDomain)
                         .toList(),
+                lobby.isMatchIntegrityViolation(),
+                lobby.getMatchIntegrityViolationMessage(),
                 lobby.getInviteCode(),
                 lobby.getStatus(),
                 lobby.getLastUpdatedAt(),
@@ -131,6 +143,8 @@ public class JpaLobbyEntity {
                 aiPlayers.stream()
                         .map(JpaAiPlayerEmbeddable::toDomain)
                         .toList(),
+                matchIntegrityViolation,
+                matchIntegrityViolationMessage,
                 inviteCode,
                 lobbyStatus,
                 lastUpdatedAt,

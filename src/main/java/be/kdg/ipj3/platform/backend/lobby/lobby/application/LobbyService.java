@@ -60,16 +60,6 @@ public class LobbyService {
         return new LobbyWithPlayerProjectionData(lobby, fetchProjectionsForLobby(lobby));
     }
 
-//    // TODO: check if this one can be fully removed
-//    public Lobby getLobbyByPlayerId(PlayerId playerId) {
-//        log.debug("Retrieving lobby for playerId: {}", playerId);
-//        return lobbyRepository.findLobbyByPlayerId(playerId)
-//                .orElseThrow(() -> {
-//                    log.warn("No lobby found for playerId: {}", playerId);
-//                    return new NotFoundException("Player is not in a lobby");
-//                });
-//    }
-
     public LobbyWithPlayerProjectionData getLastLobbyByPlayerIdAndGameIdWithProjections(PlayerId playerId, GameId gameId) {
         Lobby lobby = getLastLobbyByPlayerIdAndGameId(playerId, gameId);
         return new LobbyWithPlayerProjectionData(lobby, fetchProjectionsForLobby(lobby));

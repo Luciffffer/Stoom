@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.game.jpa;
 
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.MultiplayerType;
 import be.kdg.ipj3.platform.backend.game.api.GameId;
 import jakarta.persistence.*;
 
@@ -32,6 +33,10 @@ public class JpaGameEntity {
     @Column(nullable = false)
     private String frontendPlayMountUrl;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private MultiplayerType multiplayerType;
+
     @Column(nullable = false)
     private int version;
 
@@ -49,6 +54,7 @@ public class JpaGameEntity {
             String baseUrl,
             String healthCheckUrl,
             String frontendPlayMountUrl,
+            MultiplayerType multiplayerType,
             int version,
             LocalDateTime registeredAt,
             LocalDateTime lastUpdatedAt
@@ -58,6 +64,7 @@ public class JpaGameEntity {
         this.baseUrl = baseUrl;
         this.healthCheckUrl = healthCheckUrl;
         this.frontendPlayMountUrl = frontendPlayMountUrl;
+        this.multiplayerType = multiplayerType;
         this.version = version;
         this.registeredAt = registeredAt;
         this.lastUpdatedAt = lastUpdatedAt;
@@ -90,6 +97,7 @@ public class JpaGameEntity {
                 this.baseUrl,
                 this.healthCheckUrl,
                 this.frontendPlayMountUrl,
+                this.multiplayerType,
                 this.information.toDomain(),
                 this.achievements.stream()
                         .map(JpaAchievementEntity::toDomain)
@@ -109,6 +117,7 @@ public class JpaGameEntity {
                 game.getBaseUrl(),
                 game.getHealthCheckUrl(),
                 game.getFrontendPlayMountUrl(),
+                game.getMultiplayerType(),
                 game.getVersion(),
                 game.getRegisteredAt(),
                 game.getLastUpdatedAt()

@@ -33,6 +33,9 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
     private final List<HumanPlayer> humanPlayers;
     private final List<AiPlayer> aiPlayers;
 
+    private boolean matchIntegrityViolation;
+    private String matchIntegrityViolationMessage;
+
     private final String inviteCode;
     private LobbyStatus status;
 
@@ -49,6 +52,8 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
             MatchId matchId,
             List<HumanPlayer> players,
             List<AiPlayer> aiPlayers,
+            boolean matchIntegrityViolation,
+            String matchIntegrityViolationMessage,
             String inviteCode,
             LobbyStatus status,
             LocalDateTime lastUpdatedAt,
@@ -69,6 +74,8 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
         this.matchId = matchId;
         this.humanPlayers = new ArrayList<>(players);
         this.aiPlayers = new ArrayList<>(aiPlayers);
+        this.matchIntegrityViolation = matchIntegrityViolation;
+        this.matchIntegrityViolationMessage = matchIntegrityViolationMessage;
         this.inviteCode = inviteCode;
         this.status = status;
         this.lastUpdatedAt = lastUpdatedAt;
@@ -99,6 +106,8 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
                 null,
                 initialPlayers,
                 new ArrayList<>(),
+                false,
+                null,
                 inviteCode,
                 LobbyStatus.PREGAME,
                 LocalDateTime.now(),
@@ -357,4 +366,21 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
     public ConversationId getConversationId() {
         return conversationId;
     }
+
+    public boolean isMatchIntegrityViolation() {
+        return matchIntegrityViolation;
+    }
+
+    public void handleIntegrityIssue(final boolean hasIntegrityIssue, final String integrityIssue) {
+        this.matchIntegrityViolation = hasIntegrityIssue;
+        this.matchIntegrityViolationMessage = integrityIssue;
+
+        addDomainEvent(new LobbyUpdatedEvent(this.id));
+    }
+
+    public String getMatchIntegrityViolationMessage() {
+        return matchIntegrityViolationMessage;
+    }
+
+
 }

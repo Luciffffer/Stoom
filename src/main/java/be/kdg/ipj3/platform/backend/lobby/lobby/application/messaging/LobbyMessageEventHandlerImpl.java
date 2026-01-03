@@ -99,4 +99,26 @@ public class LobbyMessageEventHandlerImpl implements LobbyMessageEventHandler {
         log.info("Lobby with ID {} marked as finished", lobby.getId().id());
     }
 
+    @Override
+    public void handleMatchIntegrityIssue(MatchId matchId, boolean hasIntegrityIssue, String integrityIssue) {
+        // Find lobby
+        var lobbyOpt = lobbies.findByMatchId(matchId);
+
+        if (lobbyOpt.isEmpty()) {
+            log.warn("Lobby with match ID {} not found for match integrity issue handling", matchId.value());
+            // Do nothing
+            return;
+        }
+
+        var lobby = lobbyOpt.get();
+
+        // Handle integrity issue
+        lobby.handleIntegrityIssue(hasIntegrityIssue, integrityIssue);
+
+        // Save lobby
+        lobbies.save(lobby);
+        domainEventPublisher.publishEvents(lobby);
+
+        log.info("Lobby with ID {} handled integrity issue: {}", lobby.getId().id(), integrityIssue);
+    }
 }

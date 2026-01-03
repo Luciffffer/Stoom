@@ -19,6 +19,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
     private String baseUrl;
     private String healthCheckUrl;
     private String frontendPlayMountUrl;
+    private MultiplayerType multiplayerType;
     private GameInformation gameInformation;
     private List<Achievement> achievements;
     private List<AiBot> supportedAiBots;
@@ -32,6 +33,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
             final String baseUrl,
             final String healthCheckUrl,
             final String frontendPlayMountUrl,
+            final MultiplayerType multiplayerType,
             final GameInformation gameInformation,
             final List<Achievement> achievements,
             final List<AiBot> supportedAiBots) {
@@ -40,6 +42,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         this.baseUrl = baseUrl;
         this.healthCheckUrl = healthCheckUrl;
         this.frontendPlayMountUrl = frontendPlayMountUrl;
+        this.multiplayerType = multiplayerType;
         this.gameInformation = gameInformation;
         this.achievements = new ArrayList<>(achievements);
         this.supportedAiBots = new ArrayList<>(supportedAiBots);
@@ -53,6 +56,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
             final String baseUrl,
             final String healthCheckUrl,
             final String frontendPlayMountUrl,
+            final MultiplayerType multiplayerType,
             final GameInformation gameInformation,
             final List<Achievement> achievements,
             final List<AiBot> supportedAiBots,
@@ -63,6 +67,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         this.baseUrl = baseUrl;
         this.healthCheckUrl = healthCheckUrl;
         this.frontendPlayMountUrl = frontendPlayMountUrl;
+        this.multiplayerType = multiplayerType;
         this.gameInformation = gameInformation;
         this.achievements = new ArrayList<>(achievements);
         this.supportedAiBots = new ArrayList<>(supportedAiBots);
@@ -77,6 +82,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
             final String newBaseUrl,
             final String newHealthCheckUrl,
             final String frontendPlayMountUrl,
+            final MultiplayerType multiplayerType,
             final GameInformation newGameInformation,
             final List<Achievement> newAchievements,
             final List<AiBot> newSupportedAiBots) {
@@ -87,6 +93,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         this.baseUrl = newBaseUrl;
         this.healthCheckUrl = newHealthCheckUrl;
         this.frontendPlayMountUrl = frontendPlayMountUrl;
+        this.multiplayerType = multiplayerType;
         this.gameInformation = newGameInformation;
         this.achievements = new ArrayList<>(newAchievements);
         this.supportedAiBots = new ArrayList<>(newSupportedAiBots);
@@ -118,6 +125,10 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
 
     public String getFrontendPlayMountUrl() {
         return frontendPlayMountUrl;
+    }
+
+    public MultiplayerType getMultiplayerType() {
+        return multiplayerType;
     }
 
     public GameInformation getGameInformation() {

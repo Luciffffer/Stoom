@@ -4,6 +4,7 @@ import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvide
 import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.ChatBotClient;
 import be.kdg.ipj3.platform.backend.game.api.dtos.GameDto;
 import be.kdg.ipj3.platform.backend.game.api.dtos.GameSpecsDto;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.MultiplayerType;
 import be.kdg.ipj3.platform.backend.game.library.application.LibraryQueryService;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 import com.google.cloud.storage.Storage;
@@ -183,6 +184,7 @@ class LibraryRestControllerTest {
                 List.of(),
                 List.of(),
                 true,
+                MultiplayerType.ONLINE,
                 java.time.LocalDateTime.now(),
                 "http://localhost:8080/mount",
                 false

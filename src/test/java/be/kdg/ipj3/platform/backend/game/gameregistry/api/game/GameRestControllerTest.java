@@ -7,6 +7,7 @@ import be.kdg.ipj3.platform.backend.game.api.dtos.AiBotDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.web.dto.GameRegistrationRequest;
 import be.kdg.ipj3.platform.backend.game.api.dtos.GameSpecsDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
+import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.MultiplayerType;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
@@ -180,6 +181,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
                 1,
+                MultiplayerType.ONLINE,
                 new GameSpecsDto(
                         "Chess",
                         "Classic Chess game",
@@ -267,6 +269,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
                 1,
+                MultiplayerType.ONLINE,
                 new GameSpecsDto(
                         "Puzzle Game",
                         "Challenging puzzle game",
@@ -326,6 +329,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
                 1,
+                MultiplayerType.ONLINE,
                 new GameSpecsDto(
                         "Chess",
                         "Classic Chess game",
@@ -413,6 +417,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
                 1,
+                MultiplayerType.ONLINE,
                 new GameSpecsDto(
                         "Chess",
                         "Classic Chess game",
@@ -475,6 +480,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
                 1,
+                MultiplayerType.ONLINE,
                 new GameSpecsDto(
                         "Chess",
                         "Classic Chess game",
@@ -538,6 +544,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
                 1,
+                MultiplayerType.ONLINE,
                 new GameSpecsDto(
                         "Chess",
                         "Classic Chess game",
@@ -601,6 +608,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
                 1,
+                MultiplayerType.ONLINE,
                 new GameSpecsDto(
                         "Checkers",
                         "Classic Checkers game",
@@ -660,6 +668,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
                 2,
+                MultiplayerType.ONLINE,
                 new GameSpecsDto(
                         "Checkers Deluxe",
                         "Enhanced Checkers game",
@@ -742,6 +751,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Game One",
                         "First Game",
@@ -783,6 +793,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Game Two",
                         "Second Game",
@@ -851,6 +862,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Checkers",
                         "First Game",
@@ -892,6 +904,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Chess",
                         "Second Game",
@@ -945,6 +958,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Checkers",
                         "First Game",
@@ -986,6 +1000,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Chess",
                         "Second Game",
@@ -1038,6 +1053,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Game One",
                         "First Game",
@@ -1079,6 +1095,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Game Two",
                         "Second Game",
@@ -1120,6 +1137,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Game Three",
                         "Third Game",
@@ -1173,6 +1191,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Game One",
                         "First Game",
@@ -1214,6 +1233,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Game Two",
                         "Second Game",

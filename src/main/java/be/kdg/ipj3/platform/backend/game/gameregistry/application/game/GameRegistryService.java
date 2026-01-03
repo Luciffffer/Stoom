@@ -114,6 +114,7 @@ public class GameRegistryService {
                         gameRegistrationRequest.baseUrl(),
                         gameRegistrationRequest.healthCheckUrl(),
                         gameRegistrationRequest.frontendPlayMountUrl(),
+                        gameRegistrationRequest.multiplayerType(),
                         new GameInformation(
                                 gameRegistrationRequest.gameSpecs().title(),
                                 gameRegistrationRequest.gameSpecs().description(),
@@ -124,34 +125,22 @@ public class GameRegistryService {
                                         .map(Category::new)
                                         .collect(Collectors.toSet()),
                                 new Money(gameRegistrationRequest.gameSpecs().price()),
-                                game.getGameInformation().rulesDocumentId() // remain the same
+                                gameRegistrationRequest.gameRules()
                         ),
                         achievements,
                         aiBots
                 );
             }
         } else {
-            // Create new game
             game = createNewGame(gameRegistrationRequest);
         }
 
         games.save(game);
-        healthRepository.initializeGame(game.getGameId(), game.getHealthCheckUrl());
-
-        log.info("publishing GameRulesCreatedModuleEvent for game {} with document {}", game.getGameId().value(), game.getGameInformation().rulesDocumentId());
-        eventPublisher.publishEvent(
-                new GameRulesCreatedModuleEvent(
-                        game.getGameId(),
-                        gameRegistrationRequest.gameRules(),
-                        game.getGameInformation().rulesDocumentId())
-        );
-
         return game;
     }
 
     private Game createNewGame(GameRegistrationRequest gameRegistrationRequest) {
         var imageAssets = transferImages(gameRegistrationRequest);
-
 
         return new Game(
                 new GameId(gameRegistrationRequest.gameId()),
@@ -159,6 +148,7 @@ public class GameRegistryService {
                 gameRegistrationRequest.baseUrl(),
                 gameRegistrationRequest.healthCheckUrl(),
                 gameRegistrationRequest.frontendPlayMountUrl(),
+                gameRegistrationRequest.multiplayerType(),
                 new GameInformation(
                         gameRegistrationRequest.gameSpecs().title(),
                         gameRegistrationRequest.gameSpecs().description(),
@@ -169,8 +159,7 @@ public class GameRegistryService {
                                 .map(Category::new)
                                 .collect(Collectors.toSet()),
                         new Money(gameRegistrationRequest.gameSpecs().price()),
-                        null
-
+                        gameRegistrationRequest.gameRules()
                 ),
                 createAchievements(gameRegistrationRequest),
                 createAiBots(gameRegistrationRequest)

@@ -13,7 +13,8 @@ INSERT INTO platform.games (
                             publisher,
                             title,
                             price,
-                            frontend_play_mount_url
+                            frontend_play_mount_url,
+                            multiplayer_type
 ) VALUES (
           2,
           1,
@@ -28,7 +29,8 @@ INSERT INTO platform.games (
           'Stoom',
           'Tic Tac Teen',
           1.99,
-          'http://localhost:5174/play/tictactoe/match'
+          'http://localhost:5174/play/tictactoe/match',
+          'ONLINE'
 );
 
 

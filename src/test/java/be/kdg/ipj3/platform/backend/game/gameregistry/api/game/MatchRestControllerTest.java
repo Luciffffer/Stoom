@@ -91,6 +91,7 @@ class MatchRestControllerTest {
                 "http://tictactoe-service:8080",
                 "http://localhost:8081/health",
                 "http://localhost:8081/frontend",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Tic Tac Toe",
                         "Classic Tic Tac Toe game",
