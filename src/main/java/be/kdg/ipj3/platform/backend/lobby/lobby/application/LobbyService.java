@@ -2,12 +2,12 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 
 import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameApi;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
-import be.kdg.ipj3.platform.backend.user.internalapi.FriendApi;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserView;
+import be.kdg.ipj3.platform.backend.game.api.GameApi;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.user.api.FriendApi;
+import be.kdg.ipj3.platform.backend.user.api.UserApi;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserView;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
@@ -126,7 +126,7 @@ public class LobbyService {
         Lobby lobby = getActiveLobby(playerId, gameId);
 
         // Validate that the aiTypeId exists in the game's supportedAiBots
-        if (!gameApi.isValidAiTypeId(gameId.id(), aiTypeId)) {
+        if (!gameApi.isValidAiTypeId(gameId.value(), aiTypeId)) {
             log.warn("Invalid AI type ID '{}' for game '{}'", aiTypeId, gameId);
             throw new IllegalArgumentException(
                     "AI type '" + aiTypeId + "' is not supported by game '" + gameId + "'");

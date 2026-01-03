@@ -9,7 +9,6 @@ import jakarta.annotation.PostConstruct;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.context.annotation.Profile;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
@@ -27,7 +26,7 @@ public class SendGridEmailSender implements EmailSender {
 
     private final String apiKey;
     private final String senderEmail;
-    private boolean enabled;
+    private final boolean enabled;
 
     public SendGridEmailSender(
             @Value("${email.sendgrid.api-key:}") String apiKey, // fallback to empty string
@@ -98,7 +97,6 @@ public class SendGridEmailSender implements EmailSender {
             return CompletableFuture.completedFuture(success);
 
         } catch (Exception e) {
-            e.printStackTrace();
             log.error("Failed to send email via SendGrid", e);
             return CompletableFuture.completedFuture(false);
         }

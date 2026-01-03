@@ -9,11 +9,11 @@ import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendReque
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestStatus;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipRepository;
-import be.kdg.ipj3.platform.backend.user.internalapi.CosmeticDto;
-import be.kdg.ipj3.platform.backend.user.internalapi.CosmeticTypeDto;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserCosmeticApi;
+import be.kdg.ipj3.platform.backend.user.api.dtos.CosmeticDto;
+import be.kdg.ipj3.platform.backend.user.api.dtos.CosmeticTypeDto;
+import be.kdg.ipj3.platform.backend.user.api.UserCosmeticApi;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

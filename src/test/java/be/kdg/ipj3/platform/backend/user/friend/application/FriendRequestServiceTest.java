@@ -9,12 +9,12 @@ import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendReque
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestStatus;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipRepository;
-import be.kdg.ipj3.platform.backend.user.internalapi.CosmeticTypeDto;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserCosmeticApi;
+import be.kdg.ipj3.platform.backend.user.api.dtos.CosmeticTypeDto;
+import be.kdg.ipj3.platform.backend.user.api.UserCosmeticApi;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Name;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Username;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,9 +30,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;

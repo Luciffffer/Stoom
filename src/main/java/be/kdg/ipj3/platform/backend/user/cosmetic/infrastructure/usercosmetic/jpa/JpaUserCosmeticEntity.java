@@ -3,7 +3,7 @@ package be.kdg.ipj3.platform.backend.user.cosmetic.infrastructure.usercosmetic.j
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticId;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.usercosmetic.UserCosmetic;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.usercosmetic.UserCosmeticId;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;

@@ -2,17 +2,17 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.application.game;
 
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
-import be.kdg.ipj3.platform.backend.game.gameregistry.api.game.dto.*;
-import be.kdg.ipj3.platform.backend.game.internalapi.events.GameRulesCreatedModuleEvent;
+import be.kdg.ipj3.platform.backend.game.gameregistry.api.web.dto.*;
+import be.kdg.ipj3.platform.backend.game.api.events.GameRulesCreatedModuleEvent;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.*;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.aibot.AiBot;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.aibot.AiBotId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.health.GameHealthRepository;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
-import be.kdg.ipj3.platform.backend.user.internalapi.FavouriteGameApi;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.user.api.FavouriteGameApi;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -71,13 +71,11 @@ public class GameRegistryService {
 
 
     public Set<String> getFavoriteGameIdsForUser(UserId userId) {
-        var favouriteIds = userId != null
+        return userId != null
                 ? Set.copyOf(favouriteGameApi.getFavouriteGameIdsForUser(userId).stream()
                 .map(GameId::value)
                 .toList())
                 : Set.<String>of();
-
-        return favouriteIds;
     }
 
     public List<Game> searchGames(GameQuery query) {
@@ -140,7 +138,7 @@ public class GameRegistryService {
         games.save(game);
         healthRepository.initializeGame(game.getGameId(), game.getHealthCheckUrl());
 
-        log.info("publishing GameRulesCreatedModuleEvent for game {} with document", game.getGameId().value(), game.getGameInformation().rulesDocumentId());
+        log.info("publishing GameRulesCreatedModuleEvent for game {} with document {}", game.getGameId().value(), game.getGameInformation().rulesDocumentId());
         eventPublisher.publishEvent(
                 new GameRulesCreatedModuleEvent(
                         game.getGameId(),

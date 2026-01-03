@@ -10,13 +10,13 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegis
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
 import be.kdg.ipj3.platform.backend.game.order.application.dtos.CheckoutSessionDto;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.game.order.application.dtos.OrderDto;
 import be.kdg.ipj3.platform.backend.game.order.domain.*;
 import be.kdg.ipj3.platform.backend.game.order.domain.exception.UserAlreadyOwnsGameException;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserView;
+import be.kdg.ipj3.platform.backend.user.api.UserApi;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserView;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -32,7 +32,6 @@ import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 

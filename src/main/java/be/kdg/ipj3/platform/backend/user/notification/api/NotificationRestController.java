@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.user.notification.api;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.notification.application.dto.NotificationDto;
 import be.kdg.ipj3.platform.backend.user.notification.api.dto.UpdateNotificationDto;
 import be.kdg.ipj3.platform.backend.user.notification.application.NotificationService;

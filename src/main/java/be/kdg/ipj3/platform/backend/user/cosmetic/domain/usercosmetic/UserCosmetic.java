@@ -1,15 +1,15 @@
 package be.kdg.ipj3.platform.backend.user.cosmetic.domain.usercosmetic;
 
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticId;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 
 import java.time.LocalDateTime;
 
 public class UserCosmetic {
-    private UserCosmeticId id;
-    private CosmeticId cosmeticId;
+    private final UserCosmeticId id;
+    private final CosmeticId cosmeticId;
     private UserId userId;
-    private LocalDateTime purchasedAt;
+    private final LocalDateTime purchasedAt;
     private int tokensPaid;
     private boolean active;
 

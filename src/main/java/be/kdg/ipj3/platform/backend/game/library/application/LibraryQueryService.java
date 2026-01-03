@@ -6,13 +6,13 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.application.health.GameHea
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameQuery;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameRepository;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
-import be.kdg.ipj3.platform.backend.game.internalapi.dtos.GameDto;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.game.api.dtos.GameDto;
 import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderRepository;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderStatus;
-import be.kdg.ipj3.platform.backend.user.internalapi.FavouriteGameApi;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.FavouriteGameApi;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import org.springframework.stereotype.Service;
 import java.util.HashSet;
 import java.util.List;

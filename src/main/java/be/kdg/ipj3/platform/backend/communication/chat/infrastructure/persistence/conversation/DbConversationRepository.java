@@ -2,11 +2,11 @@ package be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persisten
 
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationType;
-import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
+import be.kdg.ipj3.platform.backend.communication.api.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
 import be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persistence.conversation.jpa.JpaConversationEntity;
 import be.kdg.ipj3.platform.backend.communication.chat.infrastructure.persistence.conversation.jpa.JpaConversationRepository;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 

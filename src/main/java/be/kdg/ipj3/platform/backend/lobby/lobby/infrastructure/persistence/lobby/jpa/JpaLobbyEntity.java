@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.persistence.lobby.jpa;
 
-import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.communication.api.ConversationId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyStatus;
@@ -26,13 +26,11 @@ public class JpaLobbyEntity {
     @Enumerated(EnumType.STRING)
     private LobbyType lobbyType;
 
-    @Column(nullable = true)
     private String errorMessage;
 
     @Column(nullable = false)
     private int maxPlayers;
 
-    @Column(nullable = true)
     private UUID matchId;
 
     @Column(nullable = true)
@@ -101,7 +99,7 @@ public class JpaLobbyEntity {
 
         return new JpaLobbyEntity(
                 lobby.getId().id(),
-                lobby.getGameId().id(),
+                lobby.getGameId().value(),
                 lobby.getType(),
                 lobby.getErrorMessage(),
                 lobby.getMaxPlayers(),

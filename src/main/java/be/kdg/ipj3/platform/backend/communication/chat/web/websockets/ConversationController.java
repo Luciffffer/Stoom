@@ -1,14 +1,13 @@
 package be.kdg.ipj3.platform.backend.communication.chat.web.websockets;
 
-import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.RedisWebSocketMessagePublisher;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketMessagePublisher;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketTopics;
 import be.kdg.ipj3.platform.backend.communication.chat.application.MessageService;
-import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
+import be.kdg.ipj3.platform.backend.communication.api.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.Message;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.MessageDto;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.messaging.handler.annotation.DestinationVariable;

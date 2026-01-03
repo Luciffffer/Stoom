@@ -1,6 +1,6 @@
 package be.kdg.ipj3.platform.backend.communication.chat.domain.message;
-import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.communication.api.ConversationId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 
 import java.time.LocalDateTime;

@@ -1,7 +1,5 @@
 package be.kdg.ipj3.platform.backend.game.order.api;
 
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.exception.AchievementNotInGameException;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.exception.ImageTransferException;
 import be.kdg.ipj3.platform.backend.game.order.domain.exception.UserAlreadyOwnsGameException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

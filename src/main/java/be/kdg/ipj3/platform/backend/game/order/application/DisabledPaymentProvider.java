@@ -6,7 +6,6 @@ import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import jakarta.annotation.PostConstruct;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -27,7 +26,7 @@ public class DisabledPaymentProvider implements PaymentProvider {
         log.fatal("⚠️⚠️⚠️ Payment provider is DISABLED. All orders will be automatically marked as PAID! ⚠️⚠️⚠️");
     }
 
-    private String baseUrl;
+    private final String baseUrl;
 
     public DisabledPaymentProvider(PaymentConfig paymentConfig) {
         this.baseUrl = paymentConfig.getFrontendBaseUrl();

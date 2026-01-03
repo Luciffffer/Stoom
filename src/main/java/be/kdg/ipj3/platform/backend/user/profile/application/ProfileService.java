@@ -4,7 +4,7 @@ import be.kdg.ipj3.platform.backend.common.application.exception.ImageUploadExce
 import be.kdg.ipj3.platform.backend.common.application.exception.InvalidFileTypeException;
 import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.application.identity.IdentityProviderSyncService;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.Visibility;

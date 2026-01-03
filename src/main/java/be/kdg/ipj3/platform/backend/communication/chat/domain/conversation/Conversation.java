@@ -1,9 +1,9 @@
 package be.kdg.ipj3.platform.backend.communication.chat.domain.conversation;
 
 import be.kdg.ipj3.platform.backend.common.domain.AggregateRoot;
-import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.communication.api.ConversationId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -45,7 +45,7 @@ public class Conversation extends AggregateRoot {
         if (type == ConversationType.DIRECT && participants.size() != 2) {
         throw new IllegalArgumentException("A direct conversation must have exactly 2 participants.");
         }
-        if (type == ConversationType.GROUP && participants.size() < 1) {
+        if (type == ConversationType.GROUP && participants.isEmpty()) {
             throw new IllegalArgumentException("A group chat must have at least 1 participants.");
         }
         if(type == ConversationType.AIBOT && participants.size() != 1) {

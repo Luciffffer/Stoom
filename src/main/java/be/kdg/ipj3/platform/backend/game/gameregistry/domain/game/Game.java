@@ -2,7 +2,7 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.domain.game;
 
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.aibot.AiBot;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 
@@ -23,7 +23,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
     private List<Achievement> achievements;
     private List<AiBot> supportedAiBots;
 
-    private LocalDateTime registeredAt;
+    private final LocalDateTime registeredAt;
     private LocalDateTime lastUpdatedAt;
 
     public Game(

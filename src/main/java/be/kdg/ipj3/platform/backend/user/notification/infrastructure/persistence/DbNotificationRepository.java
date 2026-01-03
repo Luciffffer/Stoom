@@ -1,6 +1,6 @@
 package be.kdg.ipj3.platform.backend.user.notification.infrastructure.persistence;
 
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.notification.domain.Notification;
 import be.kdg.ipj3.platform.backend.user.notification.domain.NotificationId;
 import be.kdg.ipj3.platform.backend.user.notification.domain.NotificationRepository;
