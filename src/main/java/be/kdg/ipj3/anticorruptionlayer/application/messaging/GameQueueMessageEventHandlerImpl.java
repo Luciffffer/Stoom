@@ -54,6 +54,7 @@ public class GameQueueMessageEventHandlerImpl implements GameQueueMessageEventHa
             matches.save(match);
             domainEventPublisher.publishEvents(match);
 
+            //ToDo: why are we publishing the event here again?
             publisher.publishMatchCreated(
                     new GameMatchCreatedMessage(
                             gameId,
