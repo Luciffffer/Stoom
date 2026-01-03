@@ -110,7 +110,7 @@ function Play() {
               </Button>
             </div>
           )}
-          <div className="sm:hidden lg:block w-full">
+          <div className="hidden lg:block w-full">
             <Button
               variant="outline"
               size="lg"
