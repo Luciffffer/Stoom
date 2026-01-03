@@ -9,6 +9,7 @@ interface EmptyStateMessageProps {
   onButtonClick?: () => void;
   className?: string;
   fullWidth?: boolean;
+  size?: 'sm' | 'md' | 'lg';
 }
 
 export default function EmptyStateMessage({
@@ -19,14 +20,47 @@ export default function EmptyStateMessage({
   onButtonClick,
   className = '',
   fullWidth = false,
+  size = 'lg',
 }: EmptyStateMessageProps) {
+  const sizeClasses = {
+    sm: {
+      icon: 'w-5 h-5',
+      iconContainer: 'p-2',
+      title: 'text-base text-muted-foreground',
+      description: 'text-xs max-w-xs opacity-50',
+      padding: 'py-6',
+    },
+    md: {
+      icon: 'w-7 h-7',
+      iconContainer: 'p-3.5',
+      title: 'text-lg',
+      description: 'text-sm max-w-md',
+      padding: 'py-12',
+    },
+    lg: {
+      icon: 'w-8 h-8',
+      iconContainer: 'p-4',
+      title: 'text-lg',
+      description: 'text-sm max-w-sm',
+      padding: 'py-16',
+    },
+  };
+
+  const currentSize = sizeClasses[size];
+
   const content = (
     <>
-      <div className="rounded-full bg-muted p-4 mb-4">
-        <Icon className="w-8 h-8 text-muted-foreground" />
+      <div
+        className={`rounded-full bg-muted ${currentSize.iconContainer} mb-4`}
+      >
+        <Icon className={`${currentSize.icon} text-muted-foreground`} />
       </div>
-      <p className="text-lg font-medium text-foreground mb-1">{title}</p>
-      <p className="text-sm text-muted-foreground text-center max-w-sm mb-6">
+      <p className={`${currentSize.title} font-medium text-foreground mb-1`}>
+        {title}
+      </p>
+      <p
+        className={`${currentSize.description} text-muted-foreground text-center mb-6`}
+      >
         {description}
       </p>
       {buttonText && onButtonClick && (
@@ -42,7 +76,7 @@ export default function EmptyStateMessage({
     return (
       <li className="col-span-full">
         <div
-          className={`w-full flex flex-col items-center justify-center py-16 px-4 ${className}`}
+          className={`w-full flex flex-col items-center justify-center ${currentSize.padding} px-4 ${className}`}
         >
           {content}
         </div>
@@ -52,7 +86,7 @@ export default function EmptyStateMessage({
 
   return (
     <div
-      className={`w-full flex flex-col items-center justify-center py-16 px-4 ${className}`}
+      className={`w-full flex flex-col items-center justify-center ${currentSize.padding} px-4 ${className}`}
     >
       {content}
     </div>
