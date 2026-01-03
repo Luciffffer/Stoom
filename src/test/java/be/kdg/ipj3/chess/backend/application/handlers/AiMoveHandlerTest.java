@@ -8,6 +8,7 @@ import be.kdg.ipj3.chess.backend.domain.exception.ServiceUnavailableException;
 import be.kdg.ipj3.chess.backend.domain.match.Match;
 import be.kdg.ipj3.chess.backend.domain.match.MatchId;
 import be.kdg.ipj3.chess.backend.domain.match.MatchRepository;
+import be.kdg.ipj3.chess.backend.domain.match.MoveRecord;
 import be.kdg.ipj3.chess.backend.domain.match.board.Board;
 import be.kdg.ipj3.chess.backend.domain.match.board.Color;
 import be.kdg.ipj3.chess.backend.domain.match.board.Move;
@@ -16,6 +17,7 @@ import be.kdg.ipj3.chess.backend.domain.match.events.MoveMadeEvent;
 import be.kdg.ipj3.chess.backend.domain.match.player.Player;
 import be.kdg.ipj3.chess.backend.domain.match.service.GameStatusEvaluator;
 import be.kdg.ipj3.chess.backend.domain.match.service.MoveValidator;
+import be.kdg.ipj3.chess.backend.domain.user.UserId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -73,7 +75,7 @@ class AiMoveHandlerTest {
     @Test
     void shouldProcessAiMoveSuccessfully_WhenHumanPlayerMakesValidMove() {
         // Given
-        var event = new MoveMadeEvent(matchId, mock(Move.class), Color.WHITE);
+        var event = new MoveMadeEvent(matchId, mock(MoveRecord.class), new UserId(UUID.randomUUID()));
         var aiPlayer = mock(Player.class);
 
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
@@ -123,7 +125,7 @@ class AiMoveHandlerTest {
     @Test
     void shouldRetryAndApplyMove_WhenAiReturnsIllegalMoveOnce() {
         // Given
-        var event = new MoveMadeEvent(matchId, mock(Move.class), Color.WHITE);
+        var event = new MoveMadeEvent(matchId, mock(MoveRecord.class), new UserId(UUID.randomUUID()));
         var aiPlayer = mock(Player.class);
         var validMove = mock(Move.class);
 
@@ -157,7 +159,7 @@ class AiMoveHandlerTest {
     @Test
     void shouldAbortMatch_WhenAiReturnsIllegalMoveThreeTimes() {
         // Given
-        var event = new MoveMadeEvent(matchId, mock(Move.class), Color.WHITE);
+        var event = new MoveMadeEvent(matchId, mock(MoveRecord.class), new UserId(UUID.randomUUID()));
         var aiPlayer = mock(Player.class);
 
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
@@ -186,7 +188,7 @@ class AiMoveHandlerTest {
     @Test
     void shouldAbortMatch_WhenAiServiceIsCompletelyUnreachable() {
         // Given
-        var event = new MoveMadeEvent(matchId, mock(Move.class), Color.WHITE);
+        var event = new MoveMadeEvent(matchId, mock(MoveRecord.class), new UserId(UUID.randomUUID()));
         var aiPlayer = mock(Player.class);
 
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
@@ -214,7 +216,7 @@ class AiMoveHandlerTest {
     @Test
     void shouldSkipAiMove_WhenMatchIsNotOngoing() {
         // Given
-        var event = new MoveMadeEvent(matchId, mock(Move.class), Color.WHITE);
+        var event = new MoveMadeEvent(matchId, mock(MoveRecord.class), new UserId(UUID.randomUUID()));
 
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
         when(match.isOngoing()).thenReturn(false);
@@ -232,7 +234,7 @@ class AiMoveHandlerTest {
     @Test
     void shouldSkipAiMove_WhenNextPlayerIsHuman() {
         // Given
-        var event = new MoveMadeEvent(matchId, mock(Move.class), Color.WHITE);
+        var event = new MoveMadeEvent(matchId, mock(MoveRecord.class), new UserId(UUID.randomUUID()));
         var humanPlayer = mock(Player.class);
 
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
@@ -253,7 +255,7 @@ class AiMoveHandlerTest {
     @Test
     void shouldSkipAiMove_WhenMatchNotFound() {
         // Given
-        var event = new MoveMadeEvent(matchId, mock(Move.class), Color.WHITE);
+        var event = new MoveMadeEvent(matchId, mock(MoveRecord.class), new UserId(UUID.randomUUID()));
 
         when(matchRepository.findById(matchId)).thenReturn(Optional.empty());
 

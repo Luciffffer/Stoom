@@ -3,6 +3,7 @@ package be.kdg.ipj3.chess.backend.application.match.query;
 import be.kdg.ipj3.chess.backend.domain.match.MatchId;
 import be.kdg.ipj3.chess.backend.domain.match.MatchResult;
 import be.kdg.ipj3.chess.backend.domain.match.MatchStatus;
+import be.kdg.ipj3.chess.backend.domain.match.MoveRecord;
 import be.kdg.ipj3.chess.backend.domain.match.board.Move;
 
 import java.net.URI;
@@ -15,7 +16,7 @@ public record MatchStateDto(
     MatchResult matchResult,
     PlayerDto whitePlayer,
     PlayerDto blackPlayer,
-    MoveDto lastMove,
+    MoveRecord lastMove,
     Instant deadlineForNextMove,
     int moveNumber
 ) {
@@ -27,17 +28,17 @@ public record MatchStateDto(
             long timeLeftSeconds
     ) { }
 
-    public record MoveDto(
-            String from,
-            String to,
-            String promotionPieceType
-    ) {
-        public static MoveDto fromDomain(Move move) {
-            return new MoveDto(
-                    move.from().toString(),
-                    move.to().toString(),
-                    move.promotionType() != null ? move.promotionType().name() : null
-            );
-        }
-    }
+//    public record MoveDto(
+//            String from,
+//            String to,
+//            String promotionPieceType
+//    ) {
+//        public static MoveDto fromDomain(Move move) {
+//            return new MoveDto(
+//                    move.from().toString(),
+//                    move.to().toString(),
+//                    move.promotionType() != null ? move.promotionType().name() : null
+//            );
+//        }
+//    }
 }

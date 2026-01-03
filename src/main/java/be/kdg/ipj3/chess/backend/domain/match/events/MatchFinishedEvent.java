@@ -3,8 +3,10 @@ package be.kdg.ipj3.chess.backend.domain.match.events;
 import be.kdg.ipj3.chess.backend.domain.DomainEvent;
 import be.kdg.ipj3.chess.backend.domain.match.MatchId;
 import be.kdg.ipj3.chess.backend.domain.match.MatchResult;
+import be.kdg.ipj3.chess.backend.domain.match.MoveRecord;
 import be.kdg.ipj3.chess.backend.domain.user.UserId;
 
+import java.time.Duration;
 import java.time.Instant;
 
 public final class MatchFinishedEvent extends DomainEvent {
@@ -14,8 +16,9 @@ public final class MatchFinishedEvent extends DomainEvent {
     private final String finalFen;
     private final Instant startTime;
     private final Instant endTime;
-    private final UserId whitePlayerId;
-    private final UserId blackPlayerId;
+    private final PlayerData whitePlayerData;
+    private final PlayerData blackPlayerData;
+    private final MoveRecord lastMove;
 
     public MatchFinishedEvent(
             final MatchId matchId,
@@ -23,8 +26,9 @@ public final class MatchFinishedEvent extends DomainEvent {
             final String finalFen,
             final Instant startTime,
             final Instant endTime,
-            final UserId whitePlayerId,
-            final UserId blackPlayerId
+            final PlayerData whitePlayerData,
+            final PlayerData blackPlayerData,
+            final MoveRecord lastMove
     ) {
         super();
         this.matchId = matchId;
@@ -32,9 +36,15 @@ public final class MatchFinishedEvent extends DomainEvent {
         this.finalFen = finalFen;
         this.startTime = startTime;
         this.endTime = endTime;
-        this.whitePlayerId = whitePlayerId;
-        this.blackPlayerId = blackPlayerId;
+        this.whitePlayerData = whitePlayerData;
+        this.blackPlayerData = blackPlayerData;
+        this.lastMove = lastMove;
     }
+
+    public record PlayerData(
+            UserId playerId,
+            Duration remainingTime
+    ) {}
 
     public MatchId getMatchId() {
         return matchId;
@@ -56,12 +66,15 @@ public final class MatchFinishedEvent extends DomainEvent {
         return endTime;
     }
 
-    public UserId getWhitePlayerId() {
-        return whitePlayerId;
+    public PlayerData getWhitePlayerData() {
+        return whitePlayerData;
     }
 
-    public UserId getBlackPlayerId() {
-        return blackPlayerId;
+    public PlayerData getBlackPlayerData() {
+        return blackPlayerData;
     }
 
+    public MoveRecord getLastMove() {
+        return lastMove;
+    }
 }

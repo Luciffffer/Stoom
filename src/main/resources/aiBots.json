@@ -22,5 +22,11 @@
         "difficultyLevel": "Impossible",
         "iconPath": "ai-bots/impossible.png",
         "order": 4
-    }
+    },
+  {
+    "id": "stockfish",
+    "difficultyLevel": "Stockfish 17",
+    "iconPath": "ai-bots/stockfish.png",
+    "order": 5
+  }
 ]

@@ -12,6 +12,7 @@ public interface GameStatusEvaluator {
 
     enum BoardState {
         ACTIVE,
+        CHECK,
         CHECKMATE,
         STALEMATE,
         DRAW_INSUFFICIENT_MATERIAL,

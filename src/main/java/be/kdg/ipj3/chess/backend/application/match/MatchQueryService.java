@@ -41,9 +41,7 @@ public class MatchQueryService {
 
         var whitePlayerView = getPlayerView(match.getWhitePlayer());
         var blackPlayerView = getPlayerView(match.getBlackPlayer());
-        var lastMove = match.getLastMoveRecord() == null
-                ? null
-                : MatchStateDto.MoveDto.fromDomain(match.getLastMoveRecord().move());
+        var lastMove = match.getLastMoveRecord();
 
         return new MatchStateDto(
                 match.getId(),

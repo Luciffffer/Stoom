@@ -52,6 +52,12 @@ public class DbMatchRepository implements MatchRepository {
         return matches.count();
     }
 
+    @Override
+    public Long countMatchesByUserId(UserId userId) {
+        log.debug("Counting matches for player id {}", userId);
+        return matches.countByUserId(userId.value());
+    }
+
     // INSERT & UPDATE
 
     @Override

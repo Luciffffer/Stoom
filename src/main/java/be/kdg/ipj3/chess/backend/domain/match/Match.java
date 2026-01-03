@@ -199,25 +199,30 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
         // 4. Update last move time
         lastMoveAt = now;
 
-        // 5. Evaluate position
+        // 5. Evaluate position & update history
         var status = evaluator.evaluate(board, playerColor.opposite());
 
+        var moveRecord = updateMatchHistory(
+                status == GameStatusEvaluator.BoardState.CHECK,
+                status == GameStatusEvaluator.BoardState.CHECKMATE
+        );
+
         switch (status) {
-            case CHECKMATE -> this.checkmate(playerColor);
+            case CHECKMATE -> this.checkmate(board.getToMove().opposite());
             case STALEMATE -> this.stalemate();
             case DRAW_INSUFFICIENT_MATERIAL -> this.finishMatch(MatchResult.draw(TerminationReason.INSUFFICIENT_MATERIAL));
             case DRAW_FIFTY_MOVE_RULE -> this.finishMatch(MatchResult.draw(TerminationReason.FIFTY_MOVE_RULE));
         }
 
-        updateMatchHistory(move, playerColor);
+        evaluateDrawByRepetition();
 
         if (!isOngoing()) return;
 
         // Send domain event
         this.addDomainEvent(new MoveMadeEvent(
                 this.id,
-                move,
-                playerColor
+                moveRecord,
+                userId
         ));
     }
 
@@ -242,8 +247,13 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
 
         lastMoveAt = Instant.now();
 
-        // Evaluate position
+        // Evaluate position & update history
         var status = evaluator.evaluate(board, board.getToMove());
+
+        var moveRecord = updateMatchHistory(
+                status == GameStatusEvaluator.BoardState.CHECK,
+                status == GameStatusEvaluator.BoardState.CHECKMATE
+        );
 
         switch (status) {
             case CHECKMATE -> this.checkmate(board.getToMove().opposite());
@@ -252,15 +262,14 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
             case DRAW_FIFTY_MOVE_RULE -> this.finishMatch(MatchResult.draw(TerminationReason.FIFTY_MOVE_RULE));
         }
 
-        // Update history
-        updateMatchHistory(move, board.getToMove().opposite());
+        evaluateDrawByRepetition();
 
         if (!isOngoing()) return;
 
         this.addDomainEvent(new MoveMadeEvent(
                 this.id,
-                move,
-                board.getToMove().opposite()
+                moveRecord,
+                null
         ));
     }
 
@@ -312,8 +321,15 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
                 FENGenerator.generate(this.board),
                 this.startedAt,
                 this.endedAt,
-                this.whitePlayer.isHuman() ? this.whitePlayer.getUserId() : null,
-                this.blackPlayer.isHuman() ? this.blackPlayer.getUserId() : null
+                this.whitePlayer.isHuman() ? new MatchFinishedEvent.PlayerData(
+                        this.whitePlayer.getUserId(),
+                        this.whitePlayer.getTimeRemaining()
+                ) : null,
+                this.blackPlayer.isHuman() ? new MatchFinishedEvent.PlayerData(
+                        this.blackPlayer.getUserId(),
+                        this.blackPlayer.getTimeRemaining()
+                ) : null,
+                this.moveHistory.getLast()
         ));
     }
 
@@ -436,24 +452,32 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
         }
     }
 
-    private void updateMatchHistory(Move move, Color colorMoved) {
+    private MoveRecord updateMatchHistory(boolean isCheck, boolean isCheckmate) {
+        long positionHash = ZobristCalculator.calculate(this.board);
+        this.repetitionHistory.add(positionHash);
+
+        // We love data
+        var moveRecord = MoveRecord.fromLastMove(
+                board.getLastAppliedMove(),
+                moveHistory.size() / 2 + 1,
+                this.board.toFen(),
+                isCheck,
+                isCheckmate
+        );
+
+        this.moveHistory.add(moveRecord);
+        return moveRecord;
+    }
+
+    private void evaluateDrawByRepetition() {
         long positionHash = ZobristCalculator.calculate(this.board);
 
         int occurrences = Collections.frequency(repetitionHistory, positionHash);
-        if (occurrences >= 2) {
+        if (occurrences >= 3) {
             finishMatch(MatchResult.draw(
                     TerminationReason.THREEFOLD_REPETITION
             ));
         }
-
-        this.repetitionHistory.add(positionHash);
-
-        this.moveHistory.add(new MoveRecord(
-                move,
-                colorMoved,
-                moveHistory.size() / 2 + 1,
-                FENGenerator.generate(this.board)
-        ));
     }
 
 }
