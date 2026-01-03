@@ -88,7 +88,7 @@ export default function CosmeticList() {
     toast.error('Failed to activate cosmetic, please try again later.');
   }
 
-  // Group cosmetics by type and sort by active status
+  // Group cosmetics by type
   const cosmeticsByType = cosmetics?.reduce(
     (acc, cosmetic) => {
       if (!acc[cosmetic.cosmeticType]) {
@@ -99,17 +99,6 @@ export default function CosmeticList() {
     },
     {} as Record<string, Cosmetic[]>
   );
-
-  // Sort each type to show active cosmetics first
-  if (cosmeticsByType) {
-    Object.keys(cosmeticsByType).forEach(type => {
-      cosmeticsByType[type].sort((a, b) => {
-        if (a.active && !b.active) return -1;
-        if (!a.active && b.active) return 1;
-        return 0;
-      });
-    });
-  }
 
   // Common handlers
   const handleActivate = (cosmetic: Cosmetic) => {

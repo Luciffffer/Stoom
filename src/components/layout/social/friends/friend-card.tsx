@@ -42,7 +42,7 @@ export function FriendCard({
 }: FriendCardProps) {
   if (shouldShowSkeleton) {
     return (
-      <div className="flex justify-between items-center w-full p-2">
+      <div className="flex justify-between items-center w-full p-1">
         <div className="flex items-center gap-4">
           <Skeleton className="w-10 h-10 rounded-full bg-muted" />
           <Skeleton className="h-4 w-40 bg-muted rounded" />
@@ -65,7 +65,7 @@ export function FriendCard({
   }
 
   return (
-    <div className="flex justify-between items-center w-full p-2">
+    <div className="flex justify-between items-center w-full p-1">
       <Link to={`/profile/${userId}`} className="flex items-center gap-4 group">
         <UserAvatar
           username={username}

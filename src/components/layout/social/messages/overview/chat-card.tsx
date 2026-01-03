@@ -45,7 +45,7 @@ export function ChatCard({
   if (conversation) {
     return (
       <div
-        className="group/card flex justify-between items-center w-full p-2 rounded-md hover:cursor-pointer hover:bg-muted transition-all duration-300 ease-in-out"
+        className="group/card flex justify-between items-center w-full p-1 rounded-md hover:cursor-pointer hover:bg-muted transition-all duration-300 ease-in-out"
         onClick={onClick}
       >
         <div className="flex gap-4 items-center">
@@ -53,6 +53,7 @@ export function ChatCard({
             otherParticipants={otherParticipants}
             loggedInUser={loggedInUser || undefined}
             conversationType={conversation.type as 'DIRECT' | 'GROUP'}
+            avatarSize="sm"
           />
 
           <h5 className="text-muted-foreground group-hover/card:text-foreground transition-all duration-300 ease-in-out font-medium text-sm mb-0!">

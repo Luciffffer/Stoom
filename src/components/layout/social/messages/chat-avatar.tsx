@@ -8,12 +8,14 @@ interface ChatAvatarProps {
   otherParticipants: ChatUser[];
   loggedInUser?: ChatUser;
   conversationType?: ConversationType;
+  avatarSize?: 'xs' | 'sm' | 'md' | 'lg';
 }
 
 export function ChatAvatar({
   otherParticipants,
   loggedInUser,
   conversationType,
+  avatarSize = 'xs',
 }: ChatAvatarProps) {
   if (otherParticipants.length === 0 && conversationType != 'AIBOT')
     return null;
@@ -26,7 +28,7 @@ export function ChatAvatar({
   const secondParticipant = otherParticipants[1];
 
   return (
-    <div className="w-8 h-8 relative">
+    <div className={`relative ${isGroup ? 'w-8 h-8 m-2' : ''}`}>
       {isAiBot && (
         <Avatar className="w-8 h-8">
           <AvatarImage src="/img/chatbot-avatar.png" alt="ai chatbot avatar" />
@@ -40,7 +42,7 @@ export function ChatAvatar({
           username={firstParticipant?.username}
           avatarFrameUrl={firstParticipant?.avatarFrameUrl}
           avatarUrl={firstParticipant?.avatarUrl}
-          size="xs"
+          size={avatarSize}
         />
       )}
 
