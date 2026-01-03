@@ -35,7 +35,7 @@ export default function GameGridView({
           fullWidth
           {...(showStoreLink && {
             buttonText: 'Go to Store',
-            onButtonClick: () => navigate('/store'),
+            onButtonClick: () => navigate('/games'),
           })}
         />
       )}

@@ -45,7 +45,7 @@ function FeaturedGame({ game, shouldShowSkeleton }: FeaturedGameProps) {
 
       {game && !shouldShowSkeleton && (
         <Link
-          to={`/store/${game.id}`}
+          to={`/games/${game.id}`}
           className="grid grid-cols-1 md:grid-cols-5 gap-3"
         >
           <div className="relative aspect-16/5 rounded-lg col-span-4 overflow-hidden">

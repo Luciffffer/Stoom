@@ -57,7 +57,7 @@ export default function Header() {
               </NavigationMenuItem>
               <NavigationMenuItem>
                 <NavigationMenuLink asChild>
-                  <Link to="/store">Store</Link>
+                  <Link to="/games">Store</Link>
                 </NavigationMenuLink>
               </NavigationMenuItem>
               {isAuthenticated() && (

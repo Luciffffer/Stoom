@@ -23,7 +23,7 @@ export default function Hero() {
 
       <div className="flex gap-4 items-center mt-12">
         <Button asChild>
-          <Link to="/store">Store</Link>
+          <Link to="/games">Store</Link>
         </Button>
         <Button asChild>
           <Link to="/library">Library</Link>

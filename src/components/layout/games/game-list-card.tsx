@@ -10,7 +10,7 @@ interface GameCardProps {
 function GameListCard({ game }: GameCardProps) {
   return (
     <Link
-      to={`/store/${game.id}`}
+      to={`/games/${game.id}`}
       className="group relative flex gap-4 bg-sidebar rounded-lg hover:shadow-md transition-shadow p-3 w-full"
     >
       {/* Thumbnail */}

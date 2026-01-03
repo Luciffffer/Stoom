@@ -31,7 +31,7 @@ export default function Account() {
                 <TabsContent
                   key={tab.value}
                   value={tab.value}
-                  className="rounded-xs p-6"
+                  className="rounded-xs py-6 lg:p-6"
                 >
                   <p className="text-muted-foreground text-sm">{tab.content}</p>
                 </TabsContent>

@@ -58,7 +58,7 @@ export function SettingsHeader({
 
   return (
     <div className="w-full mt-[125px]">
-      <div className="flex justify-between items-center mb-10">
+      <div className="flex flex-col justify-between items-center mb-10 sm:flex-row">
         <div className="flex items-center gap-6">
           <div className="relative">
             <label

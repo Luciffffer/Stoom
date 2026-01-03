@@ -29,7 +29,7 @@ function App() {
               <Routes>
                 <Route element={<Layout />}>
                   <Route path="/" element={<Home />} />
-                  <Route path="/store" element={<Games />} />
+                  <Route path="/games" element={<Games />} />
                   <Route
                     path="/library"
                     element={

@@ -11,7 +11,7 @@ interface GameCardProps {
 function GameCard({ game, variant = 'default' }: GameCardProps) {
   return (
     <Link
-      to={`/store/${game.id}`}
+      to={`/games/${game.id}`}
       className="group relative overflow-hidden block"
     >
       <img
