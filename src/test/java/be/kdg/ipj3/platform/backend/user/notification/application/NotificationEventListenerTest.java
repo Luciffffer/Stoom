@@ -2,8 +2,9 @@ package be.kdg.ipj3.platform.backend.user.notification.application;
 
 import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.FriendInvitedToLobbyEvent;
+import be.kdg.ipj3.platform.backend.lobby.FriendInvitedToLobbyEvent;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
+import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.events.FriendRequestSentEvent;
 import be.kdg.ipj3.platform.backend.user.notification.domain.NotificationType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -45,6 +46,8 @@ class NotificationEventListenerTest {
         inviterUsername = "siebe";
         inviteCode = "ABC12345";
     }
+
+    // ===== FriendInvitedToLobbyEvent Tests =====
 
     @Test
     void handleFriendInvitedToLobbyShouldCreateNotificationForInvitedUser() {
@@ -124,7 +127,7 @@ class NotificationEventListenerTest {
     }
 
     @Test
-    void handleFriendInvitedToLobbyShouldSetRelatedEntityIdToLobbyId() {
+    void handleFriendInvitedToLobbyShouldSetRelatedEntityIdToInviteCode() {
         // Arrange
         FriendInvitedToLobbyEvent event = new FriendInvitedToLobbyEvent(
                 inviterId,
@@ -148,5 +151,110 @@ class NotificationEventListenerTest {
                 relatedEntityIdCaptor.capture());
 
         assertThat(relatedEntityIdCaptor.getValue()).isEqualTo(inviteCode);
+    }
+
+    // ===== FriendRequestSentEvent Tests =====
+
+    @Test
+    void handleFriendRequestSentShouldCreateNotificationForReceiver() {
+        // Arrange
+        UUID friendRequestId = UUID.randomUUID();
+        UUID senderId = UUID.randomUUID();
+        String senderUsername = "jiri";
+        UUID receiverId = UUID.randomUUID();
+
+        FriendRequestSentEvent event = new FriendRequestSentEvent(
+                friendRequestId,
+                senderId,
+                senderUsername,
+                receiverId);
+
+        ArgumentCaptor<UserId> userIdCaptor = ArgumentCaptor.forClass(UserId.class);
+
+        // Act
+        sut.handleFriendRequestSent(event);
+
+        // Assert
+        verify(notificationService).createNotification(
+                userIdCaptor.capture(),
+                any(NotificationType.class),
+                any(String.class),
+                any(String.class),
+                any(String.class));
+
+        assertThat(userIdCaptor.getValue().id()).isEqualTo(receiverId);
+    }
+
+    @Test
+    void handleFriendRequestSentShouldUseCorrectNotificationType() {
+        // Arrange
+        FriendRequestSentEvent event = new FriendRequestSentEvent(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                "jiri",
+                UUID.randomUUID());
+
+        // Act
+        sut.handleFriendRequestSent(event);
+
+        // Assert
+        verify(notificationService).createNotification(
+                any(UserId.class),
+                eq(NotificationType.FRIEND_REQUEST),
+                any(String.class),
+                any(String.class),
+                any(String.class));
+    }
+
+    @Test
+    void handleFriendRequestSentShouldIncludeSenderUsernameInMessage() {
+        // Arrange
+        String senderUsername = "jiri";
+        FriendRequestSentEvent event = new FriendRequestSentEvent(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                senderUsername,
+                UUID.randomUUID());
+
+        ArgumentCaptor<String> messageCaptor = ArgumentCaptor.forClass(String.class);
+
+        // Act
+        sut.handleFriendRequestSent(event);
+
+        // Assert
+        verify(notificationService).createNotification(
+                any(UserId.class),
+                any(NotificationType.class),
+                any(String.class),
+                messageCaptor.capture(),
+                any(String.class));
+
+        assertThat(messageCaptor.getValue()).contains(senderUsername);
+    }
+
+    @Test
+    void handleFriendRequestSentShouldSetRelatedEntityIdToFriendRequestId() {
+        // Arrange
+        UUID friendRequestId = UUID.randomUUID();
+        FriendRequestSentEvent event = new FriendRequestSentEvent(
+                friendRequestId,
+                UUID.randomUUID(),
+                "jiri",
+                UUID.randomUUID());
+
+        ArgumentCaptor<String> relatedEntityIdCaptor = ArgumentCaptor.forClass(String.class);
+
+        // Act
+        sut.handleFriendRequestSent(event);
+
+        // Assert
+        verify(notificationService).createNotification(
+                any(UserId.class),
+                any(NotificationType.class),
+                any(String.class),
+                any(String.class),
+                relatedEntityIdCaptor.capture());
+
+        assertThat(relatedEntityIdCaptor.getValue()).isEqualTo(friendRequestId.toString());
     }
 }
