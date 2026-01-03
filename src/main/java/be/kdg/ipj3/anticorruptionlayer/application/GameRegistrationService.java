@@ -101,7 +101,7 @@ public class GameRegistrationService {
                         .map(AchievementDto::fromDomain)
                         .toList(),
                 List.of(), // Empty list because no AI bots supported
-                "Standard Chess Rules"
+                "Standard Chess Rules. Castling or en passant is not possible."
         );
 
         platformClient.registerService(request);
@@ -115,4 +115,10 @@ public class GameRegistrationService {
         logger.warn("Failed to register game with ID {} after retries. Error: {}", registrationId, throwable.getMessage());
         throw new ServiceUnavailableException("Platform Service", throwable);
     }
+
+    public static GameSpecsDto getInitialGameSpecs() {
+        return INITIAL_GAME_SPECS;
+    }
+
+
 }

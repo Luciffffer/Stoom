@@ -1,5 +1,6 @@
 package be.kdg.ipj3.anticorruptionlayer.domain.match;
 
+import be.kdg.ipj3.anticorruptionlayer.domain.match.events.MatchFinishedEvent;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.events.MatchIntegrityEvent;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.events.MatchStartedEvent;
 import org.jmolecules.ddd.annotation.AggregateRoot;
@@ -108,6 +109,60 @@ public class Match extends be.kdg.ipj3.anticorruptionlayer.domain.AggregateRoot 
         return false;
     }
 
+    public void win(UserId winnerId) {
+        if (hasIntegrityViolation()) {
+            throw new IllegalStateException("Match with integrity violation cannot be finished");
+        }
+
+        if (this.status != MatchStatus.IN_PROGRESS) {
+            throw new IllegalStateException("Match is not in progress");
+        }
+        if (!players.contains(winnerId)) {
+            throw new IllegalArgumentException("Winner must be one of the match players");
+        }
+
+        if (winnerId == blackPlayerId) {
+            this.result = MatchResult.winner(Color.BLACK);
+        } else if (winnerId == whitePlayerId) {
+            this.result = MatchResult.winner(Color.WHITE);
+        } else {
+            throw new IllegalArgumentException("Winner must be either the white or black player currently assigned to the match.");
+        }
+
+        // No throw for when
+
+        this.status = MatchStatus.FINISHED;
+        this.endedAt = Instant.now();
+
+        this.addDomainEvent(new MatchFinishedEvent(this.id,
+                this.result,
+                this.startedAt,
+                this.endedAt,
+                this.whitePlayerId,
+                this.blackPlayerId
+        ));
+    }
+
+    public void draw() {
+        if (hasIntegrityViolation()) {
+            throw new IllegalStateException("Match with integrity violation cannot be finished");
+        }
+        if (this.status != MatchStatus.IN_PROGRESS) {
+            throw new IllegalStateException("Match is not in progress");
+        }
+        this.result = MatchResult.draw();
+        this.status = MatchStatus.FINISHED;
+        this.endedAt = Instant.now();
+
+        this.addDomainEvent(new MatchFinishedEvent(this.id,
+                this.result,
+                this.startedAt,
+                this.endedAt,
+                this.whitePlayerId,
+                this.blackPlayerId
+        ));
+    }
+
     public UserId getWhitePlayerId() {
         return whitePlayerId;
     }
@@ -125,5 +180,9 @@ public class Match extends be.kdg.ipj3.anticorruptionlayer.domain.AggregateRoot 
         } else {
             this.addDomainEvent(new MatchIntegrityEvent(this.id, false, null));
         }
+    }
+
+    public boolean validatePlayers(UserId whitePlayerId, UserId blackPlayerId) {
+        return this.whitePlayerId.equals(whitePlayerId) && this.blackPlayerId.equals(blackPlayerId);
     }
 }

@@ -7,6 +7,7 @@ import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistrationI
 import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.Achievement;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.MatchId;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.UserId;
+import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.GameEndedMessage;
 import org.springframework.stereotype.Component;
 
 import java.sql.Timestamp;
@@ -34,21 +35,26 @@ public class GameEventHandlerImpl implements GameEventHandler {
     }
 
     @Override
-    public void handleGameCreated(MatchId matchId, UserId whitePlayer, UserId blackPlayer, Timestamp timestamp) {
+    public void handleGameCreated(MatchId matchId, UserId whitePlayerId, UserId blackPlayerId, Timestamp timestamp) {
         matchService.updateMatch(
                 matchId,
-                whitePlayer,
-                blackPlayer,
+                whitePlayerId,
+                blackPlayerId,
                 timestamp);
     }
 
     @Override
-    public void handleGameUpdated(MatchId matchId, UserId whitePlayer, UserId blackPlayer, Timestamp timestamp) {
+    public void handleGameUpdated(MatchId matchId, UserId whitePlayerId, UserId blackPlayerId, Timestamp timestamp) {
         matchService.updateMatch(
                 matchId,
-                whitePlayer,
-                blackPlayer,
+                whitePlayerId,
+                blackPlayerId,
                 timestamp);
+    }
+
+    @Override
+    public void handleGameEnded(MatchId matchId, UserId whitePlayerId, UserId blackPlayerId, GameEndedMessage.EndReason endReason, GameEndedMessage.Winner winner, int totalMoves, String messageType, Timestamp timestamp) {
+        matchService.finishMatch(matchId, whitePlayerId, blackPlayerId, endReason, winner, timestamp);
     }
 
     @Override

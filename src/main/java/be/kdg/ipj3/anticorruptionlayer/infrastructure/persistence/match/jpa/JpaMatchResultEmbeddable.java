@@ -1,5 +1,6 @@
 package be.kdg.ipj3.anticorruptionlayer.infrastructure.persistence.match.jpa;
 
+import be.kdg.ipj3.anticorruptionlayer.domain.match.Color;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.MatchResult;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.TerminationReason;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.UserId;
@@ -10,8 +11,8 @@ import java.util.UUID;
 @Embeddable
 public class JpaMatchResultEmbeddable {
 
-    @Column(nullable = true)
-    private UUID winner;
+    @Enumerated(EnumType.STRING)
+    private Color winner;
 
     @Enumerated(EnumType.STRING)
     private TerminationReason reason;
@@ -20,7 +21,7 @@ public class JpaMatchResultEmbeddable {
     } // For JPA
 
     public JpaMatchResultEmbeddable(
-            final UUID winner,
+            final Color winner,
             final TerminationReason reason
     ) {
         this.winner = winner;
@@ -29,11 +30,11 @@ public class JpaMatchResultEmbeddable {
 
     // Getters and Setters
 
-    public UUID getWinner() {
+    public Color getWinner() {
         return winner;
     }
 
-    public void setWinner(UUID winner) {
+    public void setWinner(Color winner) {
         this.winner = winner;
     }
 
@@ -49,14 +50,14 @@ public class JpaMatchResultEmbeddable {
 
     public static JpaMatchResultEmbeddable fromDomain(final MatchResult result) {
         return new JpaMatchResultEmbeddable(
-                result.winner().value(),
+                result.winner(),
                 result.reason()
         );
     }
 
     public MatchResult toDomain() {
         return new MatchResult(
-                new UserId(this.winner),
+                this.winner,
                 this.reason
         );
     }

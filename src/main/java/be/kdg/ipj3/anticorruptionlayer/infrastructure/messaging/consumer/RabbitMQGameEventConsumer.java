@@ -7,10 +7,7 @@ import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistrationI
 import be.kdg.ipj3.anticorruptionlayer.domain.match.MatchId;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.UserId;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.RabbitMQConstants;
-import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.AchievementAcquiredMessage;
-import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.GameCreatedMessage;
-import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.GameRegisteredMessage;
-import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.GameUpdatedMessage;
+import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -92,6 +89,19 @@ public class RabbitMQGameEventConsumer {
 
         } catch (Exception e) {
             log.error("Error processing game updated event: {}", e.getMessage(), e);
+        }
+    }
+
+    @RabbitListener(queues = RabbitMQConstants.GAME_ENDED_QUEUE)
+    public void onGameEndedEventReceived(GameEndedMessage message) {
+        try {
+            log.info("RabbitMQ: Received a message on queue {}: {}",
+                    RabbitMQConstants.GAME_ENDED_QUEUE,
+                    message
+            );
+            gameEventHandler.handleGameEnded(new MatchId(message.gameId()), new UserId(message.whitePlayerId()), new UserId(message.blackPlayerId()), message.endReason(), message.winner(), message.totalMoves(), message.messageType(), message.timestamp());
+        } catch (Exception e) {
+            log.error("Error processing game ended event: {}", e.getMessage(), e);
         }
     }
 
