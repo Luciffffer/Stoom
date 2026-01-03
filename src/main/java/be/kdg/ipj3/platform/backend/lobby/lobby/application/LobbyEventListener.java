@@ -3,9 +3,9 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketMessagePublisher;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketTopics;
-import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationApi;
-import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.communication.api.ConversationApi;
+import be.kdg.ipj3.platform.backend.communication.api.ConversationId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.LobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
@@ -15,6 +15,7 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyUpdated
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjection;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjectionId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjectionRepository;
+import be.kdg.ipj3.platform.backend.user.api.UserCosmeticApi;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;
@@ -37,13 +38,17 @@ public class LobbyEventListener {
     private final ConversationApi conversationApi;
     private final WebSocketMessagePublisher webSocketMessagePublisher;
     private final PlayerProjectionRepository playerProjectionRepository;
+    private final UserCosmeticApi userCosmeticApi;
 
 
-    public LobbyEventListener(ConversationApi conversationApi, LobbyRepository lobbyRepository, WebSocketMessagePublisher webSocketMessagePublisher, PlayerProjectionRepository playerProjectionRepository) {
+
+
+    public LobbyEventListener(ConversationApi conversationApi, LobbyRepository lobbyRepository, WebSocketMessagePublisher webSocketMessagePublisher, PlayerProjectionRepository playerProjectionRepository, UserCosmeticApi userCosmeticApi) {
         this.conversationApi = conversationApi;
         this.lobbyRepository = lobbyRepository;
         this.webSocketMessagePublisher = webSocketMessagePublisher;
         this.playerProjectionRepository = playerProjectionRepository;
+        this.userCosmeticApi = userCosmeticApi;
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -53,8 +58,12 @@ public class LobbyEventListener {
         Lobby targetLobby = lobbyRepository.findById(event.getTargetLobbyId())
                 .orElseThrow(() -> new NotFoundException("Lobby not found for ID: " + event.getTargetLobbyId().id()));
 
-        webSocketMessagePublisher.publish(WebSocketTopics.lobby(event.getFromLobbyId().id()), LobbyDto.fromLobbyEnrichedWithPlayerProjections(targetLobby, fetchProjectionsForLobby(targetLobby)));
-    }
+        webSocketMessagePublisher.publish(
+                WebSocketTopics.lobby(event.getFromLobbyId().id()),
+                LobbyDto.fromLobbyEnrichedWithPlayerProjections(
+                        targetLobby,
+                        fetchProjectionsForLobby(targetLobby),
+                        userCosmeticApi));    }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -67,8 +76,12 @@ public class LobbyEventListener {
             return;
         }
 
-        webSocketMessagePublisher.publish(WebSocketTopics.lobby(event.getLobbyId().id()), LobbyDto.fromLobbyEnrichedWithPlayerProjections(lobby.get(), fetchProjectionsForLobby(lobby.get())));
-    }
+        webSocketMessagePublisher.publish(
+                WebSocketTopics.lobby(event.getLobbyId().id()),
+                LobbyDto.fromLobbyEnrichedWithPlayerProjections(
+                        lobby.get(),
+                        fetchProjectionsForLobby(lobby.get()),
+                        userCosmeticApi));    }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -81,7 +94,12 @@ public class LobbyEventListener {
 
         // Lobbies with 1 human player do not need a conversation
         if (lobby.getHumanPlayers().size() == 1) {
-            webSocketMessagePublisher.publish(WebSocketTopics.lobby(event.getLobbyId().id()), LobbyDto.fromLobbyEnrichedWithPlayerProjections(lobby, fetchProjectionsForLobby(lobby)));
+            webSocketMessagePublisher.publish(
+                    WebSocketTopics.lobby(event.getLobbyId().id()),
+                    LobbyDto.fromLobbyEnrichedWithPlayerProjections(
+                            lobby,
+                            fetchProjectionsForLobby(lobby),
+                            userCosmeticApi));
             return;
         }
         List<UUID> userIds = lobby.getHumanPlayers().stream()
@@ -89,13 +107,18 @@ public class LobbyEventListener {
                 .collect(Collectors.toList());
 
         // Create the conversation
-        ConversationId conversationId = conversationApi.createGroupConversation(userIds, new GameId(event.getGameId().id()));
+        ConversationId conversationId = conversationApi.createGroupConversation(userIds, new GameId(event.getGameId().value()));
         lobby.addConversation(conversationId);
         lobbyRepository.save(lobby);
 
         log.info("Added conversation ID {} to lobby ID {}", conversationId, event.getLobbyId());
 
-        webSocketMessagePublisher.publish(WebSocketTopics.lobby(event.getLobbyId().id()), LobbyDto.fromLobbyEnrichedWithPlayerProjections(lobby, fetchProjectionsForLobby(lobby)));
+        webSocketMessagePublisher.publish(
+                WebSocketTopics.lobby(event.getLobbyId().id()),
+                LobbyDto.fromLobbyEnrichedWithPlayerProjections(
+                        lobby,
+                        fetchProjectionsForLobby(lobby),
+                        userCosmeticApi));
         log.info("LOBBY STATE {}", lobby.getStatus());
     }
 

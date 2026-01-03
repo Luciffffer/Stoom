@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.order.application;
 
 import be.kdg.ipj3.platform.backend.common.application.email.EmailService;
-import be.kdg.ipj3.platform.backend.common.application.email.TemplateData.OrderConfirmationTemplateData;
+import be.kdg.ipj3.platform.backend.common.application.email.templatedata.OrderConfirmationTemplateData;
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.config.PaymentConfig;
@@ -10,28 +10,25 @@ import be.kdg.ipj3.platform.backend.game.common.domain.Money;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegistryService;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.order.application.dtos.CheckoutSessionDto;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.game.order.application.dtos.OrderDto;
 import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderId;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderRepository;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderStatus;
 import be.kdg.ipj3.platform.backend.game.order.domain.exception.UserAlreadyOwnsGameException;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserView;
+import be.kdg.ipj3.platform.backend.user.api.UserApi;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserView;
 import jakarta.transaction.Transactional;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import org.springframework.beans.factory.annotation.Value;
 
 
 @Transactional

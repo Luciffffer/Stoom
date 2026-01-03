@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.user.notification.application;
 
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.FriendInvitedToLobbyEvent;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.notification.domain.NotificationType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;

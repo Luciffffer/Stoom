@@ -16,10 +16,6 @@ public record FavouriteGameId(UUID id) {
         return new NotFoundException("User with id " + id + " not found");
     }
 
-    public static FavouriteGameId fromString(String userId) {
-        return new FavouriteGameId(UUID.fromString(userId));
-    }
-
     public static FavouriteGameId create() {
         return new FavouriteGameId(UUID.randomUUID());
     }

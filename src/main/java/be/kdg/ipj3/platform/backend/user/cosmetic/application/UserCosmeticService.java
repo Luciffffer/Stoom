@@ -7,13 +7,14 @@ import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticReposi
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.usercosmetic.UserCosmetic;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.usercosmetic.UserCosmeticRepository;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticType;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Transactional
 @Service
@@ -88,6 +89,12 @@ public class UserCosmeticService {
         userCosmeticRepository.save(userCosmetic);
         return userCosmetic;
     }
+
+    public Optional<Cosmetic> getActiveUserCosmeticOfType(UserId userId, CosmeticType type) {
+        return userCosmeticRepository.findActiveByUserAndType(userId, type)
+                .flatMap(userCosmetic -> cosmeticRepository.findById(userCosmetic.getCosmeticId()));
+    }
+
 
 
 

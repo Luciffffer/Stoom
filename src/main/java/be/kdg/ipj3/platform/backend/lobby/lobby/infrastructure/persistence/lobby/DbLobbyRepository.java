@@ -1,6 +1,6 @@
 package be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.persistence.lobby;
 
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.game.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
@@ -34,7 +34,7 @@ public class DbLobbyRepository implements LobbyRepository {
     ) {
         return jpaLobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(
                         playerId.id(),
-                        gameId.id()
+                        gameId.value()
                 )
                 .map(JpaLobbyEntity::toDomain);
     }
@@ -95,7 +95,7 @@ public class DbLobbyRepository implements LobbyRepository {
 
     @Override
     public Optional<Lobby> findLastByPlayerIdAndGameId(PlayerId playerId, GameId gameId) {
-        return jpaLobbyRepository.findFirstByHumanPlayers_IdAndGameIdOrderByLastUpdatedAtDesc(playerId.id(), gameId.id())
+        return jpaLobbyRepository.findFirstByHumanPlayers_IdAndGameIdOrderByLastUpdatedAtDesc(playerId.id(), gameId.value())
                 .map(JpaLobbyEntity::toDomain);
     }
 }

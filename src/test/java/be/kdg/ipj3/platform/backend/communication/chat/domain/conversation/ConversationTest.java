@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.communication.chat.domain.conversation;
 
-import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.communication.api.ConversationId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.BeforeEach;
@@ -9,8 +9,6 @@ import org.junit.jupiter.api.BeforeEach;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 

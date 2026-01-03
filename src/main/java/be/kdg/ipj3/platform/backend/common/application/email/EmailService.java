@@ -1,6 +1,6 @@
 package be.kdg.ipj3.platform.backend.common.application.email;
 
-import be.kdg.ipj3.platform.backend.common.application.email.TemplateData.OrderConfirmationTemplateData;
+import be.kdg.ipj3.platform.backend.common.application.email.templatedata.OrderConfirmationTemplateData;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;

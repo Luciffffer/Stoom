@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.api.game;
 
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignment;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignmentRepository;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
@@ -11,8 +11,8 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformatio
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.AchievementId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.game.DbGameRepository;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import com.google.cloud.storage.Storage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

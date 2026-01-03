@@ -1,9 +1,9 @@
 package be.kdg.ipj3.platform.backend.user.favourite.api;
 
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.user.favourite.application.FavouriteGameService;
-import be.kdg.ipj3.platform.backend.user.internalapi.FavouriteGameApi;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.FavouriteGameApi;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;

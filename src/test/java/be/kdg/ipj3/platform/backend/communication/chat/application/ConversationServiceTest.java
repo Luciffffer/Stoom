@@ -7,17 +7,18 @@ import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManage
 import be.kdg.ipj3.platform.backend.communication.chat.application.dtos.ConversationDto;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.Conversation;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationType;
-import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
+import be.kdg.ipj3.platform.backend.communication.api.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserView;
+import be.kdg.ipj3.platform.backend.game.api.GameApi;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.user.api.UserApi;
+import be.kdg.ipj3.platform.backend.user.api.UserCosmeticApi;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -32,13 +33,14 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ConversationServiceTest {
-
     @Mock private ConversationRepository conversationRepository;
     @Mock private UserApi userApi;
     @Mock private PublicFileManager publicFileManager;
+    @Mock private GameApi gameApi;
+    @Mock private DomainEventPublisher domainEventPublisher;
+    @Mock private UserCosmeticApi userCosmeticApi;
 
-    @InjectMocks private ConversationService sut;
-
+    private ConversationService sut;
     private UserId userA;
     private UserId userB;
     private UserId userC;
@@ -51,6 +53,17 @@ class ConversationServiceTest {
         userC = UserId.create();
         conversationId = ConversationId.create();
 
+        // Initialize the service with all required dependencies
+        sut = new ConversationService(
+                conversationRepository,
+                userApi,
+                publicFileManager,
+                gameApi,
+                null,
+                domainEventPublisher,
+                userCosmeticApi
+        );
+
         mockUser(userA);
         mockUser(userB);
         mockUser(userC);
@@ -61,14 +74,15 @@ class ConversationServiceTest {
         lenient().when(user.id()).thenReturn(userId.id());
         lenient().when(user.username()).thenReturn("user-" + userId.id());
         lenient().when(user.avatarUrl()).thenReturn("avatar.png");
-
         lenient().when(userApi.getUserById(userId.id())).thenReturn(user);
         lenient().when(publicFileManager.getPublicUrl(any())).thenReturn("public-url");
+
+        lenient().when(userCosmeticApi.getActiveUserCosmeticOfType(eq(userId), any()))
+                .thenReturn(Optional.empty());
     }
 
     @Nested
     class GetConversationByIdTests {
-
         @Test
         void shouldReturnConversationWhenUserIsParticipant() {
             // Arrange
@@ -115,7 +129,6 @@ class ConversationServiceTest {
 
     @Nested
     class GetConversationsOfUserTests {
-
         @Test
         void shouldReturnListOfConversations() {
             // Arrange
@@ -148,7 +161,6 @@ class ConversationServiceTest {
 
     @Nested
     class CreateConversationTests {
-
         @Test
         void shouldCreateDirectConversationWhenNotExists() {
             // Arrange
@@ -176,7 +188,7 @@ class ConversationServiceTest {
 
             // Assert
             assertThat(conversation).isNotNull();
-            assertThat(conversation.gameId()).isNull(); // NOT a game conversation
+            assertThat(conversation.gameId()).isNull();
             verify(conversationRepository).save(any());
         }
 
@@ -198,7 +210,7 @@ class ConversationServiceTest {
 
         @Test
         void shouldThrowWhenDirectConversationHasNotTwoParticipants() {
-            // Arrange + Act + Assert
+            // Act + Assert
             assertThatThrownBy(() ->
                     sut.create(ConversationType.DIRECT, List.of(userA), null)
             ).isInstanceOf(IllegalArgumentException.class);
@@ -220,7 +232,7 @@ class ConversationServiceTest {
 
         @Test
         void shouldThrowWhenGroupHasLessThanOneParticipants() {
-            // Arrange + Act + Assert
+            // Act + Assert
             assertThatThrownBy(() ->
                     sut.create(ConversationType.GROUP, List.of(), null)
             ).isInstanceOf(IllegalArgumentException.class);
@@ -229,14 +241,6 @@ class ConversationServiceTest {
 
     @Nested
     class RemoveParticipantTests {
-
-        @Mock private DomainEventPublisher domainEventPublisher;
-
-        @BeforeEach
-        void setUpRemoveParticipant() {
-            sut = new ConversationService(conversationRepository, userApi, publicFileManager, null, null, domainEventPublisher);
-        }
-
         @Test
         void shouldRemoveParticipantAndPublishEvents() {
             // Arrange
@@ -266,7 +270,6 @@ class ConversationServiceTest {
 
     @Nested
     class CreateAIBotConversationTests {
-
         @Test
         void shouldCreateAIBotConversationWhenNotExists() {
             // Arrange
@@ -310,7 +313,6 @@ class ConversationServiceTest {
         lenient().when(conversation.getType()).thenReturn(ConversationType.GROUP);
         lenient().when(conversation.getCreated()).thenReturn(LocalDateTime.now());
         lenient().when(conversation.getGameId()).thenReturn(null);
-
         return conversation;
     }
 }

@@ -4,7 +4,7 @@ import be.kdg.ipj3.messages.LobbyStartRequestMessage;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartRequestEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.messaging.RabbitMQConstants;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
+import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -60,7 +60,7 @@ public class RabbitMQLobbyMessagePublisher {
     }
 
     private void publishMessage(LobbyStartRequestEvent event) {
-        String gameId = event.getGameId().id();
+        String gameId = event.getGameId().value();
         String routingKey = String.format("lobby.%s.start-request", gameId);
 
         var users = event.getPlayerIds().stream()

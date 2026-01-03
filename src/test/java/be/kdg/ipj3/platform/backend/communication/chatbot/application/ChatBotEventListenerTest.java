@@ -1,13 +1,11 @@
 package be.kdg.ipj3.platform.backend.communication.chatbot.application;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketMessagePublisher;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketTopics;
 import be.kdg.ipj3.platform.backend.communication.chat.application.events.AiChatMessageCreatedEvent;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.message.Message;
 import be.kdg.ipj3.platform.backend.communication.chat.web.api.dtos.MessageDto;
-import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
+import be.kdg.ipj3.platform.backend.communication.api.ConversationId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,7 +13,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;

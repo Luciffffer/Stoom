@@ -13,11 +13,12 @@ public record UserDto(
         String firstName,
         String lastName,
         ProfileDto profile,
-        int tokenBalance
+        int tokenBalance,
+        String avatarFrameUrl
 ) {
 
 
-    public static UserDto from(User user, PublicFileManager publicFileManager) {
+    public static UserDto from(User user, String avatarFrameUrl, PublicFileManager publicFileManager) {
         Profile profile = user.getProfile();
 
         return new UserDto(
@@ -27,7 +28,8 @@ public record UserDto(
                 user.getName().firstName(),
                 user.getName().lastName(),
                 ProfileDto.from(profile, publicFileManager),
-                user.getTokenBalance()
+                user.getTokenBalance(),
+                avatarFrameUrl
         );
     }
 }

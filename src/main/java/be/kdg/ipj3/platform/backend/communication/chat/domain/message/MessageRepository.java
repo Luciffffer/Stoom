@@ -1,6 +1,6 @@
 package be.kdg.ipj3.platform.backend.communication.chat.domain.message;
 
-import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
+import be.kdg.ipj3.platform.backend.communication.api.ConversationId;
 import java.util.List;
 import java.util.Optional;
 

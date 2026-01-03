@@ -1,7 +1,5 @@
 package be.kdg.ipj3.platform.backend.common.infrastructure.idempotency;
 
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
-
 import java.util.Optional;
 
 public interface IdempotencyStore {

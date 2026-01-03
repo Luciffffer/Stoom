@@ -1,13 +1,13 @@
 package be.kdg.ipj3.platform.backend.game.order.infrastructure.persistence;
 
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.game.order.domain.Order;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderId;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderRepository;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderStatus;
 import be.kdg.ipj3.platform.backend.game.order.infrastructure.persistence.jpa.JpaOrderEntity;
 import be.kdg.ipj3.platform.backend.game.order.infrastructure.persistence.jpa.JpaOrderRepository;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;

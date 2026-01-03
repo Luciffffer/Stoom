@@ -3,25 +3,13 @@ package be.kdg.ipj3.platform.backend.game.order.application.stripe;
 import be.kdg.ipj3.platform.backend.game.order.application.OrderService;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderId;
 import be.kdg.ipj3.platform.backend.game.order.domain.OrderStatus;
-import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.*;
-import com.stripe.model.checkout.Session;
-import com.stripe.net.ApiResource;
-import com.stripe.net.Webhook;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Component;
 import com.stripe.exception.SignatureVerificationException;
-import com.stripe.exception.StripeException;
-import com.stripe.model.Event;
-import com.stripe.model.EventDataObjectDeserializer;
-import com.stripe.model.StripeObject;
-import com.stripe.model.checkout.Session;
 import com.stripe.net.ApiResource;
 import com.stripe.net.Webhook;
-import com.stripe.param.checkout.SessionCreateParams;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
 
 @Component
 public class StripeEventHandler {
@@ -29,7 +17,7 @@ public class StripeEventHandler {
 
     private static final Logger log = LogManager.getLogger(StripeEventHandler.class);
 
-    private String webhookSecret;
+    private final String webhookSecret;
     private final OrderService orderService;
 
     public StripeEventHandler(StripeConfig stripeConfig, OrderService orderService) {
@@ -92,7 +80,7 @@ public class StripeEventHandler {
         try {
             event = ApiResource.GSON.fromJson(payload, Event.class);
         } catch (Exception e) {
-            log.warn("Invalid JSON payload received from Stripe", "payload", payload);
+            log.warn("Invalid JSON payload received from Stripe payload {]", payload);
             throw new IllegalArgumentException("Invalid JSON payload", e);
         }
 

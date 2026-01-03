@@ -3,8 +3,8 @@ package be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client
 import be.kdg.ipj3.platform.backend.communication.chatbot.application.ChatBotService;
 import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.ChatBotClient;
 import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.dtos.FileUploadResponseDto;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameApi;
-import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
+import be.kdg.ipj3.platform.backend.game.api.GameApi;
+import be.kdg.ipj3.platform.backend.game.api.GameId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

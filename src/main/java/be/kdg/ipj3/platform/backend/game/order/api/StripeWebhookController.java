@@ -26,7 +26,7 @@ public class StripeWebhookController {
             stripeEventHandler.handleEvent(payload, sigHeader);
             return ResponseEntity.ok("Received");
         } catch (SignatureVerificationException e) {
-            log.warn("Invalid JSON payload received from Stripe", payload, e);
+            log.warn("Invalid JSON payload received from Stripe, {} {}", payload, e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid signature");
         }
     }

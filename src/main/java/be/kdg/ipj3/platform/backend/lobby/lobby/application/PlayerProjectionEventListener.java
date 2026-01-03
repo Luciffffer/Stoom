@@ -4,8 +4,8 @@ import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManage
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjection;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjectionId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjectionRepository;
-import be.kdg.ipj3.platform.backend.user.internalapi.events.UserCreatedEvent;
-import be.kdg.ipj3.platform.backend.user.internalapi.events.UserUpdatedEvent;
+import be.kdg.ipj3.platform.backend.user.api.events.UserCreatedEvent;
+import be.kdg.ipj3.platform.backend.user.api.events.UserUpdatedEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;

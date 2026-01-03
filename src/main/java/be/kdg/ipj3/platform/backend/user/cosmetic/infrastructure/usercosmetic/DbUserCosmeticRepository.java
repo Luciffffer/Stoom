@@ -1,8 +1,6 @@
 package be.kdg.ipj3.platform.backend.user.cosmetic.infrastructure.usercosmetic;
 
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.Cosmetic;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticId;
-import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticRepository;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticType;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.usercosmetic.UserCosmetic;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.usercosmetic.UserCosmeticRepository;
@@ -12,11 +10,9 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
-import org.springframework.stereotype.Repository;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
 
-import java.util.List;
-import java.util.UUID;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Repository
@@ -60,5 +56,11 @@ public class DbUserCosmeticRepository implements UserCosmeticRepository {
     @Override
     public void deactivateAllByUserAndType(UserId userId, CosmeticType cosmeticType) {
         jpaUserCosmeticRepository.deactivateAllByUserIdAndCosmeticType(userId.id(), cosmeticType);
+    }
+
+    @Override
+    public Optional<UserCosmetic> findActiveByUserAndType(UserId userId, CosmeticType cosmeticType) {
+        return jpaUserCosmeticRepository.findByUserIdAndCosmeticTypeAndActive(userId.id(), cosmeticType, true)
+                .map(JpaUserCosmeticEntity::toDomain);
     }
 }
