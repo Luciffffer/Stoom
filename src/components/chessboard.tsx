@@ -23,6 +23,7 @@ import PieceDragOverlay from './piece-drag-overlay';
 import { useMatch } from '@/contexts/match';
 import { ChessboardContext } from '@/contexts/chessboard';
 import PromotionDialog from './promotion-dialog';
+import { useChessSounds } from '@/hooks/use-chess-sounds';
 
 // Measuring config for better performance
 const measuringConfig = {
@@ -49,6 +50,12 @@ function Chessboard() {
   } = useChessGame({
     matchState,
     onMove,
+  });
+
+  useChessSounds({
+    game,
+    matchState: matchState,
+    enabled: true,
   });
 
   const [activePiece, setActivePiece] = useState<Piece | null>(null);
