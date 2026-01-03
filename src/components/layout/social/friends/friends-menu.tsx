@@ -6,12 +6,14 @@ interface FriendsMenuProps {
   activeTab: 'friends' | 'requests' | 'add';
   setActiveTab: (tab: 'friends' | 'requests' | 'add') => void;
   friendRequestCount?: number;
+  onSearch?: (query: string) => void;
 }
 
 export function FriendsMenu({
   activeTab,
   setActiveTab,
   friendRequestCount,
+  onSearch,
 }: FriendsMenuProps) {
   const toggleFriendRequests = () => {
     setActiveTab(activeTab === 'requests' ? 'friends' : 'requests');
@@ -23,7 +25,16 @@ export function FriendsMenu({
 
   return (
     <div className="flex justify-between items-center gap-3 mb-5">
-      <SocialSearchBar placeholder="Search friends..." />
+      <SocialSearchBar
+        placeholder={
+          activeTab === 'friends'
+            ? 'Search friends...'
+            : activeTab === 'requests'
+              ? 'Search friend requests...'
+              : 'Search users...'
+        }
+        onSearch={onSearch}
+      />
       {/* Friend Requests toggle with badge */}
       <div className="relative cursor-pointer" onClick={toggleFriendRequests}>
         <UserRound

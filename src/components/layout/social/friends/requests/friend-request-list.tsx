@@ -8,7 +8,11 @@ import {
   useSentFriendRequests,
 } from '@/hooks/friends/use-friend-requests.ts';
 
-export function FriendRequestList() {
+export function FriendRequestList({
+  searchQuery = '',
+}: {
+  searchQuery?: string;
+}) {
   const {
     requests: receivedRequests,
     isLoading: isLoadingReceived,
@@ -35,8 +39,16 @@ export function FriendRequestList() {
   const respondMutation = useRespondFriendRequest();
   const cancelMutation = useCancelFriendRequest();
 
+  const filteredReceivedRequests = receivedRequests?.filter(req =>
+    req.senderUsername.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const filteredSentRequests = sentRequests?.filter(req =>
+    req.receiverUsername.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   const received =
-    receivedRequests?.map(req => (
+    filteredReceivedRequests?.map(req => (
       <FriendCard
         key={req.requestId}
         userId={req.senderId}
@@ -75,7 +87,7 @@ export function FriendRequestList() {
     )) ?? [];
 
   const sent =
-    sentRequests?.map(req => (
+    filteredSentRequests?.map(req => (
       <FriendCard
         key={req.requestId}
         userId={req.receiverId}
