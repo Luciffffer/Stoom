@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.user.notification.application;
 
 import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.game.api.events.GameAddedToLibraryEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyId;
 import be.kdg.ipj3.platform.backend.lobby.FriendInvitedToLobbyEvent;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
@@ -256,5 +257,110 @@ class NotificationEventListenerTest {
                 relatedEntityIdCaptor.capture());
 
         assertThat(relatedEntityIdCaptor.getValue()).isEqualTo(friendRequestId.toString());
+    }
+
+    // ===== GameAddedToLibraryEvent Tests =====
+
+    @Test
+    void handleGameAddedToLibraryShouldCreateNotificationForUser() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        String gameId = "tictactoe";
+        String gameName = "Tic Tac Toe";
+        UUID orderId = UUID.randomUUID();
+
+        GameAddedToLibraryEvent event = new GameAddedToLibraryEvent(
+                userId,
+                gameId,
+                gameName,
+                orderId);
+
+        ArgumentCaptor<UserId> userIdCaptor = ArgumentCaptor.forClass(UserId.class);
+
+        // Act
+        sut.handleGameAddedToLibrary(event);
+
+        // Assert
+        verify(notificationService).createNotification(
+                userIdCaptor.capture(),
+                any(NotificationType.class),
+                any(String.class),
+                any(String.class),
+                any(String.class));
+
+        assertThat(userIdCaptor.getValue().id()).isEqualTo(userId);
+    }
+
+    @Test
+    void handleGameAddedToLibraryShouldUseCorrectNotificationType() {
+        // Arrange
+        GameAddedToLibraryEvent event = new GameAddedToLibraryEvent(
+                UUID.randomUUID(),
+                "tictactoe",
+                "Tic Tac Toe",
+                UUID.randomUUID());
+
+        // Act
+        sut.handleGameAddedToLibrary(event);
+
+        // Assert
+        verify(notificationService).createNotification(
+                any(UserId.class),
+                eq(NotificationType.GAME_ADDED),
+                any(String.class),
+                any(String.class),
+                any(String.class));
+    }
+
+    @Test
+    void handleGameAddedToLibraryShouldIncludeGameNameInMessage() {
+        // Arrange
+        String gameName = "Tic Tac Toe";
+        GameAddedToLibraryEvent event = new GameAddedToLibraryEvent(
+                UUID.randomUUID(),
+                "tictactoe",
+                gameName,
+                UUID.randomUUID());
+
+        ArgumentCaptor<String> messageCaptor = ArgumentCaptor.forClass(String.class);
+
+        // Act
+        sut.handleGameAddedToLibrary(event);
+
+        // Assert
+        verify(notificationService).createNotification(
+                any(UserId.class),
+                any(NotificationType.class),
+                any(String.class),
+                messageCaptor.capture(),
+                any(String.class));
+
+        assertThat(messageCaptor.getValue()).contains(gameName);
+    }
+
+    @Test
+    void handleGameAddedToLibraryShouldSetRelatedEntityIdToGameId() {
+        // Arrange
+        String gameId = "tictactoe";
+        GameAddedToLibraryEvent event = new GameAddedToLibraryEvent(
+                UUID.randomUUID(),
+                gameId,
+                "Tic Tac Toe",
+                UUID.randomUUID());
+
+        ArgumentCaptor<String> relatedEntityIdCaptor = ArgumentCaptor.forClass(String.class);
+
+        // Act
+        sut.handleGameAddedToLibrary(event);
+
+        // Assert
+        verify(notificationService).createNotification(
+                any(UserId.class),
+                any(NotificationType.class),
+                any(String.class),
+                any(String.class),
+                relatedEntityIdCaptor.capture());
+
+        assertThat(relatedEntityIdCaptor.getValue()).isEqualTo(gameId);
     }
 }
