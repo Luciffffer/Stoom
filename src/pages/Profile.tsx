@@ -11,6 +11,7 @@ import { useContext } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
 import FavouriteGameList from '@/components/layout/games/favourite-game-list.tsx';
 import { useFavouriteGames } from '@/hooks/favourite/use-favourite.ts';
+import ProfileStatisticsSection from '@/components/layout/profile/profile-statistics-section.tsx';
 
 export default function Profile() {
   const { id } = useParams();
@@ -65,6 +66,9 @@ export default function Profile() {
         </ProfileSection>
 
         <ProfileAchievementsSection user={user} isLoading={isLoading} />
+        <ProfileSection title={'Statistics'}>
+          <ProfileStatisticsSection user={user} />
+        </ProfileSection>
       </div>
     </div>
   );
