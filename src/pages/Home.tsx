@@ -15,9 +15,9 @@ export default function Home() {
         isError={isError}
       />
       <div className="px-6 my-24">
-        <section className="w-5xl mx-auto">
+        <section className="max-w-5xl mx-auto">
           <h2 className="text-center font-bold text-3xl">Who We Are</h2>
-          <div className="grid grid-cols-2 mt-12 text-muted-foreground items-center gap-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 mt-12 text-muted-foreground items-center gap-12">
             <div className="flex flex-col gap-6">
               <p>
                 We are Stoom, yes, a Steam knockoff (we know, original name

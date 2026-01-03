@@ -27,13 +27,13 @@ function BuyButton({
 
   return (
     <>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 w-full">
         <div className="h-12 px-4 text-base font-medium text-nowrap flex items-center gap-2 rounded-md border border-input bg-background text-primary">
           <TagIcon className="w-4 h-4" />
           {game?.gameSpecs?.price} €
         </div>
         <Button
-          className="sm:w-52 h-12 text-base font-medium w-full transition-colors ml-auto"
+          className="sm:w-52 h-12 text-base font-medium w-full transition-colors ml-auto shrink"
           size="lg"
           onClick={handleBuyButtonClicked}
           disabled={!isAuthenticated()}
