@@ -4,6 +4,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegis
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignment;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignmentRepository;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.exception.AchievementNotInGameException;
+import be.kdg.ipj3.platform.backend.game.api.events.AchievementAssignedEvent;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
@@ -47,10 +48,10 @@ public class AchievementService {
 
         // check if game exists and has the achievement
         Game game = gameRegistryService.getById(gameId);
-        boolean hasAchievement = game.getAchievements().stream().anyMatch(a -> a.id().equals(achievementId));
-        if (!hasAchievement) {
-            throw new AchievementNotInGameException(achievementId, gameId);
-        }
+        Achievement achievement = game.getAchievements().stream()
+                .filter(a -> a.id().equals(achievementId))
+                .findFirst()
+                .orElseThrow(() -> new AchievementNotInGameException(achievementId, gameId));
 
         // Check if assignment already exists
         var existingAssignment = achievementAssignmentRepository.findByAchievementIdAndGameIdAndUserId(achievementId, gameId, userId);
@@ -71,6 +72,15 @@ public class AchievementService {
 
 
         achievementAssignmentRepository.save(achievementAssignment);
+
+        // Publish notification event
+        applicationEventPublisher.publishEvent(new AchievementAssignedEvent(
+                userId.id(),
+                achievementId.value(),
+                achievement.name(),
+                gameId.value(),
+                rewardTokens));
+
         return achievementAssignment;
     }
 
