@@ -20,9 +20,11 @@ import be.kdg.ipj3.platform.backend.game.order.domain.exception.UserAlreadyOwnsG
 import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.api.UserView;
+import be.kdg.ipj3.platform.backend.game.api.events.GameAddedToLibraryEvent;
 import jakarta.transaction.Transactional;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -34,7 +36,7 @@ import java.util.stream.Collectors;
 @Transactional
 @Service
 public class OrderService {
-    
+
 
     private static final Logger log = LogManager.getLogger(OrderService.class);
     private final OrderRepository orderRepository;
@@ -44,9 +46,18 @@ public class OrderService {
     private final PublicFileManager publicFileManager;
     private final PaymentProvider paymentProvider;
     private final PaymentConfig paymentConfig;
+    private final ApplicationEventPublisher eventPublisher;
 
-
-    public OrderService(EmailService emailService, GameRegistryService gameRegistryService, OrderRepository orderRepository, UserApi userApi, PublicFileManager publicFileManager, PaymentProvider paymentProvider, PaymentConfig paymentConfig) {
+    public OrderService(
+            EmailService emailService,
+            GameRegistryService gameRegistryService,
+            OrderRepository orderRepository,
+            UserApi userApi,
+            PublicFileManager publicFileManager,
+            PaymentProvider paymentProvider,
+            PaymentConfig paymentConfig,
+            ApplicationEventPublisher eventPublisher
+    ) {
         this.emailService = emailService;
         this.gameRegistryService = gameRegistryService;
         this.orderRepository = orderRepository;
@@ -54,13 +65,14 @@ public class OrderService {
         this.publicFileManager = publicFileManager;
         this.paymentProvider = paymentProvider;
         this.paymentConfig = paymentConfig;
+        this.eventPublisher = eventPublisher;
     }
 
     public OrderDto getOrderOfUser(OrderId orderId, UserId authenticatedUserId) {
-       Order order =  orderRepository.findById(orderId)
+        Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new NotFoundException("Order with id " + orderId + " not found"));
 
-        if(!order.getUserId().equals(authenticatedUserId)){
+        if (!order.getUserId().equals(authenticatedUserId)) {
             throw new ForbiddenException("You can only view your own orders");
         }
 
@@ -87,9 +99,7 @@ public class OrderService {
                 .collect(Collectors.toMap(Game::getGameId, game -> game));
 
         return orders.stream()
-                .map(order ->
-                        OrderDto.from(order, gamesById.get(order.getGameId()), publicFileManager)
-                )
+                .map(order -> OrderDto.from(order, gamesById.get(order.getGameId()), publicFileManager))
                 .toList();
     }
 
@@ -135,6 +145,14 @@ public class OrderService {
         final Game game = gameRegistryService.getById(order.getGameId());
         sendConfirmationEmail(order, user, game);
 
+        // publish notification event
+        eventPublisher.publishEvent(new GameAddedToLibraryEvent(
+                order.getUserId().id(),
+                game.getGameId().value(),
+                game.getGameInformation().title(),
+                order.getId().id()
+        ));
+
         return order;
     }
 
@@ -142,18 +160,18 @@ public class OrderService {
     private void sendConfirmationEmail(Order order, UserView user, Game game) {
 
         OrderConfirmationTemplateData templateData =
-                 new OrderConfirmationTemplateData(
+                new OrderConfirmationTemplateData(
                         user.email(),
                         user.firstName(),
-                         user.lastName(),
-                         game.getGameInformation().title(),
-                         game.getGameInformation().description(),
-                         game.getGameInformation().price().amount().toString(),
-                            publicFileManager.getPublicUrl(game.getGameInformation().imageAssets().coverImagePath()),
-                         order.getId().id().toString(),
-                         order.getPriceAtPurchase().amount().toString(),
-                         "0",
-                         order.getPriceAtPurchase().amount().toString()
+                        user.lastName(),
+                        game.getGameInformation().title(),
+                        game.getGameInformation().description(),
+                        game.getGameInformation().price().amount().toString(),
+                        publicFileManager.getPublicUrl(game.getGameInformation().imageAssets().coverImagePath()),
+                        order.getId().id().toString(),
+                        order.getPriceAtPurchase().amount().toString(),
+                        "0",
+                        order.getPriceAtPurchase().amount().toString()
                 );
 
         emailService.sendOrderConfirmation(user.email(), templateData);

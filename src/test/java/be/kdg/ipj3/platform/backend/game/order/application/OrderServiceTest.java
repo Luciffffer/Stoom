@@ -27,6 +27,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.util.*;
 
@@ -45,6 +46,7 @@ class OrderServiceTest {
     @Mock private PublicFileManager publicFileManager;
     @Mock private PaymentProvider paymentProvider;
     @Mock private PaymentConfig paymentConfig;
+    @Mock private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks private OrderService sut;
 
@@ -95,7 +97,6 @@ class OrderServiceTest {
             // Assert
             assertThat(result).isNotNull();
         }
-
 
 
         @Test
@@ -360,6 +361,7 @@ class OrderServiceTest {
             given(gameInfo.imageAssets()).willReturn(imageAssets);
             given(imageAssets.coverImagePath()).willReturn("cover.jpg");
             given(exampleGame.getGameInformation()).willReturn(gameInfo);
+            given(exampleGame.getGameId()).willReturn(gameId);
             given(gameRegistryService.getById(gameId)).willReturn(exampleGame);
 
             given(exampleUser.email()).willReturn("test@example.com");
@@ -397,6 +399,7 @@ class OrderServiceTest {
             given(gameInfo.imageAssets()).willReturn(imageAssets);
             given(imageAssets.coverImagePath()).willReturn("cover.jpg");
             given(exampleGame.getGameInformation()).willReturn(gameInfo);
+            given(exampleGame.getGameId()).willReturn(gameId);
             given(gameRegistryService.getById(gameId)).willReturn(exampleGame);
 
             given(exampleUser.email()).willReturn("test@example.com");

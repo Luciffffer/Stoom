@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.user.notification.application;
 
+import be.kdg.ipj3.platform.backend.game.api.events.GameAddedToLibraryEvent;
 import be.kdg.ipj3.platform.backend.lobby.FriendInvitedToLobbyEvent;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.events.FriendRequestSentEvent;
@@ -52,5 +53,20 @@ public class NotificationEventListener {
                 "Friend Request",
                 event.getSenderUsername() + " sent you a friend request",
                 event.getFriendRequestId().toString());
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void handleGameAddedToLibrary(GameAddedToLibraryEvent event) {
+        log.info("Handling GameAddedToLibraryEvent: game {} added to library for user {}",
+                event.getGameName(),
+                event.getUserId());
+
+        notificationService.createNotification(
+                new UserId(event.getUserId()),
+                NotificationType.GAME_ADDED,
+                "Game Added",
+                event.getGameName() + " has been added to your library",
+                event.getGameId());
     }
 }
