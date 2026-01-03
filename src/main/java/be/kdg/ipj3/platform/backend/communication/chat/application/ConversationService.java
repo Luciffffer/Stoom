@@ -153,7 +153,7 @@ public class ConversationService {
                                     new UserId(user.id()),
                                     CosmeticTypeDto.AVATAR_FRAME
                             )
-                            .map(cosmetic -> publicFileManager.getPublicUrl(cosmetic.imageUrl()))
+                            .map(cosmetic -> cosmetic.imageUrl())
                             .orElse(null);
 
                     return new ChatUserDto(
