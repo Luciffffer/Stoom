@@ -651,7 +651,7 @@ class LobbyServiceTest {
     }
 
     @Test
-    void shouldRejectInvitationFromNonHost() {
+    void shouldAllowInvitationFromNonHost() {
         // Arrange
         var hostId = new PlayerId(UUID.randomUUID());
         var nonHostId = new PlayerId(UUID.randomUUID());
@@ -674,12 +674,12 @@ class LobbyServiceTest {
                         "Host",
                         null));
 
-        // Act & Assert
-        assertThatThrownBy(() -> sut.sendInvitation(nonHostId, gameId, friendId))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessage("Only the host can invite friends to the lobby");
+        // Act
+        sut.sendInvitation(nonHostId, gameId, friendId);
 
-        verify(lobbyRepository, never()).save(any());
+        // Assert
+        verify(lobbyRepository).save(lobby);
+        verify(domainEventPublisher).publishEvents(lobby);
     }
 
     @Test

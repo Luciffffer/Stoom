@@ -32,211 +32,211 @@ import static org.mockito.Mockito.verify;
 @ExtendWith(MockitoExtension.class)
 class NotificationServiceTest {
 
-        @Mock
-        private NotificationRepository notificationRepository;
+    @Mock
+    private NotificationRepository notificationRepository;
 
-        @Mock
-        private WebSocketMessagePublisher webSocketMessagePublisher;
+    @Mock
+    private WebSocketMessagePublisher webSocketMessagePublisher;
 
-        @InjectMocks
-        private NotificationService sut;
+    @InjectMocks
+    private NotificationService sut;
 
-        private UserId aliceId;
-        private UserId bobId;
+    private UserId aliceId;
+    private UserId bobId;
 
-        @BeforeEach
-        void setup() {
-                aliceId = new UserId(UUID.randomUUID());
-                bobId = new UserId(UUID.randomUUID());
-        }
+    @BeforeEach
+    void setup() {
+        aliceId = new UserId(UUID.randomUUID());
+        bobId = new UserId(UUID.randomUUID());
+    }
 
-        // region createNotification
+    // region createNotification
 
-        @Test
-        void createNotificationShouldSaveAndReturnDto() {
-                // Arrange
-                String title = "New Friend Request";
-                String message = "Bob wants to add you as a friend";
-                String relatedEntityId = "friend-request-123";
+    @Test
+    void createNotificationShouldSaveAndReturnDto() {
+        // Arrange
+        String title = "New Friend Request";
+        String message = "Bob wants to add you as a friend";
+        String relatedEntityId = "friend-request-123";
 
-                ArgumentCaptor<Notification> captor = ArgumentCaptor.forClass(Notification.class);
+        ArgumentCaptor<Notification> captor = ArgumentCaptor.forClass(Notification.class);
 
-                // Act
-                NotificationDto result = sut.createNotification(
-                                aliceId,
-                                NotificationType.FRIEND_REQUEST,
-                                title,
-                                message,
-                                relatedEntityId);
+        // Act
+        NotificationDto result = sut.createNotification(
+                aliceId,
+                NotificationType.FRIEND_REQUEST,
+                title,
+                message,
+                relatedEntityId);
 
-                // Assert
-                verify(notificationRepository).save(captor.capture());
-                Notification saved = captor.getValue();
+        // Assert
+        verify(notificationRepository).save(captor.capture());
+        Notification saved = captor.getValue();
 
-                assertThat(saved.getUserId()).isEqualTo(aliceId);
-                assertThat(saved.getType()).isEqualTo(NotificationType.FRIEND_REQUEST);
-                assertThat(saved.getTitle()).isEqualTo(title);
-                assertThat(saved.getMessage()).isEqualTo(message);
-                assertThat(saved.getRelatedEntityId()).isEqualTo(relatedEntityId);
-                assertThat(saved.isRead()).isFalse();
+        assertThat(saved.getUserId()).isEqualTo(aliceId);
+        assertThat(saved.getType()).isEqualTo(NotificationType.FRIEND_REQUEST);
+        assertThat(saved.getTitle()).isEqualTo(title);
+        assertThat(saved.getMessage()).isEqualTo(message);
+        assertThat(saved.getRelatedEntityId()).isEqualTo(relatedEntityId);
+        assertThat(saved.isRead()).isFalse();
 
-                assertThat(result.userId()).isEqualTo(aliceId.id());
-                assertThat(result.type()).isEqualTo(NotificationType.FRIEND_REQUEST);
-        }
+        assertThat(result.userId()).isEqualTo(aliceId.id());
+        assertThat(result.type()).isEqualTo(NotificationType.FRIEND_REQUEST);
+    }
 
-        @Test
-        void createNotificationShouldPublishToWebSocket() {
-                // Arrange
-                String expectedTopic = "/topic/notifications." + aliceId.id();
+    @Test
+    void createNotificationShouldPublishToWebSocket() {
+        // Arrange
+        String expectedTopic = "/topic/notifications." + aliceId.id();
 
-                // Act
-                sut.createNotification(
-                                aliceId,
-                                NotificationType.FRIEND_REQUEST,
-                                "Title",
-                                "Message",
-                                null);
+        // Act
+        sut.createNotification(
+                aliceId,
+                NotificationType.FRIEND_REQUEST,
+                "Title",
+                "Message",
+                null);
 
-                // Assert
-                verify(webSocketMessagePublisher).publish(eq(expectedTopic), any(NotificationDto.class));
-        }
+        // Assert
+        verify(webSocketMessagePublisher).publish(eq(expectedTopic), any(NotificationDto.class));
+    }
 
-        // endregion
+    // endregion
 
-        // region getNotificationsForUser
+    // region getNotificationsForUser
 
-        @Test
-        void getNotificationsForUserShouldReturnOrderedList() {
-                // Arrange
-                Notification n1 = new Notification(
-                                NotificationId.create(),
-                                aliceId,
-                                NotificationType.FRIEND_REQUEST,
-                                "Title 1",
-                                "Message 1",
-                                null,
-                                LocalDateTime.now().minusHours(1),
-                                false);
-                Notification n2 = new Notification(
-                                NotificationId.create(),
-                                aliceId,
-                                NotificationType.ACHIEVEMENT,
-                                "Title 2",
-                                "Message 2",
-                                null,
-                                LocalDateTime.now(),
-                                true);
+    @Test
+    void getNotificationsForUserShouldReturnOrderedList() {
+        // Arrange
+        Notification n1 = new Notification(
+                NotificationId.create(),
+                aliceId,
+                NotificationType.FRIEND_REQUEST,
+                "Title 1",
+                "Message 1",
+                null,
+                LocalDateTime.now().minusHours(1),
+                false);
+        Notification n2 = new Notification(
+                NotificationId.create(),
+                aliceId,
+                NotificationType.ACHIEVEMENT,
+                "Title 2",
+                "Message 2",
+                null,
+                LocalDateTime.now(),
+                true);
 
-                given(notificationRepository.findByUserIdOrderByCreatedAtDesc(aliceId))
-                                .willReturn(List.of(n2, n1)); // Newest first
+        given(notificationRepository.findByUserIdOrderByCreatedAtDesc(aliceId))
+                .willReturn(List.of(n2, n1)); // Newest first
 
-                // Act
-                List<NotificationDto> result = sut.getNotificationsForUser(aliceId);
+        // Act
+        List<NotificationDto> result = sut.getNotificationsForUser(aliceId);
 
-                // Assert
-                assertThat(result).hasSize(2);
-                assertThat(result.get(0).type()).isEqualTo(NotificationType.ACHIEVEMENT);
-                assertThat(result.get(1).type()).isEqualTo(NotificationType.FRIEND_REQUEST);
-        }
+        // Assert
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).type()).isEqualTo(NotificationType.ACHIEVEMENT);
+        assertThat(result.get(1).type()).isEqualTo(NotificationType.FRIEND_REQUEST);
+    }
 
-        @Test
-        void getNotificationsForUserShouldReturnEmptyListWhenNone() {
-                // Arrange
-                given(notificationRepository.findByUserIdOrderByCreatedAtDesc(aliceId))
-                                .willReturn(List.of());
+    @Test
+    void getNotificationsForUserShouldReturnEmptyListWhenNone() {
+        // Arrange
+        given(notificationRepository.findByUserIdOrderByCreatedAtDesc(aliceId))
+                .willReturn(List.of());
 
-                // Act
-                List<NotificationDto> result = sut.getNotificationsForUser(aliceId);
+        // Act
+        List<NotificationDto> result = sut.getNotificationsForUser(aliceId);
 
-                // Assert
-                assertThat(result).isEmpty();
-        }
+        // Assert
+        assertThat(result).isEmpty();
+    }
 
-        // endregion
+    // endregion
 
-        // region getUnreadCount
+    // region getUnreadCount
 
-        @Test
-        void getUnreadCountShouldReturnCount() {
-                // Arrange
-                given(notificationRepository.countUnreadByUserId(aliceId)).willReturn(5L);
+    @Test
+    void getUnreadCountShouldReturnCount() {
+        // Arrange
+        given(notificationRepository.countUnreadByUserId(aliceId)).willReturn(5L);
 
-                // Act
-                long result = sut.getUnreadCount(aliceId);
+        // Act
+        long result = sut.getUnreadCount(aliceId);
 
-                // Assert
-                assertThat(result).isEqualTo(5L);
-        }
+        // Assert
+        assertThat(result).isEqualTo(5L);
+    }
 
-        // endregion
+    // endregion
 
-        // region markAsRead
+    // region markAsRead
 
-        @Test
-        void markAsReadShouldUpdateAndSaveNotification() {
-                // Arrange
-                NotificationId notificationId = NotificationId.create();
-                Notification notification = new Notification(
-                                notificationId,
-                                aliceId,
-                                NotificationType.FRIEND_REQUEST,
-                                "Title",
-                                "Message",
-                                null,
-                                LocalDateTime.now(),
-                                false);
+    @Test
+    void markAsReadShouldUpdateAndSaveNotification() {
+        // Arrange
+        NotificationId notificationId = NotificationId.create();
+        Notification notification = new Notification(
+                notificationId,
+                aliceId,
+                NotificationType.FRIEND_REQUEST,
+                "Title",
+                "Message",
+                null,
+                LocalDateTime.now(),
+                false);
 
-                given(notificationRepository.findById(notificationId))
-                                .willReturn(Optional.of(notification));
+        given(notificationRepository.findById(notificationId))
+                .willReturn(Optional.of(notification));
 
-                ArgumentCaptor<Notification> captor = ArgumentCaptor.forClass(Notification.class);
+        ArgumentCaptor<Notification> captor = ArgumentCaptor.forClass(Notification.class);
 
-                // Act
-                NotificationDto result = sut.markAsRead(notificationId, aliceId);
+        // Act
+        NotificationDto result = sut.markAsRead(notificationId, aliceId);
 
-                // Assert
-                verify(notificationRepository).save(captor.capture());
-                Notification saved = captor.getValue();
+        // Assert
+        verify(notificationRepository).save(captor.capture());
+        Notification saved = captor.getValue();
 
-                assertThat(saved.isRead()).isTrue();
-                assertThat(result.read()).isTrue();
-        }
+        assertThat(saved.isRead()).isTrue();
+        assertThat(result.read()).isTrue();
+    }
 
-        @Test
-        void markAsReadShouldThrowWhenNotificationNotFound() {
-                // Arrange
-                NotificationId notificationId = NotificationId.create();
+    @Test
+    void markAsReadShouldThrowWhenNotificationNotFound() {
+        // Arrange
+        NotificationId notificationId = NotificationId.create();
 
-                given(notificationRepository.findById(notificationId))
-                                .willReturn(Optional.empty());
+        given(notificationRepository.findById(notificationId))
+                .willReturn(Optional.empty());
 
-                // Act + Assert
-                assertThatThrownBy(() -> sut.markAsRead(notificationId, aliceId))
-                                .isInstanceOf(NotFoundException.class);
-        }
+        // Act + Assert
+        assertThatThrownBy(() -> sut.markAsRead(notificationId, aliceId))
+                .isInstanceOf(NotFoundException.class);
+    }
 
-        @Test
-        void markAsReadShouldThrowWhenUserDoesNotOwnNotification() {
-                // Arrange
-                NotificationId notificationId = NotificationId.create();
-                Notification notification = new Notification(
-                                notificationId,
-                                aliceId, // Owned by Alice
-                                NotificationType.FRIEND_REQUEST,
-                                "Title",
-                                "Message",
-                                null,
-                                LocalDateTime.now(),
-                                false);
+    @Test
+    void markAsReadShouldThrowWhenUserDoesNotOwnNotification() {
+        // Arrange
+        NotificationId notificationId = NotificationId.create();
+        Notification notification = new Notification(
+                notificationId,
+                aliceId, // Owned by Alice
+                NotificationType.FRIEND_REQUEST,
+                "Title",
+                "Message",
+                null,
+                LocalDateTime.now(),
+                false);
 
-                given(notificationRepository.findById(notificationId))
-                                .willReturn(Optional.of(notification));
+        given(notificationRepository.findById(notificationId))
+                .willReturn(Optional.of(notification));
 
-                // Act + Assert - Bob tries to mark Alice's notification
-                assertThatThrownBy(() -> sut.markAsRead(notificationId, bobId))
-                                .isInstanceOf(ForbiddenException.class)
-                                .hasMessageContaining("own notifications");
-        }
+        // Act + Assert - Bob tries to mark Alice's notification
+        assertThatThrownBy(() -> sut.markAsRead(notificationId, bobId))
+                .isInstanceOf(ForbiddenException.class)
+                .hasMessageContaining("own notifications");
+    }
 
-        // endregion
+    // endregion
 }
