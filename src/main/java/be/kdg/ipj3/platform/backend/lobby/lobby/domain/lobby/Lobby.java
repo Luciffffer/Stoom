@@ -266,9 +266,8 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
             throw new IllegalArgumentException("Public lobbies don't require invites");
         }
 
-        // first player is host
-        if (humanPlayers.isEmpty() || !humanPlayers.getFirst().getPlayerId().equals(inviterId)) {
-            throw new IllegalStateException("Only the host can invite friends to the lobby");
+        if (humanPlayers.stream().noneMatch(p -> p.getPlayerId().equals(inviterId))) {
+            throw new IllegalStateException("Only members of the lobby can invite friends");
         }
 
         if (status != LobbyStatus.PREGAME) {
