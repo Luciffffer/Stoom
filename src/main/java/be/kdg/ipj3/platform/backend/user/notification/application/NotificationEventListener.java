@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.user.notification.application;
 
+import be.kdg.ipj3.platform.backend.game.api.events.AchievementAssignedEvent;
 import be.kdg.ipj3.platform.backend.game.api.events.GameAddedToLibraryEvent;
 import be.kdg.ipj3.platform.backend.lobby.FriendInvitedToLobbyEvent;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
@@ -68,5 +69,20 @@ public class NotificationEventListener {
                 "Game Added",
                 event.getGameName() + " has been added to your library",
                 event.getGameId());
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void handleAchievementAssigned(AchievementAssignedEvent event) {
+        log.info("Handling AchievementAssignedEvent: {} unlocked for user {}",
+                event.getAchievementName(),
+                event.getUserId());
+
+        notificationService.createNotification(
+                new UserId(event.getUserId()),
+                NotificationType.ACHIEVEMENT,
+                "Achievement Unlocked",
+                "You earned: " + event.getAchievementName(),
+                event.getAchievementId());
     }
 }
