@@ -32,12 +32,12 @@ class MessageTest {
             Message message = Message.create(validContent, sender, conversationId);
 
             // Assert
-            assertNotNull(message.getId());
-            assertEquals(conversationId, message.getConversationId());
-            assertEquals(sender, message.getSenderId());
-            assertEquals(validContent, message.getContent());
-            assertNotNull(message.getSentAt());
-            assertTrue(message.getSentAt().isAfter(beforeCreation));
+            assertNotNull(message.id());
+            assertEquals(conversationId, message.conversationId());
+            assertEquals(sender, message.senderId());
+            assertEquals(validContent, message.content());
+            assertNotNull(message.sentAt());
+            assertTrue(message.sentAt().isAfter(beforeCreation));
         }
 
         @Test
@@ -85,7 +85,7 @@ class MessageTest {
 
             // Assert
             assertNotNull(message);
-            assertEquals(messageId, message.getId());
+            assertEquals(messageId, message.id());
         }
 
         @Test

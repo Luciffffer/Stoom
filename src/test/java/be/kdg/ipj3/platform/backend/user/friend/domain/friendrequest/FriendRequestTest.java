@@ -18,12 +18,12 @@ class FriendRequestTest {
         FriendRequest request = FriendRequest.send(sender, receiver);
 
         // Assert
-        assertNotNull(request.getId());
-        assertEquals(sender, request.getSenderPlayerId());
-        assertEquals(receiver, request.getReceiverPlayerId());
-        assertEquals(FriendRequestStatus.PENDING, request.getStatus());
-        assertNotNull(request.getSentAt());
-        assertNull(request.getRespondedAt());
+        assertNotNull(request.id());
+        assertEquals(sender, request.senderPlayerId());
+        assertEquals(receiver, request.receiverPlayerId());
+        assertEquals(FriendRequestStatus.PENDING, request.status());
+        assertNotNull(request.sentAt());
+        assertNull(request.respondedAt());
     }
 
     @Test

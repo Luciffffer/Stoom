@@ -7,18 +7,5 @@ import be.kdg.ipj3.platform.backend.game.api.GameId;
  * Emitted from GameRegistryService to notify other modules
  */
 
-public class GameRulesCreatedModuleEvent {
-    private final GameId gameId;
-    private final String gameRules;
-    private final String existingDocumentId;
-
-    public GameRulesCreatedModuleEvent(GameId gameId, String gameRules, String existingDocumentId) {
-        this.gameId = gameId;
-        this.gameRules = gameRules;
-        this.existingDocumentId = existingDocumentId;
-    }
-
-    public GameId getGameId() { return gameId; }
-    public String getGameRules() { return gameRules; }
-    public String getExistingDocumentId() { return existingDocumentId; }
+public record GameRulesCreatedModuleEvent(GameId gameId, String gameRules, String existingDocumentId) {
 }

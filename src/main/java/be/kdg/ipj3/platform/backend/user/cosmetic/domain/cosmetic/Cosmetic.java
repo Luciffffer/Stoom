@@ -1,13 +1,13 @@
 package be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic;
 
 public class Cosmetic {
-    private CosmeticId cosmeticId;
-    private String name;
-    private String Description;
-    private String imageUrl;
-    private String previewImageUrl;
-    private int tokenPrice;
-    private CosmeticType cosmeticType;
+    private final CosmeticId cosmeticId;
+    private final String name;
+    private final String Description;
+    private final String imageUrl;
+    private final String previewImageUrl;
+    private final int tokenPrice;
+    private final CosmeticType cosmeticType;
 
 
     public Cosmetic(CosmeticId cosmeticId, CosmeticType cosmeticType, String description, String imageUrl, String name, String previewImageUrl, int tokenPrice) {

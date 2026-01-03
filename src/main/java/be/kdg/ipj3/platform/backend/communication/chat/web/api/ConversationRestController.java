@@ -97,10 +97,10 @@ public class ConversationRestController {
         boolean hasMore = !messages.isEmpty() &&
                 messageService.existsOlderMessage(
                         new ConversationId(conversationId),
-                        messages.get(0).getId()
+                        messages.get(0).id()
                 );
 
-        UUID nextCursor = messages.isEmpty() ? null : messages.get(0).getId().id();
+        UUID nextCursor = messages.isEmpty() ? null : messages.get(0).id().id();
 
         return new MessagesResponseDto(messages.stream().map(MessageDto::from).toList(), hasMore, nextCursor);
     }

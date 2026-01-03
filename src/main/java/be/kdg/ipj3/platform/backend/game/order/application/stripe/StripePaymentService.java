@@ -38,10 +38,10 @@ public class StripePaymentService implements PaymentProvider {
 
     @Override
     public CheckoutSessionDto createCheckoutSession(Order order, String gameTitle) throws PaymentException {
-        String successUrl = baseUrl + "/games/" + URLEncoder.encode(order.getGameId().value().toString(), StandardCharsets.UTF_8)
+        String successUrl = baseUrl + "/games/" + URLEncoder.encode(order.getGameId().value(), StandardCharsets.UTF_8)
                 + "?orderId=" + URLEncoder.encode(order.getId().id().toString(), StandardCharsets.UTF_8);
 
-        String cancelUrl = baseUrl + "/games/" + URLEncoder.encode(order.getGameId().value().toString(), StandardCharsets.UTF_8)
+        String cancelUrl = baseUrl + "/games/" + URLEncoder.encode(order.getGameId().value(), StandardCharsets.UTF_8)
                 + "?orderId=" + URLEncoder.encode(order.getId().id().toString(), StandardCharsets.UTF_8);
 
         SessionCreateParams.LineItem lineItem = SessionCreateParams.LineItem.builder()

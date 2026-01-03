@@ -57,6 +57,6 @@ public class DbFriendshipRepository implements FriendshipRepository {
 
     @Override
     public void delete(Friendship friendship) {
-        jpaFriendshipRepository.deleteById(friendship.getId().id());
+        jpaFriendshipRepository.deleteById(friendship.id().id());
     }
 }

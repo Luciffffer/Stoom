@@ -38,8 +38,8 @@ class ChatBotEventListenerTest {
         conversationId = ConversationId.create();
         message = org.mockito.Mockito.mock(Message.class);
 
-        given(message.getConversationId()).willReturn(conversationId);
-        given(message.getContent()).willReturn("Hello bot");
+        given(message.conversationId()).willReturn(conversationId);
+        given(message.content()).willReturn("Hello bot");
     }
 
     @Test

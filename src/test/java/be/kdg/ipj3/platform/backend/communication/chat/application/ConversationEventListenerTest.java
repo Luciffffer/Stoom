@@ -53,17 +53,17 @@ class ConversationEventListenerTest {
 
         // Mock MessageId
         var messageId = mock(be.kdg.ipj3.platform.backend.communication.chat.domain.message.MessageId.class);
-        given(message.getId()).willReturn(messageId);
+        given(message.id()).willReturn(messageId);
         given(messageId.id()).willReturn(UUID.randomUUID());
 
         // Mock ConversationId
         var messageConversationId = mock(ConversationId.class);
-        given(message.getConversationId()).willReturn(messageConversationId);
+        given(message.conversationId()).willReturn(messageConversationId);
         given(messageConversationId.id()).willReturn(conversationId.id());
 
         // Mock SenderId
         var senderId = mock(UserId.class);
-        given(message.getSenderId()).willReturn(senderId);
+        given(message.senderId()).willReturn(senderId);
         given(senderId.id()).willReturn(UUID.randomUUID());
 
         return message;

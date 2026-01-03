@@ -21,12 +21,12 @@ public record FriendDto(
 ) {
     public static FriendDto from(Friendship fs, User friend, String avatarUrl, String avatarFrameUrl) {
         return new FriendDto(
-                fs.getId().id(),
+                fs.id().id(),
                 friend.getUserId().id(),
                 friend.getUsername().username(),
                 avatarUrl,
                 avatarFrameUrl,
-                fs.getEstablishedAt()
+                fs.establishedAt()
         );
     }
 }

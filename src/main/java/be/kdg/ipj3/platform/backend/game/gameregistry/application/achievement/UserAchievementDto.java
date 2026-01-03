@@ -18,12 +18,12 @@ public record UserAchievementDto(
             Achievement achievement
     ) {
         return new UserAchievementDto(
-                assignment.getAchievementId().value(),
-                assignment.getGameId().value(),
+                assignment.achievementId().value(),
+                assignment.gameId().value(),
                 achievement.name(),
                 achievement.description(),
                 achievement.iconPath(),
-                assignment.getUnlockedAt()
+                assignment.unlockedAt()
         );
     }
 }

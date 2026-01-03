@@ -27,7 +27,7 @@ public class SendGridEmailSender implements EmailSender {
 
     private final String apiKey;
     private final String senderEmail;
-    private boolean enabled;
+    private final boolean enabled;
 
     public SendGridEmailSender(
             @Value("${email.sendgrid.api-key:}") String apiKey, // fallback to empty string

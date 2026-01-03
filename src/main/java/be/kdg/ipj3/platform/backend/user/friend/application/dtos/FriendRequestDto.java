@@ -33,7 +33,7 @@ public record FriendRequestDto(
      */
     public static FriendRequestDto from(FriendRequest request, User sender, User receiver, String senderAvatarUrl, String receiverAvatarUrl, String senderAvatarFrameUrl, String receiverAvatarFrameUrl) {
         return new FriendRequestDto(
-                request.getId().id(),
+                request.id().id(),
                 sender.getUserId().id(),
                 sender.getUsername().username(),
                 senderAvatarUrl,
@@ -42,8 +42,8 @@ public record FriendRequestDto(
                 receiver.getUsername().username(),
                 receiverAvatarUrl,
                 receiverAvatarFrameUrl,
-                request.getSentAt(),
-                request.getStatus()
+                request.sentAt(),
+                request.status()
         );
     }
 }

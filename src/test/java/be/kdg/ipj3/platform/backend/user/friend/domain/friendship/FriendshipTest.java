@@ -22,10 +22,10 @@ class FriendshipTest {
         Friendship friendship = Friendship.establish(largestId, smallestId);
 
         // Assert: userAId should be the smaller UUID (b)
-        assertEquals(smallestId, friendship.getUserAId());
-        assertEquals(largestId, friendship.getUserBId());
-        assertNotNull(friendship.getId());
-        assertNotNull(friendship.getEstablishedAt());
+        assertEquals(smallestId, friendship.userAId());
+        assertEquals(largestId, friendship.userBId());
+        assertNotNull(friendship.id());
+        assertNotNull(friendship.establishedAt());
     }
 
     @Test

@@ -26,15 +26,15 @@ public class UserEventListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void handleAddTokensToUserEvent(AddTokensToUserEvent event) {
-        log.info("Received AddTokensToUserEvent for userId {} with amount {}", event.getUserId().id(), event.getAmount());
-        if(event.getAmount() <= 0) {
+        log.info("Received AddTokensToUserEvent for userId {} with amount {}", event.userId().id(), event.amount());
+        if(event.amount() <= 0) {
             log.error("Amount of tokens to be added is less or equal to zero");
             throw new IllegalArgumentException("Token amount must be positive");
         }
         // see if user exists and add tokens
-        User user = userRepository.findById(event.getUserId()).orElseThrow(event.getUserId()::notFound);
+        User user = userRepository.findById(event.userId()).orElseThrow(event.userId()::notFound);
 
-        user.addTokens(event.getAmount());
+        user.addTokens(event.amount());
         log.info("Adding tokens to user {}", user.getUsername());
         userRepository.save(user);
     }

@@ -116,7 +116,7 @@ class FriendRequestServiceTest {
         FriendRequestDto dto = result.get(0);
 
         // Verify DTO contains full, correct data
-        assertThat(dto.requestId()).isEqualTo(request.getId().id());
+        assertThat(dto.requestId()).isEqualTo(request.id().id());
         assertThat(dto.sentAt()).isEqualTo(now);
         assertThat(dto.status()).isEqualTo(FriendRequestStatus.PENDING);
 
@@ -214,7 +214,7 @@ class FriendRequestServiceTest {
 
         // Assert DTO 1 (Sent to Bob)
         FriendRequestDto dto1 = result.stream().filter(d -> d.receiverUsername().equals("BobUser")).findFirst().get();
-        assertThat(dto1.requestId()).isEqualTo(request1.getId().id());
+        assertThat(dto1.requestId()).isEqualTo(request1.id().id());
 
         // Assert SENDER data (Alice)
         assertThat(dto1.senderId()).isEqualTo(aliceId.id());
@@ -315,8 +315,8 @@ class FriendRequestServiceTest {
         verify(friendRequestRepository).save(captor.capture());
         FriendRequest saved = captor.getValue();
 
-        assertThat(saved.getSenderPlayerId()).isEqualTo(aliceId);
-        assertThat(saved.getReceiverPlayerId()).isEqualTo(bobId);
+        assertThat(saved.senderPlayerId()).isEqualTo(aliceId);
+        assertThat(saved.receiverPlayerId()).isEqualTo(bobId);
 
         assertThat(dto.senderId()).isEqualTo(aliceId.id());
         assertThat(dto.receiverId()).isEqualTo(bobId.id());
@@ -405,8 +405,8 @@ class FriendRequestServiceTest {
         given(pending.accept(bobId)).willReturn(updated);
 
         // Sender / receiver for friendship
-        given(updated.getSenderPlayerId()).willReturn(aliceId);
-        given(updated.getReceiverPlayerId()).willReturn(bobId);
+        given(updated.senderPlayerId()).willReturn(aliceId);
+        given(updated.receiverPlayerId()).willReturn(bobId);
 
         // Act
         sut.acceptRequest(requestId, bobId);
@@ -533,22 +533,22 @@ class FriendRequestServiceTest {
 
         FriendRequest original = FriendRequest.send(sender, receiver);
 
-        given(friendRequestRepository.findById(original.getId()))
+        given(friendRequestRepository.findById(original.id()))
                 .willReturn(Optional.of(original));
 
         // capture save()
         ArgumentCaptor<FriendRequest> captor = ArgumentCaptor.forClass(FriendRequest.class);
 
         // Act
-        sut.cancelRequest(original.getId(), sender);
+        sut.cancelRequest(original.id(), sender);
 
         // Assert
         verify(friendRequestRepository).save(captor.capture());
 
         FriendRequest saved = captor.getValue();
 
-        assertThat(saved.getStatus()).isEqualTo(FriendRequestStatus.REVOKED);
-        assertThat(saved.getRespondedAt()).isNotNull();
+        assertThat(saved.status()).isEqualTo(FriendRequestStatus.REVOKED);
+        assertThat(saved.respondedAt()).isNotNull();
     }
 
     @Test
@@ -559,12 +559,12 @@ class FriendRequestServiceTest {
 
         FriendRequest original = FriendRequest.send(sender, receiver);
 
-        given(friendRequestRepository.findById(original.getId()))
+        given(friendRequestRepository.findById(original.id()))
                 .willReturn(Optional.of(original));
 
         // Act + Assert
         assertThatThrownBy(() ->
-                sut.cancelRequest(original.getId(), receiver) // receiver tries to cancel
+                sut.cancelRequest(original.id(), receiver) // receiver tries to cancel
         )
                 .isInstanceOf(ForbiddenException.class)
                 .hasMessageContaining("only cancel friend requests that you sent");
@@ -581,13 +581,13 @@ class FriendRequestServiceTest {
         FriendRequest request = FriendRequest.send(sender, receiver);
         request = request.accept(receiver); // NOT pending
 
-        given(friendRequestRepository.findById(request.getId()))
+        given(friendRequestRepository.findById(request.id()))
                 .willReturn(Optional.of(request));
 
         // Act + Assert
         FriendRequest finalRequest = request;
         assertThatThrownBy(() ->
-                sut.cancelRequest(finalRequest.getId(), sender)
+                sut.cancelRequest(finalRequest.id(), sender)
         )
                 .isInstanceOf(IllegalStateException.class);
 
