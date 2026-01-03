@@ -105,7 +105,7 @@ function Play() {
                 Your last game has ended. You can start a new game from the game
                 page.
               </p>
-              <Button className="mt-6 w-full">
+              <Button className="mt-6 w-full" asChild>
                 <Link to={`/games/${id}`}>Go to Game Page</Link>
               </Button>
             </div>
