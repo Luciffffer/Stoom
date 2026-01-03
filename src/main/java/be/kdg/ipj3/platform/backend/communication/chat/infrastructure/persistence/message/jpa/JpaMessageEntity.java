@@ -47,11 +47,11 @@ public class JpaMessageEntity {
 
     public static JpaMessageEntity fromDomain(Message message) {
         return new JpaMessageEntity(
-                message.id().id(),
-                message.conversationId().id(),
-                message.senderId().id(),
-                message.content(),
-                message.sentAt()
+                message.getId().id(),
+                message.getConversationId().id(),
+                message.getSenderId().id(),
+                message.getContent(),
+                message.getSentAt()
         );
     }
 }

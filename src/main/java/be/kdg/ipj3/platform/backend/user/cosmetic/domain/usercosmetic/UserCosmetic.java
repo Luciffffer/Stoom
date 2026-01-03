@@ -6,11 +6,11 @@ import be.kdg.ipj3.platform.backend.user.api.UserId;
 import java.time.LocalDateTime;
 
 public class UserCosmetic {
-    private final UserCosmeticId id;
-    private final CosmeticId cosmeticId;
-    private final UserId userId;
-    private final LocalDateTime purchasedAt;
-    private final int tokensPaid;
+    private UserCosmeticId id;
+    private CosmeticId cosmeticId;
+    private UserId userId;
+    private LocalDateTime purchasedAt;
+    private int tokensPaid;
     private boolean active;
 
     public UserCosmetic(boolean active, CosmeticId cosmeticId, UserCosmeticId id, LocalDateTime purchasedAt, int tokensPaid, UserId userId) {

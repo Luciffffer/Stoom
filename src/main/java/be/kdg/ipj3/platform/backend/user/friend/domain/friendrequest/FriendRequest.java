@@ -6,12 +6,26 @@ import org.jmolecules.ddd.annotation.AggregateRoot;
 import java.time.LocalDateTime;
 
 @AggregateRoot
-public record FriendRequest(FriendRequestId id, UserId senderPlayerId, UserId receiverPlayerId,
-                            FriendRequestStatus status, LocalDateTime sentAt, LocalDateTime respondedAt) {
+public class FriendRequest {
+
+    private final FriendRequestId id;
+    private final UserId senderPlayerId;
+    private final UserId receiverPlayerId;
+    private final FriendRequestStatus status;
+    private final LocalDateTime sentAt;
+    private final LocalDateTime respondedAt;
+
+    public FriendRequest(FriendRequestId id, UserId senderPlayerId, UserId receiverPlayerId, FriendRequestStatus status, LocalDateTime sentAt, LocalDateTime respondedAt) {
+        this.id = id;
+        this.senderPlayerId = senderPlayerId;
+        this.receiverPlayerId = receiverPlayerId;
+        this.status = status;
+        this.sentAt = sentAt;
+        this.respondedAt = respondedAt;
+    }
 
     /**
      * Sends a new friend request from sender to receiver.
-     *
      * @throws IllegalArgumentException if sender or receiver is null, or if sender and receiver are the same
      */
     public static FriendRequest send(UserId sender, UserId receiver) {
@@ -85,4 +99,16 @@ public record FriendRequest(FriendRequestId id, UserId senderPlayerId, UserId re
                 LocalDateTime.now()
         );
     }
+
+    public FriendRequestId getId() { return id; }
+
+    public UserId getReceiverPlayerId() { return receiverPlayerId; }
+
+    public LocalDateTime getRespondedAt() { return respondedAt; }
+
+    public UserId getSenderPlayerId() { return senderPlayerId; }
+
+    public LocalDateTime getSentAt() { return sentAt; }
+
+    public FriendRequestStatus getStatus() { return status; }
 }

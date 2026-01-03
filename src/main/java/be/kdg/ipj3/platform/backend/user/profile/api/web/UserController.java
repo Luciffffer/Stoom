@@ -111,5 +111,5 @@ public class UserController {
                 .getActiveUserCosmeticOfType(userId, CosmeticTypeDto.AVATAR_FRAME)
                 .map(CosmeticDto::imageUrl)
                 .orElse(null);
-    }
+    };
 }

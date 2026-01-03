@@ -64,7 +64,7 @@ public class FavouriteGameService {
     public List<GameId> getFavouriteGameIdsForUser(UserId userId) {
         return favouriteGameRepository.findAllByUserId(userId)
                 .stream()
-                .map(FavouriteGame::gameId)
+                .map(FavouriteGame::getGameId)
                 .toList();
     }
 
@@ -94,7 +94,7 @@ public class FavouriteGameService {
         // Fetch favourite game IDs for the user
         var favouriteGameIds = favouriteGameRepository.findAllByUserId(requestedUserId)
                 .stream()
-                .map(FavouriteGame::gameId)
+                .map(FavouriteGame::getGameId)
                 .toList();
 
         // Fetch game details

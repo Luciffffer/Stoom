@@ -6,7 +6,7 @@ import org.jmolecules.ddd.annotation.Entity;
 public class Profile {
     private String avatarPath;
     private String bannerPath;
-    private final String bio;
+    private String bio;
 
     private Visibility achievementsVisibility;
     private Visibility favouritesVisibility;

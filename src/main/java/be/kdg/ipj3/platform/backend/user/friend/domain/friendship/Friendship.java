@@ -6,12 +6,24 @@ import org.jmolecules.ddd.annotation.AggregateRoot;
 import java.time.LocalDateTime;
 
 @AggregateRoot
-public record Friendship(FriendshipId id, UserId userAId, UserId userBId, LocalDateTime establishedAt) {
+public class Friendship {
+
+    private final FriendshipId id;
+    private final UserId userAId;
+    private final UserId userBId;
+    private final LocalDateTime establishedAt;
+
+
+    public Friendship(FriendshipId id, UserId userAId, UserId userBId, LocalDateTime establishedAt ) {
+        this.id = id;
+        this.userAId = userAId;
+        this.userBId = userBId;
+        this.establishedAt = establishedAt;
+    }
 
     /**
      * Establishes a new friendship between two users.
      * Guaranteed ordering: smaller UUID -> userA, larger UUID -> userB.
-     *
      * @throws IllegalArgumentException if both user IDs are the same
      */
     public static Friendship establish(UserId a, UserId b) {
@@ -28,7 +40,6 @@ public record Friendship(FriendshipId id, UserId userAId, UserId userBId, LocalD
 
     /**
      * Given one user ID, returns the ID of the other user in the friendship.
-     *
      * @param requester the user ID of the requester
      * @return the user ID of the other user in the friendship
      * @throws IllegalArgumentException if the requester is not part of this friendship
@@ -38,4 +49,12 @@ public record Friendship(FriendshipId id, UserId userAId, UserId userBId, LocalD
         if (userBId.equals(requester)) return userAId;
         throw new IllegalArgumentException("Requester is not part of this friendship");
     }
+
+    public LocalDateTime getEstablishedAt() { return establishedAt; }
+
+    public FriendshipId getId() { return id; }
+
+    public UserId getUserAId() { return userAId; }
+
+    public UserId getUserBId() { return userBId; }
 }

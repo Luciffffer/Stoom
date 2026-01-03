@@ -65,7 +65,7 @@ public class DbMessageRepository implements MessageRepository {
         return jpaMessageRepository
                 .findMessagesBeforeDesc(
                         conversationId.id(),
-                        beforeMessage.sentAt(),
+                        beforeMessage.getSentAt(),
                         pageable
                 )
                 .stream()
@@ -77,7 +77,7 @@ public class DbMessageRepository implements MessageRepository {
     public boolean existsOlderMessage(ConversationId conversationId, MessageId oldestMessageId) {
         List<UUID> result = jpaMessageRepository.findOneOlderMessage(
                 conversationId.id(),
-                findById(oldestMessageId).orElseThrow().sentAt(), // get sentAt of oldest message
+                findById(oldestMessageId).orElseThrow().getSentAt(), // get sentAt of oldest message
                 PageRequest.of(0, 1)
         );
         return !result.isEmpty();

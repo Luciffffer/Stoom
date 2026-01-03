@@ -35,10 +35,10 @@ public class JpaFavouriteGameEntity {
 
     public static JpaFavouriteGameEntity fromDomain(FavouriteGame favouriteGame) {
         return new JpaFavouriteGameEntity(
-              favouriteGame.id().id(),
-                favouriteGame.gameId().value(),
-                favouriteGame.userId().id(),
-                favouriteGame.markedAt()
+              favouriteGame.getId().id(),
+                favouriteGame.getGameId().value(),
+                favouriteGame.getUserId().id(),
+                favouriteGame.getMarkedAt()
         );
     }
 

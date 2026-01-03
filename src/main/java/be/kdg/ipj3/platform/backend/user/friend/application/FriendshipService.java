@@ -103,8 +103,8 @@ public class FriendshipService {
                 .orElseThrow(() -> new IllegalArgumentException("Friendship not found"));
 
         // Check if user is part of teh friendship
-        boolean isMember = friendship.userAId().equals(actingUserId)
-                || friendship.userBId().equals(actingUserId);
+        boolean isMember = friendship.getUserAId().equals(actingUserId)
+                || friendship.getUserBId().equals(actingUserId);
 
         if (!isMember) {
             throw new ForbiddenException("You are not allowed to delete this friendship");

@@ -132,7 +132,7 @@ class ConversationRestControllerIntegrationTest {
             // Arrange
             Message cursorMessage = messageRepository.findByConversationId(conversation.getId()).get(5);
             String url = "/api/conversations/" + conversation.getId().id() + "/messages" +
-                    "?beforeMessageId=" + cursorMessage.id().id() + "&limit=3";
+                    "?beforeMessageId=" + cursorMessage.getId().id() + "&limit=3";
 
             // Act
             String response = mockMvc.perform(get(url)
@@ -160,7 +160,7 @@ class ConversationRestControllerIntegrationTest {
             // Arrange
             Message cursorMessage = messageRepository.findByConversationId(conversation.getId()).get(2);
             String url = "/api/conversations/" + conversation.getId().id() + "/messages" +
-                    "?beforeMessageId=" + cursorMessage.id().id() + "&limit=5";
+                    "?beforeMessageId=" + cursorMessage.getId().id() + "&limit=5";
 
             // Act
             String response = mockMvc.perform(get(url)
@@ -241,7 +241,7 @@ class ConversationRestControllerIntegrationTest {
         void shouldReturnEmptyListForCursorAtOldestMessage() throws Exception {
             // Arrange
             Message oldestMessage = messageRepository.findByConversationId(conversation.getId()).get(0);
-            String url = "/api/conversations/" + conversation.getId().id() + "/messages?beforeMessageId=" + oldestMessage.id().id();
+            String url = "/api/conversations/" + conversation.getId().id() + "/messages?beforeMessageId=" + oldestMessage.getId().id();
 
             // Act
             String response = mockMvc.perform(get(url)

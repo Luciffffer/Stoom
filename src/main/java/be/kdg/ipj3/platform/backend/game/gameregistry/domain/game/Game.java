@@ -23,7 +23,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
     private List<Achievement> achievements;
     private List<AiBot> supportedAiBots;
 
-    private final LocalDateTime registeredAt;
+    private LocalDateTime registeredAt;
     private LocalDateTime lastUpdatedAt;
 
     public Game(

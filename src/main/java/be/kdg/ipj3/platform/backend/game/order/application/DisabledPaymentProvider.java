@@ -27,7 +27,7 @@ public class DisabledPaymentProvider implements PaymentProvider {
         log.fatal("⚠️⚠️⚠️ Payment provider is DISABLED. All orders will be automatically marked as PAID! ⚠️⚠️⚠️");
     }
 
-    private final String baseUrl;
+    private String baseUrl;
 
     public DisabledPaymentProvider(PaymentConfig paymentConfig) {
         this.baseUrl = paymentConfig.getFrontendBaseUrl();
@@ -36,7 +36,7 @@ public class DisabledPaymentProvider implements PaymentProvider {
     @Override
     public CheckoutSessionDto createCheckoutSession(Order order, String gameTitle) {
         log.warn("Payment provider is DISABLED. Automatically marking order {} as paid.", order.getId());
-        String redirectUrl = baseUrl + "/games/" + URLEncoder.encode(order.getGameId().value(), StandardCharsets.UTF_8)
+        String redirectUrl = baseUrl + "/games/" + URLEncoder.encode(order.getGameId().value().toString(), StandardCharsets.UTF_8)
                 + "?orderId=" + URLEncoder.encode(order.getId().id().toString(), StandardCharsets.UTF_8);
 
         // frontend can immediately redirect

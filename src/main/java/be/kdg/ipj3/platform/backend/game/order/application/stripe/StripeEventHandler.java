@@ -29,7 +29,7 @@ public class StripeEventHandler {
 
     private static final Logger log = LogManager.getLogger(StripeEventHandler.class);
 
-    private final String webhookSecret;
+    private String webhookSecret;
     private final OrderService orderService;
 
     public StripeEventHandler(StripeConfig stripeConfig, OrderService orderService) {

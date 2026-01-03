@@ -79,12 +79,12 @@ public class AchievementService {
 
         return assignments.stream()
                 .map(assignment -> {
-                    Game game = gameRegistryService.getById(assignment.gameId());
+                    Game game = gameRegistryService.getById(assignment.getGameId());
                     Achievement achievement = game.getAchievements().stream()
-                            .filter(a -> a.id().equals(assignment.achievementId()))
+                            .filter(a -> a.id().equals(assignment.getAchievementId()))
                             .findFirst()
                             .orElseThrow(() -> new IllegalStateException(
-                                    "Achievement not found for assignment: " + assignment.achievementId().value()));
+                                    "Achievement not found for assignment: " + assignment.getAchievementId().value()));
                     return UserAchievementDto.from(assignment, achievement);
                 })
                 .toList();

@@ -42,26 +42,26 @@ public class Order {
     }
 
     public void markAsPaid(final Money amountPaid) {
-        if(this.orderStatus != OrderStatus.PENDING){
+        if(this.orderStatus != orderStatus.PENDING){
             throw new IllegalStateException("Only PENDING orders can be marked as PAID");
         }
         this.amountPaid = amountPaid;
         this.paidAt = LocalDateTime.now();
-        this.orderStatus = OrderStatus.PAID;
+        this.orderStatus = orderStatus.PAID;
     }
 
     public void markAsFailed() {
-        if(this.orderStatus != OrderStatus.PENDING){
+        if(this.orderStatus != orderStatus.PENDING){
             throw new IllegalStateException("Only PENDING orders can be marked as FAILED");
         }
-        this.orderStatus = OrderStatus.FAILED;
+        this.orderStatus = orderStatus.FAILED;
     }
 
     public void markAsCancelled() {
-        if(this.orderStatus != OrderStatus.PENDING){
+        if(this.orderStatus != orderStatus.PENDING){
             throw new IllegalStateException("Only PENDING orders can be marked as CANCELED");
         }
-        this.orderStatus = OrderStatus.CANCELED;
+        this.orderStatus = orderStatus.CANCELED;
     }
 
     public void updateCheckoutSession(String checkoutSession) {

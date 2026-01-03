@@ -35,10 +35,10 @@ public class JpaFriendshipEntity {
 
     public static JpaFriendshipEntity fromDomain(Friendship friendship) {
         return new JpaFriendshipEntity(
-                friendship.id().id(),
-                friendship.userAId().id(),
-                friendship.userBId().id(),
-                friendship.establishedAt()
+                friendship.getId().id(),
+                friendship.getUserAId().id(),
+                friendship.getUserBId().id(),
+                friendship.getEstablishedAt()
         );
     }
 

@@ -153,7 +153,7 @@ class MessageServiceTest {
             Message result =
                     sut.addMessageToConversation(content, userA, conversationId);
 
-            assertThat(result.content()).isEqualTo(content);
+            assertThat(result.getContent()).isEqualTo(content);
             verify(messageRepository).save(result);
             verify(eventPublisher, never()).publishEvent(any());
         }

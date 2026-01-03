@@ -33,10 +33,10 @@ public class JpaAchievementAssignmentEntity {
 
     public static JpaAchievementAssignmentEntity fromDomain(AchievementAssignment aa) {
         return new JpaAchievementAssignmentEntity(
-                aa.achievementId().value(),
-                aa.gameId().value(),
-                aa.userId().id(),
-                aa.unlockedAt()
+                aa.getAchievementId().value(),
+                aa.getGameId().value(),
+                aa.getUserId().id(),
+                aa.getUnlockedAt()
         );
     }
 

@@ -52,12 +52,12 @@ public class JpaFriendRequestEntity {
 
     public static JpaFriendRequestEntity fromDomain(FriendRequest request) {
         return new JpaFriendRequestEntity(
-                request.id().id(),
-                request.senderPlayerId().id(),
-                request.receiverPlayerId().id(),
-                request.status(),
-                request.sentAt(),
-                request.respondedAt()
+                request.getId().id(),
+                request.getSenderPlayerId().id(),
+                request.getReceiverPlayerId().id(),
+                request.getStatus(),
+                request.getSentAt(),
+                request.getRespondedAt()
         );
     }
 

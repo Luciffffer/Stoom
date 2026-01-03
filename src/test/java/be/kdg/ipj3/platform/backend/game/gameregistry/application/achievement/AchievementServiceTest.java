@@ -70,9 +70,9 @@ class AchievementServiceTest {
 
         // Assert
         assertThat(result).isNotNull();
-        assertThat(result.achievementId()).isEqualTo(achievementId);
-        assertThat(result.userId()).isEqualTo(userId);
-        assertThat(result.unlockedAt()).isEqualTo(now);
+        assertThat(result.getAchievementId()).isEqualTo(achievementId);
+        assertThat(result.getUserId()).isEqualTo(userId);
+        assertThat(result.getUnlockedAt()).isEqualTo(now);
 
         verify(userApi).getUserById(userId.id());
         verify(achievementAssignmentRepository).save(result);

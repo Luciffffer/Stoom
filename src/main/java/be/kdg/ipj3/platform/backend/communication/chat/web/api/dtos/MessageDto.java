@@ -14,11 +14,11 @@ public record MessageDto(
 ) {
     public static MessageDto from(Message message) {
         return new MessageDto(
-                message.id().id(),
-                message.conversationId().id(),
-                message.senderId().id().toString(),
-                message.content(),
-                message.sentAt()
+                message.getId().id(),
+                message.getConversationId().id(),
+                message.getSenderId().id().toString(),
+                message.getContent(),
+                message.getSentAt()
         );
     }
 

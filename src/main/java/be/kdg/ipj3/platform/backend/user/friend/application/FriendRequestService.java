@@ -82,7 +82,7 @@ public class FriendRequestService {
 
         // Collect ALL unique Sender IDs and Receiver IDs for a batch fetch
         List<UserId> allRequiredUserIds = friendRequests.stream()
-                .flatMap(fs -> List.of(fs.senderPlayerId(), fs.receiverPlayerId()).stream())
+                .flatMap(fs -> List.of(fs.getSenderPlayerId(), fs.getReceiverPlayerId()).stream())
                 .distinct()
                 .toList();
 
@@ -97,12 +97,12 @@ public class FriendRequestService {
         // Map friendRequests to DTOs using both the Sender and Receiver objects
         return friendRequests.stream()
                 .map(fs -> {
-                    User sender = usersById.get(fs.senderPlayerId().id());
-                    User receiver = usersById.get(fs.receiverPlayerId().id());
+                    User sender = usersById.get(fs.getSenderPlayerId().id());
+                    User receiver = usersById.get(fs.getReceiverPlayerId().id());
 
                     if (sender == null || receiver == null) {
                         log.warn("Sender (ID {}) or Receiver (ID {}) not found, skipping entry.",
-                                fs.senderPlayerId().id(), fs.receiverPlayerId().id());
+                                fs.getSenderPlayerId().id(), fs.getReceiverPlayerId().id());
                         return null;
                     }
 
@@ -175,8 +175,8 @@ public class FriendRequestService {
 
         // create friendship
         Friendship friendship = Friendship.establish(
-                updated.senderPlayerId(),
-                updated.receiverPlayerId()
+                updated.getSenderPlayerId(),
+                updated.getReceiverPlayerId()
         );
         friendshipRepository.save(friendship);
     }
@@ -200,7 +200,7 @@ public class FriendRequestService {
         FriendRequest request = friendRequestRepository.findById(requestId)
                 .orElseThrow(() -> new IllegalArgumentException("Friend request not found"));
 
-        if (!request.senderPlayerId().equals(actingUserId)) {
+        if (!request.getSenderPlayerId().equals(actingUserId)) {
             throw new ForbiddenException("You can only cancel friend requests that you sent");
         }
 

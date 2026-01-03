@@ -35,21 +35,21 @@ public class ChatBotEventListener {
     public void handleAiChatMessageCreated(AiChatMessageCreatedEvent event) {
         try {
             // Log the incoming message
-            log.info("Processing AI chat message for user {}",event.message());
+            log.info("Processing AI chat message for user {}",event.getMessage());
 
             // Send the message to the ChatBot API
             String reply;
             MessageDto message;
             try{
-                reply = chatBotService.sendMessage(event.message().content());
+                reply = chatBotService.sendMessage(event.getMessage().getContent());
                 log.info("ChatBot reply  {}", reply);
-                message = MessageDto.from(UUID.randomUUID(), event.message().conversationId().id(), "aibot", reply, LocalDateTime.now());
+                message = MessageDto.from(UUID.randomUUID(), event.getMessage().getConversationId().id(), "aibot", reply, LocalDateTime.now());
             }
             catch (Exception e) {
-                log.error("Error while communicating with ChatBot API for conversation {}: {}", event.message().conversationId(), e.getMessage());
+                log.error("Error while communicating with ChatBot API for conversation {}: {}", event.getMessage().getConversationId(), e.getMessage());
                 message = MessageDto.from(
                         UUID.randomUUID(),
-                        event.message().conversationId().id(),
+                        event.getMessage().getConversationId().id(),
                         "aibot",
                         "Sorry, I'm having trouble responding right now.",
                         LocalDateTime.now()
@@ -57,12 +57,12 @@ public class ChatBotEventListener {
             }
 
             messagePublisher.publish(
-                    WebSocketTopics.conversation(event.message().conversationId().id()),
+                    WebSocketTopics.conversation(event.getMessage().getConversationId().id()),
                     message
             );
 
         } catch (Exception e) {
-            log.error("Failed to process AI chat message for conversation {}: {}", event.message().conversationId(), event.message(), e);
+            log.error("Failed to process AI chat message for conversation {}: {}", event.getMessage().getConversationId(), event.getMessage(), e);
         }
     }
 
@@ -82,30 +82,30 @@ public class ChatBotEventListener {
     }
 
     private void uploadGameRules(GameRulesCreatedModuleEvent event) {
-        log.info("Received game rules upload event for game {}", event.gameId());
+        log.info("Received game rules upload event for game {}", event.getGameId());
 
         try {
             // Delete existing document if present
-            if (event.existingDocumentId() != null && !event.existingDocumentId().isEmpty()) {
+            if (event.getExistingDocumentId() != null && !event.getExistingDocumentId().isEmpty()) {
                 try {
-                    chatBotService.deleteDocument(event.existingDocumentId());
-                    log.info("Deleted existing game rules document with ID {} for game {}", event.existingDocumentId(), event.gameId());
+                    chatBotService.deleteDocument(event.getExistingDocumentId());
+                    log.info("Deleted existing game rules document with ID {} for game {}", event.getExistingDocumentId(), event.getGameId());
                 } catch (Exception e) {
-                    log.error("Failed to delete existing document {} for game {}", event.existingDocumentId(), event.gameId(), e);
+                    log.error("Failed to delete existing document {} for game {}", event.getExistingDocumentId(), event.getGameId(), e);
                     // Optionally continue or return depending on policy
                 }
             }
             else{
-                log.info("No existing document to delete for game {}", event.gameId());
+                log.info("No existing document to delete for game {}", event.getGameId());
             }
 
             // Upload new rules
             String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
-            String filename = "rules_" + event.gameId().value() + "_" + timestamp + ".txt";
-            FileUploadResponseDto response = chatBotService.uploadGameRules(event.gameRules(), filename, event.gameId());
-            log.info("Uploaded game rules for game {} with documentId {}", event.gameId(), response.data().documentId());
+            String filename = "rules_" + event.getGameId().value() + "_" + timestamp + ".txt";
+            FileUploadResponseDto response = chatBotService.uploadGameRules(event.getGameRules(), filename, event.getGameId());
+            log.info("Uploaded game rules for game {} with documentId {}", event.getGameId(), response.data().documentId());
         } catch (Exception e) {
-            log.error("Failed to handle game rules upload for game {}", event.gameId(), e);
+            log.error("Failed to handle game rules upload for game {}", event.getGameId(), e);
             // optionally add retry mechanism or save failed event to DB for later
         }
 
