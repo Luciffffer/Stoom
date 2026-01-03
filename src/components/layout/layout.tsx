@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router';
 import { SidebarProvider } from '@/components/ui/sidebar.tsx';
 import { SocialSidebar } from '@/components/layout/social/social-sidebar.tsx';
-import Header from './header.tsx';
+import Header from './header/header.tsx';
 import { SocialDrawer } from '@/components/layout/social/social-drawer.tsx';
 import { useIsTablet } from '@/hooks/use-tablet.ts';
 import { useContext } from 'react';
