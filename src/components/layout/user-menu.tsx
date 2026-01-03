@@ -6,11 +6,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu.tsx';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar.tsx';
-import { AvatarImage } from '@radix-ui/react-avatar';
 import { useContext } from 'react';
 import SecurityContext from '@/context/security/security-context';
 import { Link } from 'react-router';
+import UserAvatar from '@/components/layout/user-avatar.tsx';
 
 export default function UserMenu() {
   const { logout, loggedInUser } = useContext(SecurityContext);
@@ -18,18 +17,12 @@ export default function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="rounded-full focus:outline-none focus-visible:ring-0">
-        <Avatar>
-          <AvatarImage
-            src={loggedInUser?.profile?.avatarUrl}
-            alt={`${loggedInUser?.username} avatar`}
-          />
-          <AvatarFallback>
-            {loggedInUser?.username
-              .split(' ')
-              .map(n => n[0])
-              .join('')}
-          </AvatarFallback>
-        </Avatar>
+        <UserAvatar
+          username={loggedInUser?.username}
+          avatarFrameUrl={loggedInUser?.avatarFrameUrl}
+          avatarUrl={loggedInUser?.profile?.avatarUrl}
+          size="xs"
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end">
         <DropdownMenuGroup>

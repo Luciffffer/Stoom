@@ -14,7 +14,7 @@ export function SocialPanelSection({
   return (
     <section className={`mb-4 flex flex-col ${className}`}>
       <h4 className="text-muted-foreground text-lg mb-3">{title}</h4>
-      <div className="flex-1 flex flex-col gap-1 overflow-y-auto">
+      <div className="flex-1 flex flex-col gap-0.25 overflow-y-auto">
         {children}
       </div>
     </section>

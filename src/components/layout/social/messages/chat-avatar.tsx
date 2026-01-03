@@ -2,17 +2,20 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar.tsx';
 import { AvatarImage } from '@radix-ui/react-avatar';
 import type { ChatUser } from '@/model/chat/ChatUser.ts';
 import type { ConversationType } from '@/model/chat/conversation.ts';
+import UserAvatar from '@/components/layout/user-avatar.tsx';
 
 interface ChatAvatarProps {
   otherParticipants: ChatUser[];
   loggedInUser?: ChatUser;
   conversationType?: ConversationType;
+  avatarSize?: 'xs' | 'sm' | 'md' | 'lg';
 }
 
 export function ChatAvatar({
   otherParticipants,
   loggedInUser,
   conversationType,
+  avatarSize = 'xs',
 }: ChatAvatarProps) {
   if (otherParticipants.length === 0 && conversationType != 'AIBOT')
     return null;
@@ -25,7 +28,7 @@ export function ChatAvatar({
   const secondParticipant = otherParticipants[1];
 
   return (
-    <div className="w-8 h-8 relative">
+    <div className={`relative ${isGroup ? 'w-8 h-8 m-2' : ''}`}>
       {isAiBot && (
         <Avatar className="w-8 h-8">
           <AvatarImage src="/img/chatbot-avatar.png" alt="ai chatbot avatar" />
@@ -35,13 +38,12 @@ export function ChatAvatar({
 
       {/* Direct message */}
       {isDirect && (
-        <Avatar className="w-8 h-8">
-          <AvatarImage
-            src={firstParticipant.avatarUrl}
-            alt={`${firstParticipant.username} avatar`}
-          />
-          <AvatarFallback>{firstParticipant.username?.[0]}</AvatarFallback>
-        </Avatar>
+        <UserAvatar
+          username={firstParticipant?.username}
+          avatarFrameUrl={firstParticipant?.avatarFrameUrl}
+          avatarUrl={firstParticipant?.avatarUrl}
+          size={avatarSize}
+        />
       )}
 
       {/* Group chat with 2 or more other participants */}

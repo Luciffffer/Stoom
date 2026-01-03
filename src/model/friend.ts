@@ -3,5 +3,6 @@ export interface Friend {
   username: string;
   since: string;
   avatarUrl: string;
+  avatarFrameUrl: string;
   friendshipId: string;
 }

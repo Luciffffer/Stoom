@@ -177,6 +177,11 @@ export function ChatBody({
 }
 
 const SKELETON_GROUPS = Array.from({ length: 5 }, (_, i) => ({
-  user: { id: `skel-${i}`, username: `Loading User ${i + 1}`, avatarUrl: '' },
+  user: {
+    id: `skel-${i}`,
+    username: `Loading User ${i + 1}`,
+    avatarUrl: '',
+    avatarFrameUrl: '',
+  },
   messages: [],
 }));
