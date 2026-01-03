@@ -7,6 +7,7 @@ import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendReque
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestId;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestRepository;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.FriendRequestStatus;
+import be.kdg.ipj3.platform.backend.user.friend.domain.friendrequest.events.FriendRequestSentEvent;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipRepository;
 import be.kdg.ipj3.platform.backend.user.api.dtos.CosmeticDto;
@@ -17,6 +18,7 @@ import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,15 +37,24 @@ public class FriendRequestService {
     private final FriendshipRepository friendshipRepository;
     private final PublicFileManager publicFileManager;
     private final UserCosmeticApi userCosmeticApi;
+    private final ApplicationEventPublisher eventPublisher;
 
     private static final Logger log = LoggerFactory.getLogger(FriendRequestService.class);
 
-    public FriendRequestService(FriendRequestRepository friendRequestRepository, UserRepository userRepository, FriendshipRepository friendshipRepository, PublicFileManager publicFileManager, UserCosmeticApi userCosmeticApi) {
+    public FriendRequestService(
+            FriendRequestRepository friendRequestRepository,
+            UserRepository userRepository,
+            FriendshipRepository friendshipRepository,
+            PublicFileManager publicFileManager,
+            UserCosmeticApi userCosmeticApi,
+            ApplicationEventPublisher eventPublisher
+    ) {
         this.friendRequestRepository = friendRequestRepository;
         this.userRepository = userRepository;
         this.friendshipRepository = friendshipRepository;
         this.publicFileManager = publicFileManager;
         this.userCosmeticApi = userCosmeticApi;
+        this.eventPublisher = eventPublisher;
     }
 
     /**
@@ -124,6 +135,7 @@ public class FriendRequestService {
                 .filter(Objects::nonNull)
                 .toList();
     }
+
     /**
      * Sends a friend request from sender to receiver.
      * Validates that:
@@ -143,7 +155,7 @@ public class FriendRequestService {
         User receiver = userRepository.findById(new UserId(receiverId.id()))
                 .orElseThrow(() -> new IllegalStateException("Receiver not found"));
 
-        if (friendshipRepository.findByUserIds(receiverId,senderId).isPresent()){
+        if (friendshipRepository.findByUserIds(receiverId, senderId).isPresent()){
             throw new IllegalStateException("These users are already friends");
         }
 
@@ -151,10 +163,17 @@ public class FriendRequestService {
             throw new IllegalStateException("There is already a friend request between these players ");
         }
 
-        FriendRequest friendRequest = FriendRequest.send(senderId,receiverId);
+        FriendRequest friendRequest = FriendRequest.send(senderId, receiverId);
         friendRequestRepository.save(friendRequest);
 
-        log.info("Friend request sent between user {} and {}",senderId.id(),receiverId.id());
+        eventPublisher.publishEvent(new FriendRequestSentEvent(
+                friendRequest.getId().id(),
+                senderId.id(),
+                sender.getUsername().username(),
+                receiverId.id()
+        ));
+
+        log.info("Friend request sent between user {} and {}", senderId.id(), receiverId.id());
 
         String senderAvatarUrl = publicFileManager.getPublicUrl(sender.getProfile().getAvatarPath());
         String receiverAvatarUrl = publicFileManager.getPublicUrl(receiver.getProfile().getAvatarPath());

@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events;
+package be.kdg.ipj3.platform.backend.lobby;
 
 import be.kdg.ipj3.platform.backend.common.domain.DomainEvent;
 import be.kdg.ipj3.platform.backend.game.api.GameId;

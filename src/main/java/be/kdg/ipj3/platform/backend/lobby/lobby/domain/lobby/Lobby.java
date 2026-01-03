@@ -6,7 +6,7 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyMergedE
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartRequestEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartedEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyUpdatedEvent;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.FriendInvitedToLobbyEvent;
+import be.kdg.ipj3.platform.backend.lobby.FriendInvitedToLobbyEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.AiPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.HumanPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
