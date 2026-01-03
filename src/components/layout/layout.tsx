@@ -19,7 +19,7 @@ function Layout() {
     return (
       <>
         <Header />
-        <main className="pt-[64px]">
+        <main>
           <Outlet />
         </main>
 
@@ -37,7 +37,7 @@ function Layout() {
     >
       <div className="w-full h-full">
         <Header />
-        <main className="h-full pt-[64px]">
+        <main className="h-full">
           <Outlet />
         </main>
       </div>

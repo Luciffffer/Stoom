@@ -38,7 +38,7 @@ export default function Header() {
 
   return (
     <>
-      <div className="fixed top-0 left-0 right-0 px-6 z-50  backdrop-blur-md">
+      <div className="sticky top-0 px-6 z-50 backdrop-blur-md bg-background/50">
         <header className="flex gap-4 h-16 mx-auto w-full max-w-7xl items-center">
           <div className="flex gap-4 items-center">
             <Link
@@ -124,30 +124,28 @@ export default function Header() {
       </div>
 
       {/* Full Screen Mobile Menu */}
-      <div
-        className={`fixed inset-0 bg-background/70 backdrop-blur-md z-40 md:hidden transition-transform duration-300 ease-in-out ${
-          isMenuOpen ? 'translate-y-0' : '-translate-y-full'
-        }`}
-        style={{ top: '64px' }}
-      >
-        <nav className="flex flex-col items-center justify-center h-full gap-8 px-6">
-          {visibleNavItems.map((item, index) => (
-            <Link
-              key={item.href}
-              to={item.href}
-              onClick={handleLinkClick}
-              className="text-xl font-bold hover:text-primary transition-all duration-200 hover:scale-104"
-              style={{
-                animation: isMenuOpen
-                  ? `slideIn 0.3s ease-out ${index * 0.1}s both`
-                  : 'none',
-              }}
-            >
-              {item.title}
-            </Link>
-          ))}
-        </nav>
-      </div>
+      {isMenuOpen && (
+        <div
+          className="fixed inset-0 bg-background/95 backdrop-blur-md z-40 md:hidden"
+          style={{ top: '64px' }}
+        >
+          <nav className="flex flex-col items-center justify-center h-full gap-8 px-6">
+            {visibleNavItems.map((item, index) => (
+              <Link
+                key={item.href}
+                to={item.href}
+                onClick={handleLinkClick}
+                className="text-2xl font-bold hover:text-primary transition-all duration-200 hover:scale-105"
+                style={{
+                  animation: `slideIn 0.3s ease-out ${index * 0.1}s both`,
+                }}
+              >
+                {item.title}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      )}
 
       <style>{`
         @keyframes slideIn {
