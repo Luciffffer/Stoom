@@ -35,6 +35,6 @@ public class NotificationEventListener {
                 NotificationType.LOBBY_INVITE,
                 "Lobby Invite",
                 event.getInviterUsername() + " has invited you to join their lobby",
-                event.getLobbyId().id().toString());
+                event.getInviteCode());
     }
 }

@@ -13,19 +13,22 @@ public class FriendInvitedToLobbyEvent extends DomainEvent {
     private final UUID invitedUserId;
     private final LobbyId lobbyId;
     private final GameId gameId;
+    private final String inviteCode;
 
     public FriendInvitedToLobbyEvent(
             final UUID inviterId,
             final String inviterUsername,
             final UUID invitedUserId,
             final LobbyId lobbyId,
-            final GameId gameId) {
+            final GameId gameId,
+            final String inviteCode) {
         super();
         this.inviterId = inviterId;
         this.inviterUsername = inviterUsername;
         this.invitedUserId = invitedUserId;
         this.lobbyId = lobbyId;
         this.gameId = gameId;
+        this.inviteCode = inviteCode;
     }
 
     public UUID getInviterId() {
@@ -46,5 +49,9 @@ public class FriendInvitedToLobbyEvent extends DomainEvent {
 
     public GameId getGameId() {
         return gameId;
+    }
+
+    public String getInviteCode() {
+        return inviteCode;
     }
 }

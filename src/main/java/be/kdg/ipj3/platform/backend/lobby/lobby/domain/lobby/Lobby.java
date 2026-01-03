@@ -280,8 +280,9 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
                 inviterUsername,
                 invitedUserId,
                 this.id,
-                this.gameId)
-        );
+                this.gameId,
+                this.inviteCode
+        ));
     }
 
     private void validateReadyChangeAllowed() {
