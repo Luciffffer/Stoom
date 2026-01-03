@@ -7,6 +7,11 @@ export function Friends() {
   const [activeTab, setActiveTab] = useState<'friends' | 'requests' | 'add'>(
     'friends'
   );
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
+  };
 
   return (
     <>
@@ -14,9 +19,12 @@ export function Friends() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         friendRequestCount={2}
+        onSearch={handleSearch}
       />
-      {activeTab === 'friends' && <FriendsList />}
-      {activeTab === 'requests' && <FriendRequestList />}
+      {activeTab === 'friends' && <FriendsList searchQuery={searchQuery} />}
+      {activeTab === 'requests' && (
+        <FriendRequestList searchQuery={searchQuery} />
+      )}
       {activeTab === 'add' && <div>TODO: Add friends UI</div>}
     </>
   );

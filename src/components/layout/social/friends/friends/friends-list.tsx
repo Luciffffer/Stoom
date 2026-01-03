@@ -6,7 +6,7 @@ import { type JSX } from 'react';
 import { useUnfriend } from '@/hooks/friends/use-unfriend.ts';
 import { useSendMessage } from '@/hooks/chat/use-send-message.ts';
 
-export function FriendsList() {
+export function FriendsList({ searchQuery = '' }: { searchQuery?: string }) {
   const { friends, isLoading, isError } = useFriends();
   const unfriendMutation = useUnfriend();
 
@@ -20,8 +20,12 @@ export function FriendsList() {
 
   const { handleSendMessage } = useSendMessage();
 
+  const filteredFriends = friends?.filter(f =>
+    f.username.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   const offlineFriends =
-    friends?.map(f => (
+    filteredFriends?.map(f => (
       <FriendCard
         key={f.username}
         userId={f.userId}
@@ -60,7 +64,11 @@ export function FriendsList() {
         {isLoading || isError ? (
           skeletons
         ) : isEmptyOffline ? (
-          <p className="text-sm text-muted-foreground">No offline friends.</p>
+          <p className="text-sm text-muted-foreground">
+            {searchQuery
+              ? 'No friends match your search.'
+              : 'No offline friends.'}
+          </p>
         ) : (
           offlineFriends
         )}

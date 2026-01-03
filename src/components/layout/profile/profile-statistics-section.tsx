@@ -28,22 +28,29 @@ export default function ProfileStatisticsSection({
 
   useEffect(() => {
     if (!dashboardUrl) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsLoading(false);
       return;
     }
 
     setIframeError(false);
     setIsLoading(true);
-  }, [dashboardUrl, iframeKey]);
 
-  const handleRetry = () => {
-    setIframeKey(prev => prev + 1);
-  };
+    // Set a timeout to detect if iframe fails to load
+    const timeoutId = setTimeout(() => {
+      setIsLoading(false);
+      setIframeError(true);
+    }, 5000); // 10 seconds timeout
+
+    return () => clearTimeout(timeoutId);
+  }, [dashboardUrl, iframeKey]);
 
   const handleIframeLoad = () => {
     setIsLoading(false);
     setIframeError(false);
+  };
+
+  const handleRetry = () => {
+    setIframeKey(prev => prev + 1);
   };
 
   const handleIframeError = () => {
