@@ -1,5 +1,4 @@
 import type { Color } from "./color";
-import type { Move } from "./move";
 
 export interface Player {
   displayName: string;
@@ -22,6 +21,22 @@ export interface MatchResult {
   draw: boolean;
 }
 
+export interface MoveRecord {
+  from: string;
+  to: string;
+  pieceMoved: string;
+  promotionPieceType?: string;
+  colorMoved: Color;
+  previousFen: string;
+  capturedPieceType?: string;
+  isEnPassant: boolean;
+  isCastling: boolean;
+  moveNumber: number;
+  fenSnapshot: string;
+  isCheck: boolean;
+  isCheckmate: boolean;
+}
+
 export interface MatchState {
   matchId: string;
   fen: string;
@@ -29,7 +44,7 @@ export interface MatchState {
   whitePlayer: Player;
   blackPlayer: Player;
   yourColor: Color;
-  lastMove: Move | null;
+  lastMove: MoveRecord | null;
   deadlineForNextMove: Date | null;
   moveNumber: number;
   matchResult: MatchResult | null;
