@@ -64,6 +64,7 @@ export default function LibraryContent() {
         allGames={[...onlineGames, ...offlineGames]}
         showViewToggle={true}
         shouldShowSkeleton={isLoading || isError || !isInitialised}
+        showStoreLink={true}
       />
     </div>
   );

@@ -40,38 +40,43 @@ export function LobbyHeader({ gameId }: LobbyHeaderProps) {
   };
 
   return (
-    <div className="grid grid-cols-3 items-center gap-6 w-full">
+    <div className="flex flex-col gap-4 w-full md:grid md:grid-cols-3 items-center lg:gap-6">
       {isLoading || !lobby ? (
         <>
           <Skeleton className="h-10 w-52" />
-          <Skeleton className="h-10 w-40" />
+          <Skeleton className="h-10 w-40 hidden md:block" />
         </>
       ) : (
         <>
-          <h1 className="text-3xl font-bold">
+          <h1 className="text-2xl font-bold sm:text-3xl">
             {toSentenceCase(lobby?.type || '')} lobby
           </h1>
-          <h1 className="text-3xl font-bold text-center">
+          <h1 className="text-2xl font-bold sm:text-3xl md:text-center">
             {toSentenceCase(gameId)}
           </h1>
         </>
       )}
 
-      <div className="flex justify-end gap-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:gap-4 md:justify-end md:gap-6">
         {isLoading ? (
-          <Skeleton className="h-9 w-28" />
+          <Skeleton className="h-9 w-full sm:w-28" />
         ) : (
           <RippleButton
             variant="destructive"
             onClick={handleLeaveLobby}
             disabled={lobby?.status != 'PREGAME'}
+            className="w-full sm:w-auto"
           >
             Leave lobby
           </RippleButton>
         )}
 
         {lobby?.type === 'PRIVATE' && (
-          <Button variant="secondary" onClick={handleCopyInvite}>
+          <Button
+            variant="secondary"
+            onClick={handleCopyInvite}
+            className="w-full sm:w-auto"
+          >
             <Link2 />
             Copy invite link
           </Button>

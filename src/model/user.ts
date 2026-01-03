@@ -7,6 +7,7 @@ export type User = {
   roles: string[];
   profile?: Profile;
   tokenBalance: number;
+  avatarFrameUrl?: string;
 };
 
 export type UserSettingsData = {

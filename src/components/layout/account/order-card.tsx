@@ -72,7 +72,7 @@ export default function OrderCard({
 
   return (
     <div
-      className="flex item-center justify-between gap-3.5 rounded-lg border px-6 py-4 hover:cursor-pointer hover:bg-secondary transition-all duration-200 ease-in-out"
+      className="flex item-center justify-between gap-3.5 rounded-lg border px-3 py-4 lg:px-6  hover:cursor-pointer hover:bg-secondary transition-all duration-200 ease-in-out"
       onClick={() => onClick && onClick()}
     >
       <div className="flex items-center gap-6 lg:col-span-3">
@@ -98,7 +98,7 @@ export default function OrderCard({
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <span className="text-lg font-semibold">
+        <span className="text-lg font-semibold whitespace-nowrap">
           € {order.status === 'PAID' ? order.amountPaid : order.priceAtPurchase}
         </span>
         <Icon className={`w-6 h-6 ml-4 ${config.iconClass}`} />

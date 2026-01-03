@@ -41,6 +41,7 @@ export function useActivateCosmetic(userId?: string) {
     onSuccess: () => {
       if (!userId) return;
       queryClient.invalidateQueries({ queryKey: cosmeticKeys.all });
+      queryClient.invalidateQueries({ queryKey: userKeys.byId(userId) });
     },
   });
 }

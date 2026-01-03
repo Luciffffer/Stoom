@@ -2,15 +2,17 @@ import { useCosmetics } from '@/hooks/cosmetic/use-cosmetic.ts';
 import { toast } from 'sonner';
 import CosmeticAvatarFrameCard from '@/components/layout/cosmetics/card/cosmetic-avatar-frame-card.tsx';
 import type { Cosmetic } from '@/model/cosmetic.ts';
-import { type ComponentType, useContext } from 'react';
+import { type ComponentType, useContext, useState } from 'react';
 import CosmeticGameFrameCard from '@/components/layout/cosmetics/card/cosmetic-game-frame-card.tsx';
 import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from '@/components/ui/carousel';
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from '@/components/ui/pagination';
 import {
   useActivateCosmetic,
   usePurchaseCosmetic,
@@ -38,7 +40,7 @@ const COSMETIC_TYPE_CONFIG: Record<
     component: ComponentType<CosmeticCardProps>;
     title: string;
     gridClassName: string;
-    useCarousel?: boolean;
+    itemsPerPage: number;
   }
 > = {
   AVATAR_FRAME: {
@@ -46,20 +48,21 @@ const COSMETIC_TYPE_CONFIG: Record<
     title: 'Avatar Frames',
     gridClassName:
       'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 w-full',
-    useCarousel: true,
+    itemsPerPage: 10,
   },
   GAME_FRAME: {
     component: CosmeticGameFrameCard,
     title: 'Game Frames',
     gridClassName:
       'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full',
-    useCarousel: false,
+    itemsPerPage: 6,
   },
 };
 
 export default function CosmeticList() {
   const { cosmetics, isLoading, isError } = useCosmetics();
   const { loggedInUser } = useContext(SecurityContext);
+  const [currentPages, setCurrentPages] = useState<Record<string, number>>({});
 
   const {
     mutate: purchaseCosmetic,
@@ -110,6 +113,10 @@ export default function CosmeticList() {
     purchaseCosmetic(cosmeticId);
   };
 
+  const handlePageChange = (type: string, page: number) => {
+    setCurrentPages(prev => ({ ...prev, [type]: page }));
+  };
+
   // Render a single card with common props
   const renderCard = (
     CardComponent: ComponentType<CosmeticCardProps>,
@@ -127,6 +134,107 @@ export default function CosmeticList() {
     />
   );
 
+  // Render pagination
+  const renderPagination = (type: string, totalPages: number) => {
+    const currentPage = currentPages[type] || 1;
+
+    if (totalPages <= 1) return null;
+
+    const getPageNumbers = () => {
+      const pages = [];
+      const showEllipsis = totalPages > 7;
+
+      if (!showEllipsis) {
+        for (let i = 1; i <= totalPages; i++) {
+          pages.push(i);
+        }
+        return pages;
+      }
+
+      // Always show first page
+      pages.push(1);
+
+      if (currentPage > 3) {
+        pages.push('ellipsis-start');
+      }
+
+      // Show pages around current page
+      for (
+        let i = Math.max(2, currentPage - 1);
+        i <= Math.min(totalPages - 1, currentPage + 1);
+        i++
+      ) {
+        pages.push(i);
+      }
+
+      if (currentPage < totalPages - 2) {
+        pages.push('ellipsis-end');
+      }
+
+      // Always show last page
+      if (totalPages > 1) {
+        pages.push(totalPages);
+      }
+
+      return pages;
+    };
+
+    return (
+      <Pagination className="mt-6">
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious
+              onClick={() =>
+                currentPage > 1 && handlePageChange(type, currentPage - 1)
+              }
+              className={
+                currentPage === 1
+                  ? 'pointer-events-none opacity-50'
+                  : 'cursor-pointer'
+              }
+            />
+          </PaginationItem>
+
+          {getPageNumbers().map((page, idx) => {
+            if (typeof page === 'string') {
+              return (
+                <PaginationItem key={`${page}-${idx}`}>
+                  <PaginationEllipsis />
+                </PaginationItem>
+              );
+            }
+
+            return (
+              <PaginationItem key={page}>
+                <PaginationLink
+                  onClick={() => handlePageChange(type, page)}
+                  isActive={currentPage === page}
+                  className="cursor-pointer"
+                >
+                  {page}
+                </PaginationLink>
+              </PaginationItem>
+            );
+          })}
+
+          <PaginationItem>
+            <PaginationNext
+              onClick={() =>
+                currentPage < totalPages &&
+                handlePageChange(type, currentPage + 1)
+              }
+              className={
+                currentPage === totalPages
+                  ? 'pointer-events-none opacity-50'
+                  : 'cursor-pointer'
+              }
+            />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
+    );
+  };
+
   // Render skeleton state
   if (isLoading || isError) {
     return (
@@ -134,36 +242,13 @@ export default function CosmeticList() {
         {Object.entries(COSMETIC_TYPE_CONFIG).map(([type, config]) => (
           <div key={type}>
             <h2 className="text-lg font-medium mb-3">{config.title}</h2>
-            {config.useCarousel ? (
-              <Carousel
-                className="w-full"
-                opts={{
-                  align: 'start',
-                  slidesToScroll: 'auto',
-                }}
-              >
-                <CarouselContent>
-                  {Array.from({ length: 8 }).map((_, i) => (
-                    <CarouselItem
-                      key={i}
-                      className="basis-1/2 md:basis-1/3 lg:basis-1/5"
-                    >
-                      {renderCard(config.component, undefined, true)}
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <CarouselPrevious />
-                <CarouselNext />
-              </Carousel>
-            ) : (
-              <div className={config.gridClassName}>
-                {Array.from({ length: 8 }).map((_, i) => (
-                  <div key={i}>
-                    {renderCard(config.component, undefined, true)}
-                  </div>
-                ))}
-              </div>
-            )}
+            <div className={config.gridClassName}>
+              {Array.from({ length: config.itemsPerPage }).map((_, i) => (
+                <div key={i}>
+                  {renderCard(config.component, undefined, true)}
+                </div>
+              ))}
+            </div>
           </div>
         ))}
       </div>
@@ -186,39 +271,27 @@ export default function CosmeticList() {
           return null;
         }
 
+        const currentPage = currentPages[type] || 1;
+        const totalPages = Math.ceil(
+          cosmeticsForType.length / config.itemsPerPage
+        );
+        const startIndex = (currentPage - 1) * config.itemsPerPage;
+        const paginatedCosmetics = cosmeticsForType.slice(
+          startIndex,
+          startIndex + config.itemsPerPage
+        );
+
         return (
           <div key={type}>
             <h2 className="text-lg font-medium mb-3">{config.title}</h2>
-            {config.useCarousel ? (
-              <Carousel
-                className="w-full"
-                opts={{
-                  align: 'start',
-                  slidesToScroll: 'auto',
-                }}
-              >
-                <CarouselContent>
-                  {cosmeticsForType.map(cosmetic => (
-                    <CarouselItem
-                      key={cosmetic.id}
-                      className="basis-1/2 md:basis-1/3 lg:basis-1/5"
-                    >
-                      {renderCard(config.component, cosmetic)}
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <CarouselPrevious />
-                <CarouselNext />
-              </Carousel>
-            ) : (
-              <div className={config.gridClassName}>
-                {cosmeticsForType.map(cosmetic => (
-                  <div key={cosmetic.id}>
-                    {renderCard(config.component, cosmetic)}
-                  </div>
-                ))}
-              </div>
-            )}
+            <div className={config.gridClassName}>
+              {paginatedCosmetics.map(cosmetic => (
+                <div key={cosmetic.id}>
+                  {renderCard(config.component, cosmetic)}
+                </div>
+              ))}
+            </div>
+            {renderPagination(type, totalPages)}
           </div>
         );
       })}

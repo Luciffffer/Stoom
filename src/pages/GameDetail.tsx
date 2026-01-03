@@ -108,7 +108,7 @@ function GameDetail() {
 
               {(isLoading || isError) && <Skeleton className="h-12 w-52" />}
 
-              <div className="flex items-center gap-1">
+              <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center">
                 {isLoading || isLoadingOwnership || isError ? (
                   <Skeleton className="h-12 w-52" />
                 ) : !isAuthenticated() ? (

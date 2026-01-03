@@ -1,12 +1,8 @@
 import type { User } from '@/model/user.ts';
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '@/components/ui/avatar.tsx';
 import { Button } from '@/components/ui/button.tsx';
 import { Skeleton } from '@/components/ui/skeleton.tsx';
 import { Pencil, Wallpaper } from 'lucide-react';
+import UserAvatar from '@/components/layout/user-avatar.tsx';
 
 interface ProfileHeaderProps {
   loggedInUser?: User;
@@ -62,22 +58,19 @@ export function SettingsHeader({
 
   return (
     <div className="w-full mt-[125px]">
-      <div className="flex justify-between items-center mb-10">
+      <div className="flex flex-col justify-between items-center mb-10 sm:flex-row">
         <div className="flex items-center gap-6">
           <div className="relative">
             <label
               htmlFor="avatar-upload"
               className="cursor-pointer relative inline-block group"
             >
-              <Avatar className="w-30 h-30 transition group-hover:opacity-80">
-                <AvatarImage
-                  src={avatarPreviewUrl ?? loggedInUser?.profile?.avatarUrl}
-                  alt={`${loggedInUser?.username} avatar`}
-                />
-                <AvatarFallback className="text-4xl">
-                  {loggedInUser?.username?.[0]}
-                </AvatarFallback>
-              </Avatar>
+              <UserAvatar
+                username={loggedInUser?.username}
+                avatarFrameUrl={loggedInUser?.avatarFrameUrl}
+                avatarUrl={avatarPreviewUrl ?? loggedInUser?.profile?.avatarUrl}
+                size="lg"
+              />
 
               {/* Edit Icon Overlay */}
               <div className="absolute inset-0 flex items-center justify-center">

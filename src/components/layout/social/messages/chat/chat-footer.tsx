@@ -41,7 +41,7 @@ export function ChatFooter({ isLoading, onSendMessage }: ChatFooterProps) {
 
   return (
     <div className="py-3 static mb-1">
-      <div className="relative flex">
+      <div className="relative flex ">
         <Textarea
           id={id}
           ref={textareaRef}
@@ -57,7 +57,7 @@ export function ChatFooter({ isLoading, onSendMessage }: ChatFooterProps) {
           size="icon"
           onClick={sendMessage}
           disabled={message === '' || isLoading}
-          className="text-muted-foreground focus-visible:ring-ring/50 absolute top-0.5 right-0 m-2 mt-0 rounded-full hover:bg-transparent hover:text-primary transition-all duration-300 ease-in-out"
+          className="text-muted-foreground focus-visible:ring-ring/50 absolute top-0.5 right-0 m-2 mt-0.5  rounded-full hover:bg-transparent hover:text-primary transition-all duration-300 ease-in-out"
         >
           <SendHorizonalIcon />
           <span className="sr-only">Send Message</span>

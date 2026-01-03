@@ -7,12 +7,16 @@ import { OrderConfirmationDialog } from '@/components/layout/order/order-confirm
 import { useQuery } from '@tanstack/react-query';
 import { gameQueries } from '@/api/queries/game.ts';
 import type { Order } from '@/model/order.ts';
+import { ShoppingBag } from 'lucide-react';
+import EmptyStateMessage from '@/components/layout/empty-state-message.tsx';
+import { useNavigate } from 'react-router';
 
 export default function OrderHistory() {
   const { loggedInUser, isInitialised } = useContext(SecurityContext);
   const { orders, isLoading, isError } = useOrders(isInitialised);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [isOrderDialogOpen, setIsOrderDialogOpen] = useState(false);
+  const navigate = useNavigate();
 
   const {
     data: game,
@@ -45,6 +49,18 @@ export default function OrderHistory() {
 
   if (isLoading) {
     return <p className="text-muted-foreground">Loading orders…</p>;
+  }
+
+  if (!isLoading && orders?.length === 0) {
+    return (
+      <EmptyStateMessage
+        icon={ShoppingBag}
+        title="No Orders Yet"
+        description="You haven't made any purchases yet. Browse our store to find your next favorite game!"
+        buttonText="Browse Games"
+        onButtonClick={() => navigate('/games')}
+      />
+    );
   }
 
   return (

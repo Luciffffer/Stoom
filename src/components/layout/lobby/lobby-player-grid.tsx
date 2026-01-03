@@ -35,6 +35,7 @@ export function LobbyPlayerGrid({ gameId }: LobbyPlayerGridProps) {
         <LobbyPlayerCard
           key={player.playerId}
           imageUrl={player.avatarUrl}
+          avatarFrameUrl={player.avatarFrameUrl}
           name={player.username}
           ready={player.isReady}
         />

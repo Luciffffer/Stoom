@@ -1,6 +1,8 @@
 import type { Conversation } from '@/model/chat/conversation.ts';
 import { ChatCard } from '@/components/layout/social/messages/overview/chat-card.tsx';
 import { getOtherParticipant } from '@/lib/chat-helpers.ts';
+import EmptyStateMessage from '@/components/layout/empty-state-message.tsx';
+import { MessageCircleMore } from 'lucide-react';
 
 interface ChatListProps {
   conversations?: Conversation[];
@@ -49,7 +51,12 @@ export function ChatList({
           );
         })
       ) : (
-        <p>No conversations yet.</p>
+        <EmptyStateMessage
+          icon={MessageCircleMore}
+          title="No Conversations Yet"
+          description="Start messaging your friends!"
+          size="sm"
+        />
       )}
     </div>
   );
