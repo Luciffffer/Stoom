@@ -1,6 +1,9 @@
 package be.kdg.ipj3.platform.backend.user.profile.api.web;
 
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
+import be.kdg.ipj3.platform.backend.user.internalapi.CosmeticDto;
+import be.kdg.ipj3.platform.backend.user.internalapi.CosmeticTypeDto;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserCosmeticApi;
 import be.kdg.ipj3.platform.backend.user.profile.api.web.dtos.EditUserDto;
 import be.kdg.ipj3.platform.backend.user.profile.api.web.dtos.UserDto;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
@@ -25,12 +28,14 @@ public class UserController {
     private final UserService userService;
     private final ProfileService profileService;
     private final PublicFileManager publicFileManager;
+    private final UserCosmeticApi userCosmeticApi;
 
-    public UserController(AuthenticatedUserProvider authenticatedUserProvider, UserService userService, ProfileService profileService, PublicFileManager publicFileManager) {
+    public UserController(AuthenticatedUserProvider authenticatedUserProvider, UserService userService, ProfileService profileService, PublicFileManager publicFileManager, UserCosmeticApi userCosmeticApi) {
         this.authenticatedUserProvider = authenticatedUserProvider;
         this.userService = userService;
         this.profileService = profileService;
         this.publicFileManager = publicFileManager;
+        this.userCosmeticApi = userCosmeticApi;
     }
 
     @PostMapping("/sync")
@@ -49,7 +54,8 @@ public class UserController {
     @GetMapping("/{id}")
     public ResponseEntity<UserDto> getUser(@PathVariable UUID id) {
         User user = userService.getById(new UserId(id));
-        return ResponseEntity.ok(UserDto.from(user, publicFileManager));
+
+        return ResponseEntity.ok(UserDto.from(user, getUserAvatarFrameUrl(user.getUserId()),publicFileManager));
     }
 
     @GetMapping
@@ -59,7 +65,7 @@ public class UserController {
                 .collect(Collectors.toList());
 
         List<UserDto> users = userService.getUsersByIds(userIds).stream()
-                .map(user -> UserDto.from(user, publicFileManager))
+                .map(user -> UserDto.from(user, getUserAvatarFrameUrl(user.getUserId()),publicFileManager))
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(users);
@@ -71,7 +77,7 @@ public class UserController {
 
         var user = profileService.updateAvatar(userId, file);
 
-        return ResponseEntity.ok(UserDto.from(user, publicFileManager));
+        return ResponseEntity.ok(UserDto.from(user, getUserAvatarFrameUrl(user.getUserId()),publicFileManager));
     }
 
     @PostMapping("/me/banner")
@@ -80,7 +86,7 @@ public class UserController {
 
         var user = profileService.updateBanner(userId, file);
 
-        return ResponseEntity.ok(UserDto.from(user, publicFileManager));
+        return ResponseEntity.ok(UserDto.from(user, getUserAvatarFrameUrl(user.getUserId()),publicFileManager));
     }
 
     @PatchMapping("/me")
@@ -97,6 +103,13 @@ public class UserController {
                 editUserDto.achievementsVisibility()
         );
 
-        return ResponseEntity.ok(UserDto.from(user, publicFileManager));
+        return ResponseEntity.ok(UserDto.from(user, getUserAvatarFrameUrl(user.getUserId()),publicFileManager));
     }
+
+    private String getUserAvatarFrameUrl(UserId userId) {
+        return userCosmeticApi
+                .getActiveUserCosmeticOfType(userId, CosmeticTypeDto.AVATAR_FRAME)
+                .map(CosmeticDto::imageUrl)
+                .orElse(null);
+    };
 }

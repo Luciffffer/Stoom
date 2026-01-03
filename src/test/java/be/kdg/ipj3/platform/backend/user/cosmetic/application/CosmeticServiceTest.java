@@ -5,6 +5,7 @@ import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticId;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticRepository;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticType;
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.usercosmetic.UserCosmetic;
+import be.kdg.ipj3.platform.backend.user.internalapi.CosmeticDto;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -109,7 +110,10 @@ class CosmeticServiceTest {
             UserId userId = UserId.create();
 
             given(cosmeticA.getCosmeticId()).willReturn(cosmeticAId);
+            given(cosmeticA.getCosmeticType()).willReturn(CosmeticType.AVATAR_FRAME);
+
             given(cosmeticB.getCosmeticId()).willReturn(cosmeticBId);
+            given(cosmeticB.getCosmeticType()).willReturn(CosmeticType.GAME_FRAME);
 
             UserCosmetic userCosmeticA = mock(UserCosmetic.class);
             given(userCosmeticA.getCosmeticId()).willReturn(cosmeticAId);
@@ -160,6 +164,7 @@ class CosmeticServiceTest {
             CosmeticType type = CosmeticType.AVATAR_FRAME;
 
             given(cosmeticA.getCosmeticId()).willReturn(cosmeticAId);
+            given(cosmeticA.getCosmeticType()).willReturn(CosmeticType.AVATAR_FRAME);
 
             UserCosmetic userCosmeticA = mock(UserCosmetic.class);
             given(userCosmeticA.getCosmeticId()).willReturn(cosmeticAId);

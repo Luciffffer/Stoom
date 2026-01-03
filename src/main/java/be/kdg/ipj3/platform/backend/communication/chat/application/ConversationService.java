@@ -11,9 +11,7 @@ import be.kdg.ipj3.platform.backend.communication.internalapi.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameApi;
 import be.kdg.ipj3.platform.backend.game.internalapi.GameId;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
-import be.kdg.ipj3.platform.backend.user.internalapi.UserView;
+import be.kdg.ipj3.platform.backend.user.internalapi.*;
 import jakarta.transaction.Transactional;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -30,14 +28,16 @@ public class ConversationService {
     private final PublicFileManager publicFileManager;
     private final GameApi gameApi;
     private final DomainEventPublisher domainEventPublisher;
+    private final UserCosmeticApi userCosmeticApi;
 
 
-    public ConversationService(ConversationRepository conversationRepository, UserApi userApi, PublicFileManager publicFileManager, GameApi gameApi, ApplicationEventPublisher eventPublisher, DomainEventPublisher domainEventPublisher) {
+    public ConversationService(ConversationRepository conversationRepository, UserApi userApi, PublicFileManager publicFileManager, GameApi gameApi, ApplicationEventPublisher eventPublisher, DomainEventPublisher domainEventPublisher, UserCosmeticApi userCosmeticApi) {
         this.conversationRepository = conversationRepository;
         this.userApi = userApi;
         this.publicFileManager = publicFileManager;
         this.gameApi = gameApi;
         this.domainEventPublisher = domainEventPublisher;
+        this.userCosmeticApi = userCosmeticApi;
     }
 
     public ConversationDto getConversationById(UserId requesterId, ConversationId conversationId) {
@@ -135,15 +135,32 @@ public class ConversationService {
 
 
 
+    private List<ConversationDto> mapToDto(List<Conversation> conversations) {
+        return conversations.stream()
+                .map(this::mapToDto)
+                .toList();
+    }
+
+
     private ConversationDto mapToDto(Conversation conversation) {
         List<ChatUserDto> participants = conversation.getParticipants()
                 .stream()
                 .map(userId -> {
                     UserView user = userApi.getUserById(userId.id());
+
+                    // Get active avatar frame cosmetic
+                    String avatarFrameUrl = userCosmeticApi.getActiveUserCosmeticOfType(
+                                    new UserId(user.id()),
+                                    CosmeticTypeDto.AVATAR_FRAME
+                            )
+                            .map(cosmetic -> cosmetic.imageUrl())
+                            .orElse(null);
+
                     return new ChatUserDto(
                             user.id(),
                             user.username(),
-                            publicFileManager.getPublicUrl(user.avatarUrl())
+                            publicFileManager.getPublicUrl(user.avatarUrl()),
+                            avatarFrameUrl
                     );
                 })
                 .toList();
@@ -151,7 +168,6 @@ public class ConversationService {
         String gameIdValue = null;
         String gameTitle = null;
         String gameCoverUrl = null;
-
         if (conversation.getGameId() != null && conversation.getGameId().value() != null) {
             gameIdValue = conversation.getGameId().value();
             var game = gameApi.getGameById(conversation.getGameId());
@@ -170,9 +186,4 @@ public class ConversationService {
         );
     }
 
-    private List<ConversationDto> mapToDto(List<Conversation> conversations) {
-        return conversations.stream()
-                .map(this::mapToDto)
-                .toList();
-    }
 }

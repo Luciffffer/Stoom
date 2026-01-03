@@ -6,17 +6,20 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.Pl
 import java.util.UUID;
 
 public record EnrichedHumanPlayerDto(
+        
         UUID playerId,
         boolean isReady,
         String username,
-        String avatarUrl
+        String avatarUrl,
+        String avatarFrameUrl
 ) {
-    public static EnrichedHumanPlayerDto from(HumanPlayer humanPlayer, PlayerProjection projection) {
+    public static EnrichedHumanPlayerDto from(HumanPlayer humanPlayer, PlayerProjection projection, String avatarFrameUrl) {
         return new EnrichedHumanPlayerDto(
                 humanPlayer.getPlayerId().id(),
                 humanPlayer.getIsReady(),
                 projection.getUsername(),
-                projection.getAvatarUrl()
+                projection.getAvatarUrl(),
+                avatarFrameUrl
         );
     }
 
@@ -25,6 +28,7 @@ public record EnrichedHumanPlayerDto(
                 humanPlayer.getPlayerId().id(),
                 humanPlayer.getIsReady(),
                 "Unknown",
+                null,
                 null
         );
     }

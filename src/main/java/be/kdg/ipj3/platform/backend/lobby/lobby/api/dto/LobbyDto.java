@@ -4,6 +4,10 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyStatus;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjection;
+import be.kdg.ipj3.platform.backend.user.internalapi.CosmeticDto;
+import be.kdg.ipj3.platform.backend.user.internalapi.CosmeticTypeDto;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserCosmeticApi;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 
 import java.util.List;
 import java.util.Map;
@@ -24,7 +28,11 @@ public record LobbyDto(
         UUID conversationId
 ) {
 
-    public static LobbyDto fromLobbyEnrichedWithPlayerProjections(Lobby lobby, List<PlayerProjection> playerProjections) {
+    public static LobbyDto fromLobbyEnrichedWithPlayerProjections(
+            Lobby lobby,
+            List<PlayerProjection> playerProjections,
+            UserCosmeticApi userCosmeticApi) {
+
         var matchId = lobby.getMatchId() != null ? lobby.getMatchId().value() : null;
 
         UUID conversationId = (lobby.getConversationId() != null)
@@ -38,13 +46,22 @@ public record LobbyDto(
                         p -> p
                 ));
 
-        // Enrich human players with projection data
+        // Enrich human players with projection data and avatar frames
         List<EnrichedHumanPlayerDto> enrichedPlayers = lobby.getHumanPlayers().stream()
                 .map(player -> {
                     PlayerProjection projection = projectionMap.get(player.getPlayerId().id());
-                    return projection != null
-                            ? EnrichedHumanPlayerDto.from(player, projection)
-                            : EnrichedHumanPlayerDto.fromWithoutProjection(player);
+
+                    if (projection != null) {
+                        // Fetch the active avatar frame for this player
+                        String avatarFrameUrl = userCosmeticApi
+                                .getActiveUserCosmeticOfType(new UserId(player.getPlayerId().id()), CosmeticTypeDto.AVATAR_FRAME)
+                                .map(CosmeticDto::imageUrl)
+                                .orElse(null);
+
+                        return EnrichedHumanPlayerDto.from(player, projection, avatarFrameUrl);
+                    } else {
+                        return EnrichedHumanPlayerDto.fromWithoutProjection(player);
+                    }
                 })
                 .toList();
 

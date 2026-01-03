@@ -6,6 +6,9 @@ import be.kdg.ipj3.platform.backend.user.friend.application.dtos.FriendDto;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.Friendship;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipId;
 import be.kdg.ipj3.platform.backend.user.friend.domain.friendship.FriendshipRepository;
+import be.kdg.ipj3.platform.backend.user.internalapi.CosmeticDto;
+import be.kdg.ipj3.platform.backend.user.internalapi.CosmeticTypeDto;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserCosmeticApi;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
@@ -29,14 +32,16 @@ public class FriendshipService {
     private final FriendshipRepository friendshipRepository;
     private final UserRepository userRepository;
     private final PublicFileManager publicFileManager;
+    private final UserCosmeticApi userCosmeticApi;
 
 
     private static final Logger log = LoggerFactory.getLogger(FriendshipService.class);
 
-    public FriendshipService(FriendshipRepository friendshipRepository, UserRepository userRepository, PublicFileManager publicFileManager) {
+    public FriendshipService(FriendshipRepository friendshipRepository, UserRepository userRepository, PublicFileManager publicFileManager, UserCosmeticApi userCosmeticApi) {
         this.friendshipRepository = friendshipRepository;
         this.userRepository = userRepository;
         this.publicFileManager = publicFileManager;
+        this.userCosmeticApi = userCosmeticApi;
     }
 
     /**
@@ -78,9 +83,14 @@ public class FriendshipService {
                         return null;
                     }
 
+                    String friendAvatarFrameUrl = userCosmeticApi
+                            .getActiveUserCosmeticOfType(friend.getUserId(), CosmeticTypeDto.AVATAR_FRAME)
+                            .map(CosmeticDto::imageUrl)
+                            .orElse(null);
+
                     String friendAvatarUrl = publicFileManager.getPublicUrl(friend.getProfile().getAvatarPath());
 
-                    return FriendDto.from(fs, friend, friendAvatarUrl);
+                    return FriendDto.from(fs, friend, friendAvatarUrl, friendAvatarFrameUrl);
                 })
                 .filter(Objects::nonNull)
                 .toList();

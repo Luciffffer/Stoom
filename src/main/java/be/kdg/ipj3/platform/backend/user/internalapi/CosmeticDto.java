@@ -1,4 +1,4 @@
-package be.kdg.ipj3.platform.backend.user.cosmetic.application;
+package be.kdg.ipj3.platform.backend.user.internalapi;
 
 
 import be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.Cosmetic;
@@ -13,7 +13,7 @@ public record CosmeticDto(
         String imageUrl,
         String previewImageUrl,
         int tokenPrice,
-        CosmeticType cosmeticType,
+        CosmeticTypeDto cosmeticType,
         boolean owned,
         boolean active
 ) {
@@ -26,9 +26,16 @@ public record CosmeticDto(
                 cosmetic.getImageUrl(),
                 cosmetic.getPreviewImageUrl(),
                 cosmetic.getTokenPrice(),
-                cosmetic.getCosmeticType(),
+                mapCosmeticType(cosmetic.getCosmeticType()),
                 owned,
                 active
         );
+    }
+
+    private static CosmeticTypeDto mapCosmeticType(be.kdg.ipj3.platform.backend.user.cosmetic.domain.cosmetic.CosmeticType type) {
+        return switch (type) {
+            case AVATAR_FRAME -> CosmeticTypeDto.AVATAR_FRAME;
+            case GAME_FRAME -> CosmeticTypeDto.GAME_FRAME;
+        };
     }
 }
