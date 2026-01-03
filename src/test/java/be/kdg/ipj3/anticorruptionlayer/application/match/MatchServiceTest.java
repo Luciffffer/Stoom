@@ -1,11 +1,11 @@
 package be.kdg.ipj3.anticorruptionlayer.application.match;
 
+import be.kdg.ipj3.anticorruptionlayer.application.applicationevents.AchievementUnlockedEvent;
 import be.kdg.ipj3.anticorruptionlayer.domain.DomainEventPublisher;
 import be.kdg.ipj3.anticorruptionlayer.domain.exception.NotFoundException;
 import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.AchievementId;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.*;
-import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.publisher.GameEventPublisher;
-import be.kdg.ipj3.messages.AchievementUnlockedMessage;
+import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.GameEndedMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,7 +13,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.sql.Timestamp;
 import java.util.List;
@@ -32,14 +32,14 @@ class MatchServiceTest {
     private MatchRepository matchRepository;
 
     @Mock
-    private GameEventPublisher gameEventPublisher;
+    private ApplicationEventPublisher applicationEventPublisher;
 
     @Mock
     private DomainEventPublisher domainEventPublisher;
 
     @InjectMocks
     private MatchService matchService;
-// ...
+
     @Test
     void shouldSaveAndPublishEventsWhenUpdatingMatch() {
         // Arrange
@@ -77,11 +77,10 @@ class MatchServiceTest {
 
     @BeforeEach
     void setUp() {
-        ReflectionTestUtils.setField(matchService, "gameId", gameId);
     }
 
     @Test
-    void shouldPublishAchievementUnlockedMessage() {
+    void shouldPublishAchievementUnlockedEvent() {
         // Arrange
         UUID matchUuid = UUID.fromString("00000000-0000-0000-0000-000000000456");
         UUID playerUuid = UUID.fromString("00000000-0000-0000-0000-000000000123");
@@ -102,13 +101,13 @@ class MatchServiceTest {
         );
 
         // Assert
-        ArgumentCaptor<AchievementUnlockedMessage> captor = ArgumentCaptor.forClass(AchievementUnlockedMessage.class);
-        verify(gameEventPublisher).publishAchievementUnlocked(captor.capture());
-        AchievementUnlockedMessage message = captor.getValue();
+        ArgumentCaptor<AchievementUnlockedEvent> captor = ArgumentCaptor.forClass(AchievementUnlockedEvent.class);
+        verify(applicationEventPublisher).publishEvent(captor.capture());
+        AchievementUnlockedEvent event = captor.getValue();
 
-        assertEquals(achievementId.value(), message.achievementId());
-        assertEquals(userId.value(), message.userId());
-        assertEquals(gameId, message.gameId());
+        assertEquals(achievementId, event.achievementId());
+        assertEquals(userId, event.userId());
+        assertEquals(timestamp, event.unlockedAt());
     }
 
     @Test
@@ -135,6 +134,54 @@ class MatchServiceTest {
                 )
         );
 
-        verify(gameEventPublisher, never()).publishAchievementUnlocked(any());
+        verify(applicationEventPublisher, never()).publishEvent(any());
+    }
+
+    @Test
+    void shouldFinishMatchSuccessfullyOnCheckmate() {
+        // Arrange
+        UserId whitePlayerId = new UserId(UUID.fromString("00000000-0000-0000-0000-000000000123")); // user-123
+        UserId blackPlayerId = new UserId(UUID.fromString("00000000-0000-0000-0000-000000000456")); // user-456
+        MatchId matchId = new MatchId(UUID.fromString("00000000-0000-0000-0000-000000000789")); // match-789
+
+        Match match = spy(Match.start(matchId, List.of(whitePlayerId, blackPlayerId)));
+        match.updatePlayers(whitePlayerId, blackPlayerId);
+        
+        given(matchRepository.findById(matchId)).willReturn(Optional.of(match));
+
+        GameEndedMessage.Winner winner = GameEndedMessage.Winner.WHITE;
+        GameEndedMessage.EndReason endReason = GameEndedMessage.EndReason.CHECKMATE;
+        Timestamp timestamp = new Timestamp(System.currentTimeMillis());
+
+        // Act
+        matchService.finishMatch(matchId, whitePlayerId, blackPlayerId, endReason, winner, timestamp);
+
+        // Assert
+        assertEquals(MatchStatus.FINISHED, match.getStatus());
+        assertNotNull(match.getResult());
+        assertEquals(Color.WHITE, match.getResult().winner());
+        verify(matchRepository).save(match);
+        verify(domainEventPublisher).publishEvents(match);
+    }
+
+    @Test
+    void shouldThrowNotFoundExceptionWhenFinishingNonExistentMatch() {
+        // Arrange
+        MatchId matchId = new MatchId(UUID.fromString("00000000-0000-0000-0000-000000000000")); // match-000
+        given(matchRepository.findById(matchId)).willReturn(Optional.empty());
+
+        UserId whitePlayerId = new UserId(UUID.randomUUID());
+        UserId blackPlayerId = new UserId(UUID.randomUUID());
+        GameEndedMessage.Winner winner = GameEndedMessage.Winner.WHITE;
+        GameEndedMessage.EndReason endReason = GameEndedMessage.EndReason.CHECKMATE;
+        Timestamp timestamp = new Timestamp(System.currentTimeMillis());
+
+        // Act & Assert
+        assertThrows(NotFoundException.class, () ->
+                matchService.finishMatch(matchId, whitePlayerId, blackPlayerId, endReason, winner, timestamp)
+        );
+
+        verify(matchRepository, never()).save(any());
+        verify(domainEventPublisher, never()).publishEvents(any());
     }
 }

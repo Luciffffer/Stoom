@@ -1,5 +1,6 @@
 package be.kdg.ipj3.anticorruptionlayer.application.messaging;
 
+import be.kdg.ipj3.anticorruptionlayer.application.applicationevents.AchievementUnlockedEvent;
 import be.kdg.ipj3.anticorruptionlayer.config.TestContainersConfig;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.Match;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.MatchId;
@@ -11,7 +12,6 @@ import be.kdg.ipj3.anticorruptionlayer.infrastructure.client.platform.PlatformCl
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.RabbitMQConstants;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.AchievementAcquiredMessage;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.publisher.RabbitMQGameEventPublisher;
-import be.kdg.ipj3.messages.AchievementUnlockedMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -92,13 +92,12 @@ public class AchievementIntegrationTest {
 
         // Assert
         await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
-            ArgumentCaptor<AchievementUnlockedMessage> captor = ArgumentCaptor.forClass(AchievementUnlockedMessage.class);
-            verify(gameEventPublisher, atLeastOnce()).publishAchievementUnlocked(captor.capture());
+            ArgumentCaptor<AchievementUnlockedEvent> captor = ArgumentCaptor.forClass(AchievementUnlockedEvent.class);
+            verify(gameEventPublisher, atLeastOnce()).onAchievementUnlockedEvent(captor.capture());
             
-            AchievementUnlockedMessage outgoingMessage = captor.getValue();
-            assertEquals(achievementCode, outgoingMessage.achievementId());
-            assertEquals(playerUuid, outgoingMessage.userId());
-            assertEquals("test-game-123", outgoingMessage.gameId());
+            AchievementUnlockedEvent event = captor.getValue();
+            assertEquals(achievementCode, event.achievementId().value());
+            assertEquals(playerUuid, event.userId().value());
         });
     }
 
@@ -133,7 +132,7 @@ public class AchievementIntegrationTest {
         // Assert
         // We wait a bit to ensure nothing was sent
         await().atMost(2, TimeUnit.SECONDS).during(1, TimeUnit.SECONDS).untilAsserted(() -> {
-            verify(gameEventPublisher, never()).publishAchievementUnlocked(any());
+            verify(gameEventPublisher, never()).onAchievementUnlockedEvent(any());
         });
     }
 }
