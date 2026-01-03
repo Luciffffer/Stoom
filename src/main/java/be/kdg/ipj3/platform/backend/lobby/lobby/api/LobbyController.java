@@ -3,6 +3,7 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.api;
 import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvider;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.AddAiPlayerRequest;
+import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.CreateInvitationRequest;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.CreateLobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.LobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.ReadyStatusRequestDto;
@@ -55,8 +56,7 @@ public class LobbyController {
                     lobbyWithPlayerProjectionData.playerProjections(),
                     userCosmeticApi));
 
-        } catch (
-                NotFoundException e) {
+        } catch (NotFoundException e) {
             return ResponseEntity.ok(null);
         }
 
@@ -129,5 +129,19 @@ public class LobbyController {
                 lobbyWithPlayerProjectionData.lobby(),
                 lobbyWithPlayerProjectionData.playerProjections(),
                 userCosmeticApi));
+    }
+
+    @PostMapping("/current/game/{gameId}/invitations")
+    public ResponseEntity<Void> createInvitation(
+            @Valid @RequestBody CreateInvitationRequest request,
+            @PathVariable String gameId) {
+        final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
+
+        lobbyService.sendInvitation(
+                playerId,
+                new GameId(gameId),
+                new be.kdg.ipj3.platform.backend.user.internalapi.UserId(request.friendId()));
+
+        return ResponseEntity.status(201).build();
     }
 }

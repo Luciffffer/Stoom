@@ -10,6 +10,11 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyStatus;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.HumanPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjectionRepository;
+import be.kdg.ipj3.platform.backend.user.internalapi.FriendApi;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserApi;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserId;
+import be.kdg.ipj3.platform.backend.user.internalapi.UserView;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -38,7 +43,13 @@ class LobbyServiceTest {
     private DomainEventPublisher domainEventPublisher;
 
     @Mock
-    private be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjectionRepository playerProjectionRepository;
+    private PlayerProjectionRepository playerProjectionRepository;
+
+    @Mock
+    private FriendApi friendApi;
+
+    @Mock
+    private UserApi userApi;
 
     @InjectMocks
     private LobbyService sut;
@@ -588,5 +599,111 @@ class LobbyServiceTest {
                 .getIsReady())
                 .isFalse();
         verify(lobbyRepository).save(lobby);
+    }
+
+    // ===== Invitation Tests =====
+
+    @Test
+    void shouldSendInvitationToFriend() {
+        // Arrange
+        var hostId = new PlayerId(UUID.randomUUID());
+        var friendId = new UserId(UUID.randomUUID());
+        var gameId = new GameId("tictactoe");
+        var lobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, hostId);
+
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(hostId, gameId))
+                .thenReturn(Optional.of(lobby));
+        when(friendApi.areFriends(new UserId(hostId.id()), friendId))
+                .thenReturn(true);
+        when(userApi.getUserById(hostId.id()))
+                .thenReturn(new UserView(
+                        hostId.id(), "host@test.com", "HostUser", "Host", "User", null
+                ));
+
+        // Act
+        sut.sendInvitation(hostId, gameId, friendId);
+
+        // Assert
+        verify(lobbyRepository).save(lobby);
+        verify(domainEventPublisher).publishEvents(lobby);
+    }
+
+    @Test
+    void shouldRejectInvitationToNonFriend() {
+        // Arrange
+        var hostId = new PlayerId(UUID.randomUUID());
+        var nonFriendId = new UserId(UUID.randomUUID());
+        var gameId = new GameId("tictactoe");
+        var lobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, hostId);
+
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(hostId, gameId))
+                .thenReturn(Optional.of(lobby));
+        when(friendApi.areFriends(new UserId(hostId.id()),
+                nonFriendId))
+                .thenReturn(false);
+
+        // Act & Assert
+        assertThatThrownBy(() -> sut.sendInvitation(hostId, gameId, nonFriendId))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("You can only invite friends to your lobby");
+
+        verify(lobbyRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldAllowInvitationFromNonHost() {
+        // Arrange
+        var hostId = new PlayerId(UUID.randomUUID());
+        var nonHostId = new PlayerId(UUID.randomUUID());
+        var friendId = new UserId(UUID.randomUUID());
+        var gameId = new GameId("tictactoe");
+        var lobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, hostId);
+        lobby.addPlayer(nonHostId);
+
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(nonHostId, gameId))
+                .thenReturn(Optional.of(lobby));
+        when(friendApi.areFriends(new UserId(nonHostId.id()),
+                friendId))
+                .thenReturn(true);
+        when(userApi.getUserById(nonHostId.id()))
+                .thenReturn(new UserView(
+                        nonHostId.id(),
+                        "nonhost@test.com",
+                        "NonHostUser",
+                        "Non",
+                        "Host",
+                        null));
+
+        // Act
+        sut.sendInvitation(nonHostId, gameId, friendId);
+
+        // Assert
+        verify(lobbyRepository).save(lobby);
+        verify(domainEventPublisher).publishEvents(lobby);
+    }
+
+    @Test
+    void shouldRejectInvitationToPublicLobby() {
+        // Arrange
+        var hostId = new PlayerId(UUID.randomUUID());
+        var friendId = new UserId(UUID.randomUUID());
+        var gameId = new GameId("tictactoe");
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, hostId);
+
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(hostId, gameId))
+                .thenReturn(Optional.of(lobby));
+        when(friendApi.areFriends(new UserId(hostId.id()),
+                friendId))
+                .thenReturn(true);
+        when(userApi.getUserById(hostId.id()))
+                .thenReturn(new UserView(
+                        hostId.id(), "host@test.com", "HostUser", "Host", "User", null));
+
+        // Act & Assert
+        assertThatThrownBy(() -> sut.sendInvitation(hostId, gameId, friendId))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Public lobbies don't require invites");
+
+        verify(lobbyRepository, never()).save(any());
     }
 }
