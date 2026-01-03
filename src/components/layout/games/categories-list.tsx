@@ -106,8 +106,8 @@ function CategoriesList({ loggedInUser }: CategoriesListProps) {
               );
             })}
         </CarouselContent>
-        <CarouselNext className="xl:flex hidden" />
-        <CarouselPrevious className="xl:flex hidden" />
+        <CarouselNext className="min-[1413px]:flex hidden" />
+        <CarouselPrevious className="min-[1413px]:flex hidden" />
       </Carousel>
     </section>
   );
