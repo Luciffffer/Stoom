@@ -13,9 +13,13 @@ import java.util.UUID;
 public interface JpaFriendRequestRepository extends JpaRepository<JpaFriendRequestEntity, UUID> {
     List<JpaFriendRequestEntity> findByReceiverUserIdAndStatus(UUID receiverUserId, FriendRequestStatus status);
     List<JpaFriendRequestEntity> findBySenderUserIdAndStatus(UUID senderId, FriendRequestStatus status);
-    @Query("Select fr FROM JpaFriendRequestEntity  fr " +
-            "WHERE fr.senderUserId = :senderId AND fr.receiverUserId = :receiverId " +
-            "OR fr.senderUserId = :receiverId AND fr.receiverUserId = :senderId")
-    Optional<JpaFriendRequestEntity> findByReceiverUserIdAndSenderUserId (
-            @Param("receiverId") UUID receiverId, @Param("senderId") UUID senderId);
+
+    @Query("SELECT fr FROM JpaFriendRequestEntity fr " +
+            "WHERE ((fr.senderUserId = :senderId AND fr.receiverUserId = :receiverId) " +
+            "OR (fr.senderUserId = :receiverId AND fr.receiverUserId = :senderId)) " +
+            "AND fr.status = :status")
+    Optional<JpaFriendRequestEntity> findByReceiverUserIdAndSenderUserIdAndStatus(
+            @Param("receiverId") UUID receiverId,
+            @Param("senderId") UUID senderId,
+            @Param("status") FriendRequestStatus status);
 }

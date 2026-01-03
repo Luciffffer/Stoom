@@ -10,5 +10,5 @@ public interface FriendRequestRepository {
     Optional<FriendRequest> findById(FriendRequestId id);
     List<FriendRequest> findAllByReceiverIdAndStatus(UserId receiverId, FriendRequestStatus status);
     List<FriendRequest> findAllBySenderIdAndStatus(UserId senderId, FriendRequestStatus status);
-    Optional<FriendRequest> findByReceiverIdAndSenderId(UserId receiverId, UserId senderId);
+    Optional<FriendRequest> findByReceiverIdAndSenderIdAndStatus(UserId receiverId, UserId senderId, FriendRequestStatus status);
 }
