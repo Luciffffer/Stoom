@@ -8,6 +8,7 @@ import be.kdg.ipj3.chess.backend.domain.match.board.Move;
 import be.kdg.ipj3.chess.backend.domain.match.events.MatchStartedEvent;
 import be.kdg.ipj3.chess.backend.domain.match.events.MoveMadeEvent;
 import be.kdg.ipj3.chess.backend.domain.timeout.TimeOutScheduler;
+import be.kdg.ipj3.chess.backend.domain.user.UserId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -16,6 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Instant;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.verify;
@@ -64,7 +66,7 @@ class TimeOutHandlerTest {
         when(match.calculateNextTimeOut()).thenReturn(nextTimeout);
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
 
-        var event = new MoveMadeEvent(matchId, mock(Move.class), Color.WHITE);
+        var event = new MoveMadeEvent(matchId, mock(MoveRecord.class), new UserId(UUID.randomUUID()));
 
         // When
         timeOutHandler.handleMove(event);
@@ -84,7 +86,7 @@ class TimeOutHandlerTest {
         var matchId = MatchId.create();
         when(matchRepository.findById(matchId)).thenReturn(Optional.empty());
 
-        var event = new MoveMadeEvent(matchId, mock(Move.class), Color.WHITE);
+        var event = new MoveMadeEvent(matchId, mock(MoveRecord.class), new UserId(UUID.randomUUID()));
 
         // When
         timeOutHandler.handleMove(event);
@@ -104,7 +106,7 @@ class TimeOutHandlerTest {
         when(match.calculateNextTimeOut()).thenReturn(null);
         when(matchRepository.findById(matchId)).thenReturn(Optional.of(match));
 
-        var event = new MoveMadeEvent(matchId, mock(Move.class), Color.WHITE);
+        var event = new MoveMadeEvent(matchId, mock(MoveRecord.class), new UserId(UUID.randomUUID()));
 
         // When
         timeOutHandler.handleMove(event);

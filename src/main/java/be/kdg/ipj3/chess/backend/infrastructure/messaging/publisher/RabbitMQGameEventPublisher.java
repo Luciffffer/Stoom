@@ -95,7 +95,7 @@ public class RabbitMQGameEventPublisher implements GameEventPublisher {
         // White player result
         String result = "draw";
 
-        if (event.getWhitePlayerId() != null) {
+        if (event.getWhitePlayerData() != null) {
 
             if (!isDraw) {
                 if (event.getResult().winner() == Color.WHITE) {
@@ -108,7 +108,7 @@ public class RabbitMQGameEventPublisher implements GameEventPublisher {
             }
 
             results.add(new GameFinishedMessage.UserResult(
-                    new GameFinishedMessage.User(event.getWhitePlayerId().value()),
+                    new GameFinishedMessage.User(event.getWhitePlayerData().playerId().value()),
                     result
             ));
         }
@@ -116,7 +116,7 @@ public class RabbitMQGameEventPublisher implements GameEventPublisher {
         // Black player result
         result = "draw";
 
-        if (event.getBlackPlayerId() != null) {
+        if (event.getBlackPlayerData() != null) {
             if (!isDraw) {
                 if (event.getResult().winner() == Color.BLACK) {
                     result = "win";
@@ -128,7 +128,7 @@ public class RabbitMQGameEventPublisher implements GameEventPublisher {
             }
 
             results.add(new GameFinishedMessage.UserResult(
-                    new GameFinishedMessage.User(event.getBlackPlayerId().value()),
+                    new GameFinishedMessage.User(event.getBlackPlayerData().playerId().value()),
                     result
             ));
         }

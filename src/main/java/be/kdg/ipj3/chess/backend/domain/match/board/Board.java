@@ -18,6 +18,7 @@ public final class Board {
     private final Square enPassantTarget; // null if none
     private final int halfMoveClock;
     private final int fullMoveNumber;
+    private LastMove lastAppliedMove;
 
     public Board() {
         this.squares = new Piece[64];
@@ -53,18 +54,34 @@ public final class Board {
     // Does NOT validate. Validation is the job of domain services!!!
     public Board apply(Move move) {
         Piece[] newSquares = Arrays.copyOf(this.squares, 64);
+        var lastMoveBuilder = new LastMove.LastMoveBuilder()
+                .previousFen(this.toFen())
+                .from(move.from())
+                .to(move.to())
+                .promotionPiece(move.promotionType());
 
-        // Identify the piece moving
+        // Identify the piece moving and the piece being captured (if any)
         Piece movingPiece = getPieceAt(move.from())
                 .orElseThrow(() -> new IllegalStateException("No piece at start square"));
+        lastMoveBuilder
+                .colorMoved(movingPiece.color())
+                .pieceMoved(movingPiece.type());
 
         newSquares[move.from().index()] = null;
+
+        Optional<Piece> capturedPieceOpt = getPieceAt(move.to());
+        capturedPieceOpt.ifPresent(capturedPiece -> {
+            lastMoveBuilder
+                    .capturedPiece(capturedPiece.type());
+        });
 
         // Handle Special moves (castling, en passant, promotion)
         if (isCastling(move, movingPiece)) {
             applyCastling(newSquares, move);
+            lastMoveBuilder.isCastling(true);
         } else if (isEnPassantCapture(move, movingPiece)) {
             applyEnPassant(newSquares, move, movingPiece);
+            lastMoveBuilder.isEnPassant(true);
         }
 
         if (move.isPromotion()) {
@@ -77,7 +94,7 @@ public final class Board {
         Color nextColor = this.toMove.opposite();
         int nextFullMove = (this.toMove == Color.BLACK) ? this.fullMoveNumber + 1 : this.fullMoveNumber;
 
-        return new Board(
+        var updatedBoard = new Board(
                 newSquares,
                 nextColor,
                 updateCastlingRights(move, movingPiece),
@@ -85,6 +102,10 @@ public final class Board {
                 updateHalfMoveClock(move, movingPiece),
                 nextFullMove
         );
+
+        updatedBoard.lastAppliedMove = lastMoveBuilder.build();
+
+        return updatedBoard;
     }
 
     // Getters
@@ -125,6 +146,10 @@ public final class Board {
 
     public String toFen() {
         return FENGenerator.generate(this);
+    }
+
+    public LastMove getLastAppliedMove() {
+        return lastAppliedMove;
     }
 
     // --- State Updaters ---
@@ -215,7 +240,7 @@ public final class Board {
         if (piece.type() != Piece.PieceType.PAWN) return false;
 
         // If we move horizontally...
-        if (Math.abs(move.from().index() % 8 - move.to().index() % 8) != 0) {
+        if (Math.abs(move.from().index() / 8 - move.to().index() / 8) != 0) {
             // ...but the destination square is empty...
             // ...then it MUST be En Passant (since validation passed)
             return squares[move.to().index()] == null;

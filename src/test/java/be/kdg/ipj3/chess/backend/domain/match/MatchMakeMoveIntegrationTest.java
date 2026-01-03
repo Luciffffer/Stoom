@@ -366,9 +366,11 @@ class MatchMakeMoveIntegrationTest {
                     whitePlayerId, moveValidator, gameStatusEvaluator);
 
             assertEquals(3, match.getMoveHistory().size());
-            assertEquals(new Move(Square.fromString("e2"), Square.fromString("e4")),
-                    match.getMoveHistory().get(0).move());
-            assertEquals(Color.WHITE, match.getMoveHistory().get(0).colorMoved());
+            assertEquals(Square.fromString("e2"),
+                    match.getMoveHistory().get(0).getFrom());
+            assertEquals(Square.fromString("e4"),
+                    match.getMoveHistory().get(0).getTo());
+            assertEquals(Color.WHITE, match.getMoveHistory().get(0).getColorMoved());
         }
     }
 

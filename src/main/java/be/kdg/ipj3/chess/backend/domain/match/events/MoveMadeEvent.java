@@ -2,23 +2,23 @@ package be.kdg.ipj3.chess.backend.domain.match.events;
 
 import be.kdg.ipj3.chess.backend.domain.DomainEvent;
 import be.kdg.ipj3.chess.backend.domain.match.MatchId;
-import be.kdg.ipj3.chess.backend.domain.match.board.Color;
-import be.kdg.ipj3.chess.backend.domain.match.board.Move;
+import be.kdg.ipj3.chess.backend.domain.match.MoveRecord;
+import be.kdg.ipj3.chess.backend.domain.user.UserId;
 
 public final class MoveMadeEvent extends DomainEvent {
     private final MatchId matchId;
-    private final Move move;
-    private final Color playerColor;
+    private final MoveRecord moveRecord;
+    private final UserId playerId;
 
     public MoveMadeEvent(
             final MatchId matchId,
-            final Move move,
-            final Color playerColor
+            final MoveRecord moveRecord,
+            final UserId playerId
     ) {
         super();
         this.matchId = matchId;
-        this.move = move;
-        this.playerColor = playerColor;
+        this.moveRecord = moveRecord;
+        this.playerId = playerId;
     }
 
     // Getters
@@ -27,11 +27,11 @@ public final class MoveMadeEvent extends DomainEvent {
         return matchId;
     }
 
-    public Move getMove() {
-        return move;
+    public MoveRecord getMoveRecord() {
+        return moveRecord;
     }
 
-    public Color getPlayerColor() {
-        return playerColor;
+    public UserId getPlayerId() {
+        return playerId;
     }
 }

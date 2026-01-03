@@ -13,7 +13,7 @@ public record MatchStateDto(
         MatchResult matchResult,
         PlayerDto whitePlayer,
         PlayerDto blackPlayer,
-        MoveDto lastMove,
+        MoveRecordDto lastMove,
         Instant deadlineForNextMove,
         int moveNumber
 ) {
@@ -35,11 +35,7 @@ public record MatchStateDto(
                         view.blackPlayer().isAi(),
                         view.blackPlayer().timeLeftSeconds()
                 ),
-                view.lastMove() != null ? new MoveDto(
-                        view.lastMove().from(),
-                        view.lastMove().to(),
-                        view.lastMove().promotionPieceType()
-                ) : null,
+                view.lastMove() != null ? MoveRecordDto.fromDomain(view.lastMove()) : null,
                 view.deadlineForNextMove(),
                 view.moveNumber()
         );

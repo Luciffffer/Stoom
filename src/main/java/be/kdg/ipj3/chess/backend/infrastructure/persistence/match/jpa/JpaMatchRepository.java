@@ -13,4 +13,9 @@ public interface JpaMatchRepository extends JpaRepository<JpaMatchEntity, UUID> 
             "WHERE h.id.userId = :userId AND m.endedAt IS NULL")
     Optional<JpaMatchEntity> findActiveMatchByUserId(UUID userId);
 
+    @Query("SELECT COUNT(m) FROM JpaMatchEntity m " +
+            "JOIN m.humanPlayers h " +
+            "WHERE h.id.userId = :userId")
+    long countByUserId(UUID userId);
+
 }

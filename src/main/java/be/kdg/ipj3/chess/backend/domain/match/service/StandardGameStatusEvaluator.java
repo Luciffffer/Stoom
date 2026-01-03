@@ -25,11 +25,12 @@ public class StandardGameStatusEvaluator implements GameStatusEvaluator {
     public BoardState evaluate(Board board, Color nextToMove) {
         // 1. Check if the player has ANY legal moves
         boolean hasLegalMoves = hasAtLeastOneLegalMove(board, nextToMove);
+        boolean isInCheck = attackDetector.isKingInCheck(board, nextToMove);
 
         // 2. Determine Checkmate or Stalemate
         if (!hasLegalMoves) {
             // No moves available. Is the King in check?
-            if (attackDetector.isKingInCheck(board, nextToMove)) {
+            if (isInCheck) {
                 return BoardState.CHECKMATE;
             } else {
                 return BoardState.STALEMATE;
@@ -47,7 +48,11 @@ public class StandardGameStatusEvaluator implements GameStatusEvaluator {
         }
 
         // Otherwise, the game continues
-        return BoardState.ACTIVE;
+        if (isInCheck) {
+            return BoardState.CHECK;
+        } else {
+            return BoardState.ACTIVE;
+        }
     }
 
     /**

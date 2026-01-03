@@ -375,7 +375,7 @@ class StandardGameStatusEvaluatorTest {
             Board board = board("4k3/8/8/8/8/8/8/r3K3 w - - 0 1");
             GameStatusEvaluator.BoardState state = evaluator.evaluate(board, Color.WHITE);
 
-            assertEquals(GameStatusEvaluator.BoardState.ACTIVE, state);
+            assertEquals(GameStatusEvaluator.BoardState.CHECK, state);
         }
 
         @Test

@@ -2,6 +2,7 @@ package be.kdg.ipj3.chess.backend.infrastructure.client.dto;
 
 import be.kdg.ipj3.chess.backend.domain.aibot.AiBotId;
 import be.kdg.ipj3.chess.backend.domain.match.board.Board;
+import be.kdg.ipj3.chess.backend.domain.match.board.FENGenerator;
 import be.kdg.ipj3.chess.backend.infrastructure.client.mappers.String2DArrayBoardMapper;
 import com.fasterxml.jackson.annotation.JsonProperty;
 

@@ -3,6 +3,10 @@ package be.kdg.ipj3.chess.backend.domain.match.board;
 public class FENGenerator {
 
     public static String generate(Board board) {
+        return generate(board, false);
+    }
+
+    public static String generate(Board board, boolean excludeEnPassant) {
         StringBuilder sb = new StringBuilder();
 
         // Piece Placement
@@ -18,9 +22,13 @@ public class FENGenerator {
         sb.append(" ");
 
         // En Passant Target
-        Square ep = board.getEnPassantTarget();
-        sb.append(ep == null ? "-" : ep.toString().toLowerCase());
-        sb.append(" ");
+        if (excludeEnPassant) {
+            sb.append("- ");
+        } else {
+            Square ep = board.getEnPassantTarget();
+            sb.append(ep == null ? "-" : ep.toString().toLowerCase());
+            sb.append(" ");
+        }
 
         // Clocks
         sb.append(board.getHalfMoveClock());
