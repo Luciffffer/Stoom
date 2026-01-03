@@ -18,6 +18,9 @@ export default defineConfig({
         changeOrigin: true,
         ws: true, // enables WebSocket proxy
       },
+      '/kibana': {
+        target: 'http://localhost:5601',
+      },
     },
   },
   define: {

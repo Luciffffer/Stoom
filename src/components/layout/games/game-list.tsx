@@ -11,12 +11,14 @@ import GameListView from '@/components/layout/games/game-list-view.tsx';
 interface GameListProps {
   allGames: Game[] | null;
   showViewToggle?: boolean;
+  showStoreLink?: boolean;
   shouldShowSkeleton: boolean;
 }
 
 function GameList({
   allGames: games,
   showViewToggle = false,
+  showStoreLink = false,
   shouldShowSkeleton,
 }: GameListProps) {
   const { searchQuery, selectedCategories, clearFilters } = useGameFilter();
@@ -47,9 +49,17 @@ function GameList({
       </div>
 
       {view === 'grid' ? (
-        <GameGridView games={games} shouldShowSkeleton={shouldShowSkeleton} />
+        <GameGridView
+          games={games}
+          shouldShowSkeleton={shouldShowSkeleton}
+          showStoreLink={showStoreLink}
+        />
       ) : (
-        <GameListView games={games} shouldShowSkeleton={shouldShowSkeleton} />
+        <GameListView
+          games={games}
+          shouldShowSkeleton={shouldShowSkeleton}
+          showStoreLink={showStoreLink}
+        />
       )}
     </section>
   );
