@@ -3,6 +3,7 @@ package be.kdg.ipj3.platform.backend.user.notification.application;
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketMessagePublisher;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketTopics;
+import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.notification.application.dto.NotificationDto;
 import be.kdg.ipj3.platform.backend.user.notification.domain.Notification;
@@ -23,12 +24,15 @@ public class NotificationService {
     private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
     private final NotificationRepository notificationRepository;
     private final WebSocketMessagePublisher webSocketMessagePublisher;
+    private final UserApi userApi;
 
     public NotificationService(
             NotificationRepository notificationRepository,
-            WebSocketMessagePublisher webSocketMessagePublisher) {
+            WebSocketMessagePublisher webSocketMessagePublisher,
+            UserApi userApi) {
         this.notificationRepository = notificationRepository;
         this.webSocketMessagePublisher = webSocketMessagePublisher;
+        this.userApi = userApi;
     }
 
     public NotificationDto createNotification(
@@ -49,11 +53,14 @@ public class NotificationService {
 
         NotificationDto dto = NotificationDto.from(notification);
 
-        // Push to WebSocket
-        webSocketMessagePublisher.publish(
-                WebSocketTopics.userNotifications(userId.id()),
-                dto);
-        log.debug("Pushed notification to WebSocket for user {}", userId.id());
+        if (userApi.allowsInAppNotifications(userId)) {
+            webSocketMessagePublisher.publish(
+                    WebSocketTopics.userNotifications(userId.id()),
+                    dto);
+            log.debug("Pushed notification to WebSocket for user {}", userId.id());
+        } else {
+            log.debug("Skipped WebSocket push for user {} due to preferences", userId.id());
+        }
 
         return dto;
     }
