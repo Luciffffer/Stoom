@@ -45,6 +45,9 @@ services:
       - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}
       - PAYMENT_PROVIDER_ENABLED=enabled
       - APP_BASE_URL=http://localhost:80
+
+        # Ai Chatbot
+      - CHATBOT_API_URL=http://ai-chatbot:8000
     env_file:
       - .env
     volumes:
