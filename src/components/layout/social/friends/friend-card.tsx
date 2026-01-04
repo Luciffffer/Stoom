@@ -113,14 +113,12 @@ export function FriendCard({
         )}
 
         {variant === 'default' && (
-          <DropdownMenu>
+          <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
-                className="w-7 h-7"
-                onClick={onCancel}
-              >
+                className="w-7 h-7">
                 <EllipsisVerticalIcon className="h-3 w-3" />
               </Button>
             </DropdownMenuTrigger>
