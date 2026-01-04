@@ -14,6 +14,8 @@ import { useEffect } from 'react';
 import * as React from 'react';
 import { ProfileSection } from '@/components/layout/profile/profile-section.tsx';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group.tsx';
+import { Checkbox } from '@/components/ui/checkbox.tsx';
+import { Label } from '@/components/ui/label.tsx';
 
 const formSchema = z.object({
   username: z
@@ -37,6 +39,8 @@ const formSchema = z.object({
     .max(50, { message: 'Email cannot exceed 50 characters.' }),
   favouritesVisibility: z.enum(['PUBLIC', 'FRIENDS', 'PRIVATE']),
   achievementsVisibility: z.enum(['PUBLIC', 'FRIENDS', 'PRIVATE']),
+  inAppNotificationsEnabled: z.boolean(),
+  emailNotificationsEnabled: z.boolean(),
 });
 
 interface SettingsFormProps {
@@ -62,6 +66,8 @@ export function SettingsForm({ user, onSubmit, formRef }: SettingsFormProps) {
       email: '',
       favouritesVisibility: 'PUBLIC',
       achievementsVisibility: 'PUBLIC',
+      inAppNotificationsEnabled: true,
+      emailNotificationsEnabled: true,
     },
   });
 
@@ -74,6 +80,8 @@ export function SettingsForm({ user, onSubmit, formRef }: SettingsFormProps) {
         email: user.email,
         favouritesVisibility: user.profile?.favouritesVisibility,
         achievementsVisibility: user.profile?.achievementsVisibility,
+        inAppNotificationsEnabled: user.inAppNotificationsEnabled,
+        emailNotificationsEnabled: user.emailNotificationsEnabled,
       });
     }
   }, [user, reset]);
@@ -119,7 +127,7 @@ export function SettingsForm({ user, onSubmit, formRef }: SettingsFormProps) {
               <FieldError>{errors.email?.message}</FieldError>
             </Field>
           </div>
-          <div className="grid grid-cols-1  gap-6 pt-6">
+          <div className="grid grid-cols-1 gap-6 pt-6">
             <Controller
               control={control}
               name="favouritesVisibility"
@@ -173,8 +181,64 @@ export function SettingsForm({ user, onSubmit, formRef }: SettingsFormProps) {
                     Choose who can see your achievements on on your profile.
                   </FieldDescription>
                   <FieldError>
-                    {errors.favouritesVisibility?.message}
+                    {errors.achievementsVisibility?.message}
                   </FieldError>
+                </Field>
+              )}
+            />
+          </div>
+        </ProfileSection>
+
+        <ProfileSection title={'Notification settings'}>
+          <div className="flex flex-col gap-4 pt-6">
+            <Controller
+              control={control}
+              name="inAppNotificationsEnabled"
+              render={({ field }) => (
+                <Field className="space-y-1">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="inAppNotifications"
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                    <Label
+                      htmlFor="inAppNotifications"
+                      className="text-sm font-normal"
+                    >
+                      Enable in-app notifications
+                    </Label>
+                  </div>
+                  <FieldDescription className="pl-6">
+                    Receive alerts about friend requests and game invites
+                    directly in the platform.
+                  </FieldDescription>
+                </Field>
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="emailNotificationsEnabled"
+              render={({ field }) => (
+                <Field className="space-y-1">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="emailNotifications"
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                    <Label
+                      htmlFor="emailNotifications"
+                      className="text-sm font-normal"
+                    >
+                      Enable email notifications
+                    </Label>
+                  </div>
+                  <FieldDescription className="pl-6">
+                    Stay updated with important account alerts and news sent
+                    to your inbox.
+                  </FieldDescription>
                 </Field>
               )}
             />
