@@ -97,4 +97,51 @@ class GameQueueMessageEventHandlerImplTest {
         assertThat(errorMessage.lobbyId()).isEqualTo(lobbyId.value());
         assertThat(errorMessage.errorMessage()).contains("Failed to create match");
     }
+
+    @Test
+    void shouldCreateMatchWhenPlayersAreAvailable() {
+        // Arrange
+        var lobbyId = new LobbyId(UUID.randomUUID());
+        var user1 = new UserId(UUID.randomUUID());
+        var user2 = new UserId(UUID.randomUUID());
+        var users = List.of(user1, user2);
+
+        // All players are available
+        when(matchRepository.findActiveMatchByUserId(any(UserId.class))).thenReturn(java.util.Optional.empty());
+
+        // Act
+        handler.handleLobbyStartRequest(lobbyId, users);
+
+        // Assert
+        verify(matchRepository).save(any(Match.class));
+        verify(publisher).publishMatchCreated(any(GameMatchCreatedMessage.class));
+        verify(publisher, never()).publishMatchCreationError(any());
+    }
+
+    @Test
+    void shouldSendErrorMessageWhenPlayerIsBusy() {
+        // Arrange
+        var lobbyId = new LobbyId(UUID.randomUUID());
+        var user1Id = UUID.randomUUID();
+        var user1 = new UserId(user1Id);
+        var user2 = new UserId(UUID.randomUUID());
+        var users = List.of(user1, user2);
+
+        // user1 is already in an active match
+        when(matchRepository.findActiveMatchByUserId(user1)).thenReturn(java.util.Optional.of(mock(Match.class)));
+
+        // Act
+        handler.handleLobbyStartRequest(lobbyId, users);
+
+        // Assert
+        verify(matchRepository, never()).save(any(Match.class));
+        verify(publisher, never()).publishMatchCreated(any());
+
+        var errorCaptor = ArgumentCaptor.forClass(GameMatchCreationErrorMessage.class);
+        verify(publisher).publishMatchCreationError(errorCaptor.capture());
+
+        assertThat(errorCaptor.getValue().lobbyId()).isEqualTo(lobbyId.value());
+        assertThat(errorCaptor.getValue().errorMessage()).contains("already in an active match");
+        assertThat(errorCaptor.getValue().errorMessage()).contains(user1Id.toString());
+    }
 }
