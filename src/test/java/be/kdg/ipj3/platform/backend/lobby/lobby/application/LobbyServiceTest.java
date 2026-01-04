@@ -331,13 +331,16 @@ class LobbyServiceTest {
         var gameId = new GameId("local-game");
 
         when(gameApi.getGameById(gameId)).thenReturn(createDummyGameDto(gameId, MultiplayerType.LOCAL));
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId))
+                .thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> sut.createLobby(gameId, LobbyType.PUBLIC, host))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Local games can only have private lobbies");
 
         verify(gameApi).getGameById(gameId);
-        verifyNoInteractions(lobbyRepository);
+        verify(lobbyRepository).findActiveLobbyByHumanPlayersIdAndGameId(host, gameId);
+        verify(lobbyRepository, never()).save(any());
     }
 
     @Test
