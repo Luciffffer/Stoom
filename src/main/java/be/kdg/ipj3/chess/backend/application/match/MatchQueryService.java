@@ -65,6 +65,7 @@ public class MatchQueryService {
                     user.getId().value().toString(),
                     user.getDisplayName(),
                     user.getProfilePictureUrl(),
+                    user.getElo(),
                     false,
                     player.getTimeRemaining().getSeconds()
             );
@@ -74,7 +75,8 @@ public class MatchQueryService {
             return new MatchStateDto.PlayerDto(
                     aiBot.id().value(),
                     aiBot.difficultyLevel(),
-                    URI.create(this.baseUrl + "/" + aiBot.iconPath()),
+                    URI.create("/static/play/blitz-chess/" + aiBot.iconPath()),
+                    0,
                     true,
                     0
             );

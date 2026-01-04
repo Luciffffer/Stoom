@@ -24,21 +24,8 @@ public record MatchStateDto(
             String id,
             String displayName,
             URI profilePictureUrl,
+            int elo,
             boolean isAi,
             long timeLeftSeconds
     ) { }
-
-//    public record MoveDto(
-//            String from,
-//            String to,
-//            String promotionPieceType
-//    ) {
-//        public static MoveDto fromDomain(Move move) {
-//            return new MoveDto(
-//                    move.from().toString(),
-//                    move.to().toString(),
-//                    move.promotionType() != null ? move.promotionType().name() : null
-//            );
-//        }
-//    }
 }

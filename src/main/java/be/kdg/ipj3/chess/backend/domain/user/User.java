@@ -6,7 +6,7 @@ import org.jmolecules.ddd.annotation.Identity;
 import java.net.URI;
 
 /**
- * Read Only Projected User for displaying basic user information.
+ * Projected User for displaying basic user information and storing elo ratings.
  * Eventual consistency is acceptable here to prevent too many queries.
  */
 @AggregateRoot
@@ -18,14 +18,27 @@ public class User extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
     private String displayName;
     private URI profilePictureUrl;
 
+    private int elo;
+
+    public User(
+            final UserId userId,
+            final String displayName,
+            final URI profilePictureUrl
+    ) {
+        // Default of 1000 starting elo
+        this(userId, displayName, profilePictureUrl, 1000);
+    }
+
     public User(
             final UserId id,
             final String displayName,
-            final URI profilePictureUrl
+            final URI profilePictureUrl,
+            final int elo
     ) {
         this.id = id;
         this.displayName = displayName;
         this.profilePictureUrl = profilePictureUrl;
+        this.elo = elo;
     }
 
     // Setters & Updaters
@@ -45,6 +58,14 @@ public class User extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
         this.profilePictureUrl = profilePictureUrl;
     }
 
+    public void applyNewElo(int newElo) {
+        if (newElo < 100) {
+            this.elo = 100; // Minimum elo
+            return;
+        }
+        this.elo = newElo;
+    }
+
     // Getters
 
     public UserId getId() {
@@ -57,6 +78,10 @@ public class User extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
 
     public URI getProfilePictureUrl() {
         return profilePictureUrl;
+    }
+
+    public int getElo() {
+        return elo;
     }
 
 }
