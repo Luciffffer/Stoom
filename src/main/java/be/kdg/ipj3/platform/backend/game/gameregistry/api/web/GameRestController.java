@@ -111,7 +111,7 @@ public class GameRestController {
     @GetMapping("/search")
     public ResponseEntity<List<GameDto>> searchGames(
             @RequestParam(required = false) String query,
-            @RequestParam(required = false) List<String> category,
+            @RequestParam(value = "categories[]", required = false) List<String> category,
             @RequestParam(defaultValue = "NEWEST") String sort,
             @RequestParam(required = false) boolean favouriteCategory
     ) {

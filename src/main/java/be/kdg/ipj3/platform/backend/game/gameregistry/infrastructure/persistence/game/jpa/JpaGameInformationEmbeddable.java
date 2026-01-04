@@ -30,7 +30,7 @@ public class JpaGameInformationEmbeddable {
     @Column(nullable = false)
     private BigDecimal price;
 
-    @Column
+    @Column(length = 1000)
     private String rulesDocumentId;
 
     @ElementCollection(fetch = FetchType.EAGER)

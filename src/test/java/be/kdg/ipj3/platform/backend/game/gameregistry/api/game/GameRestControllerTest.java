@@ -1268,7 +1268,7 @@ class GameRestControllerTest {
         ));
 
         // When & Then
-        mockMvc.perform(get("/api/games/search?category=strategy"))
+        mockMvc.perform(get("/api/games/search?categories[]=strategy"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.length()").value(2))
@@ -1364,10 +1364,172 @@ class GameRestControllerTest {
         ));
 
         // When & Then
-        mockMvc.perform(get("/api/games/search?category=adventure"))
+        mockMvc.perform(get("/api/games/search?categories[]=adventure"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void shouldReturnGamesSortedAlphabetically_WhenSortingByAZ() throws Exception {
+        // Given - 2 games in repository
+        gameRepository.save(new Game(
+                new GameId("chess"),
+                1,
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
+                new GameInformation(
+                        "Game A",
+                        "First Game",
+                        "Game Studios",
+                        4,
+                        new GameInformation.ImageAssets(
+                                "path/to/cover1.png",
+                                "path/to/banner1.png",
+                                List.of("path/to/screen1.png", "path/to/screen2.png")
+                        ),
+                        new HashSet<>(Set.of(new Category("strategy"))),
+                        new Money(BigDecimal.valueOf(3.99)),
+                        UUID.randomUUID().toString()
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new Achievement(
+                                        new AchievementId("achv1"),
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new Achievement(
+                                        new AchievementId("achv2"),
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
+                ),
+                new ArrayList<>(),
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        ));
+
+        gameRepository.save(new Game(
+                new GameId("checkers"),
+                1,
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
+                new GameInformation(
+                        "Game B",
+                        "Second Game",
+                        "Game Studios",
+                        4,
+                        new GameInformation.ImageAssets(
+                                "path/to/cover1.png",
+                                "path/to/banner1.png",
+                                List.of("path/to/screen1.png", "path/to/screen2.png")
+                        ),
+                        new HashSet<>(Set.of(new Category("strategy"))),
+                        new Money(BigDecimal.valueOf(3.99)),
+                        UUID.randomUUID().toString()
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new Achievement(
+                                        new AchievementId("achv1"),
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new Achievement(
+                                        new AchievementId("achv2"),
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
+                ),
+                new ArrayList<>(),
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        ));
+
+        // When & Then
+        mockMvc.perform(get("/api/games/search?sort=a-z"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].gameSpecs.title").value("Game A"))
+                .andExpect(jsonPath("$[1].gameSpecs.title").value("Game B"));
+    }
+
+    @Test
+    void shouldReturnGamesSortedByOldest_WhenSortingByOldest() throws Exception {
+        // Given - 2 games in repository with different registration dates
+        gameRepository.save(new Game(
+                new GameId("chess"),
+                1,
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
+                new GameInformation(
+                        "Game A",
+                        "First Game",
+                        "Game Studios",
+                        4,
+                        new GameInformation.ImageAssets(
+                                "path/to/cover1.png",
+                                "path/to/banner1.png",
+                                List.of("path/to/screen1.png", "path/to/screen2.png")
+                        ),
+                        new HashSet<>(Set.of(new Category("strategy"))),
+                        new Money(BigDecimal.valueOf(3.99)),
+                        UUID.randomUUID().toString()
+                ),
+                new ArrayList<>(),
+                new ArrayList<>(),
+                LocalDateTime.now().minusDays(10),
+                LocalDateTime.now().minusDays(5)
+        ));
+
+        gameRepository.save(new Game(
+                new GameId("checkers"),
+                1,
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
+                new GameInformation(
+                        "Game B",
+                        "Second Game",
+                        "Game Studios",
+                        4,
+                        new GameInformation.ImageAssets(
+                                "path/to/cover1.png",
+                                "path/to/banner1.png",
+                                List.of("path/to/screen1.png", "path/to/screen2.png")
+                        ),
+                        new HashSet<>(Set.of(new Category("strategy"))),
+                        new Money(BigDecimal.valueOf(3.99)),
+                        UUID.randomUUID().toString()
+                ),
+                new ArrayList<>(),
+                new ArrayList<>(),
+                LocalDateTime.now().minusDays(5),
+                LocalDateTime.now()
+        ));
+
+        // When & Then
+        mockMvc.perform(get("/api/games/search?sort=oldest"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].id").value("chess"))
+                .andExpect(jsonPath("$[1].id").value("checkers"));
     }
 
     // endregion
