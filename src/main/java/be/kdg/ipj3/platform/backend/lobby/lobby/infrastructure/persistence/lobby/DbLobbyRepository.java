@@ -12,6 +12,8 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.StreamSupport;
 
 @Repository
 public class DbLobbyRepository implements LobbyRepository {
@@ -19,6 +21,22 @@ public class DbLobbyRepository implements LobbyRepository {
 
     public DbLobbyRepository(JpaLobbyRepository jpaLobbyRepository) {
         this.jpaLobbyRepository = jpaLobbyRepository;
+    }
+
+    @Override
+    public void saveAll(Iterable<Lobby> lobbies) {
+        List<JpaLobbyEntity> entities = StreamSupport.stream(lobbies.spliterator(), false)
+                .map(JpaLobbyEntity::fromDomain)
+                .toList();
+        jpaLobbyRepository.saveAll(entities);
+    }
+
+    @Override
+    public void deleteAll(Iterable<Lobby> lobbies) {
+        List<UUID> ids = StreamSupport.stream(lobbies.spliterator(), false)
+                .map(l -> l.getId().id())
+                .toList();
+        jpaLobbyRepository.deleteAllById(ids);
     }
 
     @Override

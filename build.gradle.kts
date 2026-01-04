@@ -106,6 +106,9 @@ dependencies {
     implementation("be.kdg.ipj3:integration-events:1.0-SNAPSHOT") {
         isChanging = true
     }
+
+    implementation("net.javacrumbs.shedlock:shedlock-spring:6.3.0")
+    implementation("net.javacrumbs.shedlock:shedlock-provider-jdbc-template:6.3.0")
 }
 
 dependencyManagement {
