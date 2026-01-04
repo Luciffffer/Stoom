@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button.tsx';
 import { Link2 } from 'lucide-react';
+import { LobbyInviteFriendDialog } from '@/components/layout/lobby/lobby-invite-friend-dialog.tsx';
 
 interface LobbyHeaderProps {
   gameId: string;
@@ -40,24 +41,24 @@ export function LobbyHeader({ gameId }: LobbyHeaderProps) {
   };
 
   return (
-    <div className="flex flex-col gap-4 w-full md:grid md:grid-cols-3 items-center lg:gap-6">
+    <div className="flex flex-col gap-4 w-full xl:grid xl:grid-cols-3 items-center lg:gap-6">
       {isLoading || !lobby ? (
         <>
           <Skeleton className="h-10 w-52" />
-          <Skeleton className="h-10 w-40 hidden md:block" />
+          <Skeleton className="h-10 w-40 hidden xl:block" />
         </>
       ) : (
         <>
           <h1 className="text-2xl font-bold sm:text-3xl">
             {toSentenceCase(lobby?.type || '')} lobby
           </h1>
-          <h1 className="text-2xl font-bold sm:text-3xl md:text-center">
+          <h1 className="text-2xl font-bold sm:text-3xl xl:text-center">
             {toSentenceCase(gameId)}
           </h1>
         </>
       )}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:gap-4 md:justify-end md:gap-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:gap-4 xl:justify-end">
         {isLoading ? (
           <Skeleton className="h-9 w-full sm:w-28" />
         ) : (
@@ -72,14 +73,17 @@ export function LobbyHeader({ gameId }: LobbyHeaderProps) {
         )}
 
         {lobby?.type === 'PRIVATE' && (
-          <Button
-            variant="secondary"
-            onClick={handleCopyInvite}
-            className="w-full sm:w-auto"
-          >
-            <Link2 />
-            Copy invite link
-          </Button>
+          <>
+            <LobbyInviteFriendDialog gameId={gameId} />
+            <Button
+              variant="secondary"
+              onClick={handleCopyInvite}
+              className="w-full sm:w-auto"
+            >
+              <Link2 />
+              Copy invite link
+            </Button>
+          </>
         )}
       </div>
     </div>

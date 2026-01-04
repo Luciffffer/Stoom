@@ -29,6 +29,12 @@ export async function joinLobby(inviteCode: string) {
   return data;
 }
 
+export async function createInviteForFriend(gameId: string, friendId: string) {
+  await api.post<Lobby>(`/lobbies/current/game/${gameId}/invitations`, {
+    friendId,
+  });
+}
+
 export async function addAiPlayer(gameId: string, aiTypeId: string) {
   const { data } = await api.post<Lobby>(
     `/lobbies/current/game/${gameId}/ai-player`,

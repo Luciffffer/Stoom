@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   addAiPlayer,
   addLobby,
+  createInviteForFriend,
   joinLobby,
   leaveLobby,
   updatePlayerReadyStatus,
@@ -161,6 +162,24 @@ export function useUpdatePlayerReadyStatus(gameId: string) {
     isPending,
     isError,
     error,
+  };
+}
+
+export function useInviteFriend(gameId: string) {
+  const {
+    mutate: inviteFriendMutation,
+    isPending: isInvitingFriend,
+    isError: isErrorInvitingFriend,
+    error: inviteFriendError,
+  } = useMutation<void, AxiosError<BackendError>, string>({
+    mutationFn: (friendId: string) => createInviteForFriend(gameId, friendId),
+  });
+
+  return {
+    inviteFriendMutation,
+    isInvitingFriend,
+    isErrorInvitingFriend,
+    inviteFriendError,
   };
 }
 

@@ -1,4 +1,4 @@
-import { CheckIcon, XIcon, EllipsisVerticalIcon } from 'lucide-react';
+import { CheckIcon, XIcon, EllipsisVerticalIcon, UserPlusIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button.tsx';
 import { Skeleton } from '@/components/ui/skeleton.tsx';
 import { Link } from 'react-router';
@@ -16,7 +16,7 @@ interface FriendCardProps {
   username?: string;
   avatarUrl?: string;
   avatarFrameUrl?: string;
-  variant?: 'default' | 'received-request' | 'sent-request';
+  variant?: 'default' | 'received-request' | 'sent-request' | 'invite';
 
   shouldShowSkeleton: boolean;
 
@@ -25,6 +25,7 @@ interface FriendCardProps {
   onCancel?: () => void;
   onRemoveFriend?: () => void;
   onSendMessage?: () => void;
+  onInvite?: () => void;
 }
 
 export function FriendCard({
@@ -39,6 +40,7 @@ export function FriendCard({
   onCancel,
   onRemoveFriend,
   onSendMessage,
+  onInvite,
 }: FriendCardProps) {
   if (shouldShowSkeleton) {
     return (
@@ -57,6 +59,10 @@ export function FriendCard({
           )}
 
           {variant === 'sent-request' && (
+            <Skeleton className="w-7 h-7 rounded bg-muted" />
+          )}
+
+          {variant === 'invite' && (
             <Skeleton className="w-7 h-7 rounded bg-muted" />
           )}
         </div>
@@ -109,6 +115,17 @@ export function FriendCard({
             onClick={onCancel}
           >
             <XIcon className="h-3 w-3" />
+          </Button>
+        )}
+
+        {variant === 'invite' && (
+          <Button
+            variant="outline"
+            size="icon"
+            className="w-7 h-7 hover:!border-primary hover:!text-primary"
+            onClick={onInvite}
+          >
+            <UserPlusIcon className="h-3 w-3" />
           </Button>
         )}
 
