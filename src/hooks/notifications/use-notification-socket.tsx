@@ -1,5 +1,5 @@
 import { useContext, useEffect } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router';
 import { useWebSocket } from '@/context/websockets';
@@ -9,6 +9,7 @@ import { NotificationItem } from '@/components/layout/header/notification-item';
 import type { Notification } from '@/model/notification';
 import { useMarkAsRead } from '@/hooks/notifications/use-notifications';
 import { useRespondFriendRequest } from '@/hooks/friends/use-friend-requests';
+import { joinLobby } from '@/services/lobby/lobbyService';
 
 export function useNotificationSocket() {
     const { isConnected, subscribe } = useWebSocket();
@@ -16,6 +17,7 @@ export function useNotificationSocket() {
     const queryClient = useQueryClient();
     const { mutate: markAsRead } = useMarkAsRead();
     const respondFriendRequestMutation = useRespondFriendRequest();
+    const joinLobbyMutation = useMutation({ mutationFn: joinLobby });
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -76,6 +78,16 @@ export function useNotificationSocket() {
                                     );
                                 }}
                                 isFriendRequestPending={respondFriendRequestMutation.isPending}
+                                onJoinLobby={(inviteCode) => {
+                                    joinLobbyMutation.mutate(inviteCode, {
+                                        onSuccess: (lobby) => {
+                                            markAsRead(notification.id);
+                                            toast.dismiss(t);
+                                            navigate(`/games/${lobby.gameId}/lobby`);
+                                        },
+                                    });
+                                }}
+                                isLobbyJoinPending={joinLobbyMutation.isPending}
                                 showActions={true}
                             />
                         </div>
@@ -95,5 +107,6 @@ export function useNotificationSocket() {
                 unsubscribe.unsubscribe();
             }
         };
-    }, [isConnected, loggedInUser, queryClient, subscribe, markAsRead, navigate, respondFriendRequestMutation]);
+    }, [isConnected, loggedInUser, queryClient, subscribe, markAsRead, navigate, respondFriendRequestMutation, joinLobbyMutation]);
 }
+
