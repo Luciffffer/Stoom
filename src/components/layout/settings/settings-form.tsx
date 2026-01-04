@@ -80,8 +80,8 @@ export function SettingsForm({ user, onSubmit, formRef }: SettingsFormProps) {
         email: user.email,
         favouritesVisibility: user.profile?.favouritesVisibility,
         achievementsVisibility: user.profile?.achievementsVisibility,
-        inAppNotificationsEnabled: user.inAppNotificationsEnabled ?? true,
-        emailNotificationsEnabled: user.emailNotificationsEnabled ?? true,
+        inAppNotificationsEnabled: user.inAppNotificationsEnabled,
+        emailNotificationsEnabled: user.emailNotificationsEnabled,
       });
     }
   }, [user, reset]);
