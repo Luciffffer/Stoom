@@ -17,4 +17,6 @@ public interface LobbyMessageEventHandler {
     void handleMatchFinished(
             MatchId lobbyId
     );
+
+    void handleMatchIntegrityIssue(MatchId matchId, boolean hashasIntegrityIssue, String integrityIssue);
 }

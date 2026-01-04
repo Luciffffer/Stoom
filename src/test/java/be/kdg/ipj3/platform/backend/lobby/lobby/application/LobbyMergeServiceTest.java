@@ -2,6 +2,7 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 
 import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.game.api.MultiplayerType;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
@@ -36,8 +37,8 @@ class LobbyMergeServiceTest {
         PlayerId player1 = new PlayerId(UUID.randomUUID());
         PlayerId player2 = new PlayerId(UUID.randomUUID());
 
-        Lobby lobbyA = Lobby.create(gameId, LobbyType.PUBLIC, 2, player1);
-        Lobby lobbyB = Lobby.create(gameId, LobbyType.PUBLIC, 2, player2);
+        Lobby lobbyA = Lobby.create(gameId, LobbyType.PUBLIC, 2, player1, MultiplayerType.ONLINE);
+        Lobby lobbyB = Lobby.create(gameId, LobbyType.PUBLIC, 2, player2, MultiplayerType.ONLINE);
 
         when(lobbyRepository.findAllPublicLobbiesInPreGameStatus())
                 .thenReturn(List.of(lobbyA, lobbyB));
@@ -65,8 +66,8 @@ class LobbyMergeServiceTest {
         PlayerId player1 = new PlayerId(UUID.randomUUID());
         PlayerId player2 = new PlayerId(UUID.randomUUID());
 
-        Lobby lobbyA = Lobby.create(gameId, LobbyType.PUBLIC, 1, player1); // full
-        Lobby lobbyB = Lobby.create(gameId, LobbyType.PUBLIC, 2, player2);
+        Lobby lobbyA = Lobby.create(gameId, LobbyType.PUBLIC, 1, player1, MultiplayerType.ONLINE); // full
+        Lobby lobbyB = Lobby.create(gameId, LobbyType.PUBLIC, 2, player2, MultiplayerType.ONLINE);
 
         when(lobbyRepository.findAllPublicLobbiesInPreGameStatus())
                 .thenReturn(List.of(lobbyA, lobbyB));
@@ -100,11 +101,11 @@ class LobbyMergeServiceTest {
         PlayerId ttt4 = new PlayerId(UUID.randomUUID());
         PlayerId ttt5 = new PlayerId(UUID.randomUUID());
 
-        Lobby tttLobby1 = Lobby.create(tictactoe, LobbyType.PUBLIC, 2, ttt1);
-        Lobby tttLobby2 = Lobby.create(tictactoe, LobbyType.PUBLIC, 2, ttt2);
-        Lobby tttLobby3 = Lobby.create(tictactoe, LobbyType.PUBLIC, 2, ttt3);
-        Lobby tttLobby4 = Lobby.create(tictactoe, LobbyType.PUBLIC, 2, ttt4);
-        Lobby tttLobby5 = Lobby.create(tictactoe, LobbyType.PUBLIC, 2, ttt5);
+        Lobby tttLobby1 = Lobby.create(tictactoe, LobbyType.PUBLIC, 2, ttt1, MultiplayerType.ONLINE);
+        Lobby tttLobby2 = Lobby.create(tictactoe, LobbyType.PUBLIC, 2, ttt2, MultiplayerType.ONLINE);
+        Lobby tttLobby3 = Lobby.create(tictactoe, LobbyType.PUBLIC, 2, ttt3, MultiplayerType.ONLINE);
+        Lobby tttLobby4 = Lobby.create(tictactoe, LobbyType.PUBLIC, 2, ttt4, MultiplayerType.ONLINE);
+        Lobby tttLobby5 = Lobby.create(tictactoe, LobbyType.PUBLIC, 2, ttt5, MultiplayerType.ONLINE);
 
         // Chess lobbies (4 players max for this test)
         PlayerId chess1 = new PlayerId(UUID.randomUUID());
@@ -115,12 +116,12 @@ class LobbyMergeServiceTest {
         PlayerId chess6 = new PlayerId(UUID.randomUUID());
         PlayerId chess7 = new PlayerId(UUID.randomUUID());
 
-        Lobby chessLobby1 = Lobby.create(chess, LobbyType.PUBLIC, 4, chess1);
-        Lobby chessLobby2 = Lobby.create(chess, LobbyType.PUBLIC, 4, chess2);
-        Lobby chessLobby3 = Lobby.create(chess, LobbyType.PUBLIC, 4, chess3);
-        Lobby chessLobby4 = Lobby.create(chess, LobbyType.PUBLIC, 4, chess4);
+        Lobby chessLobby1 = Lobby.create(chess, LobbyType.PUBLIC, 4, chess1, MultiplayerType.ONLINE);
+        Lobby chessLobby2 = Lobby.create(chess, LobbyType.PUBLIC, 4, chess2, MultiplayerType.ONLINE);
+        Lobby chessLobby3 = Lobby.create(chess, LobbyType.PUBLIC, 4, chess3, MultiplayerType.ONLINE);
+        Lobby chessLobby4 = Lobby.create(chess, LobbyType.PUBLIC, 4, chess4, MultiplayerType.ONLINE);
         chessLobby4.addPlayer(chess5); // This lobby has 2 players
-        Lobby chessLobby5 = Lobby.create(chess, LobbyType.PUBLIC, 4, chess6);
+        Lobby chessLobby5 = Lobby.create(chess, LobbyType.PUBLIC, 4, chess6, MultiplayerType.ONLINE);
         chessLobby5.addPlayer(chess7); // This lobby has 2 players
 
         // Checkers lobbies (2 players max)
@@ -128,9 +129,9 @@ class LobbyMergeServiceTest {
         PlayerId checkers2 = new PlayerId(UUID.randomUUID());
         PlayerId checkers3 = new PlayerId(UUID.randomUUID());
 
-        Lobby checkersLobby1 = Lobby.create(checkers, LobbyType.PUBLIC, 2, checkers1);
-        Lobby checkersLobby2 = Lobby.create(checkers, LobbyType.PUBLIC, 2, checkers2);
-        Lobby checkersLobby3 = Lobby.create(checkers, LobbyType.PUBLIC, 2, checkers3);
+        Lobby checkersLobby1 = Lobby.create(checkers, LobbyType.PUBLIC, 2, checkers1, MultiplayerType.ONLINE);
+        Lobby checkersLobby2 = Lobby.create(checkers, LobbyType.PUBLIC, 2, checkers2, MultiplayerType.ONLINE);
+        Lobby checkersLobby3 = Lobby.create(checkers, LobbyType.PUBLIC, 2, checkers3, MultiplayerType.ONLINE);
 
         when(lobbyRepository.findAllPublicLobbiesInPreGameStatus())
                 .thenReturn(List.of(

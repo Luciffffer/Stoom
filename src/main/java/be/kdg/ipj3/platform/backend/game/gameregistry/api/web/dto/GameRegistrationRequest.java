@@ -3,6 +3,7 @@ package be.kdg.ipj3.platform.backend.game.gameregistry.api.web.dto;
 import be.kdg.ipj3.platform.backend.game.api.dtos.AchievementDto;
 import be.kdg.ipj3.platform.backend.game.api.dtos.AiBotDto;
 import be.kdg.ipj3.platform.backend.game.api.dtos.GameSpecsDto;
+import be.kdg.ipj3.platform.backend.game.api.MultiplayerType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -16,7 +17,7 @@ public record GameRegistrationRequest(
         String gameId,
 
         @NotBlank(message = "Game api base URL must not be blank")
-        @Pattern(regexp = "^(http|https)://.*$",message = "Game api base URL must be a valid URL starting with http:// or https://")
+        @Pattern(regexp = "^(http|https)://.*$", message = "Game api base URL must be a valid URL starting with http:// or https://")
         String baseUrl,
 
         @NotBlank(message = "Game health check url must not be blank")
@@ -31,6 +32,8 @@ public record GameRegistrationRequest(
         @Min(value = 1, message = "Version must be at least 1")
         int version,
 
+        MultiplayerType multiplayerType,
+
         @Valid
         @NotNull(message = "Game specifications must not be null")
         GameSpecsDto gameSpecs,
@@ -43,4 +46,5 @@ public record GameRegistrationRequest(
 
         @NotBlank(message = "Game rules must not be blank")
         String gameRules
-) { }
+) {
+}

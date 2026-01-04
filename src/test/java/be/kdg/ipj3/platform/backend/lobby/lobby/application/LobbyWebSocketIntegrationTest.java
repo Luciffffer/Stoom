@@ -2,8 +2,13 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.application;
 
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.StompMessage;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketTopics;
-import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.LobbyDto;
+import be.kdg.ipj3.platform.backend.communication.chatbot.infrastructure.client.ChatBotClient;
+import be.kdg.ipj3.platform.backend.game.api.GameApi;
 import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.game.api.MultiplayerType;
+import be.kdg.ipj3.platform.backend.game.api.dtos.GameDto;
+import be.kdg.ipj3.platform.backend.game.api.dtos.GameSpecsDto;
+import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.LobbyDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyStatus;
@@ -40,6 +45,8 @@ import java.util.concurrent.TimeUnit;
 import static be.kdg.ipj3.platform.backend.common.infrastructure.config.websockets.WebSocketConstants.WEBSOCKET_CHANNEL;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 
 @SpringBootTest(properties = {
         "spring.jpa.hibernate.ddl-auto=create-drop",
@@ -71,7 +78,10 @@ class LobbyWebSocketIntegrationTest {
     private ClientRegistrationRepository clientRegistrationRepository;
 
     @MockitoBean
-    private OAuth2AuthorizedClientService authorizedClientService;
+    private ChatBotClient chatbotClient;
+
+    @MockitoBean
+    private GameApi gameApi;
 
     private final List<StompMessage> receivedMessages = new java.util.concurrent.CopyOnWriteArrayList<>();
     private CountDownLatch latch;
@@ -81,6 +91,11 @@ class LobbyWebSocketIntegrationTest {
     void setUp() {
         receivedMessages.clear();
         latch = new CountDownLatch(1);
+
+        lenient().when(gameApi.getGameById(any())).thenAnswer(invocation -> {
+            GameId id = invocation.getArgument(0);
+            return createDummyGameDto(id, MultiplayerType.ONLINE);
+        });
 
         if (!listenerAdded) {
             MessageListener listener = (message, pattern) -> {
@@ -96,6 +111,21 @@ class LobbyWebSocketIntegrationTest {
             redisMessageListenerContainer.addMessageListener(listener, new ChannelTopic(WEBSOCKET_CHANNEL));
             listenerAdded = true;
         }
+    }
+
+    private GameDto createDummyGameDto(GameId gameId, MultiplayerType type) {
+        return new GameDto(
+                gameId.value(),
+                1,
+                new GameSpecsDto("Title", "Desc", "Pub", java.util.List.of("Cat"), 2, "cover", "banner", java.util.List.of(), java.math.BigDecimal.ZERO),
+                java.util.List.of(),
+                java.util.List.of(),
+                true,
+                type,
+                java.time.LocalDateTime.now(),
+                "mount",
+                false
+        );
     }
 
     @AfterEach

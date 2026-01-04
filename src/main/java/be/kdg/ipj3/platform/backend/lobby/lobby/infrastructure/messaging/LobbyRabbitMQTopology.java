@@ -49,4 +49,10 @@ public class LobbyRabbitMQTopology {
                 .with("game.finished");
     }
 
+    @Bean
+    Binding matchIntegrityViolationBinding() {
+        return BindingBuilder.bind(lobbyQueue())
+                .to(gameExchange())
+                .with("match.integrity.violation");
+    }
 }

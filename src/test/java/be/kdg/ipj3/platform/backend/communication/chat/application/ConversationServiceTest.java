@@ -11,6 +11,9 @@ import be.kdg.ipj3.platform.backend.communication.api.ConversationId;
 import be.kdg.ipj3.platform.backend.communication.chat.domain.conversation.ConversationRepository;
 import be.kdg.ipj3.platform.backend.game.api.GameApi;
 import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.game.api.MultiplayerType;
+import be.kdg.ipj3.platform.backend.game.api.dtos.GameDto;
+import be.kdg.ipj3.platform.backend.game.api.dtos.GameSpecsDto;
 import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import be.kdg.ipj3.platform.backend.user.api.UserCosmeticApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
@@ -79,6 +82,21 @@ class ConversationServiceTest {
 
         lenient().when(userCosmeticApi.getActiveUserCosmeticOfType(eq(userId), any()))
                 .thenReturn(Optional.empty());
+    }
+
+    private GameDto createDummyGameDto(GameId gameId, MultiplayerType type) {
+        return new GameDto(
+                gameId.value(),
+                1,
+                new GameSpecsDto("Title", "Desc", "Pub", java.util.List.of("Cat"), 2, "cover", "banner", java.util.List.of(), java.math.BigDecimal.ZERO),
+                java.util.List.of(),
+                java.util.List.of(),
+                true,
+                type,
+                java.time.LocalDateTime.now(),
+                "mount",
+                false
+        );
     }
 
     @Nested
@@ -179,12 +197,13 @@ class ConversationServiceTest {
         @Test
         void shouldIgnoreGameIdWhenDirectConversation() {
             // Arrange
+            GameId gameId = new GameId("test");
             given(conversationRepository.findDirectBetween(userA, userB))
                     .willReturn(Optional.empty());
 
             // Act
             ConversationDto conversation =
-                    sut.create(ConversationType.DIRECT, List.of(userA, userB), new GameId("test"));
+                    sut.create(ConversationType.DIRECT, List.of(userA, userB), gameId);
 
             // Assert
             assertThat(conversation).isNotNull();
@@ -307,12 +326,22 @@ class ConversationServiceTest {
     }
 
     private Conversation mockConversation(List<UserId> participants) {
+        return mockConversation(participants, null);
+    }
+
+    private Conversation mockConversation(List<UserId> participants, GameId gameId) {
         Conversation conversation = mock(Conversation.class);
         lenient().when(conversation.getId()).thenReturn(conversationId);
         lenient().when(conversation.getParticipants()).thenReturn(participants);
         lenient().when(conversation.getType()).thenReturn(ConversationType.GROUP);
         lenient().when(conversation.getCreated()).thenReturn(LocalDateTime.now());
-        lenient().when(conversation.getGameId()).thenReturn(null);
+        lenient().when(conversation.getGameId()).thenReturn(gameId);
+
+        if (gameId != null) {
+            lenient().when(gameApi.getGameById(gameId))
+                    .thenReturn(createDummyGameDto(gameId, MultiplayerType.ONLINE));
+        }
+
         return conversation;
     }
 }

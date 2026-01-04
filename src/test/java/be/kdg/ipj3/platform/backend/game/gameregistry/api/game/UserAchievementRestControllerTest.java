@@ -6,6 +6,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.Achieve
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignmentRepository;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
+import be.kdg.ipj3.platform.backend.game.api.MultiplayerType;
 
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;
@@ -78,6 +79,7 @@ class UserAchievementRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Tic Tac Toe",
                         "Classic game",

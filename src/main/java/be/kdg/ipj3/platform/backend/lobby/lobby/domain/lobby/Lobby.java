@@ -7,6 +7,7 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartRe
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartedEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyUpdatedEvent;
 import be.kdg.ipj3.platform.backend.lobby.FriendInvitedToLobbyEvent;
+import be.kdg.ipj3.platform.backend.game.api.MultiplayerType;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.AiPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.HumanPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
@@ -33,6 +34,9 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
     private final List<HumanPlayer> humanPlayers;
     private final List<AiPlayer> aiPlayers;
 
+    private boolean matchIntegrityViolation;
+    private String matchIntegrityViolationMessage;
+
     private final String inviteCode;
     private LobbyStatus status;
 
@@ -49,6 +53,8 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
             MatchId matchId,
             List<HumanPlayer> players,
             List<AiPlayer> aiPlayers,
+            boolean matchIntegrityViolation,
+            String matchIntegrityViolationMessage,
             String inviteCode,
             LobbyStatus status,
             LocalDateTime lastUpdatedAt,
@@ -69,6 +75,8 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
         this.matchId = matchId;
         this.humanPlayers = new ArrayList<>(players);
         this.aiPlayers = new ArrayList<>(aiPlayers);
+        this.matchIntegrityViolation = matchIntegrityViolation;
+        this.matchIntegrityViolationMessage = matchIntegrityViolationMessage;
         this.inviteCode = inviteCode;
         this.status = status;
         this.lastUpdatedAt = lastUpdatedAt;
@@ -79,8 +87,13 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
             final GameId gameId,
             final LobbyType type,
             final int maxPlayers,
-            final PlayerId firstPlayer
+            final PlayerId firstPlayer,
+            final MultiplayerType multiplayerType
     ) {
+        if (multiplayerType == MultiplayerType.LOCAL && type != LobbyType.PRIVATE) {
+            throw new IllegalStateException("Local games can only have private lobbies");
+        }
+
         List<HumanPlayer> initialPlayers = new ArrayList<>();
         initialPlayers.add(new HumanPlayer(firstPlayer));
 
@@ -99,6 +112,8 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
                 null,
                 initialPlayers,
                 new ArrayList<>(),
+                false,
+                null,
                 inviteCode,
                 LobbyStatus.PREGAME,
                 LocalDateTime.now(),
@@ -357,4 +372,21 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
     public ConversationId getConversationId() {
         return conversationId;
     }
+
+    public boolean isMatchIntegrityViolation() {
+        return matchIntegrityViolation;
+    }
+
+    public void handleIntegrityIssue(final boolean hasIntegrityIssue, final String integrityIssue) {
+        this.matchIntegrityViolation = hasIntegrityIssue;
+        this.matchIntegrityViolationMessage = integrityIssue;
+
+        addDomainEvent(new LobbyUpdatedEvent(this.id));
+    }
+
+    public String getMatchIntegrityViolationMessage() {
+        return matchIntegrityViolationMessage;
+    }
+
+
 }
