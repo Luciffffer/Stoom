@@ -37,8 +37,7 @@ public class DbUserRepository implements UserRepository {
     @Override
     public List<User> findAllByIdIn(List<UserId> userIds) {
         List<JpaUserEntity> entities = jpaUserRepository.findAllById(
-                userIds.stream().map(UserId::id).toList()
-        );
+                userIds.stream().map(UserId::id).toList());
 
         return entities.stream()
                 .map(JpaUserEntity::toDomain)
@@ -67,5 +66,14 @@ public class DbUserRepository implements UserRepository {
         log.debug("Deleting all users from the repository");
         jpaUserRepository.deleteAll();
         log.debug("All users deleted successfully");
+    }
+
+    @Override
+    public List<User> searchByUsername(String query, UserId excludeUserId) {
+        log.debug("Searching users by username containing '{}', excluding user {}", query, excludeUserId.id());
+        return jpaUserRepository.searchByUsername(query, excludeUserId.id())
+                .stream()
+                .map(JpaUserEntity::toDomain)
+                .toList();
     }
 }
