@@ -23,16 +23,21 @@ public class JpaUserEntity {
     @Column(nullable = true)
     private String profilePictureUrl;
 
+    @Column(nullable = false)
+    private int elo;
+
     protected JpaUserEntity() {} // For JPA
 
     public JpaUserEntity(
             final UUID id,
             final String displayName,
-            final String profilePictureUrl
+            final String profilePictureUrl,
+            final int elo
     ) {
         this.id = id;
         this.displayName = displayName;
         this.profilePictureUrl = profilePictureUrl;
+        this.elo = elo;
     }
 
     // Mapping methods
@@ -41,7 +46,8 @@ public class JpaUserEntity {
         return new JpaUserEntity(
                 user.getId().value(),
                 user.getDisplayName(),
-                user.getProfilePictureUrl() == null ? null : user.getProfilePictureUrl().toString()
+                user.getProfilePictureUrl() == null ? null : user.getProfilePictureUrl().toString(),
+                user.getElo()
         );
     }
 
@@ -49,7 +55,8 @@ public class JpaUserEntity {
         return new User(
                 new UserId(this.id),
                 this.displayName,
-                this.profilePictureUrl == null ? null : URI.create(this.profilePictureUrl)
+                this.profilePictureUrl == null ? null : URI.create(this.profilePictureUrl),
+                this.elo
         );
     }
 

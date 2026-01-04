@@ -27,12 +27,14 @@ public record MatchStateDto(
                         view.whitePlayer().displayName(),
                         view.whitePlayer().profilePictureUrl() == null ? null : view.whitePlayer().profilePictureUrl().toString(),
                         view.whitePlayer().isAi(),
+                        view.whitePlayer().elo(),
                         view.whitePlayer().timeLeftSeconds()
                 ),
                 new PlayerDto(
                         view.blackPlayer().displayName(),
                         view.blackPlayer().profilePictureUrl() == null ? null : view.blackPlayer().profilePictureUrl().toString(),
                         view.blackPlayer().isAi(),
+                        view.blackPlayer().elo(),
                         view.blackPlayer().timeLeftSeconds()
                 ),
                 view.lastMove() != null ? MoveRecordDto.fromDomain(view.lastMove()) : null,
@@ -45,6 +47,7 @@ public record MatchStateDto(
             String displayName,
             String profilePictureUrl,
             boolean isAi,
+            int elo,
             long secondsLeft
     ) {
     }
