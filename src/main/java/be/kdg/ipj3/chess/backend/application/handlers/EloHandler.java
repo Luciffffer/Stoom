@@ -41,32 +41,38 @@ public class EloHandler {
             return; // Skip
         }
 
-        var whiteUser = users.findById(event.getWhitePlayerData().playerId());
-        var blackUser = users.findById(event.getBlackPlayerData().playerId());
+        var whiteUserOpt = users.findById(event.getWhitePlayerData().playerId());
+        var blackUserOpt = users.findById(event.getBlackPlayerData().playerId());
 
-        if (whiteUser.isEmpty() || blackUser.isEmpty()) {
+        if (whiteUserOpt.isEmpty() || blackUserOpt.isEmpty()) {
             log.warn("One of the users not found for Elo processing");
             return; // Skip
         }
 
+        var whiteUser = whiteUserOpt.get();
+        var blackUser = blackUserOpt.get();
+
         var whiteMatchesPlayed = matches.countMatchesByUserId(event.getWhitePlayerData().playerId());
         var blackMatchesPlayed = matches.countMatchesByUserId(event.getBlackPlayerData().playerId());
 
-        eloCalculator.updateRatings(
-                whiteUser.get(),
+        var eloUpdates = eloCalculator.updateRatings(
+                whiteUser,
                 whiteMatchesPlayed,
-                blackUser.get(),
+                blackUser,
                 blackMatchesPlayed,
                 event.getResult()
         );
 
+        whiteUser.applyNewElo(eloUpdates.newWhiteRating());
+        blackUser.applyNewElo(eloUpdates.newBlackRating());
+
         log.debug("Elo updated: White User ID {} New Elo {}, Black User ID {} New Elo {}",
-                whiteUser.get().getId(), whiteUser.get().getElo(),
-                blackUser.get().getId(), blackUser.get().getElo()
+                whiteUser.getId(), whiteUser.getElo(),
+                blackUser.getId(), blackUser.getElo()
         );
 
-        users.save(whiteUser.get());
-        users.save(blackUser.get());
+        users.save(whiteUser);
+        users.save(blackUser);
     }
 
 }

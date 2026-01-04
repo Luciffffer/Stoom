@@ -13,7 +13,9 @@ public class EloCalculator {
     private static final int K_FACTOR_ESTABLISHED = 20;
     private static final int PROVISIONAL_GAMES_THRESHOLD = 30;
 
-    public void updateRatings(
+    public record EloUpdate(int newWhiteRating, int newBlackRating) {}
+
+    public EloUpdate updateRatings(
             User whitePlayer,
             long whiteMatchesPlayed,
             User blackPlayer,
@@ -43,8 +45,7 @@ public class EloCalculator {
         int newRatingWhite = calculateNewRating(whitePlayer.getElo(), expectedWhite, scoreWhite, kWhite);
         int newRatingBlack = calculateNewRating(blackPlayer.getElo(), expectedBlack, scoreBlack, kBlack);
 
-        whitePlayer.applyNewElo(newRatingWhite);
-        blackPlayer.applyNewElo(newRatingBlack);
+        return new EloUpdate(newRatingWhite, newRatingBlack);
     }
 
     private double calculateExpectedScore(int ratingA, int ratingB) {
