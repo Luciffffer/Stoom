@@ -14,7 +14,9 @@ public record UserDto(
         String lastName,
         ProfileDto profile,
         int tokenBalance,
-        String avatarFrameUrl
+        String avatarFrameUrl,
+        boolean inAppNotificationsEnabled,
+        boolean emailNotificationsEnabled
 ) {
 
 
@@ -29,7 +31,9 @@ public record UserDto(
                 user.getName().lastName(),
                 ProfileDto.from(profile, publicFileManager),
                 user.getTokenBalance(),
-                avatarFrameUrl
+                avatarFrameUrl,
+                profile.getNotificationPreferences().inApp(),
+                profile.getNotificationPreferences().email()
         );
     }
 }

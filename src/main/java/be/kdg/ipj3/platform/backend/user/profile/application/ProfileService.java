@@ -6,6 +6,7 @@ import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.application.identity.IdentityProviderSyncService;
+import be.kdg.ipj3.platform.backend.user.profile.domain.NotificationPreferences;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.profile.domain.Visibility;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
@@ -70,10 +71,10 @@ public class ProfileService {
         return user;
     }
 
-    public User updateUser(UserId userId, String email, String username, String firstName, String lastName, Visibility profileVisibility, Visibility achievementsVisibility) {
+    public User updateUser(UserId userId, String email, String username, String firstName, String lastName, Visibility profileVisibility, Visibility achievementsVisibility, NotificationPreferences notificationPreferences) {
         User user = findUserOrThrow(userId);
         boolean changedUser = user.update(email, username, firstName, lastName);
-        boolean changedProfile = user.updateProfile(profileVisibility, achievementsVisibility);
+        boolean changedProfile = user.updateProfile(profileVisibility, achievementsVisibility, notificationPreferences);
 
 
         if (changedUser || changedProfile) {
