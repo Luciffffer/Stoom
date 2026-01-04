@@ -11,6 +11,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.aibot.AiBot;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.aibot.AiBotId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.health.GameHealthRepository;
 import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.game.api.MultiplayerType;
 import be.kdg.ipj3.platform.backend.user.api.FavouriteGameApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 import org.slf4j.Logger;
@@ -89,8 +90,6 @@ public class GameRegistryService {
     }
 
 
-
-
     // Registration
 
     @Transactional
@@ -109,11 +108,16 @@ public class GameRegistryService {
                 var achievements = createAchievements(gameRegistrationRequest);
                 var aiBots = createAiBots(gameRegistrationRequest);
 
+                var multiplayerType = gameRegistrationRequest.multiplayerType() != null
+                        ? gameRegistrationRequest.multiplayerType()
+                        : MultiplayerType.ONLINE;
+
                 game.updateToNewVersion(
                         gameRegistrationRequest.version(),
                         gameRegistrationRequest.baseUrl(),
                         gameRegistrationRequest.healthCheckUrl(),
                         gameRegistrationRequest.frontendPlayMountUrl(),
+                        multiplayerType,
                         new GameInformation(
                                 gameRegistrationRequest.gameSpecs().title(),
                                 gameRegistrationRequest.gameSpecs().description(),
@@ -136,6 +140,7 @@ public class GameRegistryService {
         }
 
         games.save(game);
+
         healthRepository.initializeGame(game.getGameId(), game.getHealthCheckUrl());
 
         log.info("publishing GameRulesCreatedModuleEvent for game {} with document {}", game.getGameId().value(), game.getGameInformation().rulesDocumentId());
@@ -152,6 +157,9 @@ public class GameRegistryService {
     private Game createNewGame(GameRegistrationRequest gameRegistrationRequest) {
         var imageAssets = transferImages(gameRegistrationRequest);
 
+        var multiplayerType = gameRegistrationRequest.multiplayerType() != null
+                ? gameRegistrationRequest.multiplayerType()
+                : MultiplayerType.ONLINE;
 
         return new Game(
                 new GameId(gameRegistrationRequest.gameId()),
@@ -159,6 +167,7 @@ public class GameRegistryService {
                 gameRegistrationRequest.baseUrl(),
                 gameRegistrationRequest.healthCheckUrl(),
                 gameRegistrationRequest.frontendPlayMountUrl(),
+                multiplayerType,
                 new GameInformation(
                         gameRegistrationRequest.gameSpecs().title(),
                         gameRegistrationRequest.gameSpecs().description(),
@@ -169,8 +178,7 @@ public class GameRegistryService {
                                 .map(Category::new)
                                 .collect(Collectors.toSet()),
                         new Money(gameRegistrationRequest.gameSpecs().price()),
-                        null
-
+                        gameRegistrationRequest.gameRules()
                 ),
                 createAchievements(gameRegistrationRequest),
                 createAiBots(gameRegistrationRequest)

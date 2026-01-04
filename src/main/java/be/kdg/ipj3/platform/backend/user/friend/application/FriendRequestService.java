@@ -159,7 +159,7 @@ public class FriendRequestService {
             throw new IllegalStateException("These users are already friends");
         }
 
-        if (friendRequestRepository.findByReceiverIdAndSenderId(receiverId, senderId).isPresent()){
+        if (friendRequestRepository.findByReceiverIdAndSenderIdAndStatus(receiverId,senderId, FriendRequestStatus.PENDING).isPresent()){
             throw new IllegalStateException("There is already a friend request between these players ");
         }
 

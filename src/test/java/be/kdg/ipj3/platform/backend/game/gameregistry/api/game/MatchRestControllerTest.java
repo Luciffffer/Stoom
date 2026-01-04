@@ -4,6 +4,7 @@ import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvide
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.gcs.GCSPublicFileManager;
 import be.kdg.ipj3.platform.backend.game.common.domain.Money;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
+import be.kdg.ipj3.platform.backend.game.api.MultiplayerType;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.*;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.health.GameHealthRepository;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.client.GameClient;
@@ -91,6 +92,7 @@ class MatchRestControllerTest {
                 "http://tictactoe-service:8080",
                 "http://localhost:8081/health",
                 "http://localhost:8081/frontend",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Tic Tac Toe",
                         "Classic Tic Tac Toe game",

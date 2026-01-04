@@ -25,6 +25,8 @@ public record LobbyDto(
         String inviteCode,
         List<EnrichedHumanPlayerDto> humanPlayers,
         List<AiPlayerDto> aiPlayers,
+        boolean matchIntegrityViolation,
+        String matchIntegrityViolationMessage,
         UUID conversationId
 ) {
 
@@ -82,6 +84,8 @@ public record LobbyDto(
                                 ai.aiTypeId()
                         ))
                         .collect(Collectors.toList()),
+                lobby.isMatchIntegrityViolation(),
+                lobby.getMatchIntegrityViolationMessage(),
                 conversationId
         );
     }

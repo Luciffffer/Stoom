@@ -3,6 +3,7 @@ package be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.messaging.consum
 import be.kdg.ipj3.messages.GameFinishedMessage;
 import be.kdg.ipj3.messages.GameMatchCreatedMessage;
 import be.kdg.ipj3.messages.GameMatchCreationErrorMessage;
+import be.kdg.ipj3.messages.GameMatchIntegrityMessage;
 import be.kdg.ipj3.platform.backend.lobby.lobby.application.messaging.LobbyMessageEventHandler;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyId;
 import be.kdg.ipj3.platform.backend.common.domain.match.MatchId;
@@ -13,6 +14,8 @@ import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.stereotype.Component;
+
+import static io.lettuce.core.pubsub.PubSubOutput.Type.message;
 
 @Component
 public class RabbitMQLobbyMessageConsumer {
@@ -34,7 +37,7 @@ public class RabbitMQLobbyMessageConsumer {
 
         var payload = messageConverter.fromMessage(message);
 
-        try{
+        try {
             switch (payload) {
                 case GameMatchCreatedMessage msg -> {
                     this.onMatchCreatedMessage((GameMatchCreatedMessage) payload);
@@ -45,12 +48,14 @@ public class RabbitMQLobbyMessageConsumer {
                 case GameFinishedMessage msg -> {
                     this.onMatchFinishedMessage((GameFinishedMessage) payload);
                 }
+                case GameMatchIntegrityMessage msg -> {
+                    this.onMatchIntegrityMessage((GameMatchIntegrityMessage) payload);
+                }
                 default -> {
                     log.error("Unknown message type: {}", payload.getClass().getName());
                 }
             }
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             log.error("Error handling lobby message: {}", payload, e);
         }
     }
@@ -75,6 +80,16 @@ public class RabbitMQLobbyMessageConsumer {
         log.info("Received GameFinishedMessage: {}", message);
         handler.handleMatchFinished(
                 new MatchId(message.matchId())
+        );
+    }
+
+    private void onMatchIntegrityMessage(GameMatchIntegrityMessage message) {
+        // Currently not handled in the lobby
+        log.info("Received GameMatchIntegrityMessage: {}", message);
+        handler.handleMatchIntegrityIssue(
+                new MatchId(message.matchId()),
+                message.hasIntegrityIssue(),
+                message.integrityIssue()
         );
     }
 }

@@ -7,6 +7,7 @@ import be.kdg.ipj3.platform.backend.game.api.dtos.AiBotDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.web.dto.GameRegistrationRequest;
 import be.kdg.ipj3.platform.backend.game.api.dtos.GameSpecsDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
+import be.kdg.ipj3.platform.backend.game.api.MultiplayerType;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
 import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
@@ -180,6 +181,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
                 1,
+                MultiplayerType.ONLINE,
                 new GameSpecsDto(
                         "Chess",
                         "Classic Chess game",
@@ -267,6 +269,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
                 1,
+                MultiplayerType.ONLINE,
                 new GameSpecsDto(
                         "Puzzle Game",
                         "Challenging puzzle game",
@@ -326,6 +329,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
                 1,
+                MultiplayerType.ONLINE,
                 new GameSpecsDto(
                         "Chess",
                         "Classic Chess game",
@@ -413,6 +417,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
                 1,
+                MultiplayerType.ONLINE,
                 new GameSpecsDto(
                         "Chess",
                         "Classic Chess game",
@@ -475,6 +480,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
                 1,
+                MultiplayerType.ONLINE,
                 new GameSpecsDto(
                         "Chess",
                         "Classic Chess game",
@@ -538,6 +544,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
                 1,
+                MultiplayerType.ONLINE,
                 new GameSpecsDto(
                         "Chess",
                         "Classic Chess game",
@@ -601,6 +608,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
                 1,
+                MultiplayerType.ONLINE,
                 new GameSpecsDto(
                         "Checkers",
                         "Classic Checkers game",
@@ -660,6 +668,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
                 2,
+                MultiplayerType.ONLINE,
                 new GameSpecsDto(
                         "Checkers Deluxe",
                         "Enhanced Checkers game",
@@ -729,6 +738,100 @@ class GameRestControllerTest {
         Mockito.verify(storage, Mockito.atLeast(8)).create(Mockito.any(BlobInfo.class), Mockito.any(byte[].class));
     }
 
+    @Test
+    void shouldRegisterLocalGameSuccessfully() throws Exception {
+        // Arrange
+        var request = new GameRegistrationRequest(
+                "local-chess",
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
+                1,
+                MultiplayerType.LOCAL,
+                new GameSpecsDto("Local Chess", "Desc", "Pub", List.of("Strategy"), 2, wiremockBaseUrl + "/game-images/chess.png", wiremockBaseUrl + "/game-images/chess-thumb.png", List.of(), BigDecimal.valueOf(3.99)),
+                List.of(),
+                List.of(),
+                "Rules"
+        );
+
+        // Act
+        var result = mockMvc.perform(post("/api/games/register")
+                .with(SecurityMockMvcRequestPostProcessors.jwt().authorities(new SimpleGrantedAuthority("ROLE_game")))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)));
+
+        // Assert
+        result.andExpect(status().isCreated())
+                .andExpect(jsonPath("$.multiplayerType").value("LOCAL"));
+
+        var persistedGame = gameRepository.findById(new GameId("local-chess"));
+        assertTrue(persistedGame.isPresent());
+        assertEquals(MultiplayerType.LOCAL, persistedGame.get().getMultiplayerType());
+    }
+
+    @Test
+    void shouldDefaultToOnlineWhenTypeIsMissing() throws Exception {
+        // Arrange
+        String jsonRequest = """
+                {
+                    "gameId": "legacy-game",
+                    "baseUrl": "http://api",
+                    "healthCheckUrl": "http://health",
+                    "frontendPlayMountUrl": "http://mount",
+                    "version": 1,
+                    "gameSpecs": {
+                        "title": "Oldie", "description": "Desc", "publisher": "Pub",
+                        "categories": ["test"], "playerCount": 2,
+                        "coverImageUrl": "%s/game-images/chess.png",
+                        "bannerImageUrl": "%s/game-images/chess-thumb.png",
+                        "screenshotUrls": [], "price": 0
+                    },
+                    "achievements": [], "supportedAiBots": [], "gameRules": "Rules"
+                }
+                """.formatted(wiremockBaseUrl, wiremockBaseUrl);
+
+        // Act
+        var result = mockMvc.perform(post("/api/games/register")
+                .with(SecurityMockMvcRequestPostProcessors.jwt().authorities(new SimpleGrantedAuthority("ROLE_game")))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(jsonRequest));
+
+        // Assert
+        result.andExpect(status().isCreated())
+                .andExpect(jsonPath("$.multiplayerType").value("ONLINE"));
+
+        var persistedGame = gameRepository.findById(new GameId("legacy-game"));
+        assertTrue(persistedGame.isPresent());
+        assertEquals(MultiplayerType.ONLINE, persistedGame.get().getMultiplayerType());
+    }
+
+    @Test
+    void shouldIncludeMultiplayerTypeInGameDetails() throws Exception {
+        // Arrange
+        var gameId = new GameId("fetch-test");
+        gameRepository.save(new Game(
+                gameId, 1, "http://api", "http://health", "http://mount", MultiplayerType.ONLINE,
+                GameInformation.create(
+                        "Test Game", 
+                        "A long enough description for the test game", 
+                        "Test Publisher", 
+                        2, 
+                        new GameInformation.ImageAssets("cover.png", "banner.png", List.of()), 
+                        Set.of(new Category("Casual")), 
+                        new Money(BigDecimal.ZERO), 
+                        "Rules"
+                ),
+                List.of(), List.of()
+        ));
+
+        // Act
+        var result = mockMvc.perform(get("/api/games/" + gameId.value()));
+
+        // Assert
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.multiplayerType").value("ONLINE"));
+    }
+
     // endregion
 
     // region get all games
@@ -742,6 +845,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Game One",
                         "First Game",
@@ -783,6 +887,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Game Two",
                         "Second Game",
@@ -851,6 +956,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Checkers",
                         "First Game",
@@ -892,6 +998,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Chess",
                         "Second Game",
@@ -945,6 +1052,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Checkers",
                         "First Game",
@@ -986,6 +1094,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Chess",
                         "Second Game",
@@ -1038,6 +1147,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Game One",
                         "First Game",
@@ -1079,6 +1189,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Game Two",
                         "Second Game",
@@ -1120,6 +1231,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Game Three",
                         "Third Game",
@@ -1156,7 +1268,7 @@ class GameRestControllerTest {
         ));
 
         // When & Then
-        mockMvc.perform(get("/api/games/search?category=strategy"))
+        mockMvc.perform(get("/api/games/search?categories[]=strategy"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.length()").value(2))
@@ -1173,6 +1285,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Game One",
                         "First Game",
@@ -1214,6 +1327,7 @@ class GameRestControllerTest {
                 "http://localhost:8080/api",
                 "http://localhost:8080/actuator/health",
                 "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
                 new GameInformation(
                         "Game Two",
                         "Second Game",
@@ -1250,10 +1364,172 @@ class GameRestControllerTest {
         ));
 
         // When & Then
-        mockMvc.perform(get("/api/games/search?category=adventure"))
+        mockMvc.perform(get("/api/games/search?categories[]=adventure"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void shouldReturnGamesSortedAlphabetically_WhenSortingByAZ() throws Exception {
+        // Given - 2 games in repository
+        gameRepository.save(new Game(
+                new GameId("chess"),
+                1,
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
+                new GameInformation(
+                        "Game A",
+                        "First Game",
+                        "Game Studios",
+                        4,
+                        new GameInformation.ImageAssets(
+                                "path/to/cover1.png",
+                                "path/to/banner1.png",
+                                List.of("path/to/screen1.png", "path/to/screen2.png")
+                        ),
+                        new HashSet<>(Set.of(new Category("strategy"))),
+                        new Money(BigDecimal.valueOf(3.99)),
+                        UUID.randomUUID().toString()
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new Achievement(
+                                        new AchievementId("achv1"),
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new Achievement(
+                                        new AchievementId("achv2"),
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
+                ),
+                new ArrayList<>(),
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        ));
+
+        gameRepository.save(new Game(
+                new GameId("checkers"),
+                1,
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
+                new GameInformation(
+                        "Game B",
+                        "Second Game",
+                        "Game Studios",
+                        4,
+                        new GameInformation.ImageAssets(
+                                "path/to/cover1.png",
+                                "path/to/banner1.png",
+                                List.of("path/to/screen1.png", "path/to/screen2.png")
+                        ),
+                        new HashSet<>(Set.of(new Category("strategy"))),
+                        new Money(BigDecimal.valueOf(3.99)),
+                        UUID.randomUUID().toString()
+                ),
+                new ArrayList<>(
+                        List.of(
+                                new Achievement(
+                                        new AchievementId("achv1"),
+                                        "First Win",
+                                        "Awarded for winning your first game",
+                                        wiremockBaseUrl + "/game-images/achievement1.png"
+                                ),
+                                new Achievement(
+                                        new AchievementId("achv2"),
+                                        "Champion",
+                                        "Awarded for winning 100 games",
+                                        wiremockBaseUrl + "/game-images/achievement2.png"
+                                )
+                        )
+                ),
+                new ArrayList<>(),
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        ));
+
+        // When & Then
+        mockMvc.perform(get("/api/games/search?sort=a-z"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].gameSpecs.title").value("Game A"))
+                .andExpect(jsonPath("$[1].gameSpecs.title").value("Game B"));
+    }
+
+    @Test
+    void shouldReturnGamesSortedByOldest_WhenSortingByOldest() throws Exception {
+        // Given - 2 games in repository with different registration dates
+        gameRepository.save(new Game(
+                new GameId("chess"),
+                1,
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
+                new GameInformation(
+                        "Game A",
+                        "First Game",
+                        "Game Studios",
+                        4,
+                        new GameInformation.ImageAssets(
+                                "path/to/cover1.png",
+                                "path/to/banner1.png",
+                                List.of("path/to/screen1.png", "path/to/screen2.png")
+                        ),
+                        new HashSet<>(Set.of(new Category("strategy"))),
+                        new Money(BigDecimal.valueOf(3.99)),
+                        UUID.randomUUID().toString()
+                ),
+                new ArrayList<>(),
+                new ArrayList<>(),
+                LocalDateTime.now().minusDays(10),
+                LocalDateTime.now().minusDays(5)
+        ));
+
+        gameRepository.save(new Game(
+                new GameId("checkers"),
+                1,
+                "http://localhost:8080/api",
+                "http://localhost:8080/actuator/health",
+                "http://localhost:8080/mount",
+                MultiplayerType.ONLINE,
+                new GameInformation(
+                        "Game B",
+                        "Second Game",
+                        "Game Studios",
+                        4,
+                        new GameInformation.ImageAssets(
+                                "path/to/cover1.png",
+                                "path/to/banner1.png",
+                                List.of("path/to/screen1.png", "path/to/screen2.png")
+                        ),
+                        new HashSet<>(Set.of(new Category("strategy"))),
+                        new Money(BigDecimal.valueOf(3.99)),
+                        UUID.randomUUID().toString()
+                ),
+                new ArrayList<>(),
+                new ArrayList<>(),
+                LocalDateTime.now().minusDays(5),
+                LocalDateTime.now()
+        ));
+
+        // When & Then
+        mockMvc.perform(get("/api/games/search?sort=oldest"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].id").value("chess"))
+                .andExpect(jsonPath("$[1].id").value("checkers"));
     }
 
     // endregion
