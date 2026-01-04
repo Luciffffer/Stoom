@@ -2,6 +2,7 @@ import { FriendsMenu } from '@/components/layout/social/friends/friends-menu.tsx
 import { FriendsList } from '@/components/layout/social/friends/friends/friends-list.tsx';
 import { useState } from 'react';
 import { FriendRequestList } from '@/components/layout/social/friends/requests/friend-request-list.tsx';
+import { PlayerSearchList } from '@/components/layout/social/friends/player-search-list.tsx';
 
 export function Friends() {
   const [activeTab, setActiveTab] = useState<'friends' | 'requests' | 'add'>(
@@ -25,7 +26,7 @@ export function Friends() {
       {activeTab === 'requests' && (
         <FriendRequestList searchQuery={searchQuery} />
       )}
-      {activeTab === 'add' && <div>TODO: Add friends UI</div>}
+      {activeTab === 'add' && <PlayerSearchList searchQuery={searchQuery} />}
     </>
   );
 }
