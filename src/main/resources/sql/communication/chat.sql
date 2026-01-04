@@ -11,7 +11,7 @@ INSERT INTO conversation_participants (conversation_id, user_id) VALUES
 
                                                                      -- Conversation Jiri & Tim
                                                                      ('22222222-2222-2222-2222-222222222222', '25307410-8a9e-4a34-a846-c14ea1c40fda'), -- Jiri
-                                                                     ('22222222-2222-2222-2222-222222222222', 'c9b44fcb-47c6-4fc3-8bd2-445701d232c7'), -- Tim
+                                                                     ('22222222-2222-2222-2222-222222222222', '532625bc-a20f-4c98-94bc-18741c71a076'), -- Tim
 
                                                                      -- Conversation Jiri & siebe
                                                                      ('1a321cff-b5e2-4a32-b3d6-8fc70e9a4790', '25307410-8a9e-4a34-a846-c14ea1c40fda'), -- Jiri
@@ -241,7 +241,7 @@ INSERT INTO messages (id, conversation_id, sender_user_id, sent_at, content) VAL
                                                                                   'Yo Tim, klaar voor de presentatie?'),
 
                                                                                  ('bbbbbbb2-bbbb-bbbb-bbbb-bbbbbbbbbbb2', '22222222-2222-2222-2222-222222222222',
-                                                                                  'c9b44fcb-47c6-4fc3-8bd2-445701d232c7', NOW() - INTERVAL '4 minutes',
+                                                                                  '532625bc-a20f-4c98-94bc-18741c71a076', NOW() - INTERVAL '4 minutes',
                                                                                   'Bijna, moet nog één ding aanpassen.'),
 
                                                                                  ('bbbbbbb3-bbbb-bbbb-bbbb-bbbbbbbbbbb3', '22222222-2222-2222-2222-222222222222',
