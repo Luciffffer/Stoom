@@ -4,14 +4,14 @@ import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
-import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyStatus;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.merge.LobbyMergeStrategy;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.merge.MergeResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -22,10 +22,12 @@ public class LobbyMergeService {
     private static final Logger log = LoggerFactory.getLogger(LobbyMergeService.class);
     private final LobbyRepository lobbyRepository;
     private final DomainEventPublisher domainEventPublisher;
+    private final LobbyMergeStrategy lobbyMergeStrategy;
 
-    public LobbyMergeService(LobbyRepository lobbyRepository, DomainEventPublisher domainEventPublisher) {
+    public LobbyMergeService(LobbyRepository lobbyRepository, DomainEventPublisher domainEventPublisher, LobbyMergeStrategy lobbyMergeStrategy) {
         this.lobbyRepository = lobbyRepository;
         this.domainEventPublisher = domainEventPublisher;
+        this.lobbyMergeStrategy = lobbyMergeStrategy;
     }
 
     @Scheduled(fixedDelay = 2000)
@@ -58,49 +60,16 @@ public class LobbyMergeService {
     }
 
     private void mergeLobbiesForGame(List<Lobby> lobbiesForGame) {
-        // Make a mutable list of eligible lobbies
-        List<Lobby> remaining = lobbiesForGame.stream()
-                .filter(l -> l.getStatus() == LobbyStatus.PREGAME && l.getHumanPlayers().size() < l.getMaxPlayers())
-                .collect(Collectors.toCollection(ArrayList::new));
+        MergeResult result = lobbyMergeStrategy.merge(lobbiesForGame);
 
-        if (remaining.isEmpty()) {
-            log.debug("No eligible lobbies to merge for game {}", lobbiesForGame.get(0).getGameId().value());
-            return;
-        }
+        result.deleted().forEach(lobby -> {
+            lobbyRepository.delete(lobby);
+            domainEventPublisher.publishEvents(lobby);
+        });
 
-        for (int i = 0; i < remaining.size(); i++) {
-            Lobby base = remaining.get(i);
-            boolean modified = false;
-
-            for (int j = i + 1; j < remaining.size(); j++) {
-                Lobby next = remaining.get(j);
-
-                while (!next.getHumanPlayers().isEmpty() && base.getHumanPlayers().size() < base.getMaxPlayers()) {
-                    var playerToMove = next.getHumanPlayers().getFirst();
-                    base.addPlayer(playerToMove.getPlayerId(), playerToMove.getIsReady());
-                    next.removePlayer(playerToMove.getPlayerId());
-                    modified = true;
-                }
-
-                if (next.getHumanPlayers().isEmpty()) {
-                    next.markAsMergedIntoDifferentLobby(base.getId());
-                    lobbyRepository.delete(next);
-                    domainEventPublisher.publishEvents(next);
-                    remaining.remove(j);
-                    j--;
-                    modified = true;
-                }
-
-                if (base.getHumanPlayers().size() >= base.getMaxPlayers()) {
-                    break;
-                }
-            }
-
-            if (modified) {
-                base.checkAndStartGame();
-                lobbyRepository.save(base);
-                domainEventPublisher.publishEvents(base);
-            }
-        }
+        result.modified().forEach(lobby -> {
+            lobbyRepository.save(lobby);
+            domainEventPublisher.publishEvents(lobby);
+        });
     }
 }

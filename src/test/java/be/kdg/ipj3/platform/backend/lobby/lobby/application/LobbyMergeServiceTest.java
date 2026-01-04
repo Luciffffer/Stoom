@@ -7,6 +7,8 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.application.GreedyLobbyMergeStrategy;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.merge.LobbyMergeStrategy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -26,7 +28,8 @@ class LobbyMergeServiceTest {
     void setUp() {
         lobbyRepository = mock(LobbyRepository.class);
         domainEventPublisher = mock(DomainEventPublisher.class);
-        lobbyMergeService = new LobbyMergeService(lobbyRepository, domainEventPublisher);
+        LobbyMergeStrategy strategy = new GreedyLobbyMergeStrategy();
+        lobbyMergeService = new LobbyMergeService(lobbyRepository, domainEventPublisher, strategy);
     }
 
 
@@ -161,21 +164,29 @@ class LobbyMergeServiceTest {
         assertTrue(tttLobby5.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(ttt5)));
 
         // ASSERT - Chess lobbies
-        // chessLobby1 should have merged with chessLobby2, chessLobby3, and one player from chessLobby4
-        assertEquals(4, chessLobby1.getHumanPlayers().size(), "chessLobby1 should have 4 players");
+        // With "Largest First" strategy:
+        // chessLobby4 (size 2) and chessLobby5 (size 2) are prioritized.
+        // chessLobby4 merges with chessLobby5 -> chessLobby4 becomes full (4), chessLobby5 empty.
+        assertEquals(4, chessLobby4.getHumanPlayers().size(), "chessLobby4 should have 4 players (merged with lobby 5)");
+        assertTrue(chessLobby4.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(chess4))); // Original
+        assertTrue(chessLobby4.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(chess5))); // Original
+        assertTrue(chessLobby4.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(chess6))); // From Lobby 5
+        assertTrue(chessLobby4.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(chess7))); // From Lobby 5
+
+        // chessLobby5 should be empty
+        assertEquals(0, chessLobby5.getHumanPlayers().size(), "chessLobby5 should be empty");
+
+        // Remaining: chessLobby1, 2, 3 (all size 1).
+        // chessLobby1 merges with chessLobby2 -> size 2.
+        // chessLobby1 merges with chessLobby3 -> size 3.
+        assertEquals(3, chessLobby1.getHumanPlayers().size(), "chessLobby1 should have 3 players (merged with 2 and 3)");
         assertTrue(chessLobby1.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(chess1)));
         assertTrue(chessLobby1.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(chess2)));
         assertTrue(chessLobby1.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(chess3)));
-        assertTrue(chessLobby1.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(chess4)));
 
-        // chessLobby4 should have merged with chessLobby5 after chessLobby1 became full
-        assertEquals(3, chessLobby4.getHumanPlayers().size(), "chessLobby4 should have 3 players");
-        assertTrue(chessLobby4.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(chess5)));
-        assertTrue(chessLobby4.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(chess6)));
-        assertTrue(chessLobby4.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(chess7)));
-
-        // chessLobby5 should be empty after being merged into chessLobby4
-        assertEquals(0, chessLobby5.getHumanPlayers().size(), "chessLobby5 should be empty");
+        // chessLobby2 and chessLobby3 should be empty
+        assertEquals(0, chessLobby2.getHumanPlayers().size(), "chessLobby2 should be empty");
+        assertEquals(0, chessLobby3.getHumanPlayers().size(), "chessLobby3 should be empty");
 
         // ASSERT - Checkers lobbies
         // checkersLobby1 should have merged with checkersLobby2 (both full now)
