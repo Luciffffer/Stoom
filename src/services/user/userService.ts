@@ -18,3 +18,10 @@ export async function getUserById(id: string) {
   const { data: user } = await api.get<User>(`/users/${id}`);
   return user;
 }
+
+export async function searchUsers(query: string): Promise<User[]> {
+  const { data } = await api.get<User[]>('/users/search', {
+    params: { query },
+  });
+  return data;
+}
