@@ -12,6 +12,7 @@ import be.kdg.ipj3.platform.backend.user.notification.domain.NotificationType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -31,6 +32,7 @@ public class NotificationService {
         this.webSocketMessagePublisher = webSocketMessagePublisher;
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public NotificationDto createNotification(
             UserId userId,
             NotificationType type,
