@@ -90,8 +90,6 @@ public class GameRegistryService {
     }
 
 
-
-
     // Registration
 
     @Transactional
@@ -110,8 +108,8 @@ public class GameRegistryService {
                 var achievements = createAchievements(gameRegistrationRequest);
                 var aiBots = createAiBots(gameRegistrationRequest);
 
-                var multiplayerType = gameRegistrationRequest.multiplayerType() != null 
-                        ? gameRegistrationRequest.multiplayerType() 
+                var multiplayerType = gameRegistrationRequest.multiplayerType() != null
+                        ? gameRegistrationRequest.multiplayerType()
                         : MultiplayerType.ONLINE;
 
                 game.updateToNewVersion(
@@ -130,17 +128,29 @@ public class GameRegistryService {
                                         .map(Category::new)
                                         .collect(Collectors.toSet()),
                                 new Money(gameRegistrationRequest.gameSpecs().price()),
-                                gameRegistrationRequest.gameRules()
+                                game.getGameInformation().rulesDocumentId() // remain the same
                         ),
                         achievements,
                         aiBots
                 );
             }
         } else {
+            // Create new game
             game = createNewGame(gameRegistrationRequest);
         }
 
         games.save(game);
+
+        healthRepository.initializeGame(game.getGameId(), game.getHealthCheckUrl());
+
+        log.info("publishing GameRulesCreatedModuleEvent for game {} with document {}", game.getGameId().value(), game.getGameInformation().rulesDocumentId());
+        eventPublisher.publishEvent(
+                new GameRulesCreatedModuleEvent(
+                        game.getGameId(),
+                        gameRegistrationRequest.gameRules(),
+                        game.getGameInformation().rulesDocumentId())
+        );
+
         return game;
     }
 
