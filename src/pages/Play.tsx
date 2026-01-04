@@ -8,15 +8,16 @@ import { Link, Navigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { Chat } from '@/components/layout/social/messages/chat/chat.tsx';
 import { LayoutContext } from '@/context/layout/layout-context.tsx';
-import { BotMessageSquareIcon, MessageSquareMore } from 'lucide-react';
+import { BotMessageSquareIcon, MessageSquareMore, Monitor } from 'lucide-react';
 import { useLobbySocket } from '@/hooks/use-lobby-socket.ts';
 import { useSendAiMessage } from '@/hooks/chat/use-send-message.ts';
 
 function Play() {
-  const { isAuthenticated, isInitialised } = useContext(securityContext);
+  const { isAuthenticated, isInitialised, loggedInUser } =
+    useContext(securityContext);
   const { id } = useParams();
 
-  const { gameUrl, lobby, isLoading, isError } = usePlay(id);
+  const { gameUrl, lobby, game, isLoading, isError } = usePlay(id);
 
   const { isConnected } = useLobbySocket({
     lobbyId: lobby?.lobbyId,
@@ -77,6 +78,9 @@ function Play() {
     setIframeKey(prevKey => prevKey + 1);
   };
 
+  const isLocalGame = game?.multiplayerType === 'LOCAL';
+  const isHost = lobby?.humanPlayers?.[0]?.playerId === loggedInUser?.id;
+
   return (
     <div className="px-6">
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-9 py-9 min-h-[calc(100vh-4.5rem)] lg:max-h-[calc(100vh-4.5rem)] grid-rows-[minmax(0,1fr)]">
@@ -85,6 +89,19 @@ function Play() {
             <Skeleton className="w-full h-full" />
           ) : iframeError || !gameUrl ? (
             <ErrorState handleRetry={handleRetry} />
+          ) : isLocalGame && !isHost ? (
+            <div className="flex flex-col items-center justify-center p-12 text-center bg-muted rounded-lg h-full w-full">
+              <div className="bg-primary/10 p-4 rounded-full mb-6">
+                <Monitor className="h-12 w-12 text-primary" />
+              </div>
+              <h2 className="text-2xl font-bold mb-2">
+                Local Match in Progress
+              </h2>
+              <p className="text-muted-foreground max-w-md">
+                This game is being played locally on the host's computer. You
+                can still chat with other players while you play!
+              </p>
+            </div>
           ) : (
             <iframe
               key={iframeKey}
