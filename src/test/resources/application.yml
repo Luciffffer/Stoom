@@ -50,3 +50,13 @@ keycloak:
 
 chatbot:
   api-url: localhost:9999
+
+tokens:
+  achievement-reward: 100 # Number of tokens rewarded per achievement unlocked
+  starting-balance: 500  # Number of tokens new users start with
+
+payment:
+  provider: disabled
+
+email:
+  sender: console

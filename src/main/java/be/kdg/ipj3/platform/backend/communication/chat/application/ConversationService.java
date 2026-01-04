@@ -14,6 +14,8 @@ import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.user.api.*;
 import be.kdg.ipj3.platform.backend.user.api.dtos.CosmeticTypeDto;
 import jakarta.transaction.Transactional;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
@@ -24,12 +26,14 @@ import java.util.Optional;
 @Service
 public class ConversationService {
 
+    private static final Logger log = LogManager.getLogger(ConversationService.class);
     private final ConversationRepository conversationRepository;
     private final UserApi userApi;
     private final PublicFileManager publicFileManager;
     private final GameApi gameApi;
     private final DomainEventPublisher domainEventPublisher;
     private final UserCosmeticApi userCosmeticApi;
+
 
 
     public ConversationService(ConversationRepository conversationRepository, UserApi userApi, PublicFileManager publicFileManager, GameApi gameApi, ApplicationEventPublisher eventPublisher, DomainEventPublisher domainEventPublisher, UserCosmeticApi userCosmeticApi) {
@@ -171,9 +175,18 @@ public class ConversationService {
         String gameCoverUrl = null;
         if (conversation.getGameId() != null && conversation.getGameId().value() != null) {
             gameIdValue = conversation.getGameId().value();
-            var game = gameApi.getGameById(conversation.getGameId());
-            gameTitle = game.gameSpecs().title();
-            gameCoverUrl = game.gameSpecs().coverImageUrl();
+
+            try{
+                var game = gameApi.getGameById(conversation.getGameId());
+                gameTitle = game.gameSpecs().title();
+                gameCoverUrl = game.gameSpecs().coverImageUrl();
+            }
+            catch(Exception e){
+                log.info("Could not fetch game info for gameId: {}", conversation.getGameId().value());
+                gameTitle = null;
+                gameCoverUrl = null;
+            }
+
         }
 
         return new ConversationDto(
