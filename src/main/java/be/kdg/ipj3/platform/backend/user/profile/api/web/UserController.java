@@ -9,6 +9,7 @@ import be.kdg.ipj3.platform.backend.user.profile.api.web.dtos.UserDto;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.profile.application.ProfileService;
 import be.kdg.ipj3.platform.backend.user.profile.application.UserService;
+import be.kdg.ipj3.platform.backend.user.profile.domain.NotificationPreferences;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 import org.springframework.http.ResponseEntity;
@@ -55,7 +56,7 @@ public class UserController {
     public ResponseEntity<UserDto> getUser(@PathVariable UUID id) {
         User user = userService.getById(new UserId(id));
 
-        return ResponseEntity.ok(UserDto.from(user, getUserAvatarFrameUrl(user.getUserId()),publicFileManager));
+        return ResponseEntity.ok(UserDto.from(user, getUserAvatarFrameUrl(user.getUserId()), publicFileManager));
     }
 
     @GetMapping
@@ -65,7 +66,7 @@ public class UserController {
                 .collect(Collectors.toList());
 
         List<UserDto> users = userService.getUsersByIds(userIds).stream()
-                .map(user -> UserDto.from(user, getUserAvatarFrameUrl(user.getUserId()),publicFileManager))
+                .map(user -> UserDto.from(user, getUserAvatarFrameUrl(user.getUserId()), publicFileManager))
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(users);
@@ -77,7 +78,7 @@ public class UserController {
 
         var user = profileService.updateAvatar(userId, file);
 
-        return ResponseEntity.ok(UserDto.from(user, getUserAvatarFrameUrl(user.getUserId()),publicFileManager));
+        return ResponseEntity.ok(UserDto.from(user, getUserAvatarFrameUrl(user.getUserId()), publicFileManager));
     }
 
     @PostMapping("/me/banner")
@@ -86,12 +87,13 @@ public class UserController {
 
         var user = profileService.updateBanner(userId, file);
 
-        return ResponseEntity.ok(UserDto.from(user, getUserAvatarFrameUrl(user.getUserId()),publicFileManager));
+        return ResponseEntity.ok(UserDto.from(user, getUserAvatarFrameUrl(user.getUserId()), publicFileManager));
     }
 
     @PatchMapping("/me")
     public ResponseEntity<UserDto> updateUser(@RequestBody EditUserDto editUserDto) {
         final UserId userId = new UserId(authenticatedUserProvider.getUserId());
+        final NotificationPreferences notificationPreferences = new NotificationPreferences(editUserDto.inAppNotificationsEnabled(), editUserDto.emailNotificationsEnabled());
 
         var user = profileService.updateUser(
                 userId,
@@ -100,10 +102,11 @@ public class UserController {
                 editUserDto.firstName(),
                 editUserDto.lastName(),
                 editUserDto.favouritesVisibility(),
-                editUserDto.achievementsVisibility()
+                editUserDto.achievementsVisibility(),
+                notificationPreferences
         );
 
-        return ResponseEntity.ok(UserDto.from(user, getUserAvatarFrameUrl(user.getUserId()),publicFileManager));
+        return ResponseEntity.ok(UserDto.from(user, getUserAvatarFrameUrl(user.getUserId()), publicFileManager));
     }
 
     private String getUserAvatarFrameUrl(UserId userId) {
@@ -111,5 +114,7 @@ public class UserController {
                 .getActiveUserCosmeticOfType(userId, CosmeticTypeDto.AVATAR_FRAME)
                 .map(CosmeticDto::imageUrl)
                 .orElse(null);
-    };
+    }
+
+    ;
 }

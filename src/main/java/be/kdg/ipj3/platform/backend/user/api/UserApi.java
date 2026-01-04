@@ -4,4 +4,5 @@ import java.util.UUID;
 
 public interface UserApi {
     UserView getUserById(UUID userId);
+    boolean allowsInAppNotifications(UserId userId);
 }

@@ -17,6 +17,8 @@ class ProfileTest {
         assertEquals("", profile.getBio());
         assertEquals(Visibility.PUBLIC, profile.getAchievementsVisibility());
         assertEquals(Visibility.PUBLIC, profile.getFavouritesVisibility());
+        assertTrue(profile.getNotificationPreferences().inApp());
+        assertTrue(profile.getNotificationPreferences().email());
     }
 
     @Test
@@ -36,6 +38,8 @@ class ProfileTest {
         assertEquals(bannerUrl, profile.getBannerPath());
         assertEquals(Visibility.PUBLIC, profile.getAchievementsVisibility());
         assertEquals(Visibility.PUBLIC, profile.getFavouritesVisibility());
+        assertTrue(profile.getNotificationPreferences().inApp());
+        assertTrue(profile.getNotificationPreferences().email());
 
     }
 
@@ -47,9 +51,10 @@ class ProfileTest {
         String bannerUrl = "test.png";
         Visibility achievements = Visibility.PRIVATE;
         Visibility favourites = Visibility.FRIENDS;
+        NotificationPreferences preferences = new NotificationPreferences(false, true);
 
         // Act
-        Profile profile = new Profile(avatar, bio, bannerUrl, achievements, favourites);
+        Profile profile = new Profile(avatar, bio, bannerUrl, achievements, favourites, preferences);
 
         // Assert
         assertNotNull(profile);
@@ -58,17 +63,19 @@ class ProfileTest {
         assertEquals(bannerUrl, profile.getBannerPath());
         assertEquals(achievements, profile.getAchievementsVisibility());
         assertEquals(favourites, profile.getFavouritesVisibility());
+        assertEquals(preferences, profile.getNotificationPreferences());
     }
 
     @Test
     void shouldAllowNullValuesInConstructor() {
         // Act
-        Profile profile = new Profile(null, null,null, null, null);
+        Profile profile = new Profile(null, null,null, null, null, null);
 
         // Assert
         assertNull(profile.getAvatarPath());
         assertNull(profile.getBio());
         assertNull(profile.getAchievementsVisibility());
         assertNull(profile.getFavouritesVisibility());
+        assertNull(profile.getNotificationPreferences());
     }
 }

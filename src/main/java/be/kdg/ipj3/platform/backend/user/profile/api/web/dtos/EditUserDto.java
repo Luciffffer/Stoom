@@ -8,6 +8,8 @@ public record EditUserDto(
         String firstName,
         String lastName,
         Visibility favouritesVisibility,
-        Visibility achievementsVisibility
+        Visibility achievementsVisibility,
+        boolean inAppNotificationsEnabled,
+        boolean emailNotificationsEnabled
 ) {
 }

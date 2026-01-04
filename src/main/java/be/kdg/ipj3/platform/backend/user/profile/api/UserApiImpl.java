@@ -26,6 +26,12 @@ public class UserApiImpl implements UserApi {
         return mapToView(user);
     }
 
+    @Override
+    public boolean allowsInAppNotifications(UserId userId) {
+        User user = userService.getById(userId);
+        return user.getProfile().getNotificationPreferences().inApp();
+    }
+
     private UserView mapToView(User user) {
         return new UserView(
                 user.getUserId().id(),
