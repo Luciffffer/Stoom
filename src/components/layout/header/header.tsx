@@ -10,7 +10,10 @@ import HeaderLogo from '@/components/layout/header/header-logo.tsx';
 import MobileMenu from '@/components/layout/header/mobile-menu.tsx';
 import { NotificationBell } from '@/components/layout/header/notification-bell.tsx';
 
+import { useNotificationSocket } from '@/hooks/notifications/use-notification-socket';
+
 export default function Header() {
+  useNotificationSocket();
   const { isAuthenticated, login, isInitialised } = useContext(SecurityContext);
   const { toggleSocialSidebar, isSocialSidebarOpen } =
     useContext(LayoutContext);
