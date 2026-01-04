@@ -3,6 +3,7 @@ package be.kdg.ipj3.platform.backend.user.notification.application;
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketMessagePublisher;
+import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.notification.application.dto.NotificationDto;
 import be.kdg.ipj3.platform.backend.user.notification.domain.Notification;
@@ -27,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class NotificationServiceTest {
@@ -37,6 +38,9 @@ class NotificationServiceTest {
 
     @Mock
     private WebSocketMessagePublisher webSocketMessagePublisher;
+
+    @Mock
+    private UserApi userApi;
 
     @InjectMocks
     private NotificationService sut;
@@ -59,6 +63,7 @@ class NotificationServiceTest {
         String message = "Bob wants to add you as a friend";
         String relatedEntityId = "friend-request-123";
 
+        given(userApi.allowsInAppNotifications(aliceId)).willReturn(true);
         ArgumentCaptor<Notification> captor = ArgumentCaptor.forClass(Notification.class);
 
         // Act
@@ -85,9 +90,10 @@ class NotificationServiceTest {
     }
 
     @Test
-    void createNotificationShouldPublishToWebSocket() {
+    void createNotificationShouldPublishToWebSocketWhenEnabled() {
         // Arrange
         String expectedTopic = "/topic/notifications." + aliceId.id();
+        given(userApi.allowsInAppNotifications(aliceId)).willReturn(true);
 
         // Act
         sut.createNotification(
@@ -99,6 +105,24 @@ class NotificationServiceTest {
 
         // Assert
         verify(webSocketMessagePublisher).publish(eq(expectedTopic), any(NotificationDto.class));
+    }
+
+    @Test
+    void createNotificationShouldNotPublishToWebSocketWhenDisabled() {
+        // Arrange
+        given(userApi.allowsInAppNotifications(aliceId)).willReturn(false);
+
+        // Act
+        sut.createNotification(
+                aliceId,
+                NotificationType.FRIEND_REQUEST,
+                "Title",
+                "Message",
+                null);
+
+        // Assert
+        verify(webSocketMessagePublisher, never()).publish(anyString(), any());
+        verify(notificationRepository).save(any()); // Should still save to DB
     }
 
     // endregion

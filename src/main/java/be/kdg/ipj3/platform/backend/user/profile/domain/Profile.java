@@ -11,21 +11,24 @@ public class Profile {
     private Visibility achievementsVisibility;
     private Visibility favouritesVisibility;
 
-    public Profile(String avatarPath, String bio, String bannerPath, Visibility achievementsVisibility, Visibility favouritesVisibility) {
+    private NotificationPreferences notificationPreferences;
+
+    public Profile(String avatarPath, String bio, String bannerPath, Visibility achievementsVisibility, Visibility favouritesVisibility, NotificationPreferences notificationPreferences) {
         this.avatarPath = avatarPath;
         this.bannerPath = bannerPath;
         this.bio = bio;
         this.achievementsVisibility = achievementsVisibility;
         this.favouritesVisibility = favouritesVisibility;
+        this.notificationPreferences = notificationPreferences;
     }
 
 
     public static Profile create() {
-        return new Profile("", "", "", Visibility.PUBLIC, Visibility.PUBLIC);
+        return new Profile("", "", "", Visibility.PUBLIC, Visibility.PUBLIC, NotificationPreferences.defaultSettings());
     }
 
     public static Profile create(final String avatarUrl, final String bio, final String bannerUrl) {
-        return new Profile(avatarUrl, bio, bannerUrl, Visibility.PUBLIC, Visibility.PUBLIC);
+        return new Profile(avatarUrl, bio, bannerUrl, Visibility.PUBLIC, Visibility.PUBLIC, NotificationPreferences.defaultSettings());
     }
 
 
@@ -63,5 +66,13 @@ public class Profile {
 
     public void setAchievementsVisibility(final Visibility achievementsVisibility) {
         this.achievementsVisibility = achievementsVisibility;
+    }
+
+    public NotificationPreferences getNotificationPreferences() {
+        return notificationPreferences;
+    }
+
+    public void setNotificationPreferences(NotificationPreferences notificationPreferences) {
+        this.notificationPreferences = notificationPreferences;
     }
 }

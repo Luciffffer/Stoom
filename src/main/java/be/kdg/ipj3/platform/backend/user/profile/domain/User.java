@@ -71,14 +71,20 @@ public class User extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         return true;
     }
 
-    public boolean updateProfile(final Visibility profileVisibility, final Visibility achievementsVisibility) {
+    public boolean updateProfile(final Visibility profileVisibility, final Visibility achievementsVisibility, NotificationPreferences notificationPreferences) {
         boolean updated = false;
         if (this.profile.getFavouritesVisibility() != profileVisibility) {
             this.profile.setFavouritesVisibility(profileVisibility);
             updated = true;
         }
+
         if (this.profile.getAchievementsVisibility() != achievementsVisibility) {
             this.profile.setAchievementsVisibility(achievementsVisibility);
+            updated = true;
+        }
+
+        if (!this.profile.getNotificationPreferences().equals(notificationPreferences)) {
+            this.profile.setNotificationPreferences(notificationPreferences);
             updated = true;
         }
 
@@ -111,7 +117,9 @@ public class User extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         return this.tokenBalance;
     }
 
-    public int getTokenBalance() {return tokenBalance;}
+    public int getTokenBalance() {
+        return tokenBalance;
+    }
 
     public UserId getUserId() {
         return userId;
