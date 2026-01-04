@@ -81,7 +81,9 @@ export default function Settings({ marginTopDisabled = false }: SettingsProps) {
       user?.lastName !== data.lastName ||
       user?.email !== data.email ||
       user?.profile?.favouritesVisibility !== data.favouritesVisibility ||
-      user?.profile?.achievementsVisibility !== data.achievementsVisibility;
+      user?.profile?.achievementsVisibility !== data.achievementsVisibility ||
+      user?.inAppNotificationsEnabled !== data.inAppNotificationsEnabled ||
+      user?.emailNotificationsEnabled !== data.emailNotificationsEnabled;
     const hasImageChanges = avatarFile || bannerFile;
 
     if (!hasUserDataChanged && !hasImageChanges) {

@@ -8,6 +8,8 @@ export type User = {
   profile?: Profile;
   tokenBalance: number;
   avatarFrameUrl?: string;
+  inAppNotificationsEnabled: boolean;
+  emailNotificationsEnabled: boolean;
 };
 
 export type UserSettingsData = {
@@ -17,6 +19,8 @@ export type UserSettingsData = {
   lastName: string;
   favouritesVisibility: 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
   achievementsVisibility: 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
+  inAppNotificationsEnabled: boolean;
+  emailNotificationsEnabled: boolean;
 };
 
 export type Profile = {
