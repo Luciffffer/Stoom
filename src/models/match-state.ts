@@ -5,6 +5,7 @@ export interface Player {
   isAi: boolean;
   profilePictureUrl: string;
   secondsLeft: number;
+  elo: number;
 }
 
 export interface MatchResult {

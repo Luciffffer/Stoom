@@ -23,7 +23,7 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api\/play\/blitz-chess/, 'api')
       },
-      'static/play/blitz-chess': {
+      '/static/play/blitz-chess': {
         target: 'http://localhost:8081',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/static\/play\/blitz-chess/, '')

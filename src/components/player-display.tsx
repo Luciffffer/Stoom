@@ -84,7 +84,7 @@ function PlayerDisplay({
             <span className="text-sm">AI Player</span>
           ) : (
             <span aria-label="Time left in seconds" className="text-sm">
-              100 ELO
+              {player.elo} Elo
             </span>
           )}
         </div>
