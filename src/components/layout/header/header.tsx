@@ -1,4 +1,4 @@
-import { Bell, Users, Menu, X } from 'lucide-react';
+import { Users, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button.tsx';
 import { useContext, useState } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
@@ -8,6 +8,7 @@ import UserMenu from '@/components/layout/user-menu.tsx';
 import NavigationLinks from '@/components/layout/header/navigation-links.tsx';
 import HeaderLogo from '@/components/layout/header/header-logo.tsx';
 import MobileMenu from '@/components/layout/header/mobile-menu.tsx';
+import { NotificationBell } from '@/components/layout/header/notification-bell.tsx';
 
 export default function Header() {
   const { isAuthenticated, login, isInitialised } = useContext(SecurityContext);
@@ -63,9 +64,7 @@ export default function Header() {
                   >
                     <Users className="w-5! h-5!" />
                   </Button>
-                  <Button variant="ghost" size="icon-lg">
-                    <Bell className="w-5! h-5!" />
-                  </Button>
+                  <NotificationBell />
                 </ButtonGroup>
                 <UserMenu />
               </>
