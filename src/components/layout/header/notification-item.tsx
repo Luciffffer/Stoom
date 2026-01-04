@@ -21,6 +21,8 @@ interface NotificationItemProps {
   onAcceptFriendRequest?: (requestId: string) => void;
   onRejectFriendRequest?: (requestId: string) => void;
   isFriendRequestPending?: boolean;
+  onJoinLobby?: (inviteCode: string) => void;
+  isLobbyJoinPending?: boolean;
 }
 
 const iconMap: Record<NotificationType, typeof UserPlus> = {
@@ -52,6 +54,8 @@ export function NotificationItem({
   onAcceptFriendRequest,
   onRejectFriendRequest,
   isFriendRequestPending = false,
+  onJoinLobby,
+  isLobbyJoinPending = false,
 }: NotificationItemProps) {
   const { imageUrl, imageFrameUrl } = useNotificationImage(notification);
   const [imageError, setImageError] = useState(false);
@@ -60,6 +64,7 @@ export function NotificationItem({
   const canNavigate =
     notification.type === 'GAME_ADDED' || notification.type === 'ACHIEVEMENT';
   const isFriendRequest = notification.type === 'FRIEND_REQUEST';
+  const isLobbyInvite = notification.type === 'LOBBY_INVITE';
 
   // Determine if this is an avatar-based notification (has frame support)
   const isAvatarNotification =
@@ -168,6 +173,22 @@ export function NotificationItem({
             <X className="w-3 h-3" />
           </Button>
         </div>
+      )}
+
+      {/* Join button for LOBBY_INVITE */}
+      {showActions && isLobbyInvite && onJoinLobby && (
+        <Button
+          variant="default"
+          size="sm"
+          className="shrink-0"
+          disabled={isLobbyJoinPending}
+          onClick={(e) => {
+            e.stopPropagation();
+            onJoinLobby(notification.relatedEntityId);
+          }}
+        >
+          Join
+        </Button>
       )}
     </div>
   );

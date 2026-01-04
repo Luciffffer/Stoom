@@ -18,6 +18,8 @@ import {
     useMarkAsRead,
 } from '@/hooks/notifications/use-notifications';
 import { useRespondFriendRequest } from '@/hooks/friends/use-friend-requests';
+import { joinLobby } from '@/services/lobby/lobbyService';
+import { useMutation } from '@tanstack/react-query';
 import type { Notification } from '@/model/notification';
 
 const INITIAL_DISPLAY_COUNT = 10;
@@ -28,6 +30,7 @@ export function NotificationBell() {
     const { unreadCount } = useUnreadCount();
     const markAsReadMutation = useMarkAsRead();
     const respondFriendRequestMutation = useRespondFriendRequest();
+    const joinLobbyMutation = useMutation({ mutationFn: joinLobby });
     const [showAll, setShowAll] = useState(false);
 
     const handleMarkAsRead = (notificationId: string) => {
@@ -46,6 +49,15 @@ export function NotificationBell() {
             { requestId, status: 'REJECTED' },
             { onSuccess: () => handleMarkAsRead(notificationId) }
         );
+    };
+
+    const handleJoinLobby = (inviteCode: string, notificationId: string) => {
+        joinLobbyMutation.mutate(inviteCode, {
+            onSuccess: (lobby) => {
+                handleMarkAsRead(notificationId);
+                navigate(`/games/${lobby.gameId}/lobby`);
+            },
+        });
     };
 
     const handleNavigate = (notification: Notification) => {
@@ -118,6 +130,8 @@ export function NotificationBell() {
                                     onAcceptFriendRequest={(reqId) => handleAcceptFriendRequest(reqId, notification.id)}
                                     onRejectFriendRequest={(reqId) => handleRejectFriendRequest(reqId, notification.id)}
                                     isFriendRequestPending={respondFriendRequestMutation.isPending}
+                                    onJoinLobby={(code) => handleJoinLobby(code, notification.id)}
+                                    isLobbyJoinPending={joinLobbyMutation.isPending}
                                 />
                             ))}
 
