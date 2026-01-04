@@ -1,10 +1,13 @@
 package be.kdg.ipj3.platform.backend.user.notification.application;
 
+import be.kdg.ipj3.platform.backend.common.application.email.EmailService;
+import be.kdg.ipj3.platform.backend.common.application.email.templatedata.NotificationEmailTemplateData;
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketMessagePublisher;
 import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
+import be.kdg.ipj3.platform.backend.user.api.UserView;
 import be.kdg.ipj3.platform.backend.user.notification.application.dto.NotificationDto;
 import be.kdg.ipj3.platform.backend.user.notification.domain.Notification;
 import be.kdg.ipj3.platform.backend.user.notification.domain.NotificationId;
@@ -42,6 +45,9 @@ class NotificationServiceTest {
     @Mock
     private UserApi userApi;
 
+    @Mock
+    private EmailService emailService;
+
     @InjectMocks
     private NotificationService sut;
 
@@ -64,6 +70,7 @@ class NotificationServiceTest {
         String relatedEntityId = "friend-request-123";
 
         given(userApi.allowsInAppNotifications(aliceId)).willReturn(true);
+        given(userApi.allowsEmailNotifications(aliceId)).willReturn(false);
         ArgumentCaptor<Notification> captor = ArgumentCaptor.forClass(Notification.class);
 
         // Act
@@ -94,6 +101,7 @@ class NotificationServiceTest {
         // Arrange
         String expectedTopic = "/topic/notifications." + aliceId.id();
         given(userApi.allowsInAppNotifications(aliceId)).willReturn(true);
+        given(userApi.allowsEmailNotifications(aliceId)).willReturn(false);
 
         // Act
         sut.createNotification(
@@ -111,6 +119,7 @@ class NotificationServiceTest {
     void createNotificationShouldNotPublishToWebSocketWhenDisabled() {
         // Arrange
         given(userApi.allowsInAppNotifications(aliceId)).willReturn(false);
+        given(userApi.allowsEmailNotifications(aliceId)).willReturn(false);
 
         // Act
         sut.createNotification(
@@ -123,6 +132,53 @@ class NotificationServiceTest {
         // Assert
         verify(webSocketMessagePublisher, never()).publish(anyString(), any());
         verify(notificationRepository).save(any()); // Should still save to DB
+    }
+
+    @Test
+    void createNotificationShouldSendEmailWhenEmailNotificationsEnabled() {
+        // Arrange
+        given(userApi.allowsInAppNotifications(aliceId)).willReturn(false);
+        given(userApi.allowsEmailNotifications(aliceId)).willReturn(true);
+        given(userApi.getEmailForUser(aliceId)).willReturn("alice@example.com");
+        given(userApi.getUserById(aliceId.id())).willReturn(
+                new UserView(aliceId.id(), "alice@example.com", "alice", "Alice", "Smith", null));
+
+        // Act
+        sut.createNotification(
+                aliceId,
+                NotificationType.FRIEND_REQUEST,
+                "Friend Request",
+                "Bob sent you a friend request",
+                null);
+
+        // Assert
+        ArgumentCaptor<NotificationEmailTemplateData> templateCaptor = ArgumentCaptor
+                .forClass(NotificationEmailTemplateData.class);
+        verify(emailService).sendNotificationEmail(eq("alice@example.com"), templateCaptor.capture());
+
+        NotificationEmailTemplateData sentData = templateCaptor.getValue();
+        assertThat(sentData.recipientName()).isEqualTo("Alice");
+        assertThat(sentData.notificationTitle()).isEqualTo("Friend Request");
+        assertThat(sentData.notificationMessage()).isEqualTo("Bob sent you a friend request");
+        assertThat(sentData.notificationType()).isEqualTo("FRIEND_REQUEST");
+    }
+
+    @Test
+    void createNotificationShouldNotSendEmailWhenEmailNotificationsDisabled() {
+        // Arrange
+        given(userApi.allowsInAppNotifications(aliceId)).willReturn(true);
+        given(userApi.allowsEmailNotifications(aliceId)).willReturn(false);
+
+        // Act
+        sut.createNotification(
+                aliceId,
+                NotificationType.FRIEND_REQUEST,
+                "Title",
+                "Message",
+                null);
+
+        // Assert
+        verify(emailService, never()).sendNotificationEmail(anyString(), any());
     }
 
     // endregion

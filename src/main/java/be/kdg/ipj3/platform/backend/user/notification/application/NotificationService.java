@@ -1,5 +1,7 @@
 package be.kdg.ipj3.platform.backend.user.notification.application;
 
+import be.kdg.ipj3.platform.backend.common.application.email.EmailService;
+import be.kdg.ipj3.platform.backend.common.application.email.templatedata.NotificationEmailTemplateData;
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketMessagePublisher;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketTopics;
@@ -23,17 +25,22 @@ import java.util.List;
 public class NotificationService {
 
     private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
+    private static final String PLATFORM_URL = "https://stoom.nichola.app";
+
     private final NotificationRepository notificationRepository;
     private final WebSocketMessagePublisher webSocketMessagePublisher;
     private final UserApi userApi;
+    private final EmailService emailService;
 
     public NotificationService(
             NotificationRepository notificationRepository,
             WebSocketMessagePublisher webSocketMessagePublisher,
-            UserApi userApi) {
+            UserApi userApi,
+            EmailService emailService) {
         this.notificationRepository = notificationRepository;
         this.webSocketMessagePublisher = webSocketMessagePublisher;
         this.userApi = userApi;
+        this.emailService = emailService;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -55,6 +62,7 @@ public class NotificationService {
 
         NotificationDto dto = NotificationDto.from(notification);
 
+        // Push to WebSocket if user allows in-app notifications
         if (userApi.allowsInAppNotifications(userId)) {
             webSocketMessagePublisher.publish(
                     WebSocketTopics.userNotifications(userId.id()),
@@ -64,7 +72,29 @@ public class NotificationService {
             log.debug("Skipped WebSocket push for user {} due to preferences", userId.id());
         }
 
+        // Send email if user allows email notifications
+        if (userApi.allowsEmailNotifications(userId)) {
+            sendNotificationEmail(userId, title, message, type);
+        } else {
+            log.debug("Skipped email for user {} due to preferences", userId.id());
+        }
+
         return dto;
+    }
+
+    private void sendNotificationEmail(UserId userId, String title, String message, NotificationType type) {
+        String email = userApi.getEmailForUser(userId);
+        var user = userApi.getUserById(userId.id());
+
+        var templateData = new NotificationEmailTemplateData(
+                user.firstName(),
+                title,
+                message,
+                type.name(),
+                PLATFORM_URL);
+
+        emailService.sendNotificationEmail(email, templateData);
+        log.debug("Sent notification email to user {}", userId.id());
     }
 
     public List<NotificationDto> getNotificationsForUser(UserId userId) {
