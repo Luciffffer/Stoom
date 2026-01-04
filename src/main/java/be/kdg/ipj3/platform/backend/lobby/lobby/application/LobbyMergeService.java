@@ -6,6 +6,7 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.merge.LobbyMergeStrategy;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.merge.MergeResult;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -30,7 +31,9 @@ public class LobbyMergeService {
         this.lobbyMergeStrategy = lobbyMergeStrategy;
     }
 
-    @Scheduled(fixedDelay = 2000)
+
+    @Scheduled(fixedDelay = 3000)
+    @SchedulerLock(name = "LobbyMergeService_mergeLobbies", lockAtLeastFor = "PT5S", lockAtMostFor = "PT10S")
     public void mergeLobbies() {
 
         log.debug("Starting lobby merge process...");
