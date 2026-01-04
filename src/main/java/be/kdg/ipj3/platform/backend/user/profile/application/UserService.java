@@ -79,6 +79,14 @@ public class UserService {
         return userRepository.findAllById(userIds);
     }
 
+    @Transactional(readOnly = true)
+    public List<User> searchUsers(String query, UserId excludeUserId) {
+        if (query == null || query.isBlank()) {
+            return List.of();
+        }
+        return userRepository.searchByUsername(query, excludeUserId);
+    }
+
     private void save(final User user) {
         domainEventPublisher.publishEvents(user);
         userRepository.save(user);

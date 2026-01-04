@@ -6,6 +6,7 @@ import be.kdg.ipj3.platform.backend.user.api.dtos.CosmeticTypeDto;
 import be.kdg.ipj3.platform.backend.user.api.UserCosmeticApi;
 import be.kdg.ipj3.platform.backend.user.profile.api.web.dtos.EditUserDto;
 import be.kdg.ipj3.platform.backend.user.profile.api.web.dtos.UserDto;
+import be.kdg.ipj3.platform.backend.user.profile.api.web.dtos.UserSearchResultDto;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.profile.application.ProfileService;
 import be.kdg.ipj3.platform.backend.user.profile.application.UserService;
@@ -50,6 +51,18 @@ public class UserController {
         userService.update(userId, email, username, firstName, lastName);
 
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<UserSearchResultDto>> searchUsers(@RequestParam String query) {
+        final UserId currentUserId = new UserId(authenticatedUserProvider.getUserId());
+
+        List<UserSearchResultDto> results = userService.searchUsers(query, currentUserId)
+                .stream()
+                .map(user -> UserSearchResultDto.from(user, getUserAvatarFrameUrl(user.getUserId()), publicFileManager))
+                .toList();
+
+        return ResponseEntity.ok(results);
     }
 
     @GetMapping("/{id}")
