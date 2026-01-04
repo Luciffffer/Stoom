@@ -62,14 +62,14 @@ public class LobbyMergeService {
     private void mergeLobbiesForGame(List<Lobby> lobbiesForGame) {
         MergeResult result = lobbyMergeStrategy.merge(lobbiesForGame);
 
-        result.deleted().forEach(lobby -> {
-            lobbyRepository.delete(lobby);
-            domainEventPublisher.publishEvents(lobby);
-        });
+        if (!result.deleted().isEmpty()) {
+            lobbyRepository.deleteAll(result.deleted());
+            domainEventPublisher.publishEvents(result.deleted());
+        }
 
-        result.modified().forEach(lobby -> {
-            lobbyRepository.save(lobby);
-            domainEventPublisher.publishEvents(lobby);
-        });
+        if (!result.modified().isEmpty()) {
+            lobbyRepository.saveAll(result.modified());
+            domainEventPublisher.publishEvents(result.modified());
+        }
     }
 }

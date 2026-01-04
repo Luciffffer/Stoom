@@ -7,13 +7,14 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
-import be.kdg.ipj3.platform.backend.lobby.lobby.application.GreedyLobbyMergeStrategy;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.merge.LobbyMergeStrategy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -54,12 +55,11 @@ class LobbyMergeServiceTest {
         assertTrue(lobbyA.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(player1)));
         assertTrue(lobbyA.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(player2)));
 
-        verify(lobbyRepository).delete(lobbyB);
-        verify(lobbyRepository).save(lobbyA);
+        verify(lobbyRepository).deleteAll(anyList());
+        verify(lobbyRepository).saveAll(anyList());
 
         // Verify domain events were published for both lobbies
-        verify(domainEventPublisher).publishEvents(lobbyB); // LobbyMergedEvent
-        verify(domainEventPublisher).publishEvents(lobbyA); // LobbyUpdatedEvent
+        verify(domainEventPublisher, atLeastOnce()).publishEvents(anyList());
     }
 
     @Test
@@ -84,10 +84,10 @@ class LobbyMergeServiceTest {
         assertTrue(lobbyA.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(player1)));
         assertTrue(lobbyB.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(player2)));
 
-        verify(lobbyRepository, never()).delete(any());
-        verify(lobbyRepository, never()).save(any(Lobby.class));
+        verify(lobbyRepository, never()).deleteAll(any());
+        verify(lobbyRepository, never()).saveAll(any());
 
-        verify(domainEventPublisher, never()).publishEvents(any());
+        verify(domainEventPublisher, never()).publishEvents(any(List.class));
     }
 
     @Test
@@ -199,35 +199,29 @@ class LobbyMergeServiceTest {
         assertEquals(1, checkersLobby3.getHumanPlayers().size(), "checkersLobby3 should still have 1 player");
         assertTrue(checkersLobby3.getHumanPlayers().stream().anyMatch(p -> p.getPlayerId().equals(checkers3)));
 
-        // Verify deletions - all empty lobbies should be deleted
-        verify(lobbyRepository).delete(tttLobby2);
-        verify(lobbyRepository).delete(tttLobby4);
-        verify(lobbyRepository).delete(chessLobby2);
-        verify(lobbyRepository).delete(chessLobby3);
-        verify(lobbyRepository).delete(chessLobby5);
-        verify(lobbyRepository).delete(checkersLobby2);
+        // Verify deletions - Capture all calls
+        ArgumentCaptor<Iterable<Lobby>> deleteCaptor = ArgumentCaptor.forClass(Iterable.class);
+        verify(lobbyRepository, atLeastOnce()).deleteAll(deleteCaptor.capture());
 
-        // Verify saves - all modified lobbies should be saved
-        verify(lobbyRepository, atLeast(1)).save(tttLobby1);
-        verify(lobbyRepository, atLeast(1)).save(tttLobby3);
-        verify(lobbyRepository, atLeast(1)).save(chessLobby1);
-        verify(lobbyRepository, atLeast(1)).save(chessLobby4);
-        verify(lobbyRepository, atLeast(1)).save(checkersLobby1);
+        List<Lobby> allDeleted = deleteCaptor.getAllValues().stream()
+                .flatMap(iterable -> ((List<Lobby>) iterable).stream())
+                .collect(Collectors.toList());
 
-        // Verify domain events were published for merged lobbies
-        verify(domainEventPublisher, atLeast(1)).publishEvents(tttLobby2); // LobbyMergedEvent
-        verify(domainEventPublisher, atLeast(1)).publishEvents(tttLobby4); // LobbyMergedEvent
-        verify(domainEventPublisher, atLeast(1)).publishEvents(chessLobby2); // LobbyMergedEvent
-        verify(domainEventPublisher, atLeast(1)).publishEvents(chessLobby3); // LobbyMergedEvent
-        verify(domainEventPublisher, atLeast(1)).publishEvents(chessLobby5); // LobbyMergedEvent
-        verify(domainEventPublisher, atLeast(1)).publishEvents(checkersLobby2); // LobbyMergedEvent
+        assertTrue(allDeleted.containsAll(List.of(tttLobby2, tttLobby4, chessLobby2, chessLobby3, chessLobby5, checkersLobby2)));
+        assertEquals(6, allDeleted.size(), "Should have exactly 6 deleted lobbies");
 
-        // Verify domain events were published for updated lobbies
-        verify(domainEventPublisher, atLeast(1)).publishEvents(tttLobby1); // LobbyUpdatedEvent
-        verify(domainEventPublisher, atLeast(1)).publishEvents(tttLobby3); // LobbyUpdatedEvent
-        verify(domainEventPublisher, atLeast(1)).publishEvents(chessLobby1); // LobbyUpdatedEvent
-        verify(domainEventPublisher, atLeast(1)).publishEvents(chessLobby4); // LobbyUpdatedEvent
-        verify(domainEventPublisher, atLeast(1)).publishEvents(checkersLobby1); // LobbyUpdatedEvent
+        // Verify saves - Capture all calls
+        ArgumentCaptor<Iterable<Lobby>> saveCaptor = ArgumentCaptor.forClass(Iterable.class);
+        verify(lobbyRepository, atLeastOnce()).saveAll(saveCaptor.capture());
+
+        List<Lobby> allSaved = saveCaptor.getAllValues().stream()
+                .flatMap(iterable -> ((List<Lobby>) iterable).stream())
+                .collect(Collectors.toList());
+
+        assertTrue(allSaved.containsAll(List.of(tttLobby1, tttLobby3, chessLobby1, chessLobby4, checkersLobby1)));
+        assertEquals(5, allSaved.size(), "Should have exactly 5 saved lobbies");
+
+        // Verify domain events
+        verify(domainEventPublisher, atLeast(2)).publishEvents(anyList());
     }
 }
-

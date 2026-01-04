@@ -299,6 +299,41 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
         ));
     }
 
+    public boolean mergeFrom(Lobby source) {
+        if (source == null || source == this) {
+            return false;
+        }
+
+        boolean modified = false;
+
+        // Iterate through a copy of the source players to avoid ConcurrentModificationException
+        List<HumanPlayer> playersToMove = new ArrayList<>(source.humanPlayers);
+
+        for (HumanPlayer player : playersToMove) {
+            if (this.isFull()) {
+                break;
+            }
+
+            this.addPlayer(player.getPlayerId(), player.getIsReady());
+            source.removePlayer(player.getPlayerId());
+            modified = true;
+        }
+
+        if (source.getHumanPlayers().isEmpty()) {
+            source.markAsMergedIntoDifferentLobby(this.id);
+        }
+
+        if (modified) {
+            checkAndStartGame();
+        }
+
+        return modified;
+    }
+
+    public boolean isFull() {
+        return humanPlayers.size() + aiPlayers.size() >= maxPlayers;
+    }
+
     private void validateReadyChangeAllowed() {
         if (status == LobbyStatus.START_REQUESTED) {
             throw new IllegalStateException("Cannot change ready status when game start has been requested");

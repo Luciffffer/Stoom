@@ -17,6 +17,10 @@ public class DomainEventPublisher {
         aggregateRoot.clearDomainEvents();
     }
 
+    public void publishEvents(Iterable<? extends AggregateRoot> aggregates) {
+        aggregates.forEach(this::publishEvents);
+    }
+
     private void publishEvent(DomainEvent domainEvent) {
         publisher.publishEvent(domainEvent);
     }

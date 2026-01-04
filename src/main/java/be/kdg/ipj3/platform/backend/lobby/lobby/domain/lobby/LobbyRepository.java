@@ -25,6 +25,9 @@ public interface LobbyRepository extends EntityRepository<Lobby, LobbyId> {
 
     Optional<Lobby> findLobbyByInviteCode(String inviteCode);
 
+    void saveAll(Iterable<Lobby> lobbies);
+
+    void deleteAll(Iterable<Lobby> lobbies);
 
     void deleteAll();
 }
