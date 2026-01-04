@@ -103,7 +103,9 @@ dependencies {
     implementation ("com.stripe:stripe-java:30.0.0")
 
     // Custom integration events library
-    implementation("be.kdg.ipj3:integration-events:1.0-SNAPSHOT")
+    implementation("be.kdg.ipj3:integration-events:1.0-SNAPSHOT") {
+        isChanging = true
+    }
 }
 
 dependencyManagement {
