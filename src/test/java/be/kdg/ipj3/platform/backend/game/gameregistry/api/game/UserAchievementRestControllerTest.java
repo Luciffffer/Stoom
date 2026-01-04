@@ -6,7 +6,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.Achieve
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.achievement.AchievementAssignmentRepository;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.MultiplayerType;
+import be.kdg.ipj3.platform.backend.game.api.MultiplayerType;
 
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameInformation;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.achievement.Achievement;

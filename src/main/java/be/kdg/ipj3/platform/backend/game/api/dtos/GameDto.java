@@ -2,7 +2,7 @@ package be.kdg.ipj3.platform.backend.game.api.dtos;
 
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.MultiplayerType;
+import be.kdg.ipj3.platform.backend.game.api.MultiplayerType;
 
 import java.time.LocalDateTime;
 import java.util.List;

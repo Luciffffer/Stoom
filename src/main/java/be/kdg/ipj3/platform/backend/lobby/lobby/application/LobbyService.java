@@ -4,6 +4,7 @@ import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.game.api.GameApi;
 import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.game.api.MultiplayerType;
 import be.kdg.ipj3.platform.backend.user.api.FriendApi;
 import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
@@ -46,13 +47,18 @@ public class LobbyService {
     public LobbyWithPlayerProjectionData createLobby(GameId gameId, LobbyType type, PlayerId hostPlayerId) {
         log.debug("Creating lobby for gameId: {}, type: {}, hostPlayerId: {}", gameId, type, hostPlayerId);
 
+        var game = gameApi.getGameById(gameId);
+        if (game == null) {
+            throw new NotFoundException("Game not found");
+        }
+
         var existingLobby = lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(hostPlayerId, gameId);
         if (existingLobby.isPresent()) {
             log.warn("Player {} is already in a lobby: {}", hostPlayerId, existingLobby.get().getId());
             throw new IllegalStateException("Player is already in a lobby");
         }
 
-        Lobby lobby = Lobby.create(gameId, type, 2, hostPlayerId);
+        Lobby lobby = Lobby.create(gameId, type, game.gameSpecs().playerCount(), hostPlayerId, game.multiplayerType());
         lobbyRepository.save(lobby);
 
         log.info("Lobby created with ID: {}", lobby.getId());

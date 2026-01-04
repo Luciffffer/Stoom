@@ -4,6 +4,9 @@ import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.game.api.GameApi;
 import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.game.api.MultiplayerType;
+import be.kdg.ipj3.platform.backend.game.api.dtos.GameDto;
+import be.kdg.ipj3.platform.backend.game.api.dtos.GameSpecsDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyStatus;
@@ -53,11 +56,27 @@ class LobbyServiceTest {
     @InjectMocks
     private LobbyService sut;
 
+    private GameDto createDummyGameDto(GameId gameId, MultiplayerType type) {
+        return new GameDto(
+                gameId.value(),
+                1,
+                new GameSpecsDto("Title", "Desc", "Pub", java.util.List.of("Cat"), 2, "cover", "banner", java.util.List.of(), java.math.BigDecimal.ZERO),
+                java.util.List.of(),
+                java.util.List.of(),
+                true,
+                type,
+                java.time.LocalDateTime.now(),
+                "mount",
+                false
+        );
+    }
+
     @Test
     void shouldCreatePublicLobbyIfUserHasNoLobby() {
         var gameId = new GameId("g1");
         var host = new PlayerId(UUID.randomUUID());
 
+        when(gameApi.getGameById(gameId)).thenReturn(createDummyGameDto(gameId, MultiplayerType.ONLINE));
         when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId))
                 .thenReturn(Optional.empty());
 
@@ -69,6 +88,7 @@ class LobbyServiceTest {
                 .extracting(HumanPlayer::getPlayerId)
                 .containsExactly(host);
 
+        verify(gameApi).getGameById(gameId);
         verify(lobbyRepository).findActiveLobbyByHumanPlayersIdAndGameId(host, gameId);
         verify(lobbyRepository).save(any(Lobby.class));
     }
@@ -78,7 +98,7 @@ class LobbyServiceTest {
         var gameId = new GameId("g1");
         var host = new PlayerId(UUID.randomUUID());
 
-        Lobby privateLobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, host);
+        Lobby privateLobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, host, MultiplayerType.ONLINE);
 
         assertThat(privateLobby).isNotNull();
         assertThat(privateLobby.getType()).isEqualTo(LobbyType.PRIVATE);
@@ -93,7 +113,7 @@ class LobbyServiceTest {
         var gameId = new GameId("g1");
         var host = new PlayerId(UUID.randomUUID());
 
-        Lobby aiLobby = Lobby.create(gameId, LobbyType.AI, 2, host);
+        Lobby aiLobby = Lobby.create(gameId, LobbyType.AI, 2, host, MultiplayerType.ONLINE);
 
         assertThat(aiLobby).isNotNull();
         assertThat(aiLobby.getType()).isEqualTo(LobbyType.AI);
@@ -106,8 +126,9 @@ class LobbyServiceTest {
     void shouldThrowIfPlayerAlreadyInLobby() {
         var gameId = new GameId("g1");
         var host = new PlayerId(UUID.randomUUID());
-        var existingLobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, host);
+        var existingLobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, host, MultiplayerType.ONLINE);
 
+        when(gameApi.getGameById(gameId)).thenReturn(createDummyGameDto(gameId, MultiplayerType.ONLINE));
         when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId))
                 .thenReturn(Optional.of(existingLobby));
 
@@ -115,6 +136,7 @@ class LobbyServiceTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Player is already in a lobby");
 
+        verify(gameApi).getGameById(gameId);
         verify(lobbyRepository).findActiveLobbyByHumanPlayersIdAndGameId(host, gameId);
     }
 
@@ -124,7 +146,7 @@ class LobbyServiceTest {
         var host = new PlayerId(UUID.randomUUID());
         var newPlayer = new PlayerId(UUID.randomUUID());
 
-        Lobby aiLobby = Lobby.create(gameId, LobbyType.AI, 2, host);
+        Lobby aiLobby = Lobby.create(gameId, LobbyType.AI, 2, host, MultiplayerType.ONLINE);
 
         assertThatThrownBy(() -> aiLobby.addPlayer(newPlayer))
                 .isInstanceOf(IllegalStateException.class)
@@ -141,7 +163,7 @@ class LobbyServiceTest {
         var host = new PlayerId(UUID.randomUUID());
         var extraPlayer = new PlayerId(UUID.randomUUID());
 
-        Lobby lobby = Lobby.create(gameId, LobbyType.PUBLIC, 1, host);
+        Lobby lobby = Lobby.create(gameId, LobbyType.PUBLIC, 1, host, MultiplayerType.ONLINE);
 
         assertThatThrownBy(() -> lobby.addPlayer(extraPlayer))
                 .isInstanceOf(IllegalStateException.class)
@@ -157,7 +179,7 @@ class LobbyServiceTest {
         // Arrange
         var playerId = new PlayerId(UUID.randomUUID());
         var gameId = new GameId("game-1");
-        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, playerId);
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, playerId, MultiplayerType.ONLINE);
 
         when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(playerId, gameId))
                 .thenReturn(Optional.of(lobby));
@@ -192,7 +214,7 @@ class LobbyServiceTest {
         var host = new PlayerId(UUID.randomUUID());
         var otherPlayer = new PlayerId(UUID.randomUUID());
         var gameId = new GameId("game-1");
-        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, host);
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, host, MultiplayerType.ONLINE);
         lobby.addPlayer(otherPlayer);
 
         when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId)).thenReturn(java.util.Optional.of(lobby));
@@ -213,7 +235,7 @@ class LobbyServiceTest {
         // Arrange
         var host = new PlayerId(UUID.randomUUID());
         var gameId = new GameId("game-1");
-        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, host);
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, host, MultiplayerType.ONLINE);
 
         when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId)).thenReturn(java.util.Optional.of(lobby));
 
@@ -244,7 +266,7 @@ class LobbyServiceTest {
         // Arrange
         var host = new PlayerId(UUID.randomUUID());
         var gameId = new GameId("game-1");
-        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, host);
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, host, MultiplayerType.ONLINE);
 
         // Start the game
         lobby.addPlayer(new PlayerId(UUID.randomUUID())); // fill lobby
@@ -260,24 +282,24 @@ class LobbyServiceTest {
 
     @Test
     void shouldCreatePrivateLobbyIfUserHasNoLobby() {
-        // Arrange
         var gameId = new GameId("g1");
         var host = new PlayerId(UUID.randomUUID());
 
+        when(gameApi.getGameById(gameId)).thenReturn(createDummyGameDto(gameId, MultiplayerType.ONLINE));
         when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId))
                 .thenReturn(Optional.empty());
 
-        // Act
         Lobby createdLobby = sut.createLobby(gameId, LobbyType.PRIVATE, host).lobby();
 
-        // Assert
         assertThat(createdLobby).isNotNull();
         assertThat(createdLobby.getType()).isEqualTo(LobbyType.PRIVATE);
         assertThat(createdLobby.getHumanPlayers())
                 .extracting(HumanPlayer::getPlayerId)
                 .containsExactly(host);
+
         assertThat(createdLobby.getInviteCode()).isNotNull();
 
+        verify(gameApi).getGameById(gameId);
         verify(lobbyRepository).findActiveLobbyByHumanPlayersIdAndGameId(host, gameId);
         verify(lobbyRepository).save(any(Lobby.class));
     }
@@ -287,8 +309,9 @@ class LobbyServiceTest {
         // Arrange
         var gameId = new GameId("g1");
         var host = new PlayerId(UUID.randomUUID());
-        var existingLobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, host);
+        var existingLobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, host, MultiplayerType.ONLINE);
 
+        when(gameApi.getGameById(gameId)).thenReturn(createDummyGameDto(gameId, MultiplayerType.ONLINE));
         when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId))
                 .thenReturn(Optional.of(existingLobby));
 
@@ -297,8 +320,41 @@ class LobbyServiceTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Player is already in a lobby");
 
+        verify(gameApi).getGameById(gameId);
         verify(lobbyRepository).findActiveLobbyByHumanPlayersIdAndGameId(host, gameId);
         verify(lobbyRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowIfCreatingNonPrivateLobbyForLocalGame() {
+        var host = new PlayerId(UUID.randomUUID());
+        var gameId = new GameId("local-game");
+
+        when(gameApi.getGameById(gameId)).thenReturn(createDummyGameDto(gameId, MultiplayerType.LOCAL));
+
+        assertThatThrownBy(() -> sut.createLobby(gameId, LobbyType.PUBLIC, host))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Local games can only have private lobbies");
+
+        verify(gameApi).getGameById(gameId);
+        verifyNoInteractions(lobbyRepository);
+    }
+
+    @Test
+    void shouldCreatePrivateLobbyForLocalGame() {
+        var host = new PlayerId(UUID.randomUUID());
+        var gameId = new GameId("local-game");
+
+        when(gameApi.getGameById(gameId)).thenReturn(createDummyGameDto(gameId, MultiplayerType.LOCAL));
+        when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId))
+                .thenReturn(Optional.empty());
+
+        Lobby createdLobby = sut.createLobby(gameId, LobbyType.PRIVATE, host).lobby();
+
+        assertThat(createdLobby).isNotNull();
+        assertThat(createdLobby.getType()).isEqualTo(LobbyType.PRIVATE);
+        verify(gameApi).getGameById(gameId);
+        verify(lobbyRepository).save(any(Lobby.class));
     }
 
     @Test
@@ -308,7 +364,7 @@ class LobbyServiceTest {
         var host = new PlayerId(UUID.randomUUID());
         var gameId = new GameId("g1");
 
-        Lobby lobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, host);
+        Lobby lobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, host, MultiplayerType.ONLINE);
 
         when(lobbyRepository.findLobbyByInviteCode("ABCD1234"))
                 .thenReturn(Optional.of(lobby));
@@ -334,7 +390,7 @@ class LobbyServiceTest {
         var player = new PlayerId(UUID.randomUUID());
         var gameId = new GameId("g1");
 
-        Lobby fullLobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, host);
+        Lobby fullLobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, host, MultiplayerType.ONLINE);
         fullLobby.addPlayer(new PlayerId(UUID.randomUUID())); // lobby now at max capacity
 
         when(lobbyRepository.findLobbyByInviteCode("WXYZ5678"))
@@ -372,8 +428,8 @@ class LobbyServiceTest {
         var player = new PlayerId(UUID.randomUUID());
         var gameId = new GameId("g1");
 
-        Lobby existingLobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, player);
-        Lobby privateLobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, host);
+        Lobby existingLobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, player, MultiplayerType.ONLINE);
+        Lobby privateLobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, host, MultiplayerType.ONLINE);
 
         when(lobbyRepository.findLobbyByInviteCode("ABCD1234"))
                 .thenReturn(Optional.of(privateLobby));
@@ -394,7 +450,7 @@ class LobbyServiceTest {
         // Arrange
         var host = new PlayerId(UUID.randomUUID());
         var player = new PlayerId(UUID.randomUUID());
-        var lobby = Lobby.create(new GameId("game-1"), LobbyType.PRIVATE, 2, host);
+        var lobby = Lobby.create(new GameId("game-1"), LobbyType.PRIVATE, 2, host, MultiplayerType.ONLINE);
 
         lobby.addPlayer(new PlayerId(UUID.randomUUID()));
         lobby.requestStart(host);
@@ -420,7 +476,7 @@ class LobbyServiceTest {
         // Arrange
         var host = new PlayerId(UUID.randomUUID());
         var gameId = new GameId("tictactoe");
-        var lobby = Lobby.create(gameId, LobbyType.AI, 2, host);
+        var lobby = Lobby.create(gameId, LobbyType.AI, 2, host, MultiplayerType.ONLINE);
 
         when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId)).thenReturn(Optional.of(lobby));
         when(gameApi.isValidAiTypeId("tictactoe", "easy")).thenReturn(true);
@@ -440,7 +496,7 @@ class LobbyServiceTest {
         // Arrange
         var host = new PlayerId(UUID.randomUUID());
         var gameId = new GameId("tictactoe");
-        var lobby = Lobby.create(gameId, LobbyType.AI, 2, host);
+        var lobby = Lobby.create(gameId, LobbyType.AI, 2, host, MultiplayerType.ONLINE);
 
         when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(host, gameId)).thenReturn(Optional.of(lobby));
         when(gameApi.isValidAiTypeId("tictactoe", "invalid_bot")).thenReturn(false);
@@ -459,7 +515,7 @@ class LobbyServiceTest {
         var player1 = new PlayerId(UUID.randomUUID());
         var player2 = new PlayerId(UUID.randomUUID());
         var gameId = new GameId("game-1");
-        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, player1);
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, player1, MultiplayerType.ONLINE);
         lobby.addPlayer(player2);
 
         when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(player1, gameId))
@@ -501,7 +557,7 @@ class LobbyServiceTest {
         var player1 = new PlayerId(UUID.randomUUID());
         var player2 = new PlayerId(UUID.randomUUID());
         var gameId = new GameId("game-1");
-        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, player1);
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, player1, MultiplayerType.ONLINE);
         lobby.addPlayer(player2);
         lobby.updatePlayerReadyStatus(player1, true);
         lobby.updatePlayerReadyStatus(player2, true); // This triggers game start
@@ -530,7 +586,7 @@ class LobbyServiceTest {
         var player1 = new PlayerId(UUID.randomUUID());
         var player2 = new PlayerId(UUID.randomUUID());
         var gameId = new GameId("game-1");
-        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, player1);
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, player1, MultiplayerType.ONLINE);
         lobby.addPlayer(player2);
         lobby.updatePlayerReadyStatus(player1, true);
         lobby.updatePlayerReadyStatus(player2, true); // This triggers game start
@@ -559,7 +615,7 @@ class LobbyServiceTest {
         var player1 = new PlayerId(UUID.randomUUID());
         var player2 = new PlayerId(UUID.randomUUID());
         var gameId = new GameId("game-1");
-        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, player1);
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, player1, MultiplayerType.ONLINE);
         lobby.addPlayer(player2);
         // player1 is already not ready by default
 
@@ -580,7 +636,7 @@ class LobbyServiceTest {
         var player1 = new PlayerId(UUID.randomUUID());
         var player2 = new PlayerId(UUID.randomUUID());
         var gameId = new GameId("game-1");
-        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, player1);
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, player1, MultiplayerType.ONLINE);
         lobby.addPlayer(player2);
 
         when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(player1, gameId))
@@ -608,7 +664,7 @@ class LobbyServiceTest {
         var hostId = new PlayerId(UUID.randomUUID());
         var friendId = new UserId(UUID.randomUUID());
         var gameId = new GameId("tictactoe");
-        var lobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, hostId);
+        var lobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, hostId, MultiplayerType.ONLINE);
 
         when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(hostId, gameId))
                 .thenReturn(Optional.of(lobby));
@@ -633,7 +689,7 @@ class LobbyServiceTest {
         var hostId = new PlayerId(UUID.randomUUID());
         var nonFriendId = new UserId(UUID.randomUUID());
         var gameId = new GameId("tictactoe");
-        var lobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, hostId);
+        var lobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, hostId, MultiplayerType.ONLINE);
 
         when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(hostId, gameId))
                 .thenReturn(Optional.of(lobby));
@@ -656,7 +712,7 @@ class LobbyServiceTest {
         var nonHostId = new PlayerId(UUID.randomUUID());
         var friendId = new UserId(UUID.randomUUID());
         var gameId = new GameId("tictactoe");
-        var lobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, hostId);
+        var lobby = Lobby.create(gameId, LobbyType.PRIVATE, 2, hostId, MultiplayerType.ONLINE);
         lobby.addPlayer(nonHostId);
 
         when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(nonHostId, gameId))
@@ -687,7 +743,7 @@ class LobbyServiceTest {
         var hostId = new PlayerId(UUID.randomUUID());
         var friendId = new UserId(UUID.randomUUID());
         var gameId = new GameId("tictactoe");
-        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, hostId);
+        var lobby = Lobby.create(gameId, LobbyType.PUBLIC, 2, hostId, MultiplayerType.ONLINE);
 
         when(lobbyRepository.findActiveLobbyByHumanPlayersIdAndGameId(hostId, gameId))
                 .thenReturn(Optional.of(lobby));

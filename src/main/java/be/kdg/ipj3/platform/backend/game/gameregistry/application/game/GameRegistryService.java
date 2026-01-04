@@ -11,6 +11,7 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.aibot.AiBot;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.aibot.AiBotId;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.health.GameHealthRepository;
 import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.game.api.MultiplayerType;
 import be.kdg.ipj3.platform.backend.user.api.FavouriteGameApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 import org.slf4j.Logger;

@@ -1,7 +1,7 @@
 package be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.persistence.game.jpa;
 
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Game;
-import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.MultiplayerType;
+import be.kdg.ipj3.platform.backend.game.api.MultiplayerType;
 import be.kdg.ipj3.platform.backend.game.api.GameId;
 import jakarta.persistence.*;
 

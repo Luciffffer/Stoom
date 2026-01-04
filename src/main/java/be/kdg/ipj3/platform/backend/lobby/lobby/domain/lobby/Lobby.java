@@ -7,6 +7,7 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartRe
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyStartedEvent;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.events.LobbyUpdatedEvent;
 import be.kdg.ipj3.platform.backend.lobby.FriendInvitedToLobbyEvent;
+import be.kdg.ipj3.platform.backend.game.api.MultiplayerType;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.AiPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.HumanPlayer;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
@@ -86,8 +87,13 @@ public class Lobby extends be.kdg.ipj3.platform.backend.common.domain.AggregateR
             final GameId gameId,
             final LobbyType type,
             final int maxPlayers,
-            final PlayerId firstPlayer
+            final PlayerId firstPlayer,
+            final MultiplayerType multiplayerType
     ) {
+        if (multiplayerType == MultiplayerType.LOCAL && type != LobbyType.PRIVATE) {
+            throw new IllegalStateException("Local games can only have private lobbies");
+        }
+
         List<HumanPlayer> initialPlayers = new ArrayList<>();
         initialPlayers.add(new HumanPlayer(firstPlayer));
 
