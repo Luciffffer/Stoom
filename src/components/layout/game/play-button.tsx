@@ -5,7 +5,7 @@ import { PlayGameDialog } from '../lobby/play-game-dialog.tsx';
 import { useContext, useState } from 'react';
 import securityContext from '@/context/security/security-context';
 import { RippleButton } from '@/components/ui/ripple-button.tsx';
-import { useLobby } from '@/hooks/use-lobby.ts';
+import { useCreateLobby, useLobby } from '@/hooks/use-lobby.ts';
 import { useNavigate } from 'react-router';
 
 interface PlayButtonProps {
@@ -16,19 +16,38 @@ function PlayButton({ game }: PlayButtonProps) {
   const { isAuthenticated } = useContext(securityContext);
 
   const { lobby } = useLobby(game?.id, true);
+
+  const { createLobbyMutation } = useCreateLobby(game!.id);
+
   const navigate = useNavigate();
 
   const [isPlayGameDialogOpen, setIsPlayGameDialogOpen] = useState(false);
 
   function handlePlayButtonClicked() {
+    // If a lobby already exists, follow standard navigation
     if (lobby) {
-      if (lobby?.status === 'INGAME') {
+      if (lobby.status === 'INGAME') {
         navigate(`/games/${game?.id}/play`);
         return;
       }
       navigate(`/games/${game?.id}/lobby`);
       return;
     }
+
+    // If no lobby exists and it's a LOCAL game, auto-create a private lobby
+    if (game?.multiplayerType === 'LOCAL') {
+      createLobbyMutation(
+        { gameId: game.id, type: 'PRIVATE' },
+        {
+          onSuccess: () => {
+            navigate(`/games/${game.id}/lobby`);
+          },
+        }
+      );
+      return;
+    }
+
+    // Otherwise, open the lobby selection dialog for online games
     setIsPlayGameDialogOpen(true);
   }
 
