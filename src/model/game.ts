@@ -1,5 +1,7 @@
 import type { Achievement } from './achievement';
 
+export type MultiplayerType = 'ONLINE' | 'LOCAL';
+
 export interface AiBot {
   id: string;
   difficultyLevel: string;
@@ -23,6 +25,7 @@ export interface Game {
   id: string;
   version: number;
   online: boolean;
+  multiplayerType: MultiplayerType;
   gameSpecs: GameSpecs;
   achievements: Achievement[];
   supportedAiBots: AiBot[];
