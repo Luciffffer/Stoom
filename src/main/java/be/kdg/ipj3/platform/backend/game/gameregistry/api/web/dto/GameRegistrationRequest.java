@@ -32,7 +32,6 @@ public record GameRegistrationRequest(
         @Min(value = 1, message = "Version must be at least 1")
         int version,
 
-        @NotNull(message = "Multiplayer type must not be null")
         MultiplayerType multiplayerType,
 
         @Valid

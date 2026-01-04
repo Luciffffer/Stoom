@@ -110,12 +110,16 @@ public class GameRegistryService {
                 var achievements = createAchievements(gameRegistrationRequest);
                 var aiBots = createAiBots(gameRegistrationRequest);
 
+                var multiplayerType = gameRegistrationRequest.multiplayerType() != null 
+                        ? gameRegistrationRequest.multiplayerType() 
+                        : MultiplayerType.ONLINE;
+
                 game.updateToNewVersion(
                         gameRegistrationRequest.version(),
                         gameRegistrationRequest.baseUrl(),
                         gameRegistrationRequest.healthCheckUrl(),
                         gameRegistrationRequest.frontendPlayMountUrl(),
-                        gameRegistrationRequest.multiplayerType(),
+                        multiplayerType,
                         new GameInformation(
                                 gameRegistrationRequest.gameSpecs().title(),
                                 gameRegistrationRequest.gameSpecs().description(),
@@ -143,13 +147,17 @@ public class GameRegistryService {
     private Game createNewGame(GameRegistrationRequest gameRegistrationRequest) {
         var imageAssets = transferImages(gameRegistrationRequest);
 
+        var multiplayerType = gameRegistrationRequest.multiplayerType() != null
+                ? gameRegistrationRequest.multiplayerType()
+                : MultiplayerType.ONLINE;
+
         return new Game(
                 new GameId(gameRegistrationRequest.gameId()),
                 gameRegistrationRequest.version(),
                 gameRegistrationRequest.baseUrl(),
                 gameRegistrationRequest.healthCheckUrl(),
                 gameRegistrationRequest.frontendPlayMountUrl(),
-                gameRegistrationRequest.multiplayerType(),
+                multiplayerType,
                 new GameInformation(
                         gameRegistrationRequest.gameSpecs().title(),
                         gameRegistrationRequest.gameSpecs().description(),
