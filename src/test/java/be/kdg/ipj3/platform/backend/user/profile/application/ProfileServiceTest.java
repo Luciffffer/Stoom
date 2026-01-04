@@ -23,6 +23,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 @ExtendWith(MockitoExtension.class)
 class ProfileServiceTest {
@@ -83,7 +84,7 @@ class ProfileServiceTest {
         // Arrange
         UserId userId = UserId.create();
         String oldAvatarPath = "profiles/1111/avatar.png";
-        Profile existingProfile = new Profile(oldAvatarPath, "bio", "banner", Visibility.PUBLIC, Visibility.PUBLIC);
+        Profile existingProfile = new Profile(oldAvatarPath, "bio", "banner", Visibility.PUBLIC, Visibility.PUBLIC, NotificationPreferences.defaultSettings());
         User user = new User(userId, new Email("alice@kdg.be"), new Username("alicev"), new Name("Alice", "Ve"), existingProfile, 100);
 
         MockMultipartFile file = new MockMultipartFile(
@@ -150,7 +151,7 @@ class ProfileServiceTest {
         UserId userId = UserId.create();
         String oldPath = "profiles/3333/avatar.jpg";
 
-        Profile profile = new Profile(oldPath, "bio", "banner", Visibility.PUBLIC, Visibility.PUBLIC);
+        Profile profile = new Profile(oldPath, "bio", "banner", Visibility.PUBLIC, Visibility.PUBLIC, NotificationPreferences.defaultSettings());
         User user = new User(userId, new Email("chloe@kdg.be"), new Username("chloeds"), new Name("Chloe", "De"), profile, 100);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
@@ -202,7 +203,7 @@ class ProfileServiceTest {
         // Arrange
         UserId userId = UserId.create();
         String oldBannerPath = "profiles/1111/banner.png";
-        Profile existingProfile = new Profile("avatar", "bio", oldBannerPath, Visibility.PUBLIC, Visibility.PUBLIC);
+        Profile existingProfile = new Profile("avatar", "bio", oldBannerPath, Visibility.PUBLIC, Visibility.PUBLIC, NotificationPreferences.defaultSettings());
         User user = new User(userId, new Email("alice@kdg.be"), new Username("alicev"), new Name("Alice", "Ve"), existingProfile, 100);
 
         MockMultipartFile file = new MockMultipartFile(
@@ -268,7 +269,7 @@ class ProfileServiceTest {
         UserId userId = UserId.create();
         String oldPath = "profiles/3333/banner.jpg";
 
-        Profile profile = new Profile("avatar", "bio", oldPath, Visibility.PUBLIC, Visibility.PUBLIC);
+        Profile profile = new Profile("avatar", "bio", oldPath, Visibility.PUBLIC, Visibility.PUBLIC, NotificationPreferences.defaultSettings());
         User user = new User(userId, new Email("chloe@kdg.be"), new Username("chloeds"), new Name("Chloe", "De"), profile, 100);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
@@ -301,7 +302,7 @@ class ProfileServiceTest {
         Visibility newVisibility = Visibility.PRIVATE;
 
         // Act
-        User result = sut.updateUser(userId, newEmail, newUsername, newFirstName, newLastName, Visibility.PRIVATE, Visibility.PUBLIC);
+        User result = sut.updateUser(userId, newEmail, newUsername, newFirstName, newLastName, Visibility.PRIVATE, Visibility.PUBLIC, NotificationPreferences.defaultSettings());
 
         // Assert
         assertEquals(newEmail, result.getEmail().email());
@@ -334,7 +335,7 @@ class ProfileServiceTest {
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         // Act
-        User result = sut.updateUser(userId, email, username, firstName, lastName, Visibility.PUBLIC, Visibility.PUBLIC);
+        User result = sut.updateUser(userId, email, username, firstName, lastName, Visibility.PUBLIC, Visibility.PUBLIC, NotificationPreferences.defaultSettings());
 
         // Assert
         assertEquals(email, result.getEmail().email());
@@ -360,7 +361,7 @@ class ProfileServiceTest {
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         // Act
-        User result = sut.updateUser(userId, email, username, firstName, lastName, Visibility.PRIVATE, Visibility.PUBLIC);
+        User result = sut.updateUser(userId, email, username, firstName, lastName, Visibility.PRIVATE, Visibility.PUBLIC, NotificationPreferences.defaultSettings());
 
         // Assert
         assertEquals(email, result.getEmail().email());
@@ -391,7 +392,7 @@ class ProfileServiceTest {
         String newLastName = "Anderson";
 
         // Act
-        User result = sut.updateUser(userId, newEmail, newUsername, newFirstName, newLastName, Visibility.PUBLIC,Visibility.PUBLIC);
+        User result = sut.updateUser(userId, newEmail, newUsername, newFirstName, newLastName, Visibility.PUBLIC,Visibility.PUBLIC, NotificationPreferences.defaultSettings());
 
         // Assert
         assertEquals(newEmail, result.getEmail().email());
@@ -425,7 +426,7 @@ class ProfileServiceTest {
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         // Act:
-        User result = sut.updateUser(userId, email, username, firstName, lastName, Visibility.PUBLIC, Visibility.PUBLIC);
+        User result = sut.updateUser(userId, email, username, firstName, lastName, Visibility.PUBLIC, Visibility.PUBLIC, NotificationPreferences.defaultSettings());
 
         // Assert:
         assertEquals(email, result.getEmail().email());
@@ -451,7 +452,7 @@ class ProfileServiceTest {
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         // Act
-        User result = sut.updateUser(userId, email, username, firstName, lastName, Visibility.PUBLIC, Visibility.PRIVATE);
+        User result = sut.updateUser(userId, email, username, firstName, lastName, Visibility.PUBLIC, Visibility.PRIVATE, NotificationPreferences.defaultSettings());
 
         // Assert
         assertEquals(email, result.getEmail().email());
@@ -482,7 +483,7 @@ class ProfileServiceTest {
         String newLastName = "Anderson";
 
         // Act
-        User result = sut.updateUser(userId, newEmail, newUsername, newFirstName, newLastName, Visibility.PUBLIC, Visibility.PUBLIC);
+        User result = sut.updateUser(userId, newEmail, newUsername, newFirstName, newLastName, Visibility.PUBLIC, Visibility.PUBLIC, NotificationPreferences.defaultSettings());
 
         // Assert
         assertEquals(newEmail, result.getEmail().email());
@@ -516,7 +517,7 @@ class ProfileServiceTest {
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         // Act
-        User result = sut.updateUser(userId, email, username, firstName, lastName, Visibility.PUBLIC, Visibility.PUBLIC);
+        User result = sut.updateUser(userId, email, username, firstName, lastName, Visibility.PUBLIC, Visibility.PUBLIC, NotificationPreferences.defaultSettings());
 
         // Assert
         assertEquals(email, result.getEmail().email());
@@ -526,5 +527,30 @@ class ProfileServiceTest {
 
         verify(userRepository, never()).save(any());
         verify(identityProviderSyncService, never()).syncUserWithIdentityProvider(any());
+    }
+
+    @Test
+    void shouldUpdateNotificationPreferences() {
+        // Arrange
+        UserId userId = UserId.create();
+        String email = "test@kdg.be";
+        String username = "testuser";
+        User user = User.create(userId, new Email(email), new Username(username), new Name("Test", "User"), 100);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        NotificationPreferences newPreferences = new NotificationPreferences(false, false);
+
+        // Act
+        User result = sut.updateUser(userId, email, username, "Test", "User", Visibility.PUBLIC, Visibility.PUBLIC, newPreferences);
+
+        // Assert
+        assertFalse(result.getProfile().getNotificationPreferences().inApp());
+        assertFalse(result.getProfile().getNotificationPreferences().email());
+
+        verify(userRepository).save(argThat(u ->
+                !u.getProfile().getNotificationPreferences().inApp() &&
+                        !u.getProfile().getNotificationPreferences().email()
+        ));
     }
 }

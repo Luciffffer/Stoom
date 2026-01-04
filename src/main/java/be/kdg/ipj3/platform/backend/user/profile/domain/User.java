@@ -83,7 +83,7 @@ public class User extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
             updated = true;
         }
 
-        if (this.profile.getNotificationPreferences() != notificationPreferences) {
+        if (this.profile.getNotificationPreferences() == null || !this.profile.getNotificationPreferences().equals(notificationPreferences)) {
             this.profile.setNotificationPreferences(notificationPreferences);
             updated = true;
         }
