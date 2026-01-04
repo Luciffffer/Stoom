@@ -8,5 +8,6 @@ import java.util.UUID;
 
 public interface JpaMatchRepository extends JpaRepository<JpaMatchEntity, UUID> {
 
-
+    @Query("SELECT m FROM JpaMatchEntity m JOIN m.players p WHERE p = :playerId AND m.status = 'IN_PROGRESS'")
+    Optional<JpaMatchEntity> findActiveMatchByUserId(UUID playerId);
 }

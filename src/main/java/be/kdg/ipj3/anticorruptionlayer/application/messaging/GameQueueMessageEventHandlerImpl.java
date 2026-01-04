@@ -45,6 +45,13 @@ public class GameQueueMessageEventHandlerImpl implements GameQueueMessageEventHa
             final List<UserId> users) {
         try {
 
+            // Check if users are already in an active match
+            for (var userId : users) {
+                if (matches.findActiveMatchByUserId(userId).isPresent()) {
+                    throw new IllegalStateException("User with id " + userId.value() + " is already in an active match");
+                }
+            }
+
             // Start match
             var match = Match.start(
                     MatchId.create(),

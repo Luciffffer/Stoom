@@ -58,4 +58,11 @@ public class DbMatchRepository implements MatchRepository {
         log.debug("Deleting match with id {}", entity.getId().value());
         matches.delete(JpaMatchEntity.fromDomain(entity));
     }
+
+    @Override
+    public Optional<Match> findActiveMatchByUserId(UserId userId) {
+        log.debug("Finding active match for player id {}", userId);
+        return matches.findActiveMatchByUserId(userId.value())
+                .map(JpaMatchEntity::toDomain);
+    }
 }
