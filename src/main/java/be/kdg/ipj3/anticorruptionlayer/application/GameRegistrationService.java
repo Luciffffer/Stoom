@@ -8,7 +8,7 @@ import be.kdg.ipj3.anticorruptionlayer.domain.exception.ServiceUnavailableExcept
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.client.platform.PlatformClient;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.client.platform.dto.AchievementDto;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.client.platform.dto.GameSpecsDto;
-import be.kdg.ipj3.anticorruptionlayer.infrastructure.client.platform.dto.RegistrationRequest;
+import be.kdg.ipj3.anticorruptionlayer.infrastructure.client.platform.dto.RegistrationRequestDto;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
 import jakarta.transaction.Transactional;
@@ -75,12 +75,13 @@ public class GameRegistrationService {
             return;
         }
 
-        var request = new RegistrationRequest(
+        var request = new RegistrationRequestDto(
                 gameId,
                 baseUrl,
                 healthCheckUrl,
                 frontendMountUrl,
                 Integer.parseInt(version),
+                RegistrationRequestDto.MultiplayerType.LOCAL,
                 new GameSpecsDto(
                         INITIAL_GAME_SPECS.title(),
                         INITIAL_GAME_SPECS.description(),
@@ -101,8 +102,7 @@ public class GameRegistrationService {
                         .map(AchievementDto::fromDomain)
                         .toList(),
                 List.of(), // Empty list because no AI bots supported
-                "Standard Chess Rules. Castling or en passant is not possible."
-        );
+                "Standard Chess Rules. Castling or en passant is not possible.");
 
         platformClient.registerService(request);
 
