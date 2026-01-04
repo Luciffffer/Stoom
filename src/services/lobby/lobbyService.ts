@@ -30,7 +30,7 @@ export async function joinLobby(inviteCode: string) {
 }
 
 export async function createInviteForFriend(gameId: string, friendId: string) {
-  await api.post<Lobby>(`/current/game/${gameId}/invitations`, {
+  await api.post<Lobby>(`/lobbies/current/game/${gameId}/invitations`, {
     friendId,
   });
 }
