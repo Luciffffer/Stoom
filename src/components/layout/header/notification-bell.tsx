@@ -17,6 +17,7 @@ import {
     useUnreadCount,
     useMarkAsRead,
 } from '@/hooks/notifications/use-notifications';
+import { useRespondFriendRequest } from '@/hooks/friends/use-friend-requests';
 import type { Notification } from '@/model/notification';
 
 const INITIAL_DISPLAY_COUNT = 10;
@@ -26,10 +27,25 @@ export function NotificationBell() {
     const { notifications, isLoading } = useNotifications();
     const { unreadCount } = useUnreadCount();
     const markAsReadMutation = useMarkAsRead();
+    const respondFriendRequestMutation = useRespondFriendRequest();
     const [showAll, setShowAll] = useState(false);
 
     const handleMarkAsRead = (notificationId: string) => {
         markAsReadMutation.mutate(notificationId);
+    };
+
+    const handleAcceptFriendRequest = (requestId: string, notificationId: string) => {
+        respondFriendRequestMutation.mutate(
+            { requestId, status: 'ACCEPTED' },
+            { onSuccess: () => handleMarkAsRead(notificationId) }
+        );
+    };
+
+    const handleRejectFriendRequest = (requestId: string, notificationId: string) => {
+        respondFriendRequestMutation.mutate(
+            { requestId, status: 'REJECTED' },
+            { onSuccess: () => handleMarkAsRead(notificationId) }
+        );
     };
 
     const handleNavigate = (notification: Notification) => {
@@ -99,6 +115,9 @@ export function NotificationBell() {
                                     notification={notification}
                                     onMarkAsRead={handleMarkAsRead}
                                     onNavigate={handleNavigate}
+                                    onAcceptFriendRequest={(reqId) => handleAcceptFriendRequest(reqId, notification.id)}
+                                    onRejectFriendRequest={(reqId) => handleRejectFriendRequest(reqId, notification.id)}
+                                    isFriendRequestPending={respondFriendRequestMutation.isPending}
                                 />
                             ))}
 

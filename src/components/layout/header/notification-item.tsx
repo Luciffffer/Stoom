@@ -5,6 +5,8 @@ import {
   ShoppingBag,
   Trophy,
   ArrowRight,
+  Check,
+  X,
 } from 'lucide-react';
 import type { Notification, NotificationType } from '@/model/notification';
 import { Button } from '@/components/ui/button';
@@ -16,6 +18,9 @@ interface NotificationItemProps {
   onMarkAsRead: (id: string) => void;
   onNavigate?: (notification: Notification) => void;
   showActions?: boolean;
+  onAcceptFriendRequest?: (requestId: string) => void;
+  onRejectFriendRequest?: (requestId: string) => void;
+  isFriendRequestPending?: boolean;
 }
 
 const iconMap: Record<NotificationType, typeof UserPlus> = {
@@ -44,6 +49,9 @@ export function NotificationItem({
   onMarkAsRead,
   onNavigate,
   showActions = true,
+  onAcceptFriendRequest,
+  onRejectFriendRequest,
+  isFriendRequestPending = false,
 }: NotificationItemProps) {
   const { imageUrl, imageFrameUrl } = useNotificationImage(notification);
   const [imageError, setImageError] = useState(false);
@@ -51,6 +59,7 @@ export function NotificationItem({
   const Icon = iconMap[notification.type];
   const canNavigate =
     notification.type === 'GAME_ADDED' || notification.type === 'ACHIEVEMENT';
+  const isFriendRequest = notification.type === 'FRIEND_REQUEST';
 
   // Determine if this is an avatar-based notification (has frame support)
   const isAvatarNotification =
@@ -129,6 +138,36 @@ export function NotificationItem({
         >
           <ArrowRight className="w-3 h-3" />
         </Button>
+      )}
+
+      {/* Accept/Reject buttons for FRIEND_REQUEST */}
+      {showActions && isFriendRequest && onAcceptFriendRequest && onRejectFriendRequest && (
+        <div className="flex gap-1 shrink-0">
+          <Button
+            variant="default"
+            size="icon"
+            className="w-7 h-7"
+            disabled={isFriendRequestPending}
+            onClick={(e) => {
+              e.stopPropagation();
+              onAcceptFriendRequest(notification.relatedEntityId);
+            }}
+          >
+            <Check className="w-3 h-3" />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="w-7 h-7"
+            disabled={isFriendRequestPending}
+            onClick={(e) => {
+              e.stopPropagation();
+              onRejectFriendRequest(notification.relatedEntityId);
+            }}
+          >
+            <X className="w-3 h-3" />
+          </Button>
+        </div>
       )}
     </div>
   );

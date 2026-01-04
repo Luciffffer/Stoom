@@ -8,12 +8,14 @@ import { notificationKeys } from '@/api/keys/notification';
 import { NotificationItem } from '@/components/layout/header/notification-item';
 import type { Notification } from '@/model/notification';
 import { useMarkAsRead } from '@/hooks/notifications/use-notifications';
+import { useRespondFriendRequest } from '@/hooks/friends/use-friend-requests';
 
 export function useNotificationSocket() {
     const { isConnected, subscribe } = useWebSocket();
     const { loggedInUser } = useContext(SecurityContext);
     const queryClient = useQueryClient();
     const { mutate: markAsRead } = useMarkAsRead();
+    const respondFriendRequestMutation = useRespondFriendRequest();
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -51,6 +53,29 @@ export function useNotificationSocket() {
                                     }
                                     toast.dismiss(t);
                                 }}
+                                onAcceptFriendRequest={(reqId) => {
+                                    respondFriendRequestMutation.mutate(
+                                        { requestId: reqId, status: 'ACCEPTED' },
+                                        {
+                                            onSuccess: () => {
+                                                markAsRead(notification.id);
+                                                toast.dismiss(t);
+                                            },
+                                        }
+                                    );
+                                }}
+                                onRejectFriendRequest={(reqId) => {
+                                    respondFriendRequestMutation.mutate(
+                                        { requestId: reqId, status: 'REJECTED' },
+                                        {
+                                            onSuccess: () => {
+                                                markAsRead(notification.id);
+                                                toast.dismiss(t);
+                                            },
+                                        }
+                                    );
+                                }}
+                                isFriendRequestPending={respondFriendRequestMutation.isPending}
                                 showActions={true}
                             />
                         </div>
@@ -70,5 +95,5 @@ export function useNotificationSocket() {
                 unsubscribe.unsubscribe();
             }
         };
-    }, [isConnected, loggedInUser, queryClient, subscribe, markAsRead, navigate]);
+    }, [isConnected, loggedInUser, queryClient, subscribe, markAsRead, navigate, respondFriendRequestMutation]);
 }
