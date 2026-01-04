@@ -80,7 +80,8 @@ email:
   sendgrid:
     api-key: ${SENDGRID_API_KEY:}   # empty string fallback
     templates:
-      order-confirmation: ${SENDGRID_ORDER_CONFIRMATION_TEMPLATE_ID:}
+      order-confirmation: ${SENDGRID_ORDER_CONFIRMATION_TEMPLATE_ID:d-1ce12b94f1604e4c8a2e82d8d97e6cbd}
+      notification: ${SENDGRID_NOTIFICATION_TEMPLATE_ID:d-155ab08c89fe4988a0b7e6245d272633}
 
 payment:
   stripe:

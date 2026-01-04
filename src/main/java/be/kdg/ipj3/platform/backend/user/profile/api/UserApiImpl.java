@@ -32,6 +32,18 @@ public class UserApiImpl implements UserApi {
         return user.getProfile().getNotificationPreferences().inApp();
     }
 
+    @Override
+    public boolean allowsEmailNotifications(UserId userId) {
+        User user = userService.getById(userId);
+        return user.getProfile().getNotificationPreferences().email();
+    }
+
+    @Override
+    public String getEmailForUser(UserId userId) {
+        User user = userService.getById(userId);
+        return user.getEmail().email();
+    }
+
     private UserView mapToView(User user) {
         return new UserView(
                 user.getUserId().id(),
@@ -39,7 +51,6 @@ public class UserApiImpl implements UserApi {
                 user.getUsername().username(),
                 user.getName().firstName(),
                 user.getName().lastName(),
-                user.getProfile().getAvatarPath()
-        );
+                user.getProfile().getAvatarPath());
     }
 }
