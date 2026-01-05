@@ -11,4 +11,5 @@ public interface UserRepository {
     void save(User user);
     List<User> findAllById(List<UserId> userIds);
     void deleteAll();
+    List<UserSearchResult> searchUsersWithRelationship(String query, UserId currentUserId);
 }

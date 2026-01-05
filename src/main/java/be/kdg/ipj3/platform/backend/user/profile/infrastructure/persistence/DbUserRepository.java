@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.user.profile.infrastructure.persistence;
 
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
+import be.kdg.ipj3.platform.backend.user.profile.domain.UserSearchResult;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
 import be.kdg.ipj3.platform.backend.user.profile.infrastructure.persistence.jpa.JpaUserEntity;
@@ -37,8 +38,7 @@ public class DbUserRepository implements UserRepository {
     @Override
     public List<User> findAllByIdIn(List<UserId> userIds) {
         List<JpaUserEntity> entities = jpaUserRepository.findAllById(
-                userIds.stream().map(UserId::id).toList()
-        );
+                userIds.stream().map(UserId::id).toList());
 
         return entities.stream()
                 .map(JpaUserEntity::toDomain)
@@ -67,5 +67,19 @@ public class DbUserRepository implements UserRepository {
         log.debug("Deleting all users from the repository");
         jpaUserRepository.deleteAll();
         log.debug("All users deleted successfully");
+    }
+
+    @Override
+    public List<UserSearchResult> searchUsersWithRelationship(String query, UserId currentUserId) {
+        log.debug("Searching users with relationship status for query '{}', current user {}", query, currentUserId.id());
+        return jpaUserRepository.searchUsersWithRelationship(query, currentUserId.id())
+                .stream()
+                .map(p -> new UserSearchResult(
+                        new UserId(p.getId()),
+                        p.getUsername(),
+                        p.getAvatarPath(),
+                        p.getRelationshipStatus(),
+                        p.getFriendRequestId()))
+                .toList();
     }
 }
