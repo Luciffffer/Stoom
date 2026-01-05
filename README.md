@@ -15,21 +15,21 @@ Start the services in the following order:
 
 ```bash
 # 1. Infrastructure (PostgreSQL, RabbitMQ, Keycloak, Redis, Nginx)
-docker compose -f [compose.yaml](http://_vscodecontentref_/0) up -d
+docker compose -f compose.yaml up -d
 
 # 2. Platform (Backend & Frontend)
-docker compose -f [platform.yaml](http://_vscodecontentref_/1) up -d
+docker compose -f platform.yaml up -d
 
 # 3. AI Services (AI Player & Chatbot)
-docker compose -f [ai.yaml](http://_vscodecontentref_/2) up -d
+docker compose -f ai.yaml up -d
 
 # 4. Analytics (Elasticsearch, Logstash, Kibana)
-docker compose -f [analytics.yaml](http://_vscodecontentref_/3) up -d
+docker compose -f analytics.yaml up -d
 
 # 5. Games (optional - run as needed)
-docker compose -f [tictactoe.yaml](http://_vscodecontentref_/4) up -d
-docker compose -f [kdg-chess.yaml](http://_vscodecontentref_/5) up -d
-docker compose -f [chess.yaml](http://_vscodecontentref_/6) up -d  # Blitz Chess
+docker compose -f tictactoe.yaml up -d
+docker compose -f kdg-chess.yaml up -d
+docker compose -f chess.yaml up -d  # Blitz Chess
 ```
 
 ## Services Overview
