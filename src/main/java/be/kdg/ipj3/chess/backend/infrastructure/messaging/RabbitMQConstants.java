@@ -8,6 +8,6 @@ public class RabbitMQConstants {
     public static final String LOBBY_EVENTS_EXCHANGE_NAME = "lobby.events";
 
     // Queues
-    public static final String GAME_QUEUE_NAME = "game.chess";
+    public static final String GAME_QUEUE_NAME = "game.blitz-chess";
 
 }
