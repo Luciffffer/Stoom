@@ -88,7 +88,6 @@ export function usePlay({ ticket }: UsePlayOptions) {
         `/topic/match.${matchState.matchId}`,
         (message) => {
           const updatedState: MatchState = JSON.parse(message.body);
-          console.log("Received match state update:", updatedState);
           setMatchState(updatedState);
         }
       );
