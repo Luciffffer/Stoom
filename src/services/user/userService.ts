@@ -1,5 +1,5 @@
 import api from '@/lib/api.ts';
-import type { User } from '@/model/user.ts';
+import type { User, SearchUser } from '@/model/user.ts';
 
 export async function syncUserWithBackend() {
   const { data } = await api.post(`/users/sync`, {});
@@ -17,4 +17,11 @@ export async function getUsersByIds(userIds: string[]): Promise<User[]> {
 export async function getUserById(id: string) {
   const { data: user } = await api.get<User>(`/users/${id}`);
   return user;
+}
+
+export async function searchUsers(query: string): Promise<SearchUser[]> {
+  const { data } = await api.get<SearchUser[]>('/users/search', {
+    params: { query },
+  });
+  return data;
 }
