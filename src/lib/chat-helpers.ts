@@ -1,4 +1,4 @@
-import type { ChatUser } from '@/model/chat/ChatUser.ts';
+import type { ChatUser } from '@/model/chat/chatUser.ts';
 import type { Message } from '@/model/chat/message.ts';
 import type { Conversation } from '@/model/chat/conversation.ts';
 import type { User } from '@/model/user.ts';

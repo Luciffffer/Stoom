@@ -1,6 +1,6 @@
 import type { Message } from '@/model/chat/message.ts';
 import { formatMessageTime } from '@/lib/chat-helpers.ts';
-import type { ChatUser } from '@/model/chat/ChatUser.ts';
+import type { ChatUser } from '@/model/chat/chatUser.ts';
 import { Skeleton } from '@/components/ui/skeleton.tsx';
 import { useState } from 'react';
 import UserAvatar from '@/components/layout/user-avatar.tsx';

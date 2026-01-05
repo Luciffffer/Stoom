@@ -3,7 +3,7 @@ import type {
   Conversation,
   NewConversationDto,
 } from '@/model/chat/conversation.ts';
-import type { MessagesResponse } from '@/model/chat/messagesResponse.tsx';
+import type { MessagesResponse } from '@/model/chat/messagesResponse.ts';
 
 export async function getAllConversations() {
   const { data: conversations } =
