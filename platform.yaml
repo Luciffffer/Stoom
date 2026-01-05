@@ -63,7 +63,7 @@ services:
       - VITE_KC_REALM=stoom
       - VITE_KC_CLIENT_ID=stoom-frontend
       - VITE_KIBANA_DASHBOARD_ID=dc55bf68-7882-4486-8fae-4b43796202da
-      - VITE_KIBANA_BASE_URL=/kibana/app
+      - VITE_KIBANA_BASE_URL=http://localhost:5601/app
     env_file:
       - .env
     depends_on:
