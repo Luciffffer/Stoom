@@ -79,63 +79,15 @@ services:
     networks:
       - backend
 
-  logstash:
-    build:
-      context: ../data-analytics/logstash
-      args:
-        ELASTIC_VERSION: ${ELASTIC_VERSION:-8.15.1}
-    volumes:
-      - ../data-analytics/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro,Z
-      - ../data-analytics/logstash/pipeline:/usr/share/logstash/pipeline:ro,Z
-    ports:
-      - "5044:5044"
-      - "50000:50000/tcp"
-      - "50000:50000/udp"
-      - "9600:9600"
+  stripe-cli:
+    container_name: stripe-cli
+    image: stripe/stripe-cli:latest
+    command: listen --forward-to http://platform-backend:8080/api/webhooks/stripe --api-key ${STRIPE_SECRET_KEY}
     environment:
-      LS_JAVA_OPTS: -Xms256m -Xmx256m
+      - STRIPE_API_KEY=${STRIPE_SECRET_KEY}
+      - STRIPE_DEVICE_NAME=stoom-stripe-cli
     networks:
       - backend
-    depends_on:
-      - elasticsearch
-      - rabbitmq
-    restart: unless-stopped
-
-  elasticsearch:
-    build:
-      context: ../data-analytics/elasticsearch
-      args:
-        ELASTIC_VERSION: ${ELASTIC_VERSION:-8.15.1}
-    volumes:
-      - ../data-analytics/elasticsearch/config/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro,Z
-      - ./elasticsearch/data:/usr/share/elasticsearch/data:Z
-    ports:
-      - "9200:9200"
-      - "9300:9300"
-    environment:
-      node.name: elasticsearch
-      ES_JAVA_OPTS: -Xms512m -Xmx512m
-      discovery.type: single-node
-      xpack.license.self_generated.type: basic
-    networks:
-      - backend
-    restart: unless-stopped
-
-  kibana:
-    build:
-      context: ../data-analytics/kibana
-      args:
-        ELASTIC_VERSION: ${ELASTIC_VERSION:-8.15.1}
-    volumes:
-      - ../data-analytics/kibana/config/kibana.yml:/usr/share/kibana/config/kibana.yml:ro,Z
-      - ./kibana/data:/usr/share/kibana/data:Z
-    ports:
-      - "5601:5601"
-    networks:
-      - backend
-    depends_on:
-      - elasticsearch
-    restart: unless-stopped
 
 networks:
   backend:
