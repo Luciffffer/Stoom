@@ -44,8 +44,8 @@ class MatchMakeMoveIntegrationTest {
         return new Match(
                 MatchId.create(),
                 FENParser.parse(fen),
-                new Player(PlayerType.HUMAN, whitePlayerId, null, Duration.ofMinutes(5)),
-                new Player(PlayerType.HUMAN, blackPlayerId, null, Duration.ofMinutes(5))
+                new Player(PlayerType.HUMAN, whitePlayerId, null, Duration.ofMinutes(5), null, null),
+                new Player(PlayerType.HUMAN, blackPlayerId, null, Duration.ofMinutes(5), null, null)
         );
     }
 

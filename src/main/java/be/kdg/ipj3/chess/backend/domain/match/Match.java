@@ -5,6 +5,7 @@ import be.kdg.ipj3.chess.backend.domain.match.board.Color;
 import be.kdg.ipj3.chess.backend.domain.match.board.FENGenerator;
 import be.kdg.ipj3.chess.backend.domain.match.board.Move;
 import be.kdg.ipj3.chess.backend.domain.match.events.MatchFinishedEvent;
+import be.kdg.ipj3.chess.backend.domain.match.events.MatchPlayersEloSetEvent;
 import be.kdg.ipj3.chess.backend.domain.match.events.MatchStartedEvent;
 import be.kdg.ipj3.chess.backend.domain.match.events.MoveMadeEvent;
 import be.kdg.ipj3.chess.backend.domain.match.player.Player;
@@ -330,6 +331,18 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
                         this.blackPlayer.getTimeRemaining()
                 ) : null,
                 !this.moveHistory.isEmpty() ? this.moveHistory.getLast() : null
+        ));
+    }
+
+    public void setPlayerEloData(int whiteStartingElo, int whiteEloDelta, int blackStartingElo, int blackEloDelta) {
+        if (isOngoing()) {
+            throw new IllegalStateException("Cannot set Elo data for ongoing match.");
+        }
+        this.whitePlayer.setEloData(whiteStartingElo, whiteEloDelta);
+        this.blackPlayer.setEloData(blackStartingElo, blackEloDelta);
+
+        this.addDomainEvent(new MatchPlayersEloSetEvent(
+                this.id
         ));
     }
 

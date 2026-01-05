@@ -63,6 +63,8 @@ public class JpaAiBotPlayerEntity {
                 PlayerType.AI_BOT,
                 null,
                 new AiBotId(this.id.getAiBotId()),
+                null,
+                null,
                 null
         );
     }

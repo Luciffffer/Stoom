@@ -14,35 +14,54 @@ public class Player {
     private final AiBotId AiBotId;
 
     private Duration timeRemaining;
+    private Integer startingElo;
+    private Integer eloDelta;
 
     public Player(
             final PlayerType playerType,
             final UserId userId,
             final AiBotId aiBotId,
-            final Duration timeRemaining
+            final Duration timeRemaining,
+            final Integer startingElo,
+            final Integer eloDelta
     ) {
         this.playerType = playerType;
         this.UserId = userId;
         this.AiBotId = aiBotId;
         this.timeRemaining = timeRemaining;
+        this.startingElo = startingElo;
+        this.eloDelta = eloDelta;
     }
 
     public static Player human(UserId userId) {
-        return new Player(PlayerType.HUMAN, userId, null, Duration.ZERO);
+        return new Player(PlayerType.HUMAN, userId, null, Duration.ZERO, null, null);
     }
 
     public static Player aiBot(AiBotId aiBotId) {
-        return new Player(PlayerType.AI_BOT, null, aiBotId, null);
+        return new Player(PlayerType.AI_BOT, null, aiBotId, null, null, null);
     }
 
     public Player resetForMatch(Duration initialTime) {
-        return new Player(this.playerType, this.UserId, this.AiBotId, initialTime);
+        return new Player(this.playerType, this.UserId, this.AiBotId, initialTime, this.startingElo, this.eloDelta);
     }
 
     // Setters & Updaters
 
     public void consumeTime(Duration elapsed) {
         this.timeRemaining = this.timeRemaining.minus(elapsed);
+    }
+
+    public void setEloData(int startingElo, int eloDelta) {
+        if (this.isAi()) {
+            throw new UnsupportedOperationException("AI Bot players do not have Elo data.");
+        }
+
+        if (this.startingElo != null || this.eloDelta != null) {
+            throw new IllegalStateException("Elo data has already been set for this player.");
+        }
+
+        this.startingElo = startingElo;
+        this.eloDelta = eloDelta;
     }
 
     // Getters
@@ -85,5 +104,13 @@ public class Player {
 
     public boolean isAi() {
         return this.playerType == PlayerType.AI_BOT;
+    }
+
+    public Integer getStartingElo() {
+        return startingElo;
+    }
+
+    public Integer getEloDelta() {
+        return eloDelta;
     }
 }

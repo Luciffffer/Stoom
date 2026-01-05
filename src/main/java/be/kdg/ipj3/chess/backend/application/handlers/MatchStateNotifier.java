@@ -1,5 +1,7 @@
 package be.kdg.ipj3.chess.backend.application.handlers;
 
+import be.kdg.ipj3.chess.backend.domain.match.MatchId;
+import be.kdg.ipj3.chess.backend.domain.match.events.MatchPlayersEloSetEvent;
 import be.kdg.ipj3.chess.backend.web.socket.dto.MatchStateDto;
 import be.kdg.ipj3.chess.backend.application.match.MatchQueryService;
 import be.kdg.ipj3.chess.backend.domain.match.events.MatchFinishedEvent;
@@ -25,18 +27,23 @@ public class MatchStateNotifier {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleMove(MoveMadeEvent event) {
-        var matchState = matchQueryService.getMatchState(event.getMatchId());
-        publisher.publish(
-                "/topic/match." + event.getMatchId().value(),
-                MatchStateDto.fromView(matchState)
-        );
+        notifyMatchStateChanged(event.getMatchId());
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleMatchFinished(MatchFinishedEvent event) {
-        var matchState = matchQueryService.getMatchState(event.getMatchId());
+        notifyMatchStateChanged(event.getMatchId());
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void handleMatchPlayersEloSet(MatchPlayersEloSetEvent event) {
+        notifyMatchStateChanged(event.getMatchId());
+    }
+
+    private void notifyMatchStateChanged(MatchId matchId) {
+        var matchState = matchQueryService.getMatchState(matchId);
         publisher.publish(
-                "/topic/match." + event.getMatchId().value(),
+                "/topic/match." + matchId.value(),
                 MatchStateDto.fromView(matchState)
         );
     }

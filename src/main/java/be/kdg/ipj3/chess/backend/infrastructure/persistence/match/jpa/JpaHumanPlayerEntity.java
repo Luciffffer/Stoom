@@ -18,6 +18,9 @@ public class JpaHumanPlayerEntity {
     @Column(nullable = false)
     private Duration timeRemaining;
 
+    private Integer startingElo;
+    private Integer eloDelta;
+
     @ManyToOne
     @MapsId("matchId")
     @JoinColumn(name = "match_id")
@@ -32,10 +35,14 @@ public class JpaHumanPlayerEntity {
     public JpaHumanPlayerEntity(
             final UUID userId,
             final Duration timeRemaining,
+            final Integer startingElo,
+            final Integer eloDelta,
             final PlayerColor color
     ) {
         this.id = new JpaHumanPlayerId(userId);
         this.timeRemaining = timeRemaining;
+        this.startingElo = startingElo;
+        this.eloDelta = eloDelta;
         this.color = color;
     }
 
@@ -58,6 +65,8 @@ public class JpaHumanPlayerEntity {
         return new JpaHumanPlayerEntity(
                 player.getUserId().value(),
                 player.getTimeRemaining(),
+                player.getStartingElo(),
+                player.getEloDelta(),
                 color
         );
     }
@@ -67,7 +76,9 @@ public class JpaHumanPlayerEntity {
                 PlayerType.HUMAN,
                 new UserId(this.id.getUserId()),
                 null,
-                this.timeRemaining
+                this.timeRemaining,
+                this.startingElo,
+                this.eloDelta
         );
     }
 

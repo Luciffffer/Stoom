@@ -16,7 +16,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class MatchStartTest {
+class MatchTest {
 
     @Nested
     @DisplayName("Match start tests")
@@ -108,6 +108,77 @@ class MatchStartTest {
             assertThatThrownBy(() -> Match.start(matchId, List.of(aiPlayer, aiPlayer)))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessage("Players must be distinct.");
+        }
+
+    }
+
+    @Nested
+    class SetPlayerEloDataTests {
+
+        @Test
+        void shouldNotUpdatePlayerEloDataForAiBot() {
+            // Arrange
+            var aiPlayer = Player.aiBot(new AiBotId("medium"));
+            var humanPlayer = Player.human(new UserId(UUID.randomUUID()));
+            var match = Match.start(MatchId.create(), List.of(aiPlayer, humanPlayer));
+
+            match.abort();
+
+            // Act & Assert
+            assertThatThrownBy(() -> match.setPlayerEloData(1500, 10, 1200, 10))
+                    .isInstanceOf(UnsupportedOperationException.class)
+                    .hasMessage("AI Bot players do not have Elo data.");
+        }
+
+        @Test
+        void shouldUpdatePlayerEloDataForHumanPlayers() {
+            // Arrange
+            var humanPlayer = Player.human(new UserId(UUID.randomUUID()));
+            var humanPlayer2 = Player.human(new UserId(UUID.randomUUID()));
+            var match = Match.start(MatchId.create(), List.of(humanPlayer, humanPlayer2));
+
+            // Act
+            match.abort();
+            match.setPlayerEloData(1500, 10, 1500, -10);
+
+            // Assert
+            var black = match.getBlackPlayer();
+            var white = match.getWhitePlayer();
+
+            assert black.getStartingElo() == 1500;
+            assert black.getEloDelta() == -10;
+            assert white.getStartingElo() == 1500;
+            assert white.getEloDelta() == 10;
+        }
+
+        @Test
+        void shouldNotUpdateEloDataTwice() {
+            // Arrange
+            var humanPlayer = Player.human(new UserId(UUID.randomUUID()));
+            var humanPlayer2 = Player.human(new UserId(UUID.randomUUID()));
+            var match = Match.start(MatchId.create(), List.of(humanPlayer, humanPlayer2));
+
+            // Act
+            match.abort();
+            match.setPlayerEloData(1500, 10, 1500, -10);
+
+            // Assert
+            assertThatThrownBy(() -> match.setPlayerEloData(1600, 20, 1400, -20))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessage("Elo data has already been set for this player.");
+        }
+
+        @Test
+        void shouldNotUpdateEloDataIfMatchNotFinished() {
+            // Arrange
+            var humanPlayer = Player.human(new UserId(UUID.randomUUID()));
+            var humanPlayer2 = Player.human(new UserId(UUID.randomUUID()));
+            var match = Match.start(MatchId.create(), List.of(humanPlayer, humanPlayer2));
+
+            // Act & Assert
+            assertThatThrownBy(() -> match.setPlayerEloData(1500, 10, 1500, -10))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessage("Cannot set Elo data for ongoing match.");
         }
 
     }
