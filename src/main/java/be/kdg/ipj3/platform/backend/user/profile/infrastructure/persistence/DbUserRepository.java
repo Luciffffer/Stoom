@@ -1,6 +1,7 @@
 package be.kdg.ipj3.platform.backend.user.profile.infrastructure.persistence;
 
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
+import be.kdg.ipj3.platform.backend.user.profile.domain.UserSearchResult;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.domain.UserRepository;
 import be.kdg.ipj3.platform.backend.user.profile.infrastructure.persistence.jpa.JpaUserEntity;
@@ -69,11 +70,15 @@ public class DbUserRepository implements UserRepository {
     }
 
     @Override
-    public List<User> searchByUsername(String query, UserId excludeUserId) {
-        log.debug("Searching users by username containing '{}', excluding user {}", query, excludeUserId.id());
-        return jpaUserRepository.searchByUsername(query, excludeUserId.id())
+    public List<UserSearchResult> searchUsersWithRelationship(String query, UserId currentUserId) {
+        log.debug("Searching users with relationship status for query '{}', current user {}", query, currentUserId.id());
+        return jpaUserRepository.searchUsersWithRelationship(query, currentUserId.id())
                 .stream()
-                .map(JpaUserEntity::toDomain)
+                .map(p -> new UserSearchResult(
+                        new UserId(p.getId()),
+                        p.getUsername(),
+                        p.getAvatarPath(),
+                        p.getRelationshipStatus()))
                 .toList();
     }
 }
