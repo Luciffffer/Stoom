@@ -1,4 +1,5 @@
 stages:
+  - compile
   - build
   - test
   - docker
@@ -32,8 +33,6 @@ build-job:
     paths:
       - build/libs/*.jar
     expire_in: 1 week
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
 
 test-job:
   stage: test
@@ -53,8 +52,6 @@ test-job:
   variables:
     DOCKER_HOST: tcp://docker:2375/
     DOCKER_TLS_CERTDIR: ""
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
 
 docker-job:
   stage: docker
@@ -75,5 +72,3 @@ docker-job:
     - echo "Pushing Docker image to registry..."
     - docker push $IMAGE_TAG
     - docker push $IMAGE_TAG_SHA
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
