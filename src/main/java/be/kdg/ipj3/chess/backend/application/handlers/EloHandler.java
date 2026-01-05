@@ -1,11 +1,14 @@
 package be.kdg.ipj3.chess.backend.application.handlers;
 
+import be.kdg.ipj3.chess.backend.application.applicationevents.MatchPlayersEloCalculatedEvent;
+import be.kdg.ipj3.chess.backend.domain.DomainEventPublisher;
 import be.kdg.ipj3.chess.backend.domain.match.MatchRepository;
 import be.kdg.ipj3.chess.backend.domain.match.events.MatchFinishedEvent;
 import be.kdg.ipj3.chess.backend.domain.user.UserRepository;
 import be.kdg.ipj3.chess.backend.domain.user.services.EloCalculator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -21,15 +24,21 @@ public class EloHandler {
     private final UserRepository users;
     private final MatchRepository matches;
     private final EloCalculator eloCalculator;
+    private final ApplicationEventPublisher applicationEventPublisher;
+    private final DomainEventPublisher domainEventPublisher;
 
     public EloHandler(
             final UserRepository users,
             final MatchRepository matches,
-            final EloCalculator eloCalculator
+            final EloCalculator eloCalculator,
+            final ApplicationEventPublisher applicationEventPublisher,
+            final DomainEventPublisher domainEventPublisher
     ) {
         this.users = users;
         this.matches = matches;
         this.eloCalculator = eloCalculator;
+        this.applicationEventPublisher = applicationEventPublisher;
+        this.domainEventPublisher = domainEventPublisher;
     }
 
     @Async
@@ -52,6 +61,9 @@ public class EloHandler {
         var whiteUser = whiteUserOpt.get();
         var blackUser = blackUserOpt.get();
 
+        var oldWhiteElo = whiteUser.getElo();
+        var oldBlackElo = blackUser.getElo();
+
         var whiteMatchesPlayed = matches.countMatchesByUserId(event.getWhitePlayerData().playerId());
         var blackMatchesPlayed = matches.countMatchesByUserId(event.getBlackPlayerData().playerId());
 
@@ -73,6 +85,37 @@ public class EloHandler {
 
         users.save(whiteUser);
         users.save(blackUser);
+
+        // Elo updated for user aggregates, now publish application event for match aggregate update
+        applicationEventPublisher.publishEvent(new MatchPlayersEloCalculatedEvent(
+                event.getMatchId(),
+                oldWhiteElo,
+                whiteUser.getElo() - oldWhiteElo,
+                oldBlackElo,
+                blackUser.getElo() - oldBlackElo
+        ));
+    }
+
+    @Async
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onMatchPlayersEloCalculated(MatchPlayersEloCalculatedEvent event) {
+        log.debug("Processed MatchPlayersEloCalculatedEvent for Match ID {}", event.matchId().value());
+
+        var match = matches.findById(event.matchId())
+                .orElseThrow(() -> new IllegalStateException("Match not found for Elo update"));
+
+        match.setPlayerEloData(
+                event.whitePlayerStartingElo(),
+                event.whitePlayerEloDelta(),
+                event.blackPlayerStartingElo(),
+                event.blackPlayerEloDelta()
+        );
+
+        matches.save(match);
+
+        // Match aggregate updated, publish domain events for notifier or other handlers
+        domainEventPublisher.publishEvents(match);
     }
 
 }

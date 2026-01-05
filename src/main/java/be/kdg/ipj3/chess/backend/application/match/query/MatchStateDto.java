@@ -26,6 +26,8 @@ public record MatchStateDto(
             URI profilePictureUrl,
             int elo,
             boolean isAi,
-            long timeLeftSeconds
+            long timeLeftSeconds,
+            Integer startingElo,
+            Integer eloDelta
     ) { }
 }

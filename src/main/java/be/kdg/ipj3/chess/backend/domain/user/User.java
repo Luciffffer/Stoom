@@ -1,5 +1,6 @@
 package be.kdg.ipj3.chess.backend.domain.user;
 
+import be.kdg.ipj3.chess.backend.domain.user.events.EloUpdatedEvent;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 
@@ -63,7 +64,15 @@ public class User extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
             this.elo = 100; // Minimum elo
             return;
         }
+        var oldElo = this.elo;
         this.elo = newElo;
+
+        // Raise event
+        this.addDomainEvent(new EloUpdatedEvent(
+                this.id,
+                oldElo,
+                newElo
+        ));
     }
 
     // Getters

@@ -67,7 +67,9 @@ public class MatchQueryService {
                     user.getProfilePictureUrl(),
                     user.getElo(),
                     false,
-                    player.getTimeRemaining().getSeconds()
+                    player.getTimeRemaining().getSeconds(),
+                    player.getStartingElo(),
+                    player.getEloDelta()
             );
         } else {
             var aiBot = aiBots.findById(player.getAiBotId())
@@ -78,7 +80,9 @@ public class MatchQueryService {
                     URI.create("/static/play/blitz-chess/" + aiBot.iconPath()),
                     0,
                     true,
-                    0
+                    0,
+                    null,
+                    null
             );
         }
     }
