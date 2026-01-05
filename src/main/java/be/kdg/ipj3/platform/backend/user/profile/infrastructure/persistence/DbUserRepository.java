@@ -78,7 +78,8 @@ public class DbUserRepository implements UserRepository {
                         new UserId(p.getId()),
                         p.getUsername(),
                         p.getAvatarPath(),
-                        p.getRelationshipStatus()))
+                        p.getRelationshipStatus(),
+                        p.getFriendRequestId()))
                 .toList();
     }
 }

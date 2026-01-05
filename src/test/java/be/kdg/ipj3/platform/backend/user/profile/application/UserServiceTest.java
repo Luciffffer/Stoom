@@ -94,7 +94,6 @@ class UserServiceTest {
         var oldLastName = "User";
         var newLastName = "UserChanged";
 
-
         User existingUser = User.create(userId, oldEmail, new Username(oldUsername), new Name(oldFirstName, oldLastName), 100);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));
@@ -108,8 +107,8 @@ class UserServiceTest {
                         user.getEmail().equals(newEmail) &&
                         user.getUsername().username().equals(newUsername) &&
                         user.getName().firstName().equals(newFirstName) &&
-                        user.getName().lastName().equals(newLastName
-                        )));
+                        user.getName().lastName().equals(newLastName)
+        ));
         verifyNoMoreInteractions(userRepository);
     }
 
@@ -216,4 +215,34 @@ class UserServiceTest {
         verify(userRepository).findById(userId);
         verifyNoMoreInteractions(userRepository);
     }
+
+    // region searchUsersWithRelationship
+
+    @Test
+    void searchUsersWithRelationshipShouldReturnEmptyListForEmptyQuery() {
+        // Arrange
+        var requestingUserId = UserId.create();
+
+        // Act
+        var result = sut.searchUsersWithRelationship("", requestingUserId, publicFileManager, id -> null);
+
+        // Assert
+        assert result.isEmpty();
+        verify(userRepository, never()).searchUsersWithRelationship(anyString(), any());
+    }
+
+    @Test
+    void searchUsersWithRelationshipShouldReturnEmptyListForNullQuery() {
+        // Arrange
+        var requestingUserId = UserId.create();
+
+        // Act
+        var result = sut.searchUsersWithRelationship(null, requestingUserId, publicFileManager, id -> null);
+
+        // Assert
+        assert result.isEmpty();
+        verify(userRepository, never()).searchUsersWithRelationship(anyString(), any());
+    }
+
+    // endregion
 }

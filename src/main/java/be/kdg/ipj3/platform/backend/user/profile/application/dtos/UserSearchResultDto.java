@@ -13,7 +13,8 @@ public record UserSearchResultDto(
         String username,
         String avatarUrl,
         String avatarFrameUrl,
-        RelationshipStatus relationshipStatus) {
+        RelationshipStatus relationshipStatus,
+        UUID friendRequestId) {
     public static UserSearchResultDto from(
             UserSearchResult result,
             PublicFileManager publicFileManager,
@@ -23,6 +24,7 @@ public record UserSearchResultDto(
                 result.username(),
                 publicFileManager.getPublicUrl(result.avatarPath()),
                 avatarFrameUrl,
-                RelationshipStatus.valueOf(result.relationshipStatus()));
+                RelationshipStatus.valueOf(result.relationshipStatus()),
+                result.friendRequestId());
     }
 }

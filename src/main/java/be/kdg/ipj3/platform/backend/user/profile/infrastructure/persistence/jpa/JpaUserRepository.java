@@ -16,7 +16,8 @@ public interface JpaUserRepository extends JpaRepository<JpaUserEntity, UUID> {
           WHEN fr_sent.id IS NOT NULL THEN 'REQUEST_SENT'
           WHEN fr_received.id IS NOT NULL THEN 'REQUEST_RECEIVED'
           ELSE 'NONE'
-        END as relationshipStatus
+        END as relationshipStatus,
+        COALESCE(fr_sent.id, fr_received.id) as friendRequestId
       FROM users u
       LEFT JOIN profiles p ON u.id = p.user_id
       LEFT JOIN friendships f ON (f.useraid = :currentUserId AND f.userbid = u.id)
@@ -42,5 +43,7 @@ public interface JpaUserRepository extends JpaRepository<JpaUserEntity, UUID> {
     String getAvatarPath();
 
     String getRelationshipStatus();
+
+    UUID getFriendRequestId();
   }
 }
