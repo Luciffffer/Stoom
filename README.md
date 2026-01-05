@@ -7,6 +7,7 @@ Docker Compose configuration for running the complete Stoom gaming platform, inc
 - Docker and Docker Compose installed
 - Access to GitLab container registry (for pulling images)
 - `.env` file configured with required environment variables
+- `gcp-credentials.json` file placed at root level for access to the stoom google cloud bucket
 
 ## Quick Start
 
