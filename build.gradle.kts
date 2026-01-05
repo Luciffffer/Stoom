@@ -60,8 +60,9 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
     // Custom integration events library
-    implementation("be.kdg.ipj3:integration-events:integrity-message-SNAPSHOT")
-}
+    implementation("be.kdg.ipj3:integration-events:1.0-SNAPSHOT") {
+        isChanging = true
+    }}
 
 
 dependencyManagement {
