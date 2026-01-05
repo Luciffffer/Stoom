@@ -13,7 +13,7 @@ const DraggablePiece = memo(function DraggablePiece({
   piece,
   square,
 }: DraggablePieceProps) {
-  const { canDrag } = useChessboard();
+  const { canDrag, lastMove } = useChessboard();
   const canDragPiece = canDrag(square);
 
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
@@ -21,6 +21,9 @@ const DraggablePiece = memo(function DraggablePiece({
     disabled: !canDragPiece,
     data: { piece, square },
   });
+
+  // Check if the piece is part of the last move "to"
+  const isLastMoveTo = lastMove?.to === square;
 
   return (
     <img
@@ -30,7 +33,8 @@ const DraggablePiece = memo(function DraggablePiece({
         ${
           canDragPiece ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'
         }
-        ${isDragging ? 'opacity-0' : 'opacity-100'}`}
+        ${isDragging ? 'opacity-0' : 'opacity-100'}
+        ${isLastMoveTo && lastMove.isPending ? 'animate-pulse' : ''}`}
       alt={`${piece.color}${piece.type}`}
       draggable={false}
       {...listeners}

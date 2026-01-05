@@ -6,6 +6,8 @@ export interface Player {
   profilePictureUrl: string;
   secondsLeft: number;
   elo: number;
+  startingElo: number;
+  eloDelta: number;
 }
 
 export interface MatchResult {
@@ -44,7 +46,6 @@ export interface MatchState {
   status: 'IN_PROGRESS' | 'FINISHED';
   whitePlayer: Player;
   blackPlayer: Player;
-  yourColor: Color;
   lastMove: MoveRecord | null;
   deadlineForNextMove: Date | null;
   moveNumber: number;

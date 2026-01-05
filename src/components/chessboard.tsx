@@ -35,6 +35,9 @@ const measuringConfig = {
 function Chessboard() {
   const { matchState, color, publishMove: onMove } = useMatch();
   const { boardSize, containerRef } = useBoardSize();
+
+  const playerColor: Color = color === 'BLACK' ? 'b' : 'w';
+
   const {
     game,
     selectedSquare,
@@ -49,6 +52,7 @@ function Chessboard() {
     cancelPromotion,
   } = useChessGame({
     matchState,
+    playerColor,
     onMove,
   });
 
@@ -60,7 +64,6 @@ function Chessboard() {
 
   const [activePiece, setActivePiece] = useState<Piece | null>(null);
 
-  const playerColor: Color = color === 'BLACK' ? 'b' : 'w';
   const board = game.board();
   const squareSize = boardSize / 8;
 
@@ -112,9 +115,8 @@ function Chessboard() {
       possibleMoves,
       lastMove,
       squareSize,
-      handleSquareClick: (square: Square) =>
-        originalHandleSquareClick(square, playerColor),
-      canDrag: (square: Square) => originalCanDrag(square, playerColor),
+      handleSquareClick: originalHandleSquareClick,
+      canDrag: originalCanDrag,
       isPossibleMove: (square: Square) => possibleMovesSet.has(square),
       isLastMoveSquare: (square: Square) =>
         lastMove?.from === square || lastMove?.to === square,

@@ -18,6 +18,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { EloChange } from './elo-change';
 
 function getGameOverMessage(
   matchResult: MatchResult,
@@ -159,6 +160,12 @@ function getGameOverMessage(
 function GameOverDialog() {
   const { matchState, color } = useMatch();
 
+  const isAnyPlayerAi =
+    matchState?.whitePlayer.isAi || matchState?.blackPlayer.isAi;
+
+  const player =
+    color === 'WHITE' ? matchState?.whitePlayer : matchState?.blackPlayer;
+
   const didPlayerWin =
     (color === 'WHITE' && matchState?.matchResult?.winner === 'WHITE') ||
     (color === 'BLACK' && matchState?.matchResult?.winner === 'BLACK');
@@ -198,6 +205,11 @@ function GameOverDialog() {
             {messageContent.title}
           </h2>
         </div>
+        {!isAnyPlayerAi && (
+          <>
+            <EloChange player={player} />
+          </>
+        )}
         <DialogDescription className="text-foreground text-sm">
           {messageContent.message}
         </DialogDescription>
