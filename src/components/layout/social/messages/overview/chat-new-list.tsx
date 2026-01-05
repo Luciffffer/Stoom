@@ -1,5 +1,5 @@
 import { ChatCard } from '@/components/layout/social/messages/overview/chat-card.tsx';
-import type { ChatUser } from '@/model/chat/ChatUser.ts';
+import type { ChatUser } from '@/model/chat/chatUser.ts';
 import type { Friend } from '@/model/friend.ts';
 import { useSendMessage } from '@/hooks/chat/use-send-message.ts';
 

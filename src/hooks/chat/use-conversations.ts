@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { conversationQueries } from '@/api/queries/conversation.ts';
 import { conversationKey } from '@/api/keys/conversation.ts';
 import { conversationMutations } from '@/api/mutations/conversation.ts';
-import type { MessagesResponse } from '@/model/chat/messagesResponse.tsx';
+import type { MessagesResponse } from '@/model/chat/messagesResponse.ts';
 import { getMessagesByConversationId } from '@/services/communication/chatService.ts';
 import type { Message } from '@/model/chat/message.ts';
 import { useCallback, useState } from 'react';

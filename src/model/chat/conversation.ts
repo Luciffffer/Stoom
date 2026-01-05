@@ -1,4 +1,4 @@
-import type { ChatUser } from '@/model/chat/ChatUser.ts';
+import type { ChatUser } from '@/model/chat/chatUser.ts';
 
 export type ConversationType = 'DIRECT' | 'GROUP' | 'AIBOT';
 

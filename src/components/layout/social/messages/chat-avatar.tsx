@@ -1,6 +1,6 @@
 import { Avatar, AvatarFallback } from '@/components/ui/avatar.tsx';
 import { AvatarImage } from '@radix-ui/react-avatar';
-import type { ChatUser } from '@/model/chat/ChatUser.ts';
+import type { ChatUser } from '@/model/chat/chatUser.ts';
 import type { ConversationType } from '@/model/chat/conversation.ts';
 import UserAvatar from '@/components/layout/user-avatar.tsx';
 

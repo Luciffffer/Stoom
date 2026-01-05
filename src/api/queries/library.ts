@@ -4,7 +4,7 @@ import { libraryKeys } from '@/api/keys/library.ts';
 import {
   type LibrarySearchParams,
   searchLibrary,
-} from '@/services/library/LibraryService.ts';
+} from '@/services/library/libraryService.ts';
 
 export const libraryQueries = {
   search: (

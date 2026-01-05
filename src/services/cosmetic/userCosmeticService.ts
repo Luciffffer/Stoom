@@ -1,5 +1,5 @@
 import api from '@/lib/api.ts';
-import type { UserCosmetic } from '@/model/UserCosmetic.ts';
+import type { UserCosmetic } from '@/model/userCosmetic.ts';
 
 export async function createUserCosmetic(
   cosmeticId: string,

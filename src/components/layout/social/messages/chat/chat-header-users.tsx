@@ -4,7 +4,7 @@ import type {
   ConversationType,
 } from '@/model/chat/conversation.ts';
 import { getOtherParticipant } from '@/lib/chat-helpers.ts';
-import type { ChatUser } from '@/model/chat/ChatUser.ts';
+import type { ChatUser } from '@/model/chat/chatUser.ts';
 import { ChatAvatar } from '@/components/layout/social/messages/chat-avatar.tsx';
 
 interface ChatHeaderUsersProps {

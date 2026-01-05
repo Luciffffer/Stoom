@@ -1,4 +1,4 @@
-import type { LibrarySearchParams } from '@/services/library/LibraryService.ts';
+import type { LibrarySearchParams } from '@/services/library/libraryService.ts';
 import { useContext } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
 import { useQuery } from '@tanstack/react-query';
