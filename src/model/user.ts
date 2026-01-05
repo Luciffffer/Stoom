@@ -30,3 +30,14 @@ export type Profile = {
   achievementsVisibility: 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
   favouritesVisibility: 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
 };
+
+export type RelationshipStatus = 'NONE' | 'FRIEND' | 'REQUEST_SENT' | 'REQUEST_RECEIVED';
+
+export type SearchUser = {
+  id: string;
+  username: string;
+  avatarUrl?: string;
+  avatarFrameUrl?: string;
+  relationshipStatus: RelationshipStatus;
+  friendRequestId?: string;
+};
