@@ -1,0 +1,14 @@
+# ---------------------------------------------------------------------------
+# Ollama with embedded initialization script
+# ---------------------------------------------------------------------------
+FROM ollama/ollama:latest
+
+# Copy your init script
+COPY ollama-init.sh /ollama-init.sh
+
+# Make it executable
+RUN chmod +x /ollama-init.sh
+
+# Run Ollama, then your init script
+ENTRYPOINT ["/bin/bash", "-c"]
+CMD ["ollama serve & until ollama list >/dev/null 2>&1; do sleep 2; done && /ollama-init.sh && wait"]

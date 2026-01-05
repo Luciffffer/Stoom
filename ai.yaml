@@ -1,5 +1,10 @@
 name: stoom-ai
 
+# This is the AI teams domain.
+# I did my best to get everything up and running, but the setup is quite complex.
+# I barely know why everything is needed, so I think it wouldn't be wise for me to write documentation on it.
+# Go fight the AI team for that.
+
 services:
   # AI Player
   ai-service:
@@ -19,6 +24,27 @@ services:
     networks:
       - backend
 
+  # Ollama
+  ollama:
+    build:
+      context: ./init-scripts/ollama
+      dockerfile: Dockerfile.ollama
+    container_name: ollama
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    volumes:
+      - ./ollama:/root/.ollama
+    healthcheck:
+      test: ['CMD', 'ollama', 'list']
+      interval: 20s
+      timeout: 10s
+      retries: 15
+      start_period: 120s
+    networks:
+      - backend
+
+  # Postgres for AI services
   ai-postgres:
     image: pgvector/pgvector:pg18
     container_name: ai-postgres
@@ -28,6 +54,8 @@ services:
     volumes:
         - ./ai-postgres:/var/lib/postgresql
         - ./init-scripts/sql/init-ai.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    ports:
+      - "5433:5432"
     healthcheck:
         test:
             [
