@@ -6,6 +6,8 @@ export interface Player {
   profilePictureUrl: string;
   secondsLeft: number;
   elo: number;
+  startingElo: number;
+  eloDelta: number;
 }
 
 export interface MatchResult {
