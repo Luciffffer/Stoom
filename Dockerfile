@@ -1,32 +1,13 @@
-# --- BUILD STAGE ---
-FROM eclipse-temurin:21-jdk AS builder
-
-# Set working directory
-WORKDIR /app
-
-# Copy necessary files for dependency resolution
-COPY build.gradle.kts settings.gradle.kts gradle.properties gradlew ./
-COPY gradle gradle
-
-# Resolve dependencies
-RUN chmod +x ./gradlew && ./gradlew dependencies --no-daemon
-
-# Copy the rest of the source code
-COPY src src
-
-# Build the application
-RUN ./gradlew clean bootJar --no-daemon -x test
-
-# --- RUN STAGE ---
+# Use a lightweight JRE image for running the application
 FROM eclipse-temurin:21-jre
 
-# Set work directory
+# Set the working directory
 WORKDIR /app
 
-# Copy built jar
-COPY --from=builder /app/build/libs/*.jar app.jar
+# The JAR file is expected to be in the build/libs directory (from CI artifacts)
+COPY build/libs/*.jar app.jar
 
-# Expose port 8081
+# Expose the application port
 EXPOSE 8081
 
 # Run the application

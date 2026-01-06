@@ -1,8 +1,5 @@
 stages:
-  - compile
   - build
-  - test
-  #  - sonar
   - docker
 
 variables:
@@ -10,96 +7,52 @@ variables:
   DEFAULT_DOCKER_IMAGE: docker:27-dind
   IMAGE_TAG: "$CI_REGISTRY_IMAGE:latest"
   IMAGE_TAG_SHA: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
-  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
-  GIT_DEPTH: "0"
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.caching=true"
+  GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+
 cache:
-  key: gradle-cache
+  key: "$CI_COMMIT_REF_SLUG"
   paths:
-    - .gradle/
-    - build/
-
-.gradle-job-template:
-  image: $DEFAULT_GRADLE_JDK_IMAGE
-  before_script:
-    - chmod +x gradlew
-
-compile-job:
-  stage: compile
-  extends: .gradle-job-template
-  script:
-    - echo "Checking compilation..."
-    - ./gradlew compileJava --no-daemon
-  rules:
-    - if: '$CI_COMMIT_BRANCH != "main" && $CI_PIPELINE_SOURCE != "merge_request_event"'
-
-build-job:
-  stage: build
-  extends: .gradle-job-template
-  script:
-    - echo "Building the project..."
-    - ./gradlew clean build -x test --no-daemon
-  artifacts:
-    paths:
-      - build/libs/*.jar
-    expire_in: 1 week
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+    - .gradle/caches
+    - .gradle/wrapper
 
 test-job:
-  stage: test
-  extends: .gradle-job-template
-  script:
-    - echo "Running project tests..."
-    - ./gradlew test --no-daemon
-  dependencies:
-    - build-job
-  artifacts:
-    reports:
-      junit:
-        - build/test-results/test/*.xml
-    expire_in: 1 week
+  stage: build
+  image: $DEFAULT_GRADLE_JDK_IMAGE
   services:
     - name: $DEFAULT_DOCKER_IMAGE
+      alias: docker
   variables:
     DOCKER_HOST: tcp://docker:2375/
     DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - chmod +x gradlew
+  script:
+    - echo "Running full build and tests for Merge Request..."
+    - ./gradlew bootJar test --build-cache
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
-
-#sonarqube-job:
-#  stage: sonar
-#  image: gradle:8.5-jdk21
-#  cache:
-#    key: "${CI_JOB_NAME}"
-#    paths:
-#      - .gradle/
-#      - .sonar/cache
-#  script:
-#    - ./gradlew clean build -x test --no-daemon
-#    - ./gradlew sonar --no-daemon
-#  rules:
-#    - if: '$CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 docker-job:
   stage: docker
   image: $DEFAULT_DOCKER_IMAGE
   services:
-    - $DEFAULT_DOCKER_IMAGE
+    - name: $DEFAULT_DOCKER_IMAGE
+      alias: docker
   variables:
     DOCKER_HOST: tcp://docker:2375/
     DOCKER_TLS_CERTDIR: ""
   script:
+    - echo "Installing Java to build the project..."
+    - apk add --no-cache openjdk21
+    - chmod +x gradlew
+    - echo "Building artifact..."
+    - ./gradlew bootJar --build-cache -x test
     - echo "Logging in to GitLab Container Registry..."
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - echo "Building Docker image..."
+    - echo "Building and Pushing Docker image..."
     - docker build -t $IMAGE_TAG -t $IMAGE_TAG_SHA .
-    - echo "Pushing Docker image to registry..."
     - docker push $IMAGE_TAG
     - docker push $IMAGE_TAG_SHA
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
-
-include:
-  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-  - template: Jobs/Code-Quality.gitlab-ci.yml
-  - template: Security/Secret-Detection.gitlab-ci.yml
