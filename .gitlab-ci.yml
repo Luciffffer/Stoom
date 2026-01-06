@@ -30,7 +30,8 @@ test-job:
   script:
     - echo "Running full build and tests for Merge Request..."
     - ./gradlew bootJar test --build-cache
-
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 docker-job:
   stage: docker
@@ -53,3 +54,5 @@ docker-job:
     - docker build -t $IMAGE_TAG -t $IMAGE_TAG_SHA .
     - docker push $IMAGE_TAG
     - docker push $IMAGE_TAG_SHA
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
