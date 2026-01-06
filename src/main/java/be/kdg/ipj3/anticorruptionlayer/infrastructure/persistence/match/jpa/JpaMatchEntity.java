@@ -42,8 +42,8 @@ public class JpaMatchEntity {
     @Column(nullable = false)
     private Instant startedAt;
 
-//    @Column(nullable = true)
-//    private Instant lastMoveAt;
+    @Column(nullable = false)
+    private Instant lastActivityAt;
 
     @Column(nullable = true)
     private Instant endedAt;
@@ -56,7 +56,7 @@ public class JpaMatchEntity {
             final MatchStatus status,
             final JpaMatchResultEmbeddable result,
             final Instant startedAt,
-//        final Instant lastMoveAt,
+            final Instant lastActivityAt,
             final Instant endedAt,
             final UUID whitePlayerId,
             final UUID blackPlayerId
@@ -65,7 +65,7 @@ public class JpaMatchEntity {
         this.status = status;
         this.result = result;
         this.startedAt = startedAt;
-//        this.lastMoveAt = lastMoveAt;
+        this.lastActivityAt = lastActivityAt;
         this.endedAt = endedAt;
         this.whitePlayerId = whitePlayerId;
         this.blackPlayerId = blackPlayerId;
@@ -89,6 +89,7 @@ public class JpaMatchEntity {
                 match.getStatus(),
                 match.getResult() != null ? JpaMatchResultEmbeddable.fromDomain(match.getResult()) : null,
                 match.getStartedAt(),
+                match.getLastActivityAt(),
                 match.getEndedAt(),
                 match.getWhitePlayerId() != null ? match.getWhitePlayerId().value() : null,
                 match.getBlackPlayerId() != null ? match.getBlackPlayerId().value() : null
@@ -103,6 +104,7 @@ public class JpaMatchEntity {
                 status,
                 result != null ? result.toDomain() : null,
                 startedAt,
+                lastActivityAt,
                 endedAt,
                 players.stream().map(UserId::new).toList(),
                 whitePlayerId != null ? new UserId(whitePlayerId) : null,

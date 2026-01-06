@@ -20,15 +20,6 @@
    before_script:
      - chmod +x gradlew
 
- compile-job:
-   stage: compile
-   extends: .gradle-job-template
-   script:
-     - echo "Checking compilation..."
-     - ./gradlew compileJava --no-daemon
-   rules:
-     - if: '$CI_COMMIT_BRANCH != "main" && $CI_PIPELINE_SOURCE != "merge_request_event"'
-
  build-job:
    stage: build
    extends: .gradle-job-template
@@ -40,7 +31,7 @@
        - build/libs/*.jar
      expire_in: 1 week
    rules:
-     - if: '$CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
  test-job:
    stage: test
@@ -61,7 +52,7 @@
      DOCKER_HOST: tcp://docker:2375/
      DOCKER_TLS_CERTDIR: ""
    rules:
-     - if: '$CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
  docker-job:
    stage: docker

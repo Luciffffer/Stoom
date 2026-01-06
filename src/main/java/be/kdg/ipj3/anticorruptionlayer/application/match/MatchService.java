@@ -24,6 +24,9 @@ public class MatchService {
     private final DomainEventPublisher domainEventPublisher;
     private final ApplicationEventPublisher applicationEventPublisher;
 
+    @org.springframework.beans.factory.annotation.Value("${service.match.inactivity-timeout-min:30}")
+    private int inactivityTimeoutMin;
+
     public MatchService(
             final MatchRepository matchRepository, final DomainEventPublisher domainEventPublisher, final ApplicationEventPublisher applicationEventPublisher
     ) {
@@ -58,6 +61,8 @@ public class MatchService {
                 .orElseThrow(() -> new NotFoundException("Match not found"));
 
         match.updatePlayers(whitePlayer, blackPlayer);
+
+        match.recordActivity(timestamp.toInstant());
 
         if (match.hasIntegrityViolation()) {
             log.warn("Integrity issue detected in match {}", matchId);
@@ -113,6 +118,50 @@ public class MatchService {
         domainEventPublisher.publishEvents(match);
 
         log.info("Match {} finished with reason {}", matchId, match.getResult().reason());
+    }
+
+    public void recordActivity(MatchId matchId, UserId whitePlayerId, UserId blackPlayerId, Timestamp timestamp) {
+        log.debug("Recording activity for match {} at {}", matchId, timestamp);
+        Match match = matchRepository.findById(matchId)
+                .orElseThrow(() -> new NotFoundException("Match not found"));
+
+        if (!match.validatePlayers(whitePlayerId, blackPlayerId)) {
+            log.error("Rejecting activity recording for match {}: Player ID mismatch. Expected white: {}, black: {}. Received white: {}, black: {}",
+                    matchId, match.getWhitePlayerId(), match.getBlackPlayerId(), whitePlayerId, blackPlayerId);
+            return;
+        }
+
+        match.recordActivity(timestamp.toInstant());
+        matchRepository.save(match);
+    }
+
+    public void recordActivity(MatchId matchId, UserId playerId, Timestamp timestamp) {
+        log.debug("Recording activity for player {} in match {} at {}", playerId, matchId, timestamp);
+        Match match = matchRepository.findById(matchId)
+                .orElseThrow(() -> new NotFoundException("Match not found"));
+
+        if (!match.hasPlayer(playerId)) {
+            log.error("Rejecting activity recording for match {}: Player {} is not part of this match.", matchId, playerId);
+            return;
+        }
+
+        match.recordActivity(timestamp.toInstant());
+        matchRepository.save(match);
+    }
+
+    public void processTimeouts() {
+        log.debug("Checking for timed out matches (threshold: {} min)", inactivityTimeoutMin);
+        java.time.Instant timeoutThreshold = java.time.Instant.now().minus(inactivityTimeoutMin, java.time.temporal.ChronoUnit.MINUTES);
+
+        matchRepository.findAllByStatus(MatchStatus.IN_PROGRESS).stream()
+                .filter(match -> match.getLastActivityAt().isBefore(timeoutThreshold))
+                .forEach(match -> {
+                    log.info("Timing out match {} due to inactivity for {} minutes (last activity: {})",
+                            match.getId(), inactivityTimeoutMin, match.getLastActivityAt());
+                    match.timeout();
+                    matchRepository.save(match);
+                    domainEventPublisher.publishEvents(match);
+                });
     }
 }
 

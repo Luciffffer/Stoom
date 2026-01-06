@@ -68,6 +68,9 @@ service:
   game-server:
     url: ${GAME_SERVER_URL:http://localhost:8080}
     frontend-url: ${FRONTEND_MOUNT_URL:http://localhost:3333/game}
+  match:
+    inactivity-timeout-min: ${MATCH_INACTIVITY_TIMEOUT_MIN:30}
+    timeout-check-interval-ms: ${MATCH_TIMEOUT_CHECK_INTERVAL_MS:60000}
 
 
 

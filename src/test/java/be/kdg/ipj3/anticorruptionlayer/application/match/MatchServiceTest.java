@@ -15,7 +15,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 
+import org.springframework.test.util.ReflectionTestUtils;
+
 import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -39,6 +43,11 @@ class MatchServiceTest {
 
     @InjectMocks
     private MatchService matchService;
+
+    @BeforeEach
+    void setUp() {
+        ReflectionTestUtils.setField(matchService, "inactivityTimeoutMin", 30);
+    }
 
     @Test
     void shouldSaveAndPublishEventsWhenUpdatingMatch() {
@@ -74,10 +83,6 @@ class MatchServiceTest {
     }
 
     private final String gameId = "game-789";
-
-    @BeforeEach
-    void setUp() {
-    }
 
     @Test
     void shouldPublishAchievementUnlockedEvent() {
@@ -183,5 +188,54 @@ class MatchServiceTest {
 
         verify(matchRepository, never()).save(any());
         verify(domainEventPublisher, never()).publishEvents(any());
+    }
+
+    @Test
+    void shouldTimeoutInactiveMatches() {
+        // Arrange
+        UserId whitePlayer = new UserId(UUID.randomUUID());
+        UserId blackPlayer = new UserId(UUID.randomUUID());
+
+        MatchId timeoutId = new MatchId(UUID.randomUUID());
+        Instant fortyMinsAgo = Instant.now().minus(40, ChronoUnit.MINUTES);
+        Match timeoutMatch = new Match(
+                timeoutId,
+                MatchStatus.IN_PROGRESS,
+                null,
+                fortyMinsAgo,
+                fortyMinsAgo,
+                null,
+                List.of(whitePlayer, blackPlayer),
+                whitePlayer,
+                blackPlayer
+        );
+
+        MatchId activeId = new MatchId(UUID.randomUUID());
+        Instant tenMinsAgo = Instant.now().minus(10, ChronoUnit.MINUTES);
+        Match activeMatch = new Match(
+                activeId,
+                MatchStatus.IN_PROGRESS,
+                null,
+                tenMinsAgo,
+                tenMinsAgo,
+                null,
+                List.of(whitePlayer, blackPlayer),
+                whitePlayer,
+                blackPlayer
+        );
+
+        given(matchRepository.findAllByStatus(MatchStatus.IN_PROGRESS))
+                .willReturn(List.of(timeoutMatch, activeMatch));
+
+        // Act
+        matchService.processTimeouts();
+
+        // Assert
+        assertEquals(MatchStatus.ABORTED, timeoutMatch.getStatus(), "Inactive match should be aborted");
+        assertEquals(MatchStatus.IN_PROGRESS, activeMatch.getStatus(), "Recent match should remain in progress");
+
+        verify(matchRepository, times(1)).save(timeoutMatch);
+        verify(domainEventPublisher, times(1)).publishEvents(timeoutMatch);
+        verify(matchRepository, never()).save(activeMatch);
     }
 }
