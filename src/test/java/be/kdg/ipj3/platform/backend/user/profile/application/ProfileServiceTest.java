@@ -61,7 +61,7 @@ class ProfileServiceTest {
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
-        String expectedPath = "avatars/" + userId.id() + ".jpg";
+        String expectedPathRegex = "avatars/" + userId.id() + "_\\d+\\.jpg";
 
         // Act
         sut.updateAvatar(userId, file);
@@ -69,12 +69,12 @@ class ProfileServiceTest {
         // Assert
         verify(publicFileManager).uploadFile(
                 any(),
-                eq(expectedPath),
+                matches(expectedPathRegex),
                 eq("image/jpeg")
         );
         verify(publicFileManager, never()).deleteFile(anyString());
         verify(userRepository).save(argThat(u ->
-                u.getProfile().getAvatarPath().equals(expectedPath)
+                u.getProfile().getAvatarPath().matches(expectedPathRegex)
         ));
     }
 
@@ -96,16 +96,16 @@ class ProfileServiceTest {
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
-        String expectedPath = "avatars/" + userId.id() + ".png";
+        String expectedPathRegex = "avatars/" + userId.id() + "_\\d+\\.png";
 
         // Act
         sut.updateAvatar(userId, file);
 
         // Assert
         verify(publicFileManager).deleteFile(oldAvatarPath);
-        verify(publicFileManager).uploadFile(any(), eq(expectedPath), eq("image/png"));
+        verify(publicFileManager).uploadFile(any(), matches(expectedPathRegex), eq("image/png"));
         verify(userRepository).save(argThat(u ->
-                u.getProfile().getAvatarPath().equals(expectedPath)
+                u.getProfile().getAvatarPath().matches(expectedPathRegex)
         ));
     }
 
@@ -114,6 +114,7 @@ class ProfileServiceTest {
     void shouldThrowExceptionWhenFileTypeIsInvalid() {
         // Arrange
         UserId userId = UserId.create();
+        User user = User.create(userId, new Email("test@kdg.be"), new Username("test"), new Name("Test", "User"), 100);
 
         MockMultipartFile file = new MockMultipartFile(
                 "avatar",
@@ -121,6 +122,8 @@ class ProfileServiceTest {
                 null,
                 "malicious-data".getBytes()
         );
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         // Act & Assert
         assertThrows(InvalidFileTypeException.class, () -> {
@@ -134,10 +137,13 @@ class ProfileServiceTest {
     void shouldThrowImageUploadExceptionWhenUploadFails() throws IOException {
         // Arrange
         UserId userId = UserId.create();
+        User user = User.create(userId, new Email("test@kdg.be"), new Username("test"), new Name("Test", "User"), 100);
 
         MultipartFile file = mock(MultipartFile.class);
         when(file.getContentType()).thenReturn("image/jpeg");
         when(file.getBytes()).thenThrow(new IOException("Disk error"));
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         // Act & Assert
         assertThrows(ImageUploadException.class, () -> {
@@ -181,57 +187,105 @@ class ProfileServiceTest {
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
-        String expectedPath = "banners/" + userId.id() + ".jpg";
+                String expectedPathRegex = "banners/" + userId.id() + "_\\d+\\.jpg";
 
-        // Act
-        sut.updateBanner(userId, file);
+        
 
-        // Assert
-        verify(publicFileManager).uploadFile(
-                any(),
-                eq(expectedPath),
-                eq("image/jpeg")
-        );
-        verify(publicFileManager, never()).deleteFile(anyString());
-        verify(userRepository).save(argThat(u ->
-                u.getProfile().getBannerPath().equals(expectedPath)
-        ));
-    }
+                // Act
 
-    @Test
-    void shouldReplaceBannerAndDeleteOldFileWhenUserAlreadyHasOne() {
-        // Arrange
-        UserId userId = UserId.create();
-        String oldBannerPath = "profiles/1111/banner.png";
-        Profile existingProfile = new Profile("avatar", "bio", oldBannerPath, Visibility.PUBLIC, Visibility.PUBLIC, NotificationPreferences.defaultSettings());
-        User user = new User(userId, new Email("alice@kdg.be"), new Username("alicev"), new Name("Alice", "Ve"), existingProfile, 100);
+                sut.updateBanner(userId, file);
 
-        MockMultipartFile file = new MockMultipartFile(
-                "banner",
-                "newBanner.png",
-                "image/png",
-                "new-data".getBytes()
-        );
+        
 
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+                // Assert
 
-        String expectedPath = "banners/" + userId.id() + ".png";
+                verify(publicFileManager).uploadFile(
 
-        // Act
-        sut.updateBanner(userId, file);
+                        any(),
 
-        // Assert
-        verify(publicFileManager).deleteFile(oldBannerPath);
-        verify(publicFileManager).uploadFile(any(), eq(expectedPath), eq("image/png"));
-        verify(userRepository).save(argThat(u ->
-                u.getProfile().getBannerPath().equals(expectedPath)
-        ));
-    }
+                        matches(expectedPathRegex),
+
+                        eq("image/jpeg")
+
+                );
+
+                verify(publicFileManager, never()).deleteFile(anyString());
+
+                verify(userRepository).save(argThat(u ->
+
+                        u.getProfile().getBannerPath().matches(expectedPathRegex)
+
+                ));
+
+            }
+
+        
+
+        
+
+            @Test
+
+            void shouldReplaceBannerAndDeleteOldFileWhenUserAlreadyHasOne() {
+
+                // Arrange
+
+                UserId userId = UserId.create();
+
+                String oldBannerPath = "profiles/1111/banner.png";
+
+                Profile existingProfile = new Profile("avatar", "bio", oldBannerPath, Visibility.PUBLIC, Visibility.PUBLIC, NotificationPreferences.defaultSettings());
+
+                User user = new User(userId, new Email("alice@kdg.be"), new Username("alicev"), new Name("Alice", "Ve"), existingProfile, 100);
+
+        
+
+                MockMultipartFile file = new MockMultipartFile(
+
+                        "banner",
+
+                        "newBanner.png",
+
+                        "image/png",
+
+                        "new-data".getBytes()
+
+                );
+
+        
+
+                when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        
+
+                String expectedPathRegex = "banners/" + userId.id() + "_\\d+\\.png";
+
+        
+
+                // Act
+
+                sut.updateBanner(userId, file);
+
+        
+
+                // Assert
+
+                verify(publicFileManager).deleteFile(oldBannerPath);
+
+                verify(publicFileManager).uploadFile(any(), matches(expectedPathRegex), eq("image/png"));
+
+                verify(userRepository).save(argThat(u ->
+
+                        u.getProfile().getBannerPath().matches(expectedPathRegex)
+
+                ));
+
+            }
 
     @Test
     void shouldThrowExceptionWhenBannerFileTypeIsInvalid() {
         // Arrange
         UserId userId = UserId.create();
+        User user = User.create(userId, new Email("test@kdg.be"), new Username("test"), new Name("Test", "User"), 100);
 
         MockMultipartFile file = new MockMultipartFile(
                 "banner",
@@ -239,6 +293,8 @@ class ProfileServiceTest {
                 null,
                 "malicious-data".getBytes()
         );
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         // Act & Assert
         assertThrows(InvalidFileTypeException.class, () -> {
@@ -252,10 +308,13 @@ class ProfileServiceTest {
     void shouldThrowImageUploadExceptionWhenBannerUploadFails() throws IOException {
         // Arrange
         UserId userId = UserId.create();
+        User user = User.create(userId, new Email("test@kdg.be"), new Username("test"), new Name("Test", "User"), 100);
 
         MultipartFile file = mock(MultipartFile.class);
         when(file.getContentType()).thenReturn("image/jpeg");
         when(file.getBytes()).thenThrow(new IOException("Disk error"));
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         // Act & Assert
         assertThrows(ImageUploadException.class, () -> {

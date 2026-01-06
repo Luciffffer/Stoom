@@ -38,12 +38,13 @@ public class ProfileService {
 
     public User updateAvatar(UserId userId, MultipartFile file) {
         log.debug("Updating avatar for user with id {}", userId.id());
+        User user = findUserOrThrow(userId);
+        String oldPath = user.getProfile().getAvatarPath();
+
         String filePath = saveFile(userId, file, "avatars/");
 
-        User user = findUserOrThrow(userId);
-
-        if (user.getProfile().getAvatarPath() != null && !user.getProfile().getAvatarPath().isBlank()) {
-            publicFileManager.deleteFile(user.getProfile().getAvatarPath());
+        if (oldPath != null && !oldPath.isBlank() && !oldPath.equals(filePath)) {
+            publicFileManager.deleteFile(oldPath);
         }
 
         user.addProfilePicturePath(filePath);
@@ -56,12 +57,13 @@ public class ProfileService {
 
     public User updateBanner(UserId userId, MultipartFile file) {
         log.debug("Updating banner for user with id {}", userId.id());
+        User user = findUserOrThrow(userId);
+        String oldPath = user.getProfile().getBannerPath();
+
         String filePath = saveFile(userId, file, "banners/");
 
-        User user = findUserOrThrow(userId);
-
-        if (user.getProfile().getBannerPath() != null && !user.getProfile().getBannerPath().isBlank()) {
-            publicFileManager.deleteFile(user.getProfile().getBannerPath());
+        if (oldPath != null && !oldPath.isBlank() && !oldPath.equals(filePath)) {
+            publicFileManager.deleteFile(oldPath);
         }
 
         user.addBannerPicturePath(filePath);
@@ -142,7 +144,7 @@ public class ProfileService {
 
     private static String buildImagePath(UserId userId, String contentType, String pathPrefix) {
         String extension = getImageFileExtension(contentType);
-        return pathPrefix + userId.id() + extension;
+        return pathPrefix + userId.id() + "_" + System.currentTimeMillis() + extension;
     }
 
     private static String getImageFileExtension(String contentType) {
