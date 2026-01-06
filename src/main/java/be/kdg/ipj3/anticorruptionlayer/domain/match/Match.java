@@ -25,6 +25,7 @@ public class Match extends be.kdg.ipj3.anticorruptionlayer.domain.AggregateRoot 
     private MatchStatus status;
 
     private Instant startedAt;
+    private Instant lastActivityAt;
     private Instant endedAt;
 
     public Match(
@@ -32,6 +33,7 @@ public class Match extends be.kdg.ipj3.anticorruptionlayer.domain.AggregateRoot 
             final MatchStatus status,
             final MatchResult result,
             final Instant startedAt,
+            final Instant lastActivityAt,
             final Instant endedAt,
             final List<UserId> players,
             final UserId whitePlayerId,
@@ -41,6 +43,7 @@ public class Match extends be.kdg.ipj3.anticorruptionlayer.domain.AggregateRoot 
         this.status = status;
         this.result = result;
         this.startedAt = startedAt;
+        this.lastActivityAt = lastActivityAt;
         this.endedAt = endedAt;
         this.players = players;
         this.whitePlayerId = whitePlayerId;
@@ -49,11 +52,13 @@ public class Match extends be.kdg.ipj3.anticorruptionlayer.domain.AggregateRoot 
 
 
     public static Match start(MatchId matchId, List<UserId> users) {
+        var now = Instant.now();
         var match = new Match(
                 matchId,
                 MatchStatus.IN_PROGRESS,
                 null,
-                Instant.now(),
+                now,
+                now,
                 null,
                 users,
                 null,
@@ -85,8 +90,18 @@ public class Match extends be.kdg.ipj3.anticorruptionlayer.domain.AggregateRoot 
         return startedAt;
     }
 
+    public Instant getLastActivityAt() {
+        return lastActivityAt;
+    }
+
     public Instant getEndedAt() {
         return endedAt;
+    }
+
+    public void recordActivity(Instant activityTime) {
+        if (this.lastActivityAt == null || activityTime.isAfter(this.lastActivityAt)) {
+            this.lastActivityAt = activityTime;
+        }
     }
 
     public boolean hasPlayer(UserId userId) {
@@ -183,6 +198,26 @@ public class Match extends be.kdg.ipj3.anticorruptionlayer.domain.AggregateRoot 
     }
 
     public boolean validatePlayers(UserId whitePlayerId, UserId blackPlayerId) {
+        if (this.whitePlayerId == null || this.blackPlayerId == null) {
+            return false;
+        }
         return this.whitePlayerId.equals(whitePlayerId) && this.blackPlayerId.equals(blackPlayerId);
+    }
+
+    public void timeout() {
+        if (this.status != MatchStatus.IN_PROGRESS) {
+            throw new IllegalStateException("Match is not in progress");
+        }
+        this.result = MatchResult.draw();
+        this.status = MatchStatus.ABORTED;
+        this.endedAt = Instant.now();
+
+        this.addDomainEvent(new MatchFinishedEvent(this.id,
+                this.result,
+                this.startedAt,
+                this.endedAt,
+                this.whitePlayerId,
+                this.blackPlayerId
+        ));
     }
 }

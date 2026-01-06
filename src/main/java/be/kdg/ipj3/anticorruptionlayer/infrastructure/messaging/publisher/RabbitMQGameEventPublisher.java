@@ -129,14 +129,18 @@ public class RabbitMQGameEventPublisher implements GameEventPublisher {
     private List<GameFinishedMessage.UserResult> buildUserResults(MatchFinishedEvent event) {
         var results = new ArrayList<GameFinishedMessage.UserResult>();
 
-        var isDraw = event.getResult().isDraw();
+        if (event.getResult() == null) {
+            log.warn("MatchFinishedEvent for match {} has no result. Defaulting to draw logic.", event.getMatchId());
+        }
+
+        var isDraw = event.getResult() != null && event.getResult().isDraw();
 
         // White player result
         String result = "draw";
 
         if (event.getWhitePlayerId() != null) {
 
-            if (!isDraw) {
+            if (!isDraw && event.getResult() != null) {
                 if (event.getResult().winner() == Color.WHITE) {
                     result = "win";
                 } else {
@@ -154,7 +158,7 @@ public class RabbitMQGameEventPublisher implements GameEventPublisher {
         result = "draw";
 
         if (event.getBlackPlayerId() != null) {
-            if (!isDraw) {
+            if (!isDraw && event.getResult() != null) {
                 if (event.getResult().winner() == Color.BLACK) {
                     result = "win";
                 } else {

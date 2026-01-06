@@ -51,6 +51,11 @@ public class RabbitMQTopology {
     }
 
     @Bean
+    Queue gameMoveMadeQueue() {
+        return QueueBuilder.durable(RabbitMQConstants.GAME_MOVE_MADE_QUEUE).build();
+    }
+
+    @Bean
     Queue gameEndedQueue() {
         return QueueBuilder.durable(RabbitMQConstants.GAME_ENDED_QUEUE).build();
     }
@@ -92,6 +97,14 @@ public class RabbitMQTopology {
                 .bind(gameUpdatedQueue())
                 .to(gameExchange())
                 .with(RabbitMQConstants.GAME_UPDATED);
+    }
+
+    @Bean
+    Binding gameMoveMadeBinding() {
+        return BindingBuilder
+                .bind(gameMoveMadeQueue())
+                .to(gameExchange())
+                .with(RabbitMQConstants.GAME_MOVE_MADE);
     }
 
     @Bean

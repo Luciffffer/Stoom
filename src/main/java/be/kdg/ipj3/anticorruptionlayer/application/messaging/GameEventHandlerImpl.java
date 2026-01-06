@@ -41,6 +41,7 @@ public class GameEventHandlerImpl implements GameEventHandler {
                 whitePlayerId,
                 blackPlayerId,
                 timestamp);
+        matchService.recordActivity(matchId, whitePlayerId, blackPlayerId, timestamp);
     }
 
     @Override
@@ -50,6 +51,12 @@ public class GameEventHandlerImpl implements GameEventHandler {
                 whitePlayerId,
                 blackPlayerId,
                 timestamp);
+        matchService.recordActivity(matchId, whitePlayerId, blackPlayerId, timestamp);
+    }
+
+    @Override
+    public void handleGameMoveMade(MatchId matchId, UserId whitePlayerId, UserId blackPlayerId, Timestamp timestamp) {
+        matchService.recordActivity(matchId, whitePlayerId, blackPlayerId, timestamp);
     }
 
     @Override
@@ -64,6 +71,7 @@ public class GameEventHandlerImpl implements GameEventHandler {
                 playerId,
                 achievementId,
                 timestamp);
+        matchService.recordActivity(matchId, playerId, timestamp);
     }
 
 

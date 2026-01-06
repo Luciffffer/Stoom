@@ -19,5 +19,7 @@ public interface GameEventHandler {
 
     void handleGameUpdated(MatchId matchId, UserId whitePlayerId, UserId blackPlayerId, Timestamp timestamp);
 
+    void handleGameMoveMade(MatchId matchId, UserId whitePlayerId, UserId blackPlayerId, Timestamp timestamp);
+
     void handleGameEnded(MatchId matchId, UserId whitePlayerId, UserId blackPlayerId, GameEndedMessage.EndReason endReason, GameEndedMessage.Winner winner, int totalMoves, String messageType, Timestamp timestamp);
 }

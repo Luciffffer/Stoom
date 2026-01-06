@@ -12,6 +12,7 @@ public class RabbitMQConstants {
     public static final String GAME_CREATED_QUEUE = "acl.match-creation";
     public static final String GAME_ENDED_QUEUE = "acl.game-endings";
     public static final String GAME_UPDATED_QUEUE = "acl.game-updates";
+    public static final String GAME_MOVE_MADE_QUEUE = "acl.game-move-made";
     public static final String ACHIEVEMENT_ACQUIRED_QUEUE = "acl.achievement-acquisition";
     public static final String GAME_QUEUE_NAME = "game.chess";
 
@@ -21,6 +22,7 @@ public class RabbitMQConstants {
     public static final String GAME_ENDED = "game.ended";
     public static final String GAME_UPDATED = "game.player.names.updated";
     public static final String ACHIEVEMENT_ACQUIRED = "achievement.acquired";
+    public static final String GAME_MOVE_MADE = "move.made";
 
     private RabbitMQConstants() {
         // Prevent instantiation

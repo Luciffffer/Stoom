@@ -1,9 +1,6 @@
 package be.kdg.ipj3.anticorruptionlayer.infrastructure.persistence.match;
 
-import be.kdg.ipj3.anticorruptionlayer.domain.match.Match;
-import be.kdg.ipj3.anticorruptionlayer.domain.match.MatchId;
-import be.kdg.ipj3.anticorruptionlayer.domain.match.MatchRepository;
-import be.kdg.ipj3.anticorruptionlayer.domain.match.UserId;
+import be.kdg.ipj3.anticorruptionlayer.domain.match.*;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.persistence.match.jpa.JpaMatchEntity;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.persistence.match.jpa.JpaMatchRepository;
 import org.slf4j.Logger;
@@ -36,6 +33,14 @@ public class DbMatchRepository implements MatchRepository {
     public List<Match> findAll() {
         log.debug("Finding all matches");
         return matches.findAll().stream()
+                .map(JpaMatchEntity::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<Match> findAllByStatus(MatchStatus status) {
+        log.debug("Finding matches by status {}", status);
+        return matches.findByStatus(status).stream()
                 .map(JpaMatchEntity::toDomain)
                 .toList();
     }

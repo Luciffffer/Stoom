@@ -4,6 +4,7 @@ import be.kdg.ipj3.anticorruptionlayer.application.messaging.GameEventHandler;
 import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.Achievement;
 import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.AchievementId;
 import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistrationId;
+import be.kdg.ipj3.anticorruptionlayer.domain.match.Color;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.MatchId;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.UserId;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.RabbitMQConstants;
@@ -89,6 +90,26 @@ public class RabbitMQGameEventConsumer {
 
         } catch (Exception e) {
             log.error("Error processing game updated event: {}", e.getMessage(), e);
+        }
+    }
+
+    @RabbitListener(queues = RabbitMQConstants.GAME_MOVE_MADE_QUEUE)
+    public void onGameMoveMadeEventReceived(MoveMadeMessage message) {
+        try {
+            log.info("RabbitMQ: Received a message on queue {}: {}",
+                    RabbitMQConstants.GAME_MOVE_MADE_QUEUE,
+                    message
+            );
+
+            gameEventHandler.handleGameMoveMade(
+                    new MatchId(message.gameId()),
+                    new UserId(message.whitePlayerId()),
+                    new UserId(message.blackPlayerId()),
+                    message.timestamp()
+            );
+
+        } catch (Exception e) {
+            log.error("Error processing game move made event: {}", e.getMessage(), e);
         }
     }
 
