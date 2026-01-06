@@ -5,7 +5,7 @@ import { toSentenceCase } from '@/lib/strings';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { useContext, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import SecurityContext from '@/context/security/security-context.ts';
 import AchievementsList from '@/components/layout/game/achievements-list';
 import { BuyButton } from '@/components/layout/game/buy-button';
@@ -14,6 +14,7 @@ import { useParams, useSearchParams } from 'react-router';
 import FavouriteButton from '@/components/layout/game/favourite-button.tsx';
 import { OrderConfirmationDialog } from '@/components/layout/order/order-confirmation-dialog.tsx';
 import { Button } from '@/components/ui/button.tsx';
+import { useGamePageView } from '@/hooks/analytics/useGamePageView.ts';
 
 function GameDetail() {
   const { id } = useParams();
@@ -33,6 +34,19 @@ function GameDetail() {
   const orderId = searchParams.get('orderId');
   const [isOrderDialogOpen, setIsOrderDialogOpen] = useState(orderId != null);
   const canShowDialog = loggedInUser && game;
+
+  const { mutate: trackGamePageView } = useGamePageView();
+
+  const hasTrackedView = useRef(false);
+
+  useEffect(() => {
+    if (!isInitialised) return;
+    if (!id) return;
+    if (hasTrackedView.current) return;
+
+    trackGamePageView(id);
+    hasTrackedView.current = true;
+  }, [id, isInitialised, trackGamePageView]);
 
   const { data: ownership, isLoading: isLoadingOwnership } = useQuery({
     ...gameQueries.ownership(id!),
