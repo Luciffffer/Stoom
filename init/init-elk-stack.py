@@ -116,8 +116,8 @@ def import_dashboards(path="/usr/share/kibana/saved_objects"):
                                 continue
                             try:
                                 obj = json.loads(line)
-                                # Behoud dashboard en index-pattern objecten
-                                if obj.get('type') in ('dashboard', 'index-pattern'):
+                                # Alleen dashboard objecten, GEEN index-patterns (die komen uit data_views/)
+                                if obj.get('type') == 'dashboard':
                                     filtered_lines.append(line)
                                 elif 'excludedObjects' in obj or 'exportedCount' in obj:
                                     # Skip metadata regels
