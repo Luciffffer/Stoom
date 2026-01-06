@@ -62,6 +62,8 @@ public class MatchService {
 
         match.updatePlayers(whitePlayer, blackPlayer);
 
+        match.recordActivity(timestamp.toInstant());
+
         if (match.hasIntegrityViolation()) {
             log.warn("Integrity issue detected in match {}", matchId);
         }
@@ -154,8 +156,8 @@ public class MatchService {
         matchRepository.findAllByStatus(MatchStatus.IN_PROGRESS).stream()
                 .filter(match -> match.getLastActivityAt().isBefore(timeoutThreshold))
                 .forEach(match -> {
-                    log.info("Timing out match {} due to inactivity for {} minutes (last activity: {})", 
-                        match.getId(), inactivityTimeoutMin, match.getLastActivityAt());
+                    log.info("Timing out match {} due to inactivity for {} minutes (last activity: {})",
+                            match.getId(), inactivityTimeoutMin, match.getLastActivityAt());
                     match.timeout();
                     matchRepository.save(match);
                     domainEventPublisher.publishEvents(match);

@@ -56,9 +56,7 @@ dependencies {
     testImplementation("org.testcontainers:junit-jupiter")
     testImplementation("org.awaitility:awaitility:4.2.2")
     testImplementation("org.springframework.amqp:spring-rabbit-test")
-    testImplementation("io.cucumber:cucumber-java:7.20.1")
-    testImplementation("io.cucumber:cucumber-spring:7.20.1")
-    testImplementation("io.cucumber:cucumber-junit-platform-engine:7.20.1")
+    runtimeOnly("org.postgresql:postgresql")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
     // Custom integration events library
