@@ -1,35 +1,24 @@
 name: stoom-analytics
 
 services:
-  logstash:
-    build:
-      context: ../data-analytics/logstash
-      args:
-        ELASTIC_VERSION: ${ELASTIC_VERSION:-8.15.1}
-    volumes:
-      - ../data-analytics/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro,Z
-      - ../data-analytics/logstash/pipeline:/usr/share/logstash/pipeline:ro,Z
-    ports:
-      - "5044:5044"
-      - "50000:50000/tcp"
-      - "50000:50000/udp"
-      - "9600:9600"
+  elk-init:
+    container_name: elk-init
+    image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/data-analytics/elk-init:latest
     environment:
       LS_JAVA_OPTS: -Xms256m -Xmx256m
     networks:
       - backend
     depends_on:
       - elasticsearch
-    restart: unless-stopped
+      - kibana
+    restart: "no"
+
 
   elasticsearch:
-    build:
-      context: ../data-analytics/elasticsearch
-      args:
-        ELASTIC_VERSION: ${ELASTIC_VERSION:-8.15.1}
+    container_name: elasticsearch
+    image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/data-analytics/elasticsearch:latest
     volumes:
-      - ../data-analytics/elasticsearch/config/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro,Z
-      - elasticsearch:/usr/share/elasticsearch/data:Z
+      - elasticsearch-data:/usr/share/elasticsearch/data
     ports:
       - "9200:9200"
       - "9300:9300"
@@ -43,12 +32,8 @@ services:
     restart: unless-stopped
 
   kibana:
-    build:
-      context: ../data-analytics/kibana
-      args:
-        ELASTIC_VERSION: ${ELASTIC_VERSION:-8.15.1}
-    volumes:
-      - ../data-analytics/kibana/config/kibana.yml:/usr/share/kibana/config/kibana.yml:ro,Z
+    container_name: kibana
+    image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/data-analytics/kibana:latest
     ports:
       - "5601:5601"
     networks:
@@ -63,4 +48,4 @@ networks:
     name: stoom_network
 
 volumes:
-  elasticsearch:
+  elasticsearch-data:
