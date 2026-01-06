@@ -35,6 +35,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/games").permitAll()
                         .requestMatchers("/api/webhooks/stripe").permitAll()
                         .requestMatchers("/api/games/**").permitAll()
+                        .requestMatchers("/api/analytics/game-view").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/users/**").permitAll()
                         .requestMatchers( "api/ws/**").permitAll().anyRequest().authenticated()
 
