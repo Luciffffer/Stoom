@@ -13,19 +13,62 @@ Docker Compose configuration for running the complete Stoom gaming platform, inc
 
 Start the services in the following order:
 
+### Infrastructure
+
 ```bash
 # 1. Infrastructure (PostgreSQL, RabbitMQ, Keycloak, Redis, Nginx)
 docker compose -f compose.yaml up -d
+```
 
-# 2. Platform (Backend & Frontend)
-docker compose -f platform.yaml up -d
+Please now go into the stripe container logs and copy the provided webhook secret. Add this to your .env file:
 
-# 3. AI Services (AI Player & Chatbot)
+```bash
+STRIPE_WEBHOOK_SECRET=<your-secret>
+```
+
+### AI services
+
+Before starting the AI services, you should create an Ollama account and create an API key. In your .env file set the following variable to your key:
+
+```bash
+OLLAMA_API_KEY=<your-key>
+```
+
+Now you can safely start the AI service.
+
+```bash
+# 2. AI Services (AI Player & Chatbot)
 docker compose -f ai.yaml up -d
+```
 
+Once up and running, go into the Ollama container logs, and follow the signin URL. Give your device permission to access your account.
+
+### Platform
+
+```bash
+# 3. Platform (Backend & Frontend)
+docker compose -f platform.yaml up -d
+```
+
+### Analytics
+
+Execute the following command to clone the `analytics` repository.
+
+```bash
+cd ..
+git clone git@gitlab.com:kdg-ti/integratieproject-j3/teams-25-26/team12/data-analytics.git
+```
+
+Now go back to the `project-config` directory, and start the analytics compose file.
+
+```bash
 # 4. Analytics (Elasticsearch, Logstash, Kibana)
 docker compose -f analytics.yaml up -d
+```
 
+### Games
+
+```bash
 # 5. Games (optional - run as needed)
 docker compose -f tictactoe.yaml up -d
 docker compose -f kdg-chess.yaml up -d
@@ -52,7 +95,7 @@ Platform (`platform.yaml`)
 AI Services (`ai.yaml`)
 
 - **AI Player**: Game-playing AI service
-- **AI Chatbot**: Recommendation system (⚠️ currently has issues with Ollama version compatibility)
+- **AI Chatbot**: Recommendation system
 - **Ollama**: LLM inference engine
 - **AI PostgreSQL**: Separate database with pgvector support
 
@@ -67,12 +110,6 @@ Games
 - **Tic-Tac-Toe** (`tictactoe.yaml`)
 - **KDG Chess** (`kdg-chess.yaml`) 
 - **Blitz Chess** (`chess.yaml`)
-
-## Known Issues
-
-### AI Chatbot
-
-Ollama currently experiences compatibility issues with versions. This means the AI chatbot will start but will not function correctly. This is actively being investigated by the AI team. The AI player functionality is not affected.
 
 ## Main Environment Variables
 
@@ -104,16 +141,14 @@ SENDER_EMAIL=
 SENDGRID_API_KEY=
 
 STRIPE_SECRET_KEY=
-STRIPE_WEBHOOK_SECRET=whsec_d6d0cf573f156a0a7345af91de98edb6b99893112d4c2633fce537480d9cef62
+STRIPE_WEBHOOK_SECRET=
 ```
 
 **Secrets should be asked for or configured in Keycloak.**
 
 ## AI Environment Variables
 
-The setup of the AI chatbot is quite complex. Since, it currently doesn't work, we won't go in to detail.
-
-Once the issue gets resolved, the following env variables should be added to the `.env` file:
+The following env variables should be added to the `.env` file:
 
 ```bash
 # -----------------------------------------------------------------------------

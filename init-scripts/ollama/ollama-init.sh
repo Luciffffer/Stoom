@@ -51,7 +51,7 @@ else
 fi
 
 if [ -n "$OLLAMA_API_KEY" ]; then
-  ollama login --api-key "$OLLAMA_API_KEY"
+  ollama signin
 fi
 
 echo "✨ All models ready"
