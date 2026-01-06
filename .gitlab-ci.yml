@@ -19,7 +19,7 @@ cache:
 
 build-and-test-job:
   stage: build
-  image: $DEFAULT_GRADLE_JDK_IMAGE
+  image: $DEFAULT_DOCKER_IMAGE
   before_script:
     - chmod +x gradlew
   script:
