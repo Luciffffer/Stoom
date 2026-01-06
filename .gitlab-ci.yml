@@ -7,7 +7,6 @@ variables:
   DEFAULT_DOCKER_IMAGE: docker:27-dind
   IMAGE_TAG: "$CI_REGISTRY_IMAGE:latest"
   IMAGE_TAG_SHA: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
-  GIT_DEPTH: "0"
   GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.caching=true"
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
 
@@ -17,7 +16,7 @@ cache:
     - .gradle/caches
     - .gradle/wrapper
 
-build-and-test-job:
+test-job:
   stage: build
   image: $DEFAULT_GRADLE_JDK_IMAGE
   services:
@@ -29,21 +28,13 @@ build-and-test-job:
   before_script:
     - chmod +x gradlew
   script:
-    - echo "Building and testing the project..."
+    - echo "Running full build and tests for Merge Request..."
     - ./gradlew bootJar test --build-cache
-  artifacts:
-    paths:
-      - build/libs/*.jar
-    reports:
-      junit:
-        - build/test-results/test/*.xml
-    expire_in: 1 week
+
 
 docker-job:
   stage: docker
   image: $DEFAULT_DOCKER_IMAGE
-  dependencies:
-    - build-and-test-job
   services:
     - name: $DEFAULT_DOCKER_IMAGE
       alias: docker
@@ -51,10 +42,14 @@ docker-job:
     DOCKER_HOST: tcp://docker:2375/
     DOCKER_TLS_CERTDIR: ""
   script:
+    - echo "Installing Java to build the project..."
+    - apk add --no-cache openjdk21
+    - chmod +x gradlew
+    - echo "Building artifact..."
+    - ./gradlew bootJar --build-cache -x test
     - echo "Logging in to GitLab Container Registry..."
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - echo "Building Docker image..."
+    - echo "Building and Pushing Docker image..."
     - docker build -t $IMAGE_TAG -t $IMAGE_TAG_SHA .
-    - echo "Pushing Docker image to registry..."
     - docker push $IMAGE_TAG
     - docker push $IMAGE_TAG_SHA
