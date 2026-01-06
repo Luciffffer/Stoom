@@ -100,14 +100,14 @@ def import_dashboards(path="/usr/share/kibana/saved_objects"):
                     else:
                         log(f"  ✗ {f} [{r.status_code}] {r.text[:200]}")
     
-    # Dan dashboards importeren, maar filter index-patterns eruit
+    # Dan dashboards importeren (inclusief index-patterns die erin zitten)
     dash_root = os.path.join(path, 'dashboard')
     if os.path.isdir(dash_root):
         for root, _, fs in os.walk(dash_root):
             for f in fs:
                 if f.endswith('.ndjson'):
                     full = os.path.join(root, f)
-                    # Filter: alleen dashboard objecten, geen index-patterns
+                    # Filter alleen metadata regels eruit, behoud dashboard EN index-pattern objecten
                     filtered_lines = []
                     with open(full, 'r', encoding='utf-8') as file:
                         for line in file:
@@ -116,19 +116,16 @@ def import_dashboards(path="/usr/share/kibana/saved_objects"):
                                 continue
                             try:
                                 obj = json.loads(line)
-                                # Skip index-pattern en metadata regels, alleen dashboard objecten
-                                if obj.get('type') == 'dashboard':
+                                # Behoud dashboard en index-pattern objecten
+                                if obj.get('type') in ('dashboard', 'index-pattern'):
                                     filtered_lines.append(line)
-                                elif obj.get('type') == 'index-pattern':
-                                    # Skip index-patterns in dashboard bestanden
-                                    continue
                                 elif 'excludedObjects' in obj or 'exportedCount' in obj:
                                     # Skip metadata regels
                                     continue
                             except json.JSONDecodeError:
                                 continue
                     
-                    # Import alleen als er dashboard objecten zijn
+                    # Import als er objecten zijn
                     if filtered_lines:
                         import_content = '\n'.join(filtered_lines)
                         r = requests.post(
@@ -149,7 +146,7 @@ def import_dashboards(path="/usr/share/kibana/saved_objects"):
                         else:
                             log(f"  ✗ {f} [{r.status_code}] {r.text[:200]}")
                     else:
-                        log(f"  ⚠ {f} (geen dashboard objecten gevonden)")
+                        log(f"  ⚠ {f} (geen objecten gevonden)")
 
     # Fallback: alles onder path (zonder filtering)
     if not os.path.isdir(dv_root) and not os.path.isdir(dash_root):

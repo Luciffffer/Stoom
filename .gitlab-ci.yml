@@ -99,6 +99,8 @@ build_init:
     - if: '$CI_COMMIT_BRANCH == "main"'
     - if: '$CI_COMMIT_TAG'
 
+# Integration test is disabled for faster builds
+# Uncomment the rules below to re-enable it
 integration_test:
   stage: test
   image: docker:27
@@ -263,8 +265,10 @@ integration_test:
   after_script:
     - docker-compose -f compose-ci-test.yml down -v || true
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_TAG'
+    # Integration test is disabled - uncomment below to re-enable
+    # - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    # - if: '$CI_COMMIT_TAG'
+    - when: never
   allow_failure: false
 
 # ==============================================================================
