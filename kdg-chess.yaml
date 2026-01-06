@@ -1,0 +1,83 @@
+name: stoom-kdg-chess
+
+services:
+  kdg-chess-acl:
+    image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/anti-corruption-layer:latest
+    container_name: kdg-chess-acl
+    environment:
+        # Keycloak
+      - JWK_SET_URI=${JWK_SET_URI}
+      - TOKEN_URI=${TOKEN_URI}
+      - CLIENT_SECRET=${KDG_CHESS_ACL_CLIENT_SECRET}
+
+        # Redis
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+
+        # Postgres
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_USER=${DB_USER}
+      - DB_PASS=${DB_PASS}
+      - DDL_AUTO=create
+      - DEFER_DATASOURCE_INIT=true
+
+        # RabbitMQ
+      - RABBIT_HOST=${RABBIT_HOST}
+      - RABBIT_PORT=${RABBIT_PORT}
+      - RABBIT_USER=${RABBIT_USER}
+      - RABBIT_PASS=${RABBIT_PASS}
+
+        # Registration
+      - BASE_URL=http://kdg-chess-acl:8081
+      - HEALTH_CHECK_URL=http://kdg-chess-acl:8081/actuator/health
+      - PLATFORM_SERVICE_URL=http://platform-backend:8080
+        # Shouldn't refer directly to frontend, (should go via gateway) but that's impossible with
+        # this chess game frontend.
+      - FRONTEND_MOUNT_URL=http://localhost:3333/game
+      - GAME_SERVER_URL=http://kdg-chess-backend:8080
+
+      - SERVER_PORT=8081
+    env_file:
+      - .env
+    networks:
+      - backend
+
+  kdg-chess-frontend:
+    image: registry.gitlab.com/kdg-ti/integratieproject-j3/demo-content/chessgame/front:latest
+    container_name: kdg-chess-frontend
+    ports:
+      - '3333:80'
+    env_file:
+      - .env
+    networks:
+      - backend
+    depends_on:
+      - kdg-chess-backend
+
+  kdg-chess-backend:
+    image: registry.gitlab.com/kdg-ti/integratieproject-j3/demo-content/chessgame/back:latest
+    container_name: kdg-chess-backend
+    networks:
+      backend:
+        aliases:
+          - app_chessgame_back
+    environment:
+        # Wtf is this...
+      - GAME_REGISTRATION_ID=f78dfbc1-c1dc-4eca-8cfc-5ef87704c9d9
+      - DATASOURCE_URL=jdbc:postgresql://${DB_HOST}:${DB_PORT}/kdg
+      - DATASOURCE_USER=kdg_user
+      - DATASOURCE_PASSWORD=password
+      - RABBIT_HOST=${RABBIT_HOST}
+      - RABBIT_PORT=${RABBIT_PORT}
+      - RABBIT_USER=${RABBIT_USER}
+      - RABBIT_PASSWORD=${RABBIT_PASS}
+    env_file:
+      - .env
+    ports:
+      - '8080:8080'
+
+networks:
+  backend:
+    external: true
+    name: stoom_network

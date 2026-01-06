@@ -51,15 +51,6 @@ services:
     networks:
       - backend
 
-  ai-service:
-    container_name: tictactoe-ai-service
-    image: matthiastruyzelaerekdg/integratieproject:ai-player
-    platform: linux/amd64
-    ports:
-      - "8000:8000"
-    networks:
-      - backend
-
   tictactoe_frontend:
     container_name: tictactoe-frontend
     image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/tic-tac-toe/frontend:latest
