@@ -1,7 +1,7 @@
 stages:
-  - build
-  - test
-  - push
+  - build    # Only used when integration test is enabled
+  - test     # Disabled for faster builds
+  - push     # Main stage - builds and pushes images
 
 workflow:
   rules:
@@ -28,8 +28,10 @@ variables:
   INIT_IMAGE_TAG_LATEST: "$CI_REGISTRY_IMAGE/elk-init:latest"
 
 # ==============================================================================
-# STAGE: BUILD (build images and save as artifacts)
+# STAGE: BUILD (only needed when integration test is enabled)
 # ==============================================================================
+# These jobs are disabled when integration test is disabled
+# They build images and save as artifacts for testing
 
 build_elasticsearch:
   stage: build
@@ -44,9 +46,8 @@ build_elasticsearch:
       - elasticsearch.tar
     expire_in: 1 hour
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH == "main"'
-    - if: '$CI_COMMIT_TAG'
+    # Disabled - only needed for integration test
+    - when: never
 
 build_kibana:
   stage: build
@@ -61,9 +62,8 @@ build_kibana:
       - kibana.tar
     expire_in: 1 hour
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH == "main"'
-    - if: '$CI_COMMIT_TAG'
+    # Disabled - only needed for integration test
+    - when: never
 
 build_logstash:
   stage: build
@@ -78,9 +78,8 @@ build_logstash:
       - logstash.tar
     expire_in: 1 hour
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH == "main"'
-    - if: '$CI_COMMIT_TAG'
+    # Disabled - only needed for integration test
+    - when: never
 
 build_init:
   stage: build
@@ -95,12 +94,14 @@ build_init:
       - init.tar
     expire_in: 1 hour
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH == "main"'
-    - if: '$CI_COMMIT_TAG'
+    # Disabled - only needed for integration test
+    - when: never
 
-# Integration test is disabled for faster builds
-# Uncomment the rules below to re-enable it
+# ==============================================================================
+# STAGE: TEST (disabled for faster builds)
+# ==============================================================================
+# Uncomment the rules in build_* jobs AND integration_test to re-enable
+
 integration_test:
   stage: test
   image: docker:27

@@ -176,14 +176,3 @@ if __name__ == "__main__":
     import_dashboards()
     log("=" * 40)
     log("Setup compleet!")
-    
-    # Start data generator if enabled
-    if os.getenv("RUN_GENERATOR", "false").lower() == "true":
-        log("Starting data generator...")
-        log("=" * 40)
-        import subprocess
-        result = subprocess.run(["python3", "/generate_test_data.py"])
-        sys.exit(result.returncode)
-    else:
-        log("Skipping data generator (RUN_GENERATOR=false)")
-        log("=" * 40)
