@@ -115,8 +115,8 @@ public class Match extends be.kdg.ipj3.chess.backend.domain.AggregateRoot {
 
         match.addDomainEvent(new MatchStartedEvent(
                 id,
-                whitePlayer.getUserId(),
-                blackPlayer.getUserId()
+                whitePlayer.isHuman() ? whitePlayer.getUserId() : null,
+                blackPlayer.isHuman() ? blackPlayer.getUserId() : null
         ));
         return match;
     }
