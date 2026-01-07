@@ -21,11 +21,5 @@ ENV RABBIT_USER=user
 ENV RABBIT_PASSWORD=password
 ENV RUN_GENERATOR=false
 
-# Run init script, then optionally run generator
-CMD python /init-elk-stack.py && \
-    if [ "$RUN_GENERATOR" = "true" ]; then \
-        echo "[init] Starting data generator..."; \
-        python /generate_test_data.py; \
-    else \
-        echo "[init] Skipping data generator (RUN_GENERATOR=false)"; \
-    fi
+# Run init script
+CMD python /init-elk-stack.py

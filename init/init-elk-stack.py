@@ -165,14 +165,40 @@ def import_dashboards(path="/usr/share/kibana/saved_objects"):
                     else:
                         log(f"  ✗ {f} [{r.status_code}] {r.text[:200]}")
 
+def run_data_generator():
+    """Run data generator als RUN_GENERATOR=true"""
+    if os.getenv("RUN_GENERATOR", "false").lower() != "true":
+        log("Data generator overgeslagen (RUN_GENERATOR != true)")
+        return False
+    
+    log("Starten data generator...")
+    import subprocess
+    result = subprocess.run(["python", "/generate_test_data.py"], capture_output=False)
+    if result.returncode == 0:
+        log("Data generator voltooid")
+        return True
+    else:
+        log(f"Data generator gefaald met code {result.returncode}")
+        return False
+
 if __name__ == "__main__":
     log("=" * 40)
     if not wait_for_services():
         log("Services niet beschikbaar")
         sys.exit(1)
     time.sleep(5)
+    
+    # 1. Ingest pipelines eerst (nodig voor transforms)
     load_ingest_pipelines()
-    load_transforms()
+    
+    # 2. Dashboards importeren
     import_dashboards()
+    
+    # 3. Data genereren (als enabled) - VOOR transforms
+    run_data_generator()
+    
+    # 4. Transforms LAATST laden (zodat ze bestaande data vinden)
+    load_transforms()
+    
     log("=" * 40)
     log("Setup compleet!")
