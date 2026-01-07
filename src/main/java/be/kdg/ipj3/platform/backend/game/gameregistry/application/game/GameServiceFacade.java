@@ -11,14 +11,17 @@ import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameRepository
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.client.GameClient;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.client.dto.GameTicketDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.client.dto.GameTicketRequest;
+import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.client.dto.LeaderboardDto;
 import be.kdg.ipj3.platform.backend.game.order.application.OrderService;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 import feign.FeignException;
+import feign.RetryableException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.net.ConnectException;
 import java.net.URI;
 
 @Service
@@ -42,6 +45,8 @@ public class GameServiceFacade {
         this.orders = orders;
         this.healthChecks = healthChecks;
     }
+
+    // --- Game Ticket Retrieval ---
 
     public String getGameTicket(
             final GameId gameId,
@@ -78,12 +83,58 @@ public class GameServiceFacade {
 
         } catch (FeignException e) {
             if (e.status() >= 500) {
-                log.error("Game service {} returned 5xx error: {}", game.getGameId().value(), e.status());
-                healthChecks.updateGameHealthStatus(game.getGameId(), false);
-                throw new ServiceUnavailableException(game.getGameInformation().title(), e);
+                logAndThrowServiceUnavailable(game.getGameInformation().title(), e);
             }
             throw e;
         }
+    }
+
+    // --- Leaderboard Retrieval ---
+
+    public LeaderboardDto getGameLeaderboard(
+            final GameId gameId,
+            final UserId userId,
+            final long amount,
+            final long offset
+    ) {
+        var game = games.findById(gameId)
+                .orElseThrow(() -> new NotFoundException("Game with id " + gameId.value() + " not found"));
+
+        try {
+            URI leaderboardUri = URI.create(game.getBaseUrl() + "/api/users/leaderboard");
+
+            if (amount > 0) {
+                leaderboardUri = URI.create(leaderboardUri + "?limit=" + amount);
+            }
+
+            if (offset > 0) {
+                String separator = amount > 0 ? "&" : "?";
+                leaderboardUri = URI.create(leaderboardUri + separator + "offset=" + offset);
+            }
+
+            if (userId != null) {
+                String separator = (amount > 0 || offset > 0) ? "&" : "?";
+                leaderboardUri = URI.create(leaderboardUri + separator + "userId=" + userId.id());
+            }
+
+            return gameClient.getLeaderboard(leaderboardUri);
+
+        } catch (FeignException.NotFound e) {
+            // Pass through
+            throw new NotFoundException(e.contentUTF8());
+
+        } catch (FeignException e) {
+            logAndThrowServiceUnavailable(game.getGameInformation().title(), e);
+            return null; // Unreachable
+        }
+    }
+
+    // --- Helpers ---
+
+    private void logAndThrowServiceUnavailable(String gameTitle, FeignException e) {
+        log.error("Game service {} is unavailable: {}", gameTitle, e.status());
+        healthChecks.updateGameHealthStatus(new GameId(gameTitle), false);
+        throw new ServiceUnavailableException(gameTitle, e);
     }
 
 }

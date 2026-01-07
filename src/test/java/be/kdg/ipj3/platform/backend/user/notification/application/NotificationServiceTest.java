@@ -7,7 +7,7 @@ import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketMessagePublisher;
 import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
-import be.kdg.ipj3.platform.backend.user.api.UserView;
+import be.kdg.ipj3.platform.backend.user.api.dtos.UserDto;
 import be.kdg.ipj3.platform.backend.user.notification.application.dto.NotificationDto;
 import be.kdg.ipj3.platform.backend.user.notification.domain.Notification;
 import be.kdg.ipj3.platform.backend.user.notification.domain.NotificationId;
@@ -141,7 +141,7 @@ class NotificationServiceTest {
         given(userApi.allowsEmailNotifications(aliceId)).willReturn(true);
         given(userApi.getEmailForUser(aliceId)).willReturn("alice@example.com");
         given(userApi.getUserById(aliceId.id())).willReturn(
-                new UserView(aliceId.id(), "alice@example.com", "alice", "Alice", "Smith", null));
+                new UserDto(aliceId.id(), "alice@example.com", "alice", "Alice", "Smith", null, 500, null, false, false));
 
         // Act
         sut.createNotification(
