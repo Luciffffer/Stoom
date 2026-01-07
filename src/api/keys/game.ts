@@ -6,4 +6,8 @@ export const gameKeys = {
     [...gameKeys.all, 'search', params] as const,
   ownership: (gameId: string) =>
     [...gameKeys.all, gameId, 'ownership'] as const,
+  leaderboard: (
+    gameId: string,
+    params: { limit: number; offset: number }
+  ) => [...gameKeys.all, gameId, 'leaderboard', params] as const,
 };

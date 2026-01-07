@@ -7,15 +7,22 @@ interface ProfileStatisticsSectionProps {
   user?: User;
 }
 
+const config = {
+  baseUrl:
+    window._env_?.VITE_KIBANA_BASE_URL ||
+    import.meta.env.VITE_KIBANA_BASE_URL ||
+    '/kibana/app',
+  dashboardId:
+    window._env_?.VITE_KIBANA_DASHBOARD_ID ||
+    import.meta.env.VITE_KIBANA_DASHBOARD_ID,
+};
+
 export default function ProfileStatisticsSection({
   user,
 }: ProfileStatisticsSectionProps) {
-  const baseUrl = import.meta.env.VITE_KIBANA_BASE_URL || '/kibana/app'; // fallback
-  const dashboardId = import.meta.env.VITE_KIBANA_DASHBOARD_ID;
-
   const dashboardUrl =
-    user?.id && baseUrl
-      ? `${baseUrl}/dashboards#/view/${dashboardId}` +
+    user?.id && config.baseUrl
+      ? `${config.baseUrl}/dashboards#/view/${config.dashboardId}` +
         `?_g=(filters:!(),refreshInterval:(pause:!t,value:60000),time:(from:now-1y%2Fd,to:now))` +
         `&_a=(filters:!((query:(match_phrase:(user.id:'${user.id}')))))`
       : null;

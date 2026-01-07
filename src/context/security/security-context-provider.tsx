@@ -23,6 +23,8 @@ declare global {
       VITE_KC_URL?: string;
       VITE_KC_REALM?: string;
       VITE_KC_CLIENT_ID?: string;
+      VITE_KIBANA_DASHBOARD_ID?: string;
+      VITE_KIBANA_BASE_URL?: string;
     };
   }
 }
