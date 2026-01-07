@@ -62,7 +62,7 @@ public class AchievementIntegrationTest {
     }
 
     @Test
-    void systemShouldForwardAchievementToPlatformWhenReceivedFromGameServer() {
+    void shouldForwardAchievementToPlatformWhenReceivedFromGameServer() {
         // Arrange
         UUID matchUuid = UUID.randomUUID();
         UUID playerUuid = UUID.randomUUID();
@@ -102,7 +102,51 @@ public class AchievementIntegrationTest {
     }
 
     @Test
-    void systemShouldNotForwardAchievementWhenPlayerIsNotInMatch() {
+    void shouldForwardAchievementWhenMatchIsFinished() {
+        // Arrange
+        UUID matchUuid = UUID.randomUUID();
+        UUID playerUuid = UUID.randomUUID();
+        UUID otherPlayerUuid = UUID.randomUUID();
+        MatchId matchId = new MatchId(matchUuid);
+        UserId userId = new UserId(playerUuid);
+        UserId otherUserId = new UserId(otherPlayerUuid);
+        String achievementCode = "SPEEDY_VICTORY";
+
+        Match match = Match.start(matchId, List.of(userId, otherUserId));
+        match.updatePlayers(userId, otherUserId);
+        match.win(userId);
+        matchRepository.save(match);
+
+        AchievementAcquiredMessage incomingMessage = new AchievementAcquiredMessage(
+                matchUuid,
+                playerUuid,
+                "Player One",
+                achievementCode,
+                "Win in under 20 moves",
+                "ACHIEVEMENT_ACQUIRED",
+                new Timestamp(System.currentTimeMillis())
+        );
+
+        // Act
+        rabbitTemplate.convertAndSend(
+                RabbitMQConstants.GAME_EXCHANGE_NAME,
+                RabbitMQConstants.ACHIEVEMENT_ACQUIRED,
+                incomingMessage
+        );
+
+        // Assert
+        await().atMost(5, TimeUnit.SECONDS).untilAsserted(() -> {
+            ArgumentCaptor<AchievementUnlockedEvent> captor = ArgumentCaptor.forClass(AchievementUnlockedEvent.class);
+            verify(gameEventPublisher, atLeastOnce()).onAchievementUnlockedEvent(captor.capture());
+
+            AchievementUnlockedEvent event = captor.getValue();
+            assertEquals(achievementCode, event.achievementId().value());
+            assertEquals(playerUuid, event.userId().value());
+        });
+    }
+
+    @Test
+    void shouldNotForwardAchievementWhenPlayerIsNotInMatch() {
         // Arrange
         UUID matchUuid = UUID.randomUUID();
         UUID playerUuid = UUID.randomUUID(); // Player not in the match
