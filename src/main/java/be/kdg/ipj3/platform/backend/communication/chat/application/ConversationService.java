@@ -155,7 +155,7 @@ public class ConversationService {
                     return new ChatUserDto(
                             user.id(),
                             user.username(),
-                            publicFileManager.getPublicUrl(user.profile().avatarUrl()),
+                            user.profile() != null ? publicFileManager.getPublicUrl(user.profile().avatarUrl()) : null,
                             user.avatarFrameUrl()
                     );
                 })

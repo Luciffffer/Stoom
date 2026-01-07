@@ -106,7 +106,8 @@ class UserAchievementRestControllerTest {
                                 "path/to/rookie.png"))),
                 new ArrayList<>(),
                 LocalDateTime.now(),
-                LocalDateTime.now());
+                LocalDateTime.now(),
+                false);
         gameRepository.save(testGame);
     }
 

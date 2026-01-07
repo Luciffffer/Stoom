@@ -124,6 +124,7 @@ class LobbyWebSocketIntegrationTest {
                 type,
                 java.time.LocalDateTime.now(),
                 "mount",
+                false,
                 false
         );
     }

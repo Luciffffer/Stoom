@@ -18,6 +18,7 @@ import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import be.kdg.ipj3.platform.backend.user.api.UserCosmeticApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.api.dtos.UserDto;
+import be.kdg.ipj3.platform.backend.user.profile.api.web.dtos.ProfileDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -74,7 +75,9 @@ class ConversationServiceTest {
         UserDto user = mock(UserDto.class);
         lenient().when(user.id()).thenReturn(userId.id());
         lenient().when(user.username()).thenReturn("user-" + userId.id());
-        lenient().when(user.profile().avatarUrl()).thenReturn("avatar.png");
+        var profileMock = mock(ProfileDto.class);
+        lenient().when(user.profile()).thenReturn(profileMock);
+        lenient().when(profileMock.avatarUrl()).thenReturn("avatar.png");
         lenient().when(userApi.getUserById(userId.id())).thenReturn(user);
         lenient().when(publicFileManager.getPublicUrl(any())).thenReturn("public-url");
     }
