@@ -45,10 +45,26 @@ public class DbUserRepository implements UserRepository {
     }
 
     @Override
+    public List<User> findTopByEloDesc(long limit, long offset) {
+        return users.findTopByEloDesc(limit, offset).stream()
+                .map(JpaUserEntity::toDomain)
+                .toList();
+    }
+
+    @Override
+    public long findRank(UserId userId) {
+        return users.findRank(userId.value());
+    }
+
+    // INSERT & UPDATE
+
+    @Override
     public void save(User user) {
         log.debug("Saving user with id {}", user.getId().value());
         users.save(JpaUserEntity.fromDomain(user));
     }
+
+    // DELETE
 
     @Override
     public void delete(User entity) {
