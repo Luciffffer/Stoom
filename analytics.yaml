@@ -6,6 +6,7 @@ services:
     image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/data-analytics/elk-init:latest
     environment:
       LS_JAVA_OPTS: -Xms256m -Xmx256m
+      RUN_GENERATOR: "true"
     networks:
       - backend
     depends_on:
@@ -27,6 +28,7 @@ services:
       ES_JAVA_OPTS: -Xms512m -Xmx512m
       discovery.type: single-node
       xpack.license.self_generated.type: basic
+      search.max_buckets: "200000"
     networks:
       - backend
     restart: unless-stopped
@@ -36,6 +38,23 @@ services:
     image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/data-analytics/kibana:latest
     ports:
       - "5601:5601"
+    networks:
+      - backend
+    depends_on:
+      - elasticsearch
+    restart: unless-stopped
+
+  logstash:
+    container_name: logstash
+    image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/data-analytics/logstash:latest
+    environment:
+      LS_JAVA_OPTS: -Xms256m -Xmx256m
+      ELASTICSEARCH_HOST: http://elasticsearch:9200
+      RABBIT_HOST: rabbitmq
+      RABBIT_PORT: 5672
+      RABBIT_USER: user
+      RABBIT_PASSWORD: password
+      RABBIT_QUEUE: analytics.queue
     networks:
       - backend
     depends_on:

@@ -52,15 +52,6 @@ docker compose -f platform.yaml up -d
 
 ### Analytics
 
-Execute the following command to clone the `analytics` repository.
-
-```bash
-cd ..
-git clone git@gitlab.com:kdg-ti/integratieproject-j3/teams-25-26/team12/data-analytics.git
-```
-
-Now go back to the `project-config` directory, and start the analytics compose file.
-
 ```bash
 # 4. Analytics (Elasticsearch, Logstash, Kibana)
 docker compose -f analytics.yaml up -d
