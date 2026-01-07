@@ -3,6 +3,7 @@ import type { Game } from '@/model/game';
 import { gameKeys } from '../keys/game';
 import { doesUserOwnGame } from '@/services/order/orderService.ts';
 import type { UseQueryOptions } from '@tanstack/react-query';
+import type { Leaderboard } from '@/model/leaderboard';
 
 export const gameQueries = {
   all: (): UseQueryOptions<Game[]> => ({
@@ -45,4 +46,18 @@ export const gameQueries = {
       return doesUserOwnGame(gameId as string);
     },
   }),
+
+  Leaderboard: (
+    gameId: string,
+    params: {
+      limit: number
+      offset: number
+    }
+  ): UseQueryOptions<Leaderboard> => ({
+    queryKey: gameKeys.leaderboard(gameId, params),
+    queryFn: async () => {
+      const { data } = await api.get<Leaderboard>(`/games/${gameId}/leaderboard`, { params });
+      return data;
+    },
+  })
 };
