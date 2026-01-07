@@ -1,6 +1,7 @@
 package be.kdg.ipj3.tictactoe.backend.application.eventlistener;
 
 import be.kdg.ipj3.messages.GameFinishedMessage;
+import be.kdg.ipj3.messages.GameStartedMessage;
 import be.kdg.ipj3.tictactoe.backend.application.AchievementEvaluator;
 import be.kdg.ipj3.tictactoe.backend.application.SessionService;
 import be.kdg.ipj3.tictactoe.backend.domain.UserId;
@@ -8,6 +9,7 @@ import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
 import be.kdg.ipj3.tictactoe.backend.domain.match.MatchType;
 import be.kdg.ipj3.tictactoe.backend.domain.match.events.AbandonedEvent;
 import be.kdg.ipj3.tictactoe.backend.domain.match.events.DrawEvent;
+import be.kdg.ipj3.tictactoe.backend.domain.match.events.MatchStartedEvent;
 import be.kdg.ipj3.tictactoe.backend.domain.match.events.WinnerDeclaredEvent;
 import be.kdg.ipj3.tictactoe.backend.domain.session.Session;
 import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
@@ -50,6 +52,36 @@ public class MatchEventListener {
     }
 
     // region EventListeners
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void handleMatchStarted(MatchStartedEvent event) {
+        log.info("MatchStartedEvent received for Match ID: {}", event.getMatchId());
+
+        List<GameStartedMessage.UserWrapper> users = event.getSessionIds().stream()
+                .map(sessionId -> {
+                    UUID userId = getUserId(sessionId);
+                    return new GameStartedMessage.UserWrapper(
+                            new GameStartedMessage.User(userId)
+                    );
+                })
+                .toList();
+
+        var specs = ServiceRegistration.getInitialGameSpecs();
+        GameStartedMessage message = new GameStartedMessage(
+                "game.started",
+                event.getMatchId().id(),
+                LocalDateTime.now(),
+                new GameStartedMessage.Game(
+                        ServiceRegistration.getGameId(),
+                        specs.title(),
+                        specs.categories()
+                ),
+                users
+        );
+
+        gameEventPublisher.publishGameStarted(message);
+    }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     @Transactional(propagation = Propagation.REQUIRES_NEW)

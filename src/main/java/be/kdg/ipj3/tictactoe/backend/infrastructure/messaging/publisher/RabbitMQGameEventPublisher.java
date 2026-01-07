@@ -4,6 +4,7 @@ import be.kdg.ipj3.messages.AchievementUnlockedMessage;
 import be.kdg.ipj3.messages.GameFinishedMessage;
 import be.kdg.ipj3.messages.GameMatchCreatedMessage;
 import be.kdg.ipj3.messages.GameMatchCreationErrorMessage;
+import be.kdg.ipj3.messages.GameStartedMessage;
 import be.kdg.ipj3.tictactoe.backend.domain.match.Match;
 import be.kdg.ipj3.tictactoe.backend.infrastructure.messaging.RabbitMQConstants;
 import org.slf4j.Logger;
@@ -18,6 +19,17 @@ public class RabbitMQGameEventPublisher implements GameEventPublisher {
 
     public RabbitMQGameEventPublisher(RabbitTemplate rabbitTemplate) {
         this.rabbitTemplate = rabbitTemplate;
+    }
+
+    @Override
+    public void publishGameStarted(GameStartedMessage message) {
+        rabbitTemplate.convertAndSend(
+            RabbitMQConstants.GAME_EVENTS_EXCHANGE_NAME,
+            RabbitMQConstants.GAME_STARTED_KEY,
+            message
+        );
+
+        log.info("Published GameStarted event to RabbitMQ: {}", message);
     }
 
     @Override

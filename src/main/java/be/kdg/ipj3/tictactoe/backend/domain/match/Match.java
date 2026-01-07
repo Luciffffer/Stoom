@@ -79,6 +79,8 @@ public class Match extends be.kdg.ipj3.tictactoe.backend.domain.common.Aggregate
 
         // Assign X and O randomly to the sessions (or player and AI)
         assignRandomSymbols();
+        // Publish match started event for analytics
+        addDomainEvent(new MatchStartedEvent(this.id, this.sessionIds));
     }
 
     protected void assignRandomSymbols() {
