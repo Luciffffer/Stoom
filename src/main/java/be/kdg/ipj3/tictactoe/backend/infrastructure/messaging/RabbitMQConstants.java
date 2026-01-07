@@ -7,6 +7,7 @@ public class RabbitMQConstants {
     public static final String ACHIEVEMENT_EVENTS_EXCHANGE_NAME = "achievement.events";
 
     // Routing keys
+    public static final String GAME_STARTED_KEY = "game.started";
     public static final String GAME_FINISHED_KEY = "game.finished";
     public static final String ACHIEVEMENT_UNLOCKED_KEY = "achievement.unlocked";
 

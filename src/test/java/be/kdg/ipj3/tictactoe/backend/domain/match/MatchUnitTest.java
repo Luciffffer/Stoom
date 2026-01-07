@@ -37,20 +37,18 @@ class MatchUnitTest {
         assert match.getBoard() != null;
         assert match.getAiSymbol() == null;
 
-        // Assert: exactly 2 domain events
-        assert match.getDomainEvents().size() == 2;
-
-
-        // Assert: both events are SymbolAssignedEvent
-        assert match.getDomainEvents().stream().allMatch(e -> e instanceof SymbolAssignedEvent);
+        // Assert: exactly 3 domain events (2 SymbolAssignedEvent + 1 MatchStartedEvent)
+        assert match.getDomainEvents().size() == 3;
 
         // Assert: one X and one O assigned
         long xCount =  match.getDomainEvents().stream()
+                .filter(e -> e instanceof SymbolAssignedEvent)
                 .map(e -> (SymbolAssignedEvent) e)
                 .filter(e -> e.getAssignedSymbol() == Symbol.X)
                 .count();
 
         long oCount =  match.getDomainEvents().stream()
+                .filter(e -> e instanceof SymbolAssignedEvent)
                 .map(e -> (SymbolAssignedEvent) e)
                 .filter(e -> e.getAssignedSymbol() == Symbol.O)
                 .count();
@@ -74,13 +72,14 @@ class MatchUnitTest {
         assert match.getBoard() != null;
         assert match.getAiSymbol() != null;
 
-        // Assert: exactly 1 domain event
-        assert match.getDomainEvents().size() == 1;
-        // Assert: event is SymbolAssignedEvent
-        assert match.getDomainEvents().stream().allMatch(e -> e instanceof SymbolAssignedEvent);
+        // Assert: exactly 2 domain events (1 SymbolAssignedEvent + 1 MatchStartedEvent)
+        assert match.getDomainEvents().size() == 2;
 
         // assert that aiSymbol is different from assigned symbol in event
-        SymbolAssignedEvent event = (SymbolAssignedEvent) match.getDomainEvents().get(0);
+        SymbolAssignedEvent event = (SymbolAssignedEvent) match.getDomainEvents().stream()
+                .filter(e -> e instanceof SymbolAssignedEvent)
+                .findFirst()
+                .orElseThrow();
         assert event.getAssignedSymbol() != match.getAiSymbol();
     }
 
