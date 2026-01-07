@@ -38,6 +38,8 @@ export function FriendsMenu({
       {/* Friend Requests toggle with badge */}
       <div className="relative cursor-pointer" onClick={toggleFriendRequests}>
         <UserRound
+          size={22}
+          strokeWidth={1.5}
           className={`transition ${
             activeTab === 'requests' ? 'text-primary' : 'text-muted-foreground'
           }`}
@@ -55,6 +57,8 @@ export function FriendsMenu({
 
       {/* Add friend toggle */}
       <UserRoundPlus
+        size={27}
+        strokeWidth={1.4}
         className={`cursor-pointer transition ${
           activeTab === 'add' ? 'text-primary' : 'text-muted-foreground'
         }`}
