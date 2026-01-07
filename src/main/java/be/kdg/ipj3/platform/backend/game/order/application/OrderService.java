@@ -21,6 +21,7 @@ import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.game.api.events.GameAddedToLibraryEvent;
 import be.kdg.ipj3.platform.backend.user.api.dtos.UserDto;
+import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.messaging.publisher.AnalyticsEventPublisher;
 import jakarta.transaction.Transactional;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -47,6 +48,7 @@ public class OrderService {
     private final PaymentProvider paymentProvider;
     private final PaymentConfig paymentConfig;
     private final ApplicationEventPublisher eventPublisher;
+    private final AnalyticsEventPublisher analyticsEventPublisher;
 
     public OrderService(
             EmailService emailService,
@@ -56,7 +58,8 @@ public class OrderService {
             PublicFileManager publicFileManager,
             PaymentProvider paymentProvider,
             PaymentConfig paymentConfig,
-            ApplicationEventPublisher eventPublisher
+            ApplicationEventPublisher eventPublisher,
+            AnalyticsEventPublisher analyticsEventPublisher
     ) {
         this.emailService = emailService;
         this.gameRegistryService = gameRegistryService;
@@ -66,6 +69,7 @@ public class OrderService {
         this.paymentProvider = paymentProvider;
         this.paymentConfig = paymentConfig;
         this.eventPublisher = eventPublisher;
+        this.analyticsEventPublisher = analyticsEventPublisher;
     }
 
     public OrderDto getOrderOfUser(OrderId orderId, UserId authenticatedUserId) {
@@ -152,6 +156,13 @@ public class OrderService {
                 game.getGameInformation().title(),
                 order.getId().id()
         ));
+
+        // publish analytics event
+        analyticsEventPublisher.publishPaymentMade(
+                order.getUserId(),
+                order.getGameId(),
+                order.getPriceAtPurchase().amount().doubleValue()
+        );
 
         return order;
     }

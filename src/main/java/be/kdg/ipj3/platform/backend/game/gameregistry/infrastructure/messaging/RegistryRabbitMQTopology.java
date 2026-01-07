@@ -16,6 +16,11 @@ public class RegistryRabbitMQTopology {
     }
 
     @Bean
+    TopicExchange platformEventsExchange() {
+        return new TopicExchange(PLATFORM_EVENTS_EXCHANGE_NAME);
+    }
+
+    @Bean
     public Queue achievementQueue() {
         return QueueBuilder.durable(ACHIEVEMENTS_QUEUE).build();
     }
