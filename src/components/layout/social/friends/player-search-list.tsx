@@ -56,19 +56,19 @@ export function PlayerSearchList({ searchQuery }: PlayerSearchListProps) {
                 shouldShowSkeleton={false}
                 onInvite={() => sendFriendRequest.mutate(
                     { receiverId: user.id },
-                    { onSuccess: invalidateSearch }
+                    { onSettled: invalidateSearch }
                 )}
                 onCancel={() => user.friendRequestId && cancelFriendRequest.mutate(
                     { requestId: user.friendRequestId },
-                    { onSuccess: invalidateSearch }
+                    { onSettled: invalidateSearch }
                 )}
                 onAccept={() => user.friendRequestId && respondFriendRequest.mutate(
                     { requestId: user.friendRequestId, status: 'ACCEPTED' },
-                    { onSuccess: invalidateSearch }
+                    { onSettled: invalidateSearch }
                 )}
                 onDecline={() => user.friendRequestId && respondFriendRequest.mutate(
                     { requestId: user.friendRequestId, status: 'REJECTED' },
-                    { onSuccess: invalidateSearch }
+                    { onSettled: invalidateSearch }
                 )}
             />
         ));

@@ -3,12 +3,19 @@ import { FriendsList } from '@/components/layout/social/friends/friends/friends-
 import { useState } from 'react';
 import { FriendRequestList } from '@/components/layout/social/friends/requests/friend-request-list.tsx';
 import { PlayerSearchList } from '@/components/layout/social/friends/player-search-list.tsx';
+import { useReceivedFriendRequests } from '@/hooks/friends/use-friend-requests';
 
 export function Friends() {
   const [activeTab, setActiveTab] = useState<'friends' | 'requests' | 'add'>(
     'friends'
   );
   const [searchQuery, setSearchQuery] = useState('');
+  const { requests } = useReceivedFriendRequests();
+
+  const handleTabChange = (tab: 'friends' | 'requests' | 'add') => {
+    setActiveTab(tab);
+    setSearchQuery('');
+  };
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
@@ -18,7 +25,7 @@ export function Friends() {
     <>
       <FriendsMenu
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleTabChange}
         friendRequestCount={2}
         onSearch={handleSearch}
       />
