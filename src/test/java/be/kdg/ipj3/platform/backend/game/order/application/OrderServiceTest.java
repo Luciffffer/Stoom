@@ -47,6 +47,7 @@ class OrderServiceTest {
     @Mock private PaymentProvider paymentProvider;
     @Mock private PaymentConfig paymentConfig;
     @Mock private ApplicationEventPublisher eventPublisher;
+    @Mock private be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.messaging.publisher.AnalyticsEventPublisher analyticsEventPublisher;
 
     @InjectMocks private OrderService sut;
 
