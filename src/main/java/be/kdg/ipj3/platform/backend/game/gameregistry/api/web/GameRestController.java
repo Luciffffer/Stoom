@@ -4,13 +4,19 @@ import be.kdg.ipj3.platform.backend.common.api.security.AuthenticatedUserProvide
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.game.api.dtos.GameDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.api.web.dto.GameRegistrationRequest;
+import be.kdg.ipj3.platform.backend.game.gameregistry.api.web.dto.LeaderboardResponse;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameRegistryService;
+import be.kdg.ipj3.platform.backend.game.gameregistry.application.game.GameServiceFacade;
 import be.kdg.ipj3.platform.backend.game.gameregistry.application.health.GameHealthCheckService;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.Category;
 import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.common.infrastructure.idempotency.IdempotencyStore;
 import be.kdg.ipj3.platform.backend.game.gameregistry.domain.game.GameQuery;
+import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.client.dto.LeaderboardDto;
+import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
+import be.kdg.ipj3.platform.backend.user.api.dtos.UserDto;
+import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -31,6 +37,7 @@ import java.util.stream.Collectors;
 public class GameRestController {
 
     private final GameRegistryService games;
+    private final GameServiceFacade gameServiceFacade;
     private final IdempotencyStore idempotencyStore;
     private final ObjectMapper objectMapper;
     private final PublicFileManager publicFileManager;
@@ -39,20 +46,24 @@ public class GameRestController {
 
 
     private static final Logger log = LoggerFactory.getLogger(GameRestController.class);
+    private final UserApi userApi;
 
     public GameRestController(
             GameRegistryService games,
+            GameServiceFacade gameServiceFacade,
             IdempotencyStore idempotencyStore,
             ObjectMapper objectMapper,
             PublicFileManager publicFileManager,
-            GameHealthCheckService healthChecks, AuthenticatedUserProvider authenticatedUserProvider
-    ) {
+            GameHealthCheckService healthChecks, AuthenticatedUserProvider authenticatedUserProvider,
+            UserApi userApi) {
         this.games = games;
+        this.gameServiceFacade = gameServiceFacade;
         this.idempotencyStore = idempotencyStore;
         this.objectMapper = objectMapper;
         this.publicFileManager = publicFileManager;
         this.healthChecks = healthChecks;
         this.authenticatedUserProvider = authenticatedUserProvider;
+        this.userApi = userApi;
     }
 
     @PostMapping("/register")
@@ -190,6 +201,52 @@ public class GameRestController {
         return ResponseEntity.ok(games.getAllCategories().stream()
                 .map(Category::name)
                 .toList());
+    }
+
+    @GetMapping("/{gameId}/leaderboard")
+    public ResponseEntity<LeaderboardResponse> getGameLeaderboard(
+            @PathVariable String gameId,
+            @RequestParam(defaultValue = "10") long limit,
+            @RequestParam(defaultValue = "0") long offset
+    ) {
+        var userId = authenticatedUserProvider.getUserIdNullSafe();
+        var id = new GameId(gameId);
+
+        var leaderboard = gameServiceFacade.getGameLeaderboard(
+                id,
+                userId != null ? new UserId(userId) : null,
+                limit,
+                offset
+        );
+
+        var users = leaderboard.users().stream()
+                .map(userDto -> new LeaderboardResponse.LeaderboardEntry(
+                        userApi.getUserById(userDto.userId()),
+                        userDto.score(),
+                        userDto.rank()
+                ))
+                .toList();
+
+        if (users.size() != leaderboard.users().size()) {
+            log.warn("Some users in the leaderboard could not be found in the User API");
+        }
+
+        UserDto requestingUser = null;
+        if (leaderboard.requestingUser() != null) {
+            requestingUser = userApi.getUserById(leaderboard.requestingUser().userId());
+        }
+
+        return ResponseEntity.ok(new LeaderboardResponse(
+                users,
+                leaderboard.totalUsers(),
+                leaderboard.limit(),
+                leaderboard.offset(),
+                requestingUser != null ? new LeaderboardResponse.LeaderboardEntry(
+                        requestingUser,
+                        leaderboard.requestingUser().score(),
+                        leaderboard.requestingUser().rank()
+                ) : null
+        ));
     }
 
 }

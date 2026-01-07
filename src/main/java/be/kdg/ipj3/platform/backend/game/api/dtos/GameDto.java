@@ -17,7 +17,8 @@ public record GameDto(
         MultiplayerType multiplayerType,
         LocalDateTime updatedAt,
         String frontendPlayMountUrl,
-        boolean isFavourite
+        boolean isFavourite,
+        boolean supportsPlayerStats
 ) {
     public static GameDto fromDomain(
             Game game,
@@ -39,7 +40,8 @@ public record GameDto(
                 game.getMultiplayerType(),
                 game.getLastUpdatedAt(),
                 game.getFrontendPlayMountUrl(),
-                isFavourite
+                isFavourite,
+                game.supportsPlayerStats()
         );
     }
 }

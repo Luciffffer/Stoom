@@ -5,7 +5,7 @@ import be.kdg.ipj3.platform.backend.user.api.dtos.CosmeticDto;
 import be.kdg.ipj3.platform.backend.user.api.dtos.CosmeticTypeDto;
 import be.kdg.ipj3.platform.backend.user.api.UserCosmeticApi;
 import be.kdg.ipj3.platform.backend.user.profile.api.web.dtos.EditUserDto;
-import be.kdg.ipj3.platform.backend.user.profile.api.web.dtos.UserDto;
+import be.kdg.ipj3.platform.backend.user.api.dtos.UserDto;
 import be.kdg.ipj3.platform.backend.user.profile.application.dtos.UserSearchResultDto;
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.user.profile.application.ProfileService;

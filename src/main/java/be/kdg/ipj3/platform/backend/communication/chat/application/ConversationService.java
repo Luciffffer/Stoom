@@ -13,6 +13,7 @@ import be.kdg.ipj3.platform.backend.game.api.GameApi;
 import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.user.api.*;
 import be.kdg.ipj3.platform.backend.user.api.dtos.CosmeticTypeDto;
+import be.kdg.ipj3.platform.backend.user.api.dtos.UserDto;
 import jakarta.transaction.Transactional;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -32,17 +33,15 @@ public class ConversationService {
     private final PublicFileManager publicFileManager;
     private final GameApi gameApi;
     private final DomainEventPublisher domainEventPublisher;
-    private final UserCosmeticApi userCosmeticApi;
 
 
 
-    public ConversationService(ConversationRepository conversationRepository, UserApi userApi, PublicFileManager publicFileManager, GameApi gameApi, ApplicationEventPublisher eventPublisher, DomainEventPublisher domainEventPublisher, UserCosmeticApi userCosmeticApi) {
+    public ConversationService(ConversationRepository conversationRepository, UserApi userApi, PublicFileManager publicFileManager, GameApi gameApi, ApplicationEventPublisher eventPublisher, DomainEventPublisher domainEventPublisher) {
         this.conversationRepository = conversationRepository;
         this.userApi = userApi;
         this.publicFileManager = publicFileManager;
         this.gameApi = gameApi;
         this.domainEventPublisher = domainEventPublisher;
-        this.userCosmeticApi = userCosmeticApi;
     }
 
     public ConversationDto getConversationById(UserId requesterId, ConversationId conversationId) {
@@ -151,21 +150,13 @@ public class ConversationService {
         List<ChatUserDto> participants = conversation.getParticipants()
                 .stream()
                 .map(userId -> {
-                    UserView user = userApi.getUserById(userId.id());
-
-                    // Get active avatar frame cosmetic
-                    String avatarFrameUrl = userCosmeticApi.getActiveUserCosmeticOfType(
-                                    new UserId(user.id()),
-                                    CosmeticTypeDto.AVATAR_FRAME
-                            )
-                            .map(cosmetic -> cosmetic.imageUrl())
-                            .orElse(null);
+                    UserDto user = userApi.getUserById(userId.id());
 
                     return new ChatUserDto(
                             user.id(),
                             user.username(),
-                            publicFileManager.getPublicUrl(user.avatarUrl()),
-                            avatarFrameUrl
+                            user.profile() != null ? publicFileManager.getPublicUrl(user.profile().avatarUrl()) : null,
+                            user.avatarFrameUrl()
                     );
                 })
                 .toList();

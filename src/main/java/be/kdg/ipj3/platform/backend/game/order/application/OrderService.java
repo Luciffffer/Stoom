@@ -19,8 +19,8 @@ import be.kdg.ipj3.platform.backend.game.order.domain.OrderStatus;
 import be.kdg.ipj3.platform.backend.game.order.domain.exception.UserAlreadyOwnsGameException;
 import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
-import be.kdg.ipj3.platform.backend.user.api.UserView;
 import be.kdg.ipj3.platform.backend.game.api.events.GameAddedToLibraryEvent;
+import be.kdg.ipj3.platform.backend.user.api.dtos.UserDto;
 import be.kdg.ipj3.platform.backend.game.gameregistry.infrastructure.messaging.publisher.AnalyticsEventPublisher;
 import jakarta.transaction.Transactional;
 import org.apache.logging.log4j.LogManager;
@@ -141,7 +141,7 @@ public class OrderService {
 
 
     public Order markAsPaid(final Order order) {
-        final UserView user = userApi.getUserById(order.getUserId().id());
+        final UserDto user = userApi.getUserById(order.getUserId().id());
 
         order.markAsPaid(order.getPriceAtPurchase());
 
@@ -168,7 +168,7 @@ public class OrderService {
     }
 
 
-    private void sendConfirmationEmail(Order order, UserView user, Game game) {
+    private void sendConfirmationEmail(Order order, UserDto user, Game game) {
 
         OrderConfirmationTemplateData templateData =
                 new OrderConfirmationTemplateData(

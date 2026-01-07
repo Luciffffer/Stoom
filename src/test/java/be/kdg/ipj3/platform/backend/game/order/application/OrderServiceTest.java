@@ -16,8 +16,8 @@ import be.kdg.ipj3.platform.backend.game.order.domain.*;
 import be.kdg.ipj3.platform.backend.game.order.domain.exception.UserAlreadyOwnsGameException;
 import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
-import be.kdg.ipj3.platform.backend.user.api.UserView;
 
+import be.kdg.ipj3.platform.backend.user.api.dtos.UserDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -55,7 +55,7 @@ class OrderServiceTest {
     private GameId gameId;
     private Order exampleOrder;
     private Game exampleGame;
-    private UserView exampleUser;
+    private UserDto exampleUser;
 
     @BeforeEach
     void setUp() {
@@ -65,7 +65,7 @@ class OrderServiceTest {
         exampleOrder = Order.place(userId, gameId, Money.of(50));
 
         exampleGame = mock(Game.class);
-        exampleUser = mock(UserView.class);
+        exampleUser = mock(UserDto.class);
     }
 
     @Nested

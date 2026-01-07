@@ -224,7 +224,8 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
-                "Game rules"
+                "Game rules",
+                false
         );
 
         // When & Then
@@ -288,7 +289,8 @@ class GameRestControllerTest {
                 ),
                 new ArrayList<>(), // No achievements
                 new ArrayList<>(), // No AI bots
-                "Game rules"
+                "Game rules",
+                false
         );
 
         // When & Then
@@ -372,7 +374,8 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
-                "Game rules"
+                "Game rules",
+                false
         );
 
         mockMvc.perform(post("/api/games/register")
@@ -460,7 +463,8 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
-                "Game rules"
+                "Game rules",
+                false
         );
 
         // When & Then
@@ -523,7 +527,8 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
-                "Game rules"
+                "Game rules",
+                false
         );
 
         // When & Then
@@ -587,7 +592,8 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
-                "Game rules"
+                "Game rules",
+                false
         );
 
         // When & Then
@@ -651,7 +657,8 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
-                "Game rules"
+                "Game rules",
+                false
         );
 
         mockMvc.perform(post("/api/games/register")
@@ -711,7 +718,8 @@ class GameRestControllerTest {
                                 )
                         )
                 ),
-                "Game rules"
+                "Game rules",
+                false
         );
 
         mockMvc.perform(post("/api/games/register")
@@ -751,7 +759,8 @@ class GameRestControllerTest {
                 new GameSpecsDto("Local Chess", "Desc", "Pub", List.of("Strategy"), 2, wiremockBaseUrl + "/game-images/chess.png", wiremockBaseUrl + "/game-images/chess-thumb.png", List.of(), BigDecimal.valueOf(3.99)),
                 List.of(),
                 List.of(),
-                "Rules"
+                "Rules",
+                false
         );
 
         // Act
@@ -821,7 +830,8 @@ class GameRestControllerTest {
                         new Money(BigDecimal.ZERO), 
                         "Rules"
                 ),
-                List.of(), List.of()
+                List.of(), List.of(),
+                false
         ));
 
         // Act
@@ -878,7 +888,8 @@ class GameRestControllerTest {
                 ),
                 new ArrayList<>(),
                 LocalDateTime.now(),
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                false
         ));
 
         gameRepository.save(new Game(
@@ -920,7 +931,8 @@ class GameRestControllerTest {
                 ),
                 new ArrayList<>(),
                 LocalDateTime.now(),
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                false
         ));
 
         // When & Then
@@ -989,7 +1001,8 @@ class GameRestControllerTest {
                 ),
                 new ArrayList<>(),
                 LocalDateTime.now(),
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                false
         ));
 
         gameRepository.save(new Game(
@@ -1031,7 +1044,8 @@ class GameRestControllerTest {
                 ),
                 new ArrayList<>(),
                 LocalDateTime.now(),
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                false
         ));
 
         // When & Then
@@ -1085,7 +1099,8 @@ class GameRestControllerTest {
                 ),
                 new ArrayList<>(),
                 LocalDateTime.now(),
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                false
         ));
 
         gameRepository.save(new Game(
@@ -1127,7 +1142,8 @@ class GameRestControllerTest {
                 ),
                 new ArrayList<>(),
                 LocalDateTime.now(),
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                false
         ));
 
         // When & Then
@@ -1180,7 +1196,8 @@ class GameRestControllerTest {
                 ),
                 new ArrayList<>(),
                 LocalDateTime.now(),
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                false
         ));
 
         gameRepository.save(new Game(
@@ -1222,7 +1239,8 @@ class GameRestControllerTest {
                 ),
                 new ArrayList<>(),
                 LocalDateTime.now(),
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                false
         ));
 
         gameRepository.save(new Game(
@@ -1264,7 +1282,8 @@ class GameRestControllerTest {
                 ),
                 new ArrayList<>(),
                 LocalDateTime.now(),
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                false
         ));
 
         // When & Then
@@ -1318,7 +1337,8 @@ class GameRestControllerTest {
                 ),
                 new ArrayList<>(),
                 LocalDateTime.now(),
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                false
         ));
 
         gameRepository.save(new Game(
@@ -1360,7 +1380,8 @@ class GameRestControllerTest {
                 ),
                 new ArrayList<>(),
                 LocalDateTime.now(),
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                false
         ));
 
         // When & Then
@@ -1412,7 +1433,8 @@ class GameRestControllerTest {
                 ),
                 new ArrayList<>(),
                 LocalDateTime.now(),
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                false
         ));
 
         gameRepository.save(new Game(
@@ -1454,7 +1476,8 @@ class GameRestControllerTest {
                 ),
                 new ArrayList<>(),
                 LocalDateTime.now(),
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                false
         ));
 
         // When & Then
@@ -1493,7 +1516,8 @@ class GameRestControllerTest {
                 new ArrayList<>(),
                 new ArrayList<>(),
                 LocalDateTime.now().minusDays(10),
-                LocalDateTime.now().minusDays(5)
+                LocalDateTime.now().minusDays(5),
+                false
         ));
 
         gameRepository.save(new Game(
@@ -1520,7 +1544,8 @@ class GameRestControllerTest {
                 new ArrayList<>(),
                 new ArrayList<>(),
                 LocalDateTime.now().minusDays(5),
-                LocalDateTime.now()
+                LocalDateTime.now(),
+                false
         ));
 
         // When & Then
