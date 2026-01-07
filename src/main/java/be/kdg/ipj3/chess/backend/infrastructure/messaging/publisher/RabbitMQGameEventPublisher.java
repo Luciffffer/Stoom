@@ -3,10 +3,12 @@ package be.kdg.ipj3.chess.backend.infrastructure.messaging.publisher;
 import be.kdg.ipj3.chess.backend.domain.match.TerminationReason;
 import be.kdg.ipj3.chess.backend.domain.match.board.Color;
 import be.kdg.ipj3.chess.backend.domain.match.events.MatchFinishedEvent;
+import be.kdg.ipj3.chess.backend.domain.match.events.MatchStartedEvent;
 import be.kdg.ipj3.chess.backend.infrastructure.config.commandlinerunners.ServiceRegistration;
 import be.kdg.ipj3.messages.GameFinishedMessage;
 import be.kdg.ipj3.messages.GameMatchCreatedMessage;
 import be.kdg.ipj3.messages.GameMatchCreationErrorMessage;
+import be.kdg.ipj3.messages.GameStartedMessage;
 import be.kdg.ipj3.chess.backend.infrastructure.messaging.RabbitMQConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,10 +27,19 @@ public class RabbitMQGameEventPublisher implements GameEventPublisher {
     private static final Logger log = LoggerFactory.getLogger(RabbitMQGameEventPublisher.class);
     private final RabbitTemplate rabbitTemplate;
 
-    public RabbitMQGameEventPublisher(
-            final RabbitTemplate rabbitTemplate
-    ) {
+    public RabbitMQGameEventPublisher(final RabbitTemplate rabbitTemplate) {
         this.rabbitTemplate = rabbitTemplate;
+    }
+
+    @Override
+    public void publishGameStarted(GameStartedMessage message) {
+        rabbitTemplate.convertAndSend(
+            RabbitMQConstants.GAME_EVENTS_EXCHANGE_NAME,
+            "game.started",
+            message
+        );
+
+        log.info("Published GameStarted event to RabbitMQ: {}", message);
     }
 
     @Override
@@ -65,6 +76,42 @@ public class RabbitMQGameEventPublisher implements GameEventPublisher {
     }
 
     // --- Domain Event Propagators ---
+
+    @TransactionalEventListener
+    public void onMatchStarted(MatchStartedEvent event) {
+        log.info("MatchStartedEvent received for Match ID: {}", event.getMatchId());
+
+        var specs = ServiceRegistration.getInitialGameSpecs();
+        List<GameStartedMessage.UserWrapper> users = new ArrayList<>();
+
+        // Get white player userId from event
+        if (event.getWhitePlayerId() != null) {
+            users.add(new GameStartedMessage.UserWrapper(
+                    new GameStartedMessage.User(event.getWhitePlayerId().value())
+            ));
+        }
+
+        // Get black player userId from event
+        if (event.getBlackPlayerId() != null) {
+            users.add(new GameStartedMessage.UserWrapper(
+                    new GameStartedMessage.User(event.getBlackPlayerId().value())
+            ));
+        }
+
+        var message = new GameStartedMessage(
+                "game.started",
+                event.getMatchId().value(),
+                LocalDateTime.now(),
+                new GameStartedMessage.Game(
+                        ServiceRegistration.getGameId(),
+                        specs.title(),
+                        specs.categories()
+                ),
+                users
+        );
+
+        publishGameStarted(message);
+    }
 
     @TransactionalEventListener
     public void onMatchFinished(MatchFinishedEvent event) {
