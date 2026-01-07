@@ -6,21 +6,17 @@ import be.kdg.ipj3.tictactoe.backend.domain.match.MatchType;
 import be.kdg.ipj3.tictactoe.backend.domain.match.Symbol;
 import be.kdg.ipj3.tictactoe.backend.web.api.match.dtos.BoardDto;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
 public record MatchDto(
-
-
-
-
         UUID id,
         BoardDto board,
         MatchType matchType,
         Symbol aiSymbol,
         UUID currentPlayerUserId,
-        LocalDateTime turnStartedAt,
-        LocalDateTime turnEndsAt,
+        Instant turnStartedAt,
+        Instant turnEndsAt,
         UUID winner,
         boolean isOver,
         boolean isDraw,

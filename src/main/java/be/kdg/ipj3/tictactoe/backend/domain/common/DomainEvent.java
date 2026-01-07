@@ -1,23 +1,22 @@
 package be.kdg.ipj3.tictactoe.backend.domain.common;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
 public abstract class DomainEvent {
     private final UUID eventId;
-    private final LocalDateTime occurredOn;
+    private final Instant occurredOn;
 
     protected DomainEvent() {
         this.eventId = UUID.randomUUID();
-        this.occurredOn = LocalDateTime.now();
+        this.occurredOn = Instant.now();
     }
 
     public UUID getEventId() {
         return eventId;
     }
 
-    public LocalDateTime getOccurredOn() {
+    public Instant getOccurredOn() {
         return occurredOn;
     }
 }
-

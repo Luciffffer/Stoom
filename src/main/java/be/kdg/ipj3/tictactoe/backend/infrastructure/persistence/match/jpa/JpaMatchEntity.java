@@ -6,7 +6,7 @@ import be.kdg.ipj3.tictactoe.backend.domain.session.SessionId;
 import jakarta.persistence.*;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -34,10 +34,10 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
     private UUID currentPlayer;
 
     @Column(nullable = true)
-    private LocalDateTime turnStartedAt;
+    private Instant turnStartedAt;
 
     @Column(nullable = true)
-    private LocalDateTime turnEndsAt;
+    private Instant turnEndsAt;
 
     @Column(nullable = true)
     private UUID winner;
@@ -52,7 +52,7 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
     private String aiDifficulty;
 
     @Column(nullable = true)
-    private LocalDateTime matchStartedAt;
+    private Instant matchStartedAt;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "match_sessions", joinColumns = @JoinColumn(name = "match_id"))
@@ -68,13 +68,13 @@ public class JpaMatchEntity extends be.kdg.ipj3.tictactoe.backend.domain.common.
             Symbol aiSymbol,
             String aiDifficulty,
             SessionId currentPlayerId,
-            LocalDateTime turnStartedAt,
-            LocalDateTime turnEndsAt,
+            Instant turnStartedAt,
+            Instant turnEndsAt,
             List<UUID> sessionIds,
             SessionId winner,
             boolean isOver,
             boolean isDraw,
-            LocalDateTime matchStartedAt
+            Instant matchStartedAt
     ) {
         this.id = id;
         this.matchType = matchType;

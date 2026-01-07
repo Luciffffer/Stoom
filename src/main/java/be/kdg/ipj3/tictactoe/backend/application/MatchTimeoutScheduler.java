@@ -10,7 +10,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -20,9 +20,8 @@ public class MatchTimeoutScheduler {
     private final MatchRepository matchRepository;
     private final ApplicationEventPublisher publisher;
 
-
     public MatchTimeoutScheduler(MatchRepository matchRepository,
-                                 ApplicationEventPublisher publisher) {
+            ApplicationEventPublisher publisher) {
         this.matchRepository = matchRepository;
         this.publisher = publisher;
     }
@@ -34,7 +33,7 @@ public class MatchTimeoutScheduler {
         List<Match> activeMatches = matchRepository.findByIsOverFalse();
 //        log.info("Found {} matches", activeMatches.size());
 
-        LocalDateTime now = LocalDateTime.now();
+        Instant now = Instant.now();
 
         for (Match match : activeMatches) {
 

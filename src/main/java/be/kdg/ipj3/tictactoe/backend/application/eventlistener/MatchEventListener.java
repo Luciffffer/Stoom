@@ -23,7 +23,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 
@@ -142,9 +144,9 @@ public class MatchEventListener {
     private void publishFinishedGame(UUID matchId, String routingKey, List<GameFinishedMessage.UserResult> results) {
 
         // Fetch match to get the actual start time
-        LocalDateTime startTime = matchRepository.findById(new MatchId(matchId))
+        Instant startTime = matchRepository.findById(new MatchId(matchId))
                 .map(Match::getMatchStartedAt)
-                .orElse(LocalDateTime.now().minusMinutes(2)); // Fallbackje
+                .orElse(Instant.now().minusSeconds(120)); // Fallbackje
 
         GameFinishedMessage message = new GameFinishedMessage(
                 routingKey,
@@ -152,7 +154,7 @@ public class MatchEventListener {
                 LocalDateTime.now(),
                 buildGameInfo(),
                 results,
-                startTime,
+                LocalDateTime.ofInstant(startTime, ZoneOffset.UTC),
                 LocalDateTime.now()
         );
 
