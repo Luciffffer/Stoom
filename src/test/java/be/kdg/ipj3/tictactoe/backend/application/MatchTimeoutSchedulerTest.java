@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -31,7 +31,7 @@ public class MatchTimeoutSchedulerTest {
         match.startGame(List.of(p1, p2), MatchType.PVP, null);
 
         match._setCurrentPlayerForTest(p1);
-        match._setTurnEndsAtForTest(LocalDateTime.now().minusSeconds(5)); // EXPIRED
+        match._setTurnEndsAtForTest(Instant.now().minusSeconds(5)); // EXPIRED
 
         when(repo.findByIsOverFalse()).thenReturn(List.of(match));
 
@@ -63,7 +63,7 @@ public class MatchTimeoutSchedulerTest {
         SessionId p2 = SessionId.create();
         match.startGame(List.of(p1, p2), MatchType.PVP, null);
 
-        match._setTurnEndsAtForTest(LocalDateTime.now().plusSeconds(20)); // NOT EXPIRED
+        match._setTurnEndsAtForTest(Instant.now().plusSeconds(20)); // NOT EXPIRED
 
         when(repo.findByIsOverFalse()).thenReturn(List.of(match));
 

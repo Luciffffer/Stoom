@@ -75,6 +75,8 @@ public class AchievementEvaluator {
     private List<String> evaluateAchievements(UserStats stats) {
         List<String> earned = new ArrayList<>();
 
+        earned.add("feet-lover");
+
         // Check games played achievements
         for (int i = 0; i < GAMES_THRESHOLDS.length; i++) {
             if (stats.getGamesPlayed() >= GAMES_THRESHOLDS[i]) {

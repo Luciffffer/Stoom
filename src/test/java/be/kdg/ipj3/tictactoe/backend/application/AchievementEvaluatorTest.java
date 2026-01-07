@@ -63,11 +63,11 @@ class AchievementEvaluatorTest {
         assertThat(savedStats.getWins()).isEqualTo(1);
         assertThat(savedStats.getDraws()).isEqualTo(0);
 
-        // Assert - should publish first-game and first-victory
-        verify(gameEventPublisher, times(2)).publishAchievementUnlocked(messageCaptor.capture());
+        // Assert - should publish feet-lover, first-game and first-victory
+        verify(gameEventPublisher, times(3)).publishAchievementUnlocked(messageCaptor.capture());
         var messages = messageCaptor.getAllValues();
         assertThat(messages).extracting(AchievementUnlockedMessage::achievementId)
-                .containsExactlyInAnyOrder("first-game", "first-victory");
+                .containsExactlyInAnyOrder("feet-lover", "first-game", "first-victory");
         assertThat(messages).allMatch(m -> m.userId().equals(TEST_USER_ID));
         assertThat(messages).allMatch(m -> m.gameId().equals("tictactoe"));
     }
@@ -92,11 +92,11 @@ class AchievementEvaluatorTest {
         assertThat(savedStats.getWins()).isEqualTo(0);
         assertThat(savedStats.getDraws()).isEqualTo(1);
 
-        // Assert - should publish first-game and first-draw
-        verify(gameEventPublisher, times(2)).publishAchievementUnlocked(messageCaptor.capture());
+        // Assert - should publish feet-lover, first-game and first-draw
+        verify(gameEventPublisher, times(3)).publishAchievementUnlocked(messageCaptor.capture());
         var messages = messageCaptor.getAllValues();
         assertThat(messages).extracting(AchievementUnlockedMessage::achievementId)
-                .containsExactlyInAnyOrder("first-game", "first-draw");
+                .containsExactlyInAnyOrder("feet-lover", "first-game", "first-draw");
     }
 
     // endregion
@@ -119,9 +119,11 @@ class AchievementEvaluatorTest {
         assertThat(savedStats.getWins()).isEqualTo(0);
         assertThat(savedStats.getDraws()).isEqualTo(0);
 
-        // Assert - should publish only first-game
-        verify(gameEventPublisher, times(1)).publishAchievementUnlocked(messageCaptor.capture());
-        assertThat(messageCaptor.getValue().achievementId()).isEqualTo("first-game");
+        // Assert - should publish feet-lover and first-game
+        verify(gameEventPublisher, times(2)).publishAchievementUnlocked(messageCaptor.capture());
+        var messages = messageCaptor.getAllValues();
+        assertThat(messages).extracting(AchievementUnlockedMessage::achievementId)
+                .containsExactlyInAnyOrder("feet-lover", "first-game");
     }
 
     // endregion
@@ -144,12 +146,13 @@ class AchievementEvaluatorTest {
         assertThat(savedStats.getGamesPlayed()).isEqualTo(5);
         assertThat(savedStats.getWins()).isEqualTo(5);
 
-        // Assert - should publish all earned: first-game, rookie, first-victory,
+        // Assert - should publish all earned: feet-lover, first-game, rookie,
+        // first-victory,
         // competitor
-        verify(gameEventPublisher, times(4)).publishAchievementUnlocked(messageCaptor.capture());
+        verify(gameEventPublisher, times(5)).publishAchievementUnlocked(messageCaptor.capture());
         var messages = messageCaptor.getAllValues();
         assertThat(messages).extracting(AchievementUnlockedMessage::achievementId)
-                .containsExactlyInAnyOrder("first-game", "rookie", "first-victory", "competitor");
+                .containsExactlyInAnyOrder("feet-lover", "first-game", "rookie", "first-victory", "competitor");
     }
 
     // endregion
