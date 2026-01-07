@@ -28,11 +28,6 @@ spring:
     username: ${DB_USER:user}
     password: ${DB_PASS:password}
 
-  #  sql:
-  #    init:
-  #      mode: ${SQL_INIT_MODE:never}
-  #      data-locations: classpath:sql/init.sql
-
   jpa:
     hibernate:
       ddl-auto: ${DDL_AUTO:validate}
@@ -52,10 +47,6 @@ spring:
     mapper:
       accept-case-insensitive-enums: true
 
-#  web:
-#    cors:
-#      allowed-origins: http://localhost:5174
-
 service:
   platform:
     url: ${PLATFORM_SERVICE_URL:http://localhost:8090}
@@ -71,15 +62,8 @@ service:
   match:
     inactivity-timeout-min: ${MATCH_INACTIVITY_TIMEOUT_MIN:30}
     timeout-check-interval-ms: ${MATCH_TIMEOUT_CHECK_INTERVAL_MS:60000}
+    finished-grace-period-sec: ${MATCH_FINISHED_GRACE_PERIOD_SEC:10}
 
-
-
-#  ai:
-#    url: ${AI_SERVICE_URL:http://localhost:8000}
-#
-#  jwt:
-#    secret: ${JWT_SECRET:at-least-32-characters-long-secret-key-for-hs256}
-#
 resilience4j:
   circuitbreaker:
     instances:

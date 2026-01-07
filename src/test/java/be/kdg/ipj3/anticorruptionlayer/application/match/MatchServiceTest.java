@@ -3,7 +3,11 @@ package be.kdg.ipj3.anticorruptionlayer.application.match;
 import be.kdg.ipj3.anticorruptionlayer.application.applicationevents.AchievementUnlockedEvent;
 import be.kdg.ipj3.anticorruptionlayer.domain.DomainEventPublisher;
 import be.kdg.ipj3.anticorruptionlayer.domain.exception.NotFoundException;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.Achievement;
 import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.AchievementId;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistration;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistrationId;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistrationRepository;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.*;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.GameEndedMessage;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,6 +40,9 @@ class MatchServiceTest {
     private MatchRepository matchRepository;
 
     @Mock
+    private GameRegistrationRepository gameRegistrationRepository;
+
+    @Mock
     private ApplicationEventPublisher applicationEventPublisher;
 
     @Mock
@@ -47,6 +54,7 @@ class MatchServiceTest {
     @BeforeEach
     void setUp() {
         ReflectionTestUtils.setField(matchService, "inactivityTimeoutMin", 30);
+        ReflectionTestUtils.setField(matchService, "finishedGracePeriodSec", 30);
     }
 
     @Test
@@ -97,6 +105,10 @@ class MatchServiceTest {
         Match match = Match.start(matchId, List.of(userId));
         given(matchRepository.findById(matchId)).willReturn(Optional.of(match));
 
+        Achievement achievement = new Achievement(achievementId, "First Blood", "Desc", "icon");
+        GameRegistration registration = new GameRegistration(new GameRegistrationId(UUID.randomUUID()), List.of(achievement), new Timestamp(System.currentTimeMillis()), "pic");
+        given(gameRegistrationRepository.findAll()).willReturn(List.of(registration));
+
         // Act
         matchService.unlockAchievement(
                 matchId,
@@ -113,6 +125,88 @@ class MatchServiceTest {
         assertEquals(achievementId, event.achievementId());
         assertEquals(userId, event.userId());
         assertEquals(timestamp, event.unlockedAt());
+    }
+
+    @Test
+    void shouldPublishAchievementUnlockedEventWhenMatchIsFinished() {
+        // Arrange
+        UUID matchUuid = UUID.randomUUID();
+        UUID playerUuid = UUID.randomUUID();
+        UUID otherPlayerUuid = UUID.randomUUID();
+        MatchId matchId = new MatchId(matchUuid);
+        UserId userId = new UserId(playerUuid);
+        UserId otherUserId = new UserId(otherPlayerUuid);
+        AchievementId achievementId = new AchievementId("WINNER_WINNER_CHICKEN_DINNER");
+        Timestamp timestamp = new Timestamp(System.currentTimeMillis());
+
+        Match match = Match.start(matchId, List.of(userId, otherUserId));
+        match.updatePlayers(userId, otherUserId);
+        match.win(userId);
+        assertEquals(MatchStatus.FINISHED, match.getStatus());
+
+        given(matchRepository.findById(matchId)).willReturn(Optional.of(match));
+
+        Achievement achievement = new Achievement(achievementId, "Winner Winner", "Desc", "icon");
+        GameRegistration registration = new GameRegistration(new GameRegistrationId(UUID.randomUUID()), List.of(achievement), new Timestamp(System.currentTimeMillis()), "pic");
+        given(gameRegistrationRepository.findAll()).willReturn(List.of(registration));
+
+        // Act
+        matchService.unlockAchievement(
+                matchId,
+                userId,
+                achievementId,
+                timestamp
+        );
+
+        // Assert
+        ArgumentCaptor<AchievementUnlockedEvent> captor = ArgumentCaptor.forClass(AchievementUnlockedEvent.class);
+        verify(applicationEventPublisher).publishEvent(captor.capture());
+        AchievementUnlockedEvent event = captor.getValue();
+
+        assertEquals(achievementId, event.achievementId());
+        assertEquals(userId, event.userId());
+        assertEquals(timestamp, event.unlockedAt());
+    }
+
+    @Test
+    void shouldThrowIllegalStateExceptionWhenMatchFinishedTooLongAgo() {
+        // Arrange
+        UUID matchUuid = UUID.randomUUID();
+        UUID playerUuid = UUID.randomUUID();
+        UUID otherPlayerUuid = UUID.randomUUID();
+        MatchId matchId = new MatchId(matchUuid);
+        UserId userId = new UserId(playerUuid);
+        UserId otherUserId = new UserId(otherPlayerUuid);
+        AchievementId achievementId = new AchievementId("OLD_ACHIEVEMENT");
+        Timestamp timestamp = new Timestamp(System.currentTimeMillis());
+
+        // Create a match that ended 60 seconds ago (outside of 30s grace period)
+        Instant sixtySecondsAgo = Instant.now().minus(60, ChronoUnit.SECONDS);
+        Match match = new Match(
+                matchId,
+                MatchStatus.FINISHED,
+                MatchResult.winner(Color.WHITE),
+                sixtySecondsAgo.minus(10, ChronoUnit.MINUTES),
+                sixtySecondsAgo,
+                sixtySecondsAgo,
+                List.of(userId, otherUserId),
+                userId,
+                otherUserId
+        );
+
+        given(matchRepository.findById(matchId)).willReturn(Optional.of(match));
+
+        // Act & Assert
+        assertThrows(IllegalStateException.class, () ->
+                matchService.unlockAchievement(
+                        matchId,
+                        userId,
+                        achievementId,
+                        timestamp
+                )
+        );
+
+        verify(applicationEventPublisher, never()).publishEvent(any());
     }
 
     @Test
