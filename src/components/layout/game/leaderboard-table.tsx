@@ -47,27 +47,33 @@ function LeaderboardTable({ leaderboard }: LeaderboardTableProps) {
   return (
     <Table>
       <TableHeader>
-        <TableRow className="hover:bg-transparent">
+        <TableRow className="hover:bg-transparent border-none">
           <TableHead className="w-20">Rank</TableHead>
           <TableHead>Player</TableHead>
           <TableHead className="text-right">Score</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {leaderboard.users.map(entry => (
-          <TableRow
-            key={entry.user.id}
-            className={cn('hover:bg-transparent', getRankStyle(entry.rank))}
-          >
-            <TableCell>
-              <div className="flex items-center gap-2">
+        {leaderboard.users.map((entry, index) => (
+          <TableRow key={entry.user.id} className={cn('hover:bg-transparent')}>
+            <TableCell
+              className={cn(
+                index == 0
+                  ? `rounded-tl-xl`
+                  : index == leaderboard.users.length - 1
+                    ? `rounded-tr-xl`
+                    : ``,
+                getRankStyle(entry.rank)
+              )}
+            >
+              <div className="flex items-center justify-end gap-2">
                 {getRankIcon(entry.rank)}
                 <span className="font-medium text-lg font-heading">
                   #{entry.rank}
                 </span>
               </div>
             </TableCell>
-            <TableCell>
+            <TableCell className={getRankStyle(entry.rank)}>
               <Link key={entry.user.id} to={`/profile/${entry.user.id}`}>
                 <div className="flex items-center gap-3">
                   <UserAvatar
@@ -88,7 +94,17 @@ function LeaderboardTable({ leaderboard }: LeaderboardTableProps) {
                 </div>
               </Link>
             </TableCell>
-            <TableCell className="text-right">
+            <TableCell
+              className={cn(
+                index == 0
+                  ? `rounded-tr-xl`
+                  : index == leaderboard.users.length - 1
+                    ? `rounded-tr-xl`
+                    : ``,
+                getRankStyle(entry.rank),
+                'text-right'
+              )}
+            >
               <p className="text-lg font-bold">
                 {entry.score.toLocaleString()}
               </p>

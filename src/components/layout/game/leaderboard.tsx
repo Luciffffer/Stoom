@@ -41,8 +41,8 @@ function Leaderboard({ game }: LeaderboardProps) {
 
   if (isLoading) {
     return (
-      <Card className="py-12">
-        <CardHeader>
+      <Card className="mt-12 py-6 bg-accent/30">
+        <CardHeader className="-mb-3">
           <CardTitle>Leaderboard</CardTitle>
         </CardHeader>
         <CardContent>
@@ -65,7 +65,7 @@ function Leaderboard({ game }: LeaderboardProps) {
 
   if (isError || !leaderboard) {
     return (
-      <Card className="py-12">
+      <Card className="mt-12 py-6 bg-accent/30">
         <CardContent className="text-center text-muted-foreground py-8">
           Failed to load leaderboard
         </CardContent>
@@ -75,8 +75,8 @@ function Leaderboard({ game }: LeaderboardProps) {
 
   if (leaderboard.totalCount === 0) {
     return (
-      <Card className="py-12">
-        <CardHeader>
+      <Card className="mt-12 py-6 bg-accent/30">
+        <CardHeader className="-mb-3">
           <CardTitle>Leaderboard</CardTitle>
         </CardHeader>
         <CardContent className="text-center text-muted-foreground py-8">
