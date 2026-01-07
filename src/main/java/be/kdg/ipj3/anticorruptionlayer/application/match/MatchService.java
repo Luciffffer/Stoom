@@ -4,6 +4,8 @@ import be.kdg.ipj3.anticorruptionlayer.application.applicationevents.Achievement
 import be.kdg.ipj3.anticorruptionlayer.domain.DomainEventPublisher;
 import be.kdg.ipj3.anticorruptionlayer.domain.exception.NotFoundException;
 import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.AchievementId;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistration;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistrationRepository;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.*;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.GameEndedMessage;
 import org.slf4j.Logger;
@@ -23,6 +25,7 @@ public class MatchService {
 
     private static final Logger log = LoggerFactory.getLogger(MatchService.class);
     private final MatchRepository matchRepository;
+    private final GameRegistrationRepository gameRegistrationRepository;
 
     private final DomainEventPublisher domainEventPublisher;
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -34,9 +37,10 @@ public class MatchService {
     private int finishedGracePeriodSec;
 
     public MatchService(
-            final MatchRepository matchRepository, final DomainEventPublisher domainEventPublisher, final ApplicationEventPublisher applicationEventPublisher
+            final MatchRepository matchRepository, final GameRegistrationRepository gameRegistrationRepository, final DomainEventPublisher domainEventPublisher, final ApplicationEventPublisher applicationEventPublisher
     ) {
         this.matchRepository = matchRepository;
+        this.gameRegistrationRepository = gameRegistrationRepository;
         this.domainEventPublisher = domainEventPublisher;
         this.applicationEventPublisher = applicationEventPublisher;
     }
@@ -103,7 +107,7 @@ public class MatchService {
             throw new NotFoundException("Player not found in match");
         }
 
-        //TODO: validate if the achievement exists in the game?
+        validateIfAchievementExists(achievementId);
 
         applicationEventPublisher.publishEvent(new AchievementUnlockedEvent(achievementId, playerId, timestamp));
 
@@ -174,6 +178,20 @@ public class MatchService {
                     matchRepository.save(match);
                     domainEventPublisher.publishEvents(match);
                 });
+    }
+
+    private void validateIfAchievementExists(AchievementId achievementId) {
+        GameRegistration gameRegistration = gameRegistrationRepository.findAll().stream()
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException("No game registration found"));
+
+        boolean achievementExists = gameRegistration.getAchievements().stream()
+                .anyMatch(a -> a.getId().equals(achievementId));
+
+        if (!achievementExists) {
+            log.warn("Achievement {} does not exist for game {}", achievementId.value(), gameRegistration.getRegistrationId().value());
+            throw new NotFoundException("Achievement not found in game");
+        }
     }
 }
 

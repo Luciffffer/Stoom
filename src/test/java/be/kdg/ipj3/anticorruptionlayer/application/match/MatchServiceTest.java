@@ -3,7 +3,11 @@ package be.kdg.ipj3.anticorruptionlayer.application.match;
 import be.kdg.ipj3.anticorruptionlayer.application.applicationevents.AchievementUnlockedEvent;
 import be.kdg.ipj3.anticorruptionlayer.domain.DomainEventPublisher;
 import be.kdg.ipj3.anticorruptionlayer.domain.exception.NotFoundException;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.Achievement;
 import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.AchievementId;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistration;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistrationId;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.GameRegistrationRepository;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.*;
 import be.kdg.ipj3.anticorruptionlayer.infrastructure.messaging.messages.GameEndedMessage;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,6 +38,9 @@ class MatchServiceTest {
 
     @Mock
     private MatchRepository matchRepository;
+
+    @Mock
+    private GameRegistrationRepository gameRegistrationRepository;
 
     @Mock
     private ApplicationEventPublisher applicationEventPublisher;
@@ -98,6 +105,10 @@ class MatchServiceTest {
         Match match = Match.start(matchId, List.of(userId));
         given(matchRepository.findById(matchId)).willReturn(Optional.of(match));
 
+        Achievement achievement = new Achievement(achievementId, "First Blood", "Desc", "icon");
+        GameRegistration registration = new GameRegistration(new GameRegistrationId(UUID.randomUUID()), List.of(achievement), new Timestamp(System.currentTimeMillis()), "pic");
+        given(gameRegistrationRepository.findAll()).willReturn(List.of(registration));
+
         // Act
         matchService.unlockAchievement(
                 matchId,
@@ -134,6 +145,10 @@ class MatchServiceTest {
         assertEquals(MatchStatus.FINISHED, match.getStatus());
 
         given(matchRepository.findById(matchId)).willReturn(Optional.of(match));
+
+        Achievement achievement = new Achievement(achievementId, "Winner Winner", "Desc", "icon");
+        GameRegistration registration = new GameRegistration(new GameRegistrationId(UUID.randomUUID()), List.of(achievement), new Timestamp(System.currentTimeMillis()), "pic");
+        given(gameRegistrationRepository.findAll()).willReturn(List.of(registration));
 
         // Act
         matchService.unlockAchievement(

@@ -2,6 +2,7 @@ package be.kdg.ipj3.anticorruptionlayer.application.messaging;
 
 import be.kdg.ipj3.anticorruptionlayer.application.applicationevents.AchievementUnlockedEvent;
 import be.kdg.ipj3.anticorruptionlayer.config.TestContainersConfig;
+import be.kdg.ipj3.anticorruptionlayer.domain.gameregistration.*;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.Match;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.MatchId;
 import be.kdg.ipj3.anticorruptionlayer.domain.match.MatchRepository;
@@ -33,7 +34,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @SpringBootTest(properties = {
-        "service.platform.registration.gameId=test-game-123",
+        "service.platform.registration.gameId=00000000-0000-0000-0000-000000000123",
         "service.platform.registration.required=false"
 })
 @ActiveProfiles("test")
@@ -45,6 +46,9 @@ public class AchievementIntegrationTest {
 
     @Autowired
     private MatchRepository matchRepository;
+
+    @Autowired
+    private GameRegistrationRepository gameRegistrationRepository;
 
     @MockitoBean
     private RabbitMQGameEventPublisher gameEventPublisher;
@@ -59,6 +63,15 @@ public class AchievementIntegrationTest {
     void setUp() {
         when(gameServerClient.registerService(any(), any()))
                 .thenReturn(new ExternalRegistrationRequestResponse("success", "OK", null));
+
+        if (gameRegistrationRepository.count() == 0) {
+            var gameId = new GameRegistrationId(UUID.randomUUID());
+            var achievements = List.of(
+                    new Achievement(new AchievementId("FIRST_BLOOD"), "First Blood", "Desc", "icon"),
+                    new Achievement(new AchievementId("SPEEDY_VICTORY"), "Speedy Victory", "Desc", "icon")
+            );
+            gameRegistrationRepository.save(new GameRegistration(gameId, achievements, new Timestamp(System.currentTimeMillis()), "pic"));
+        }
     }
 
     @Test
