@@ -1,12 +1,16 @@
 package be.kdg.ipj3.chess.backend.application.match;
 
+import be.kdg.ipj3.chess.backend.application.match.query.MatchReviewDto;
 import be.kdg.ipj3.chess.backend.application.match.query.MatchStateDto;
+import be.kdg.ipj3.chess.backend.application.match.query.PlayerDto;
 import be.kdg.ipj3.chess.backend.domain.aibot.AiBotRepository;
 import be.kdg.ipj3.chess.backend.domain.exception.NotFoundException;
 import be.kdg.ipj3.chess.backend.domain.match.MatchId;
 import be.kdg.ipj3.chess.backend.domain.match.MatchRepository;
+import be.kdg.ipj3.chess.backend.domain.match.board.Color;
 import be.kdg.ipj3.chess.backend.domain.match.board.FENGenerator;
 import be.kdg.ipj3.chess.backend.domain.match.player.Player;
+import be.kdg.ipj3.chess.backend.domain.user.UserId;
 import be.kdg.ipj3.chess.backend.domain.user.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -57,11 +61,40 @@ public class MatchQueryService {
 
     }
 
-    private MatchStateDto.PlayerDto getPlayerView(Player player) {
+    public MatchReviewDto getMatchReview(MatchId matchId, UserId userId) {
+        var match = matches.findById(matchId)
+                .orElseThrow(() -> new NotFoundException("Match with id " + matchId.value() + " not found"));
+
+        if (match.isOngoing()) {
+            throw new IllegalStateException("Can only review completed matches");
+        }
+
+        var whitePlayerView = getPlayerView(match.getWhitePlayer());
+        var blackPlayerView = getPlayerView(match.getBlackPlayer());
+
+        var userColor = whitePlayerView.id().equals(userId.value().toString())
+                ? Color.WHITE
+                : Color.BLACK;
+
+        return new MatchReviewDto(
+                match.getId(),
+                match.getResult(),
+                whitePlayerView,
+                blackPlayerView,
+                userColor,
+                match.getStartedAt(),
+                match.getEndedAt(),
+                match.getMoveHistory()
+        );
+    }
+
+    // --- Helper Methods ---
+
+    private PlayerDto getPlayerView(Player player) {
         if (player.isHuman()) {
             var user = users.findById(player.getUserId())
                     .orElseThrow(() -> new NotFoundException("User with id " + player.getUserId().value() + " not found"));
-            return new MatchStateDto.PlayerDto(
+            return new PlayerDto(
                     user.getId().value().toString(),
                     user.getDisplayName(),
                     user.getProfilePictureUrl(),
@@ -74,7 +107,7 @@ public class MatchQueryService {
         } else {
             var aiBot = aiBots.findById(player.getAiBotId())
                     .orElseThrow(() -> new NotFoundException("AI Bot with id " + player.getAiBotId().value() + " not found"));
-            return new MatchStateDto.PlayerDto(
+            return new PlayerDto(
                     aiBot.id().value(),
                     aiBot.difficultyLevel(),
                     URI.create("/static/play/blitz-chess/" + aiBot.iconPath()),
