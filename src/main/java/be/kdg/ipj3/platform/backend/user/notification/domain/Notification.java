@@ -11,6 +11,7 @@ public class Notification {
 
     private final NotificationId id;
     private final UserId userId;
+    private final UserId senderUserId;
     private final NotificationType type;
     private final String title;
     private final String message;
@@ -21,6 +22,7 @@ public class Notification {
     public Notification(
             NotificationId id,
             UserId userId,
+            UserId senderUserId,
             NotificationType type,
             String title,
             String message,
@@ -36,6 +38,7 @@ public class Notification {
 
         this.id = id;
         this.userId = userId;
+        this.senderUserId = senderUserId;
         this.type = type;
         this.title = title;
         this.message = message;
@@ -44,9 +47,9 @@ public class Notification {
         this.read = read;
     }
 
-
     public static Notification create(
             UserId userId,
+            UserId senderUserId,
             NotificationType type,
             String title,
             String message,
@@ -54,6 +57,7 @@ public class Notification {
         return new Notification(
                 NotificationId.create(),
                 userId,
+                senderUserId,
                 type,
                 title,
                 message,
@@ -61,7 +65,6 @@ public class Notification {
                 LocalDateTime.now(),
                 false);
     }
-
 
     public void markAsRead() {
         this.read = true;
@@ -75,6 +78,10 @@ public class Notification {
 
     public UserId getUserId() {
         return userId;
+    }
+
+    public UserId getSenderUserId() {
+        return senderUserId;
     }
 
     public NotificationType getType() {

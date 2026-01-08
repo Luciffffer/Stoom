@@ -14,8 +14,11 @@ public record NotificationDto(
         String message,
         String relatedEntityId,
         LocalDateTime createdAt,
-        boolean read) {
-    public static NotificationDto from(Notification notification) {
+        boolean read,
+        String imageUrl,
+        String imageFrameUrl) {
+
+    public static NotificationDto from(Notification notification, String imageUrl, String imageFrameUrl) {
         return new NotificationDto(
                 notification.getId().id(),
                 notification.getUserId().id(),
@@ -24,6 +27,8 @@ public record NotificationDto(
                 notification.getMessage(),
                 notification.getRelatedEntityId(),
                 notification.getCreatedAt(),
-                notification.isRead());
+                notification.isRead(),
+                imageUrl,
+                imageFrameUrl);
     }
 }

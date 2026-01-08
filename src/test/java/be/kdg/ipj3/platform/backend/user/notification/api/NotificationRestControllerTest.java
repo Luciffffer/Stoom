@@ -164,6 +164,8 @@ class NotificationRestControllerTest {
                 "Test message",
                 null,
                 LocalDateTime.now(),
-                read);
+                read,
+                null,
+                null);
     }
 }

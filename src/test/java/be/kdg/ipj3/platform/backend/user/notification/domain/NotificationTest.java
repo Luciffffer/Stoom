@@ -19,7 +19,7 @@ class NotificationTest {
         String relatedEntityId = "friend-request-123";
 
         // Act
-        Notification notification = Notification.create(userId, type, title, message, relatedEntityId);
+        Notification notification = Notification.create(userId, null, type, title, message, relatedEntityId);
 
         // Assert
         assertNotNull(notification.getId());
@@ -40,6 +40,7 @@ class NotificationTest {
         // Act
         Notification notification = Notification.create(
                 userId,
+                null,
                 NotificationType.ACHIEVEMENT,
                 "Achievement Unlocked",
                 "You earned First Win!",
@@ -53,7 +54,7 @@ class NotificationTest {
     void createShouldThrowWhenUserIdIsNull() {
         // Act + Assert
         assertThrows(IllegalArgumentException.class,
-                () -> Notification.create(null, NotificationType.FRIEND_REQUEST, "Title", "Message", null));
+                () -> Notification.create(null, null, NotificationType.FRIEND_REQUEST, "Title", "Message", null));
     }
 
     @Test
@@ -62,7 +63,7 @@ class NotificationTest {
         UserId userId = UserId.create();
 
         // Act + Assert
-        assertThrows(IllegalArgumentException.class, () -> Notification.create(userId, null, "Title", "Message", null));
+        assertThrows(IllegalArgumentException.class, () -> Notification.create(userId, null, null, "Title", "Message", null));
     }
 
     @Test
@@ -72,7 +73,7 @@ class NotificationTest {
 
         // Act + Assert
         assertThrows(IllegalArgumentException.class,
-                () -> Notification.create(userId, NotificationType.FRIEND_REQUEST, "", "Message", null));
+                () -> Notification.create(userId, null, NotificationType.FRIEND_REQUEST, "", "Message", null));
     }
 
     @Test
@@ -82,7 +83,7 @@ class NotificationTest {
 
         // Act + Assert
         assertThrows(IllegalArgumentException.class,
-                () -> Notification.create(userId, NotificationType.FRIEND_REQUEST, "Title", "", null));
+                () -> Notification.create(userId, null, NotificationType.FRIEND_REQUEST, "Title", "", null));
     }
 
     // endregion
@@ -95,6 +96,7 @@ class NotificationTest {
         UserId userId = UserId.create();
         Notification notification = Notification.create(
                 userId,
+                null,
                 NotificationType.FRIEND_REQUEST,
                 "Title",
                 "Message",
