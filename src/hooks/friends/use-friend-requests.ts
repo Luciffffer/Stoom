@@ -47,7 +47,8 @@ export function useRespondFriendRequest() {
     mutationFn: ({ requestId, status }) =>
       respondToFriendRequest(requestId, status),
 
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
+      toast.success(variables.status === 'ACCEPTED' ? 'Friend request accepted!' : 'Friend request rejected.');
       queryClient.invalidateQueries({ queryKey: friendRequestKeys.all });
       queryClient.invalidateQueries({ queryKey: friendKeys.all });
     },
