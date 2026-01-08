@@ -188,6 +188,7 @@ class LibraryRestControllerTest {
                 java.time.LocalDateTime.now(),
                 "http://localhost:8080/mount",
                 false,
+                false,
                 false
         );
     }

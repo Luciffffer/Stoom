@@ -68,6 +68,7 @@ class LobbyServiceTest {
                 java.time.LocalDateTime.now(),
                 "mount",
                 false,
+                false,
                 false
         );
     }
