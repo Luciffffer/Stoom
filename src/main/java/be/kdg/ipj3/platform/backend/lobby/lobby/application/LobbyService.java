@@ -4,11 +4,9 @@ import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.game.api.GameApi;
 import be.kdg.ipj3.platform.backend.game.api.GameId;
-import be.kdg.ipj3.platform.backend.game.api.MultiplayerType;
 import be.kdg.ipj3.platform.backend.user.api.FriendApi;
 import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
-import be.kdg.ipj3.platform.backend.user.api.UserView;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyRepository;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyType;
@@ -16,6 +14,7 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjection;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjectionId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.PlayerProjectionRepository;
+import be.kdg.ipj3.platform.backend.user.api.dtos.UserDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -179,7 +178,7 @@ public class LobbyService {
         }
 
         // Get inviter's username
-        UserView inviter = userApi.getUserById(hostId.id());
+        UserDto inviter = userApi.getUserById(hostId.id());
 
         lobby.inviteFriend(hostId, inviter.username(), friendId.id());
         save(lobby);

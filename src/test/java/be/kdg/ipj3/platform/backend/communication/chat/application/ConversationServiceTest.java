@@ -17,7 +17,8 @@ import be.kdg.ipj3.platform.backend.game.api.dtos.GameSpecsDto;
 import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import be.kdg.ipj3.platform.backend.user.api.UserCosmeticApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
-import be.kdg.ipj3.platform.backend.user.api.UserView;
+import be.kdg.ipj3.platform.backend.user.api.dtos.UserDto;
+import be.kdg.ipj3.platform.backend.user.profile.api.web.dtos.ProfileDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -41,7 +42,6 @@ class ConversationServiceTest {
     @Mock private PublicFileManager publicFileManager;
     @Mock private GameApi gameApi;
     @Mock private DomainEventPublisher domainEventPublisher;
-    @Mock private UserCosmeticApi userCosmeticApi;
 
     private ConversationService sut;
     private UserId userA;
@@ -63,8 +63,7 @@ class ConversationServiceTest {
                 publicFileManager,
                 gameApi,
                 null,
-                domainEventPublisher,
-                userCosmeticApi
+                domainEventPublisher
         );
 
         mockUser(userA);
@@ -73,15 +72,14 @@ class ConversationServiceTest {
     }
 
     private void mockUser(UserId userId) {
-        UserView user = mock(UserView.class);
+        UserDto user = mock(UserDto.class);
         lenient().when(user.id()).thenReturn(userId.id());
         lenient().when(user.username()).thenReturn("user-" + userId.id());
-        lenient().when(user.avatarUrl()).thenReturn("avatar.png");
+        var profileMock = mock(ProfileDto.class);
+        lenient().when(user.profile()).thenReturn(profileMock);
+        lenient().when(profileMock.avatarUrl()).thenReturn("avatar.png");
         lenient().when(userApi.getUserById(userId.id())).thenReturn(user);
         lenient().when(publicFileManager.getPublicUrl(any())).thenReturn("public-url");
-
-        lenient().when(userCosmeticApi.getActiveUserCosmeticOfType(eq(userId), any()))
-                .thenReturn(Optional.empty());
     }
 
     private GameDto createDummyGameDto(GameId gameId, MultiplayerType type) {
@@ -95,6 +93,7 @@ class ConversationServiceTest {
                 type,
                 java.time.LocalDateTime.now(),
                 "mount",
+                false,
                 false
         );
     }

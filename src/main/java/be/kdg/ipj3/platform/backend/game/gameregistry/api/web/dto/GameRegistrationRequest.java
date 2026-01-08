@@ -4,6 +4,7 @@ import be.kdg.ipj3.platform.backend.game.api.dtos.AchievementDto;
 import be.kdg.ipj3.platform.backend.game.api.dtos.AiBotDto;
 import be.kdg.ipj3.platform.backend.game.api.dtos.GameSpecsDto;
 import be.kdg.ipj3.platform.backend.game.api.MultiplayerType;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -45,6 +46,8 @@ public record GameRegistrationRequest(
         List<AiBotDto> supportedAiBots,
 
         @NotBlank(message = "Game rules must not be blank")
-        String gameRules
+        String gameRules,
+
+        Boolean supportsPlayerStats
 ) {
 }

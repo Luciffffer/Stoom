@@ -17,7 +17,7 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.playerprojection.Pl
 import be.kdg.ipj3.platform.backend.user.api.FriendApi;
 import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
-import be.kdg.ipj3.platform.backend.user.api.UserView;
+import be.kdg.ipj3.platform.backend.user.api.dtos.UserDto;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -67,6 +67,7 @@ class LobbyServiceTest {
                 type,
                 java.time.LocalDateTime.now(),
                 "mount",
+                false,
                 false
         );
     }
@@ -674,8 +675,17 @@ class LobbyServiceTest {
         when(friendApi.areFriends(new UserId(hostId.id()), friendId))
                 .thenReturn(true);
         when(userApi.getUserById(hostId.id()))
-                .thenReturn(new UserView(
-                        hostId.id(), "host@test.com", "HostUser", "Host", "User", null
+                .thenReturn(new UserDto(
+                        hostId.id(),
+                        "host@test.com",
+                        "HostUser",
+                        "Host",
+                        "User",
+                        null,
+                        0,
+                        "frame.png",
+                        false,
+                        false
                 ));
 
         // Act
@@ -724,13 +734,18 @@ class LobbyServiceTest {
                 friendId))
                 .thenReturn(true);
         when(userApi.getUserById(nonHostId.id()))
-                .thenReturn(new UserView(
-                        nonHostId.id(),
-                        "nonhost@test.com",
-                        "NonHostUser",
-                        "Non",
+                .thenReturn(new UserDto(
+                        hostId.id(),
+                        "host@test.com",
+                        "HostUser",
                         "Host",
-                        null));
+                        "User",
+                        null,
+                        0,
+                        "frame.png",
+                        false,
+                        false
+                ));
 
         // Act
         sut.sendInvitation(nonHostId, gameId, friendId);
@@ -754,8 +769,18 @@ class LobbyServiceTest {
                 friendId))
                 .thenReturn(true);
         when(userApi.getUserById(hostId.id()))
-                .thenReturn(new UserView(
-                        hostId.id(), "host@test.com", "HostUser", "Host", "User", null));
+                .thenReturn(new UserDto(
+                        hostId.id(),
+                        "host@test.com",
+                        "HostUser",
+                        "Host",
+                        "User",
+                        null,
+                        0,
+                        "frame.png",
+                        false,
+                        false
+                ));
 
         // Act & Assert
         assertThatThrownBy(() -> sut.sendInvitation(hostId, gameId, friendId))

@@ -2,7 +2,7 @@ package be.kdg.ipj3.platform.backend.user.profile.api.web;
 
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.profile.api.web.dtos.EditUserDto;
-import be.kdg.ipj3.platform.backend.user.profile.api.web.dtos.UserDto;
+import be.kdg.ipj3.platform.backend.user.api.dtos.UserDto;
 import be.kdg.ipj3.platform.backend.user.profile.domain.*;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Email;
 import be.kdg.ipj3.platform.backend.user.profile.domain.user.Name;
@@ -19,8 +19,6 @@ import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;

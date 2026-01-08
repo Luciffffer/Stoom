@@ -131,7 +131,8 @@ public class GameRegistryService {
                                 game.getGameInformation().rulesDocumentId() // remain the same
                         ),
                         achievements,
-                        aiBots
+                        aiBots,
+                        gameRegistrationRequest.supportsPlayerStats() != null ? gameRegistrationRequest.supportsPlayerStats() : false
                 );
             }
         } else {
@@ -181,7 +182,8 @@ public class GameRegistryService {
                         gameRegistrationRequest.gameRules()
                 ),
                 createAchievements(gameRegistrationRequest),
-                createAiBots(gameRegistrationRequest)
+                createAiBots(gameRegistrationRequest),
+                gameRegistrationRequest.supportsPlayerStats() != null ? gameRegistrationRequest.supportsPlayerStats() : false
         );
     }
 

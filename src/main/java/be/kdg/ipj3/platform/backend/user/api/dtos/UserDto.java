@@ -1,6 +1,7 @@
-package be.kdg.ipj3.platform.backend.user.profile.api.web.dtos;
+package be.kdg.ipj3.platform.backend.user.api.dtos;
 
 import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
+import be.kdg.ipj3.platform.backend.user.profile.api.web.dtos.ProfileDto;
 import be.kdg.ipj3.platform.backend.user.profile.domain.Profile;
 import be.kdg.ipj3.platform.backend.user.profile.domain.User;
 

@@ -187,6 +187,7 @@ class LibraryRestControllerTest {
                 MultiplayerType.ONLINE,
                 java.time.LocalDateTime.now(),
                 "http://localhost:8080/mount",
+                false,
                 false
         );
     }
