@@ -1,4 +1,5 @@
 import type { Color } from "./color";
+import type { MoveRecord } from "./move-record";
 
 export interface Player {
   displayName: string;
