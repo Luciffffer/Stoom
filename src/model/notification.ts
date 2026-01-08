@@ -9,4 +9,6 @@ export interface Notification {
     relatedEntityId: string;
     createdAt: string;
     read: boolean;
+    imageUrl?: string;
+    imageFrameUrl?: string;
 }
