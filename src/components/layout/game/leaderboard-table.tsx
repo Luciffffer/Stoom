@@ -58,12 +58,9 @@ function LeaderboardTable({ leaderboard }: LeaderboardTableProps) {
           <TableRow key={entry.user.id} className={cn('hover:bg-transparent')}>
             <TableCell
               className={cn(
-                index == 0
-                  ? `rounded-tl-xl`
-                  : index == leaderboard.users.length - 1
-                    ? `rounded-tr-xl`
-                    : ``,
-                getRankStyle(entry.rank)
+                index == 0 ? `rounded-tl-xl` : '',
+                getRankStyle(entry.rank),
+                index == leaderboard.users.length - 1 ? `rounded-bl-xl` : ``
               )}
             >
               <div className="flex items-center justify-end gap-2">
@@ -96,13 +93,10 @@ function LeaderboardTable({ leaderboard }: LeaderboardTableProps) {
             </TableCell>
             <TableCell
               className={cn(
-                index == 0
-                  ? `rounded-tr-xl`
-                  : index == leaderboard.users.length - 1
-                    ? `rounded-tr-xl`
-                    : ``,
+                index == 0 ? `rounded-tr-xl` : '',
                 getRankStyle(entry.rank),
-                'text-right'
+                'text-right',
+                index == leaderboard.users.length - 1 ? `rounded-br-xl` : ``
               )}
             >
               <p className="text-lg font-bold">

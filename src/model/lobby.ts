@@ -28,6 +28,7 @@ export interface Lobby {
   matchIntegrityViolation: boolean;
   matchIntegrityViolationMessage?: string;
   conversationId?: string;
+  lastUpdatedAt: Date;
 }
 
 export interface CreateLobbyPayload {
