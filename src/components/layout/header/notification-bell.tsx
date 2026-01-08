@@ -72,7 +72,7 @@ export function NotificationBell() {
         navigate(`/games/${notification.relatedEntityId}`);
         break;
       case 'ACHIEVEMENT':
-        navigate('/profile/achievements');
+        navigate(`/profile/${notification.userId}`);
         break;
       default:
         break;
@@ -113,108 +113,6 @@ export function NotificationBell() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
 
-        <div
-          className="max-h-96 overflow-y-auto pr-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-muted [&::-webkit-scrollbar-thumb]:rounded-full">
-          {isLoading ? (
-            <div className="p-4 text-center text-sm text-muted-foreground">
-              Loading...
-            </div>
-          ) : !notifications || notifications.length === 0 ? (
-            <div className="p-8 text-center">
-              <BellOff className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-              <p className="text-sm text-muted-foreground">
-                No notifications yet
-              </p>
-            </div>
-          ) : (
-            <>
-            {displayedNotifications?.map(notification => (
-              <NotificationItem
-                key={notification.id}
-                notification={notification}
-                onMarkAsRead={handleMarkAsRead}
-                onNavigate={handleNavigate}
-                onAcceptFriendRequest={reqId =>
-                  handleAcceptFriendRequest(reqId, notification.id)
-                }
-                onRejectFriendRequest={reqId =>
-                  handleRejectFriendRequest(reqId, notification.id)
-                }
-                isFriendRequestPending={
-                  respondFriendRequestMutation.isPending
-                }
-                onJoinLobby={code => handleJoinLobby(code, notification.id)}
-                const handleAcceptFriendRequest=(
-              requestId: string,
-              notificationId: string
-              ) => {
-              respondFriendRequestMutation.mutate(
-            {requestId, status: 'ACCEPTED'},
-            {onSuccess: () => handleMarkAsRead(notificationId)}
-              );
-            };
-              const handleRejectFriendRequest = (
-              requestId: string,
-              notificationId: string
-              ) => {
-              respondFriendRequestMutation.mutate(
-            {requestId, status: 'REJECTED'},
-            {onSuccess: () => handleMarkAsRead(notificationId)}
-              );
-            };
-              const handleJoinLobby = (inviteCode: string, notificationId: string) => {
-              joinLobbyMutation.mutate(inviteCode, {
-              onSuccess: lobby => {
-              handleMarkAsRead(notificationId);
-              navigate(`/games/${lobby.gameId}/lobby`);
-            },
-            });
-            };
-              const handleNavigate = (notification: Notification) => {
-              switch (notification.type) {
-              case 'GAME_ADDED':
-              navigate(`/games/${notification.relatedEntityId}`);
-              break;
-              case 'ACHIEVEMENT':
-              navigate('/profile/${notification.userId}');
-              break;
-              default:
-              break;
-            }
-            };
-              const displayedNotifications = showAll
-              ? notifications
-              : notifications?.slice(0, INITIAL_DISPLAY_COUNT);
-              const hasMoreNotifications =
-              notifications && notifications.length > INITIAL_DISPLAY_COUNT;
-              return (
-              <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-lg" className="relative">
-              <Bell className="w-5! h-5!" />
-            {unreadCount > 0 && (
-              <Badge
-              className="absolute -top-1 -right-1 w-4.5 h-4.5 rounded-full px-1 font-mono text-[12px] select-none tabular-nums"
-              variant="destructive"
-              >
-            {unreadCount > 9 ? '9+' : unreadCount}
-            </Badge>
-          )}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        className="w-[300px]! max-w-[420px]! sm:w-[420px]!"
-        align="end"
-      >
-        <DropdownMenuLabel className="flex items-center justify-between">
-          <span>Notifications</span>
-          {unreadCount > 0 && (
-            <span className="text-xs text-muted-foreground font-normal">
-              {unreadCount} unread
-            </span>
-          )}
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
         <div
           className="max-h-96 overflow-y-auto pr-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-muted [&::-webkit-scrollbar-thumb]:rounded-full">
           {isLoading ? (
