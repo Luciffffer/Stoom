@@ -4,6 +4,7 @@ import be.kdg.ipj3.platform.backend.common.domain.DomainEventPublisher;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
 import be.kdg.ipj3.platform.backend.game.api.GameApi;
 import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyId;
 import be.kdg.ipj3.platform.backend.user.api.FriendApi;
 import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
@@ -62,6 +63,31 @@ public class LobbyService {
 
         log.info("Lobby created with ID: {}", lobby.getId());
 
+        return new LobbyWithPlayerProjectionData(lobby, fetchProjectionsForLobby(lobby));
+    }
+
+    public List<LobbyWithPlayerProjectionData> getEndedLobbiesForPlayerWithProjections(
+            PlayerId playerId,
+            GameId gameId,
+            int limit,
+            int offset
+    ) {
+        List<Lobby> lobbies = lobbyRepository.findEndedLobbiesByPlayerIdAndGameId(playerId, gameId, limit, offset);
+        log.info("Found {} ended lobbies for player {}", lobbies.size(), playerId);
+        return lobbies.stream()
+                .map(lobby -> new LobbyWithPlayerProjectionData(lobby, fetchProjectionsForLobby(lobby)))
+                .toList();
+    }
+
+    public LobbyWithPlayerProjectionData getLobbyByIdAndPlayerId(
+            LobbyId lobbyId,
+            PlayerId playerId
+    ) {
+        var lobby = lobbyRepository.findLobbyByIdAndPlayerId(lobbyId, playerId)
+                .orElseThrow(() -> {
+                    log.warn("No lobby found with id: {} for playerId: {}", lobbyId, playerId);
+                    return new NotFoundException("No lobby found with the provided id for the specified player");
+                });
         return new LobbyWithPlayerProjectionData(lobby, fetchProjectionsForLobby(lobby));
     }
 

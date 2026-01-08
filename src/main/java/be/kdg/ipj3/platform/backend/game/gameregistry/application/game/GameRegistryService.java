@@ -132,7 +132,8 @@ public class GameRegistryService {
                         ),
                         achievements,
                         aiBots,
-                        gameRegistrationRequest.supportsPlayerStats() != null ? gameRegistrationRequest.supportsPlayerStats() : false
+                        gameRegistrationRequest.supportsPlayerStats() != null ? gameRegistrationRequest.supportsPlayerStats() : false,
+                        gameRegistrationRequest.supportsMatchReviews() != null ? gameRegistrationRequest.supportsMatchReviews() : false
                 );
             }
         } else {
@@ -183,7 +184,8 @@ public class GameRegistryService {
                 ),
                 createAchievements(gameRegistrationRequest),
                 createAiBots(gameRegistrationRequest),
-                gameRegistrationRequest.supportsPlayerStats() != null ? gameRegistrationRequest.supportsPlayerStats() : false
+                gameRegistrationRequest.supportsPlayerStats() != null ? gameRegistrationRequest.supportsPlayerStats() : false,
+                gameRegistrationRequest.supportsMatchReviews() != null ? gameRegistrationRequest.supportsMatchReviews() : false
         );
     }
 

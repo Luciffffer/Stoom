@@ -18,7 +18,8 @@ public record GameDto(
         LocalDateTime updatedAt,
         String frontendPlayMountUrl,
         boolean isFavourite,
-        boolean supportsPlayerStats
+        boolean supportsPlayerStats,
+        boolean supportsMatchReviews
 ) {
     public static GameDto fromDomain(
             Game game,
@@ -41,7 +42,8 @@ public record GameDto(
                 game.getLastUpdatedAt(),
                 game.getFrontendPlayMountUrl(),
                 isFavourite,
-                game.supportsPlayerStats()
+                game.supportsPlayerStats(),
+                game.supportsMatchReviews()
         );
     }
 }

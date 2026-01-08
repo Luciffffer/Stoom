@@ -8,6 +8,7 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
 import be.kdg.ipj3.platform.backend.common.domain.match.MatchId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.persistence.lobby.jpa.JpaLobbyEntity;
 import be.kdg.ipj3.platform.backend.lobby.lobby.infrastructure.persistence.lobby.jpa.JpaLobbyRepository;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -71,6 +72,27 @@ public class DbLobbyRepository implements LobbyRepository {
                 .stream()
                 .map(JpaLobbyEntity::toDomain)
                 .toList();
+    }
+
+    @Override
+    public List<Lobby> findEndedLobbiesByPlayerIdAndGameId(PlayerId playerId, GameId gameId, int limit, int offset) {
+        int pageNumber = limit == 0 ? 0 : (offset / limit);
+        int pageSize = Math.max(limit, 10);
+
+        return jpaLobbyRepository.findEndedLobbiesByPlayerIdAndGameId(
+                        playerId.id(),
+                        gameId.value(),
+                        PageRequest.of(pageNumber, pageSize)
+                )
+                .stream()
+                .map(JpaLobbyEntity::toDomain)
+                .toList();
+    }
+
+    @Override
+    public Optional<Lobby> findLobbyByIdAndPlayerId(LobbyId lobbyId, PlayerId playerId) {
+        return jpaLobbyRepository.findByIdAndPlayerId(lobbyId.id(), playerId.id())
+                .map(JpaLobbyEntity::toDomain);
     }
 
     @Override
