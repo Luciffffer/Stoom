@@ -47,7 +47,7 @@ export function useNotificationSocket() {
                                             navigate(`/games/${n.relatedEntityId}`);
                                             break;
                                         case 'ACHIEVEMENT':
-                                            navigate('/profile/achievements');
+                                            navigate(`/profile/${n.userId}`);
                                             break;
                                         case 'FRIEND_REQUEST':
                                             navigate('/friends');

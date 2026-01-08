@@ -66,7 +66,7 @@ export function NotificationBell() {
                 navigate(`/games/${notification.relatedEntityId}`);
                 break;
             case 'ACHIEVEMENT':
-                navigate('/profile/achievements');
+                navigate(`/profile/${notification.userId}`);
                 break;
             default:
                 break;
