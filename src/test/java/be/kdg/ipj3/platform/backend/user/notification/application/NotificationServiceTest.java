@@ -11,6 +11,8 @@ import be.kdg.ipj3.platform.backend.user.api.UserApi;
 import be.kdg.ipj3.platform.backend.user.api.UserCosmeticApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.api.dtos.UserDto;
+import be.kdg.ipj3.platform.backend.user.profile.api.web.dtos.ProfileDto;
+import be.kdg.ipj3.platform.backend.user.profile.domain.Visibility;
 import be.kdg.ipj3.platform.backend.user.notification.application.dto.NotificationDto;
 import be.kdg.ipj3.platform.backend.user.notification.domain.Notification;
 import be.kdg.ipj3.platform.backend.user.notification.domain.NotificationId;
@@ -82,7 +84,11 @@ class NotificationServiceTest {
         // Default stub for user enrichment (can be overridden in specific tests)
         lenient().when(userApi.getUserById(any(UUID.class))).thenAnswer(invocation -> {
             UUID userId = invocation.getArgument(0);
-            return new UserView(userId, "test@example.com", "testuser", "Test", "User", "avatars/test.png");
+            ProfileDto profileDto = new ProfileDto(
+                    "https://storage.googleapis.com/stoom-images/avatars/test.png", "Bio",
+                    "banner.png", Visibility.PRIVATE, Visibility.PRIVATE);
+            return new UserDto(userId, "test@example.com", "testuser", "Test", "User", profileDto, 100,
+                    "frame.png", true, true);
         });
         lenient().when(userCosmeticApi.getActiveUserCosmeticOfType(any(), any()))
                 .thenReturn(java.util.Optional.empty());
@@ -177,7 +183,8 @@ class NotificationServiceTest {
         given(userApi.allowsEmailNotifications(aliceId)).willReturn(true);
         given(userApi.getEmailForUser(aliceId)).willReturn("alice@example.com");
         given(userApi.getUserById(aliceId.id())).willReturn(
-                new UserDto(aliceId.id(), "alice@example.com", "alice", "Alice", "Smith", null, 500, null, false, false));
+                new UserDto(aliceId.id(), "alice@example.com", "alice", "Alice", "Smith", null, 500,
+                        null, false, false));
 
         // Act
         sut.createNotification(

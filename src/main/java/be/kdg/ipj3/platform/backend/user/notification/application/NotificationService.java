@@ -170,9 +170,9 @@ public class NotificationService {
         // For notifications triggered by another user, show their avatar
         if (notification.getSenderUserId() != null) {
             var sender = userApi.getUserById(notification.getSenderUserId().id());
-            if (sender != null && sender.avatarUrl() != null) {
-                // Convert relative avatar path to full GCS URL
-                imageUrl = publicFileManager.getPublicUrl(sender.avatarUrl());
+            if (sender != null && sender.profile().avatarUrl() != null) {
+                // Already enriched by UserApiImpl
+                imageUrl = sender.profile().avatarUrl();
             }
             imageFrameUrl = userCosmeticApi
                     .getActiveUserCosmeticOfType(notification.getSenderUserId(), CosmeticTypeDto.AVATAR_FRAME)
