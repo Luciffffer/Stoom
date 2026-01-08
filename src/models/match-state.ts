@@ -24,22 +24,6 @@ export interface MatchResult {
   draw: boolean;
 }
 
-export interface MoveRecord {
-  from: string;
-  to: string;
-  pieceMoved: string;
-  promotionPieceType?: string;
-  colorMoved: Color;
-  previousFen: string;
-  capturedPieceType?: string;
-  isEnPassant: boolean;
-  isCastling: boolean;
-  moveNumber: number;
-  fenSnapshot: string;
-  isCheck: boolean;
-  isCheckmate: boolean;
-}
-
 export interface MatchState {
   matchId: string;
   fen: string;

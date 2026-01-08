@@ -2,7 +2,7 @@ import type { MatchState } from '@/models/match-state';
 import type { Move } from '@/models/move';
 import { createContext } from 'react';
 
-interface MatchContextValue {
+export interface MatchContextValue {
   matchState: MatchState | null;
   color: 'WHITE' | 'BLACK' | null;
   publishMove: (move: Move) => void;

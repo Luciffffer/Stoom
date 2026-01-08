@@ -50,3 +50,22 @@ export function getPieceImage(piece: { color: string; type: string }): string {
   const type = piece.type === 'n' ? 'n' : piece.type.toLowerCase();
   return `/play/blitz-chess/maestro/${color}${type}.svg`;
 }
+
+export function getPieceTypeFromServerResponse(type: string): string {
+  switch (type.toLowerCase()) {
+    case 'pawn':
+      return 'p';
+    case 'rook':
+      return 'r';
+    case 'knight':
+      return 'n';
+    case 'bishop':
+      return 'b';
+    case 'queen':
+      return 'q';
+    case 'king':
+      return 'k';
+    default:
+      return '';
+  }
+}

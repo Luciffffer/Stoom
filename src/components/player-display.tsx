@@ -91,7 +91,7 @@ function PlayerDisplay({
       </div>
 
       {/* Timer */}
-      {matchState?.status === 'IN_PROGRESS' && (
+      {!matchState?.matchResult && (
         <div className="flex items-center gap-3">
           {publishResign && !player.isAi && (
             <ResignButton onResign={publishResign} />
@@ -113,8 +113,7 @@ function PlayerDisplay({
       )}
 
       {/* Finished match result */}
-      {matchState?.status === 'FINISHED' &&
-        matchState.matchResult &&
+      {matchState?.matchResult &&
         (() => {
           let resultText = 'Draw';
           if (!matchState.matchResult.draw) {

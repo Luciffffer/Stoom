@@ -1,7 +1,8 @@
 import type { Chess } from "chess.js";
 import { useEffect, useRef } from "react";
 import { basename } from "@/App";
-import type { MatchState, MoveRecord } from "@/models/match-state";
+import type { MatchState } from "@/models/match-state";
+import type { MoveRecord } from "@/models/move-record";
 
 interface UseChessSoundsOptions {
   game: Chess;
