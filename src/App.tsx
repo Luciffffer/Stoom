@@ -18,6 +18,7 @@ import { RouteGuard } from '@/components/security/route-guard.tsx';
 import Account from '@/pages/Account.tsx';
 import Library from '@/pages/Library.tsx';
 import Cosmetics from '@/pages/Cosmetics.tsx';
+import ReviewPage from './pages/Review';
 
 function App() {
   return (
@@ -73,6 +74,14 @@ function App() {
                     }
                   />
                   <Route path="/games/:id/play" element={<Play />} />
+                  <Route
+                    path="/games/:gameId/lobby/:lobbyId/review"
+                    element={
+                      <RouteGuard>
+                        <ReviewPage />
+                      </RouteGuard>
+                    }
+                  />
                 </Route>
               </Routes>
             </BrowserRouter>

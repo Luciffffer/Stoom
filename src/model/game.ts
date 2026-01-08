@@ -33,4 +33,5 @@ export interface Game {
   frontendPlayMountUrl: string;
   isFavourite?: boolean;
   supportsPlayerStats: boolean;
+  supportsMatchReviews: boolean;
 }

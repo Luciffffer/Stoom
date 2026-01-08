@@ -16,6 +16,7 @@ import { OrderConfirmationDialog } from '@/components/layout/order/order-confirm
 import { Button } from '@/components/ui/button.tsx';
 import { useGamePageView } from '@/hooks/analytics/useGamePageView.ts';
 import Leaderboard from '@/components/layout/game/leaderboard';
+import LobbyHistory from '@/components/layout/game/lobby-history';
 
 function GameDetail() {
   const { id } = useParams();
@@ -184,6 +185,13 @@ function GameDetail() {
             {game && game.online && game.supportsPlayerStats && (
               <Leaderboard game={game} />
             )}
+
+            {game &&
+              game.online &&
+              game.supportedAiBots &&
+              isInitialised &&
+              ownership?.owns &&
+              isAuthenticated() && <LobbyHistory game={game} />}
           </div>
           <aside className="col-span-1 lg:col-span-2">
             {isLoading || isError ? (
