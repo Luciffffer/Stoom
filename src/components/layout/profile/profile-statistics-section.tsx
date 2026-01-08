@@ -41,14 +41,6 @@ export default function ProfileStatisticsSection({
 
     setIframeError(false);
     setIsLoading(true);
-
-    // Set a timeout to detect if iframe fails to load
-    const timeoutId = setTimeout(() => {
-      setIsLoading(false);
-      setIframeError(true);
-    }, 120000); // 120 seconds timeout
-
-    return () => clearTimeout(timeoutId);
   }, [dashboardUrl, iframeKey]);
 
   const handleIframeLoad = () => {
