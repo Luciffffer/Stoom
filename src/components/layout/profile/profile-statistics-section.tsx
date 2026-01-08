@@ -46,7 +46,7 @@ export default function ProfileStatisticsSection({
     const timeoutId = setTimeout(() => {
       setIsLoading(false);
       setIframeError(true);
-    }, 5000); // 10 seconds timeout
+    }, 120000); // 120 seconds timeout
 
     return () => clearTimeout(timeoutId);
   }, [dashboardUrl, iframeKey]);
