@@ -4,8 +4,11 @@ import be.kdg.ipj3.platform.backend.common.application.email.EmailService;
 import be.kdg.ipj3.platform.backend.common.application.email.templatedata.NotificationEmailTemplateData;
 import be.kdg.ipj3.platform.backend.common.domain.exception.ForbiddenException;
 import be.kdg.ipj3.platform.backend.common.domain.exception.NotFoundException;
+import be.kdg.ipj3.platform.backend.common.infrastructure.files.PublicFileManager;
 import be.kdg.ipj3.platform.backend.common.infrastructure.websockets.WebSocketMessagePublisher;
+import be.kdg.ipj3.platform.backend.game.api.GameApi;
 import be.kdg.ipj3.platform.backend.user.api.UserApi;
+import be.kdg.ipj3.platform.backend.user.api.UserCosmeticApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 import be.kdg.ipj3.platform.backend.user.api.UserView;
 import be.kdg.ipj3.platform.backend.user.notification.application.dto.NotificationDto;
@@ -46,9 +49,17 @@ class NotificationServiceTest {
     private UserApi userApi;
 
     @Mock
+    private UserCosmeticApi userCosmeticApi;
+
+    @Mock
     private EmailService emailService;
 
-    @InjectMocks
+    @Mock
+    private GameApi gameApi;
+
+    @Mock
+    private PublicFileManager publicFileManager;
+
     private NotificationService sut;
 
     private UserId aliceId;
@@ -58,6 +69,28 @@ class NotificationServiceTest {
     void setup() {
         aliceId = new UserId(UUID.randomUUID());
         bobId = new UserId(UUID.randomUUID());
+
+        sut = new NotificationService(
+                notificationRepository,
+                webSocketMessagePublisher,
+                userApi,
+                userCosmeticApi,
+                emailService,
+                gameApi,
+                publicFileManager);
+
+        // Default stub for user enrichment (can be overridden in specific tests)
+        lenient().when(userApi.getUserById(any(UUID.class))).thenAnswer(invocation -> {
+            UUID userId = invocation.getArgument(0);
+            return new UserView(userId, "test@example.com", "testuser", "Test", "User", "avatars/test.png");
+        });
+        lenient().when(userCosmeticApi.getActiveUserCosmeticOfType(any(), any()))
+                .thenReturn(java.util.Optional.empty());
+        // Default stub for PublicFileManager - convert path to full URL
+        lenient().when(publicFileManager.getPublicUrl(any(String.class))).thenAnswer(invocation -> {
+            String path = invocation.getArgument(0);
+            return "https://storage.googleapis.com/stoom-images/" + path;
+        });
     }
 
     // region createNotification
@@ -76,6 +109,7 @@ class NotificationServiceTest {
         // Act
         NotificationDto result = sut.createNotification(
                 aliceId,
+                bobId, // sender
                 NotificationType.FRIEND_REQUEST,
                 title,
                 message,
@@ -106,6 +140,7 @@ class NotificationServiceTest {
         // Act
         sut.createNotification(
                 aliceId,
+                bobId, // sender
                 NotificationType.FRIEND_REQUEST,
                 "Title",
                 "Message",
@@ -124,6 +159,7 @@ class NotificationServiceTest {
         // Act
         sut.createNotification(
                 aliceId,
+                bobId, // sender
                 NotificationType.FRIEND_REQUEST,
                 "Title",
                 "Message",
@@ -146,6 +182,7 @@ class NotificationServiceTest {
         // Act
         sut.createNotification(
                 aliceId,
+                bobId, // sender
                 NotificationType.FRIEND_REQUEST,
                 "Friend Request",
                 "Bob sent you a friend request",
@@ -172,6 +209,7 @@ class NotificationServiceTest {
         // Act
         sut.createNotification(
                 aliceId,
+                bobId, // sender
                 NotificationType.FRIEND_REQUEST,
                 "Title",
                 "Message",
@@ -191,6 +229,7 @@ class NotificationServiceTest {
         Notification n1 = new Notification(
                 NotificationId.create(),
                 aliceId,
+                bobId, // sender
                 NotificationType.FRIEND_REQUEST,
                 "Title 1",
                 "Message 1",
@@ -200,6 +239,7 @@ class NotificationServiceTest {
         Notification n2 = new Notification(
                 NotificationId.create(),
                 aliceId,
+                null, // self-triggered
                 NotificationType.ACHIEVEMENT,
                 "Title 2",
                 "Message 2",
@@ -259,6 +299,7 @@ class NotificationServiceTest {
         Notification notification = new Notification(
                 notificationId,
                 aliceId,
+                bobId, // sender
                 NotificationType.FRIEND_REQUEST,
                 "Title",
                 "Message",
@@ -302,6 +343,7 @@ class NotificationServiceTest {
         Notification notification = new Notification(
                 notificationId,
                 aliceId, // Owned by Alice
+                bobId, // sender
                 NotificationType.FRIEND_REQUEST,
                 "Title",
                 "Message",

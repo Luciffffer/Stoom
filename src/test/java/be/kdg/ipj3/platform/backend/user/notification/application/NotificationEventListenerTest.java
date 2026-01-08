@@ -1,5 +1,6 @@
 package be.kdg.ipj3.platform.backend.user.notification.application;
 
+import be.kdg.ipj3.platform.backend.game.api.GameApi;
 import be.kdg.ipj3.platform.backend.game.api.GameId;
 import be.kdg.ipj3.platform.backend.game.api.events.AchievementAssignedEvent;
 import be.kdg.ipj3.platform.backend.game.api.events.GameAddedToLibraryEvent;
@@ -28,6 +29,9 @@ class NotificationEventListenerTest {
 
     @Mock
     private NotificationService notificationService;
+
+    @Mock
+    private GameApi gameApi;
 
     @InjectMocks
     private NotificationEventListener sut;
@@ -70,6 +74,7 @@ class NotificationEventListenerTest {
         // Assert
         verify(notificationService).createNotification(
                 userIdCaptor.capture(),
+                any(),
                 any(NotificationType.class),
                 any(String.class),
                 any(String.class),
@@ -95,6 +100,7 @@ class NotificationEventListenerTest {
         // Assert
         verify(notificationService).createNotification(
                 any(UserId.class),
+                any(),
                 eq(NotificationType.LOBBY_INVITE),
                 any(String.class),
                 any(String.class),
@@ -120,6 +126,7 @@ class NotificationEventListenerTest {
         // Assert
         verify(notificationService).createNotification(
                 any(UserId.class),
+                any(),
                 any(NotificationType.class),
                 any(String.class),
                 messageCaptor.capture(),
@@ -147,6 +154,7 @@ class NotificationEventListenerTest {
         // Assert
         verify(notificationService).createNotification(
                 any(UserId.class),
+                any(),
                 any(NotificationType.class),
                 any(String.class),
                 any(String.class),
@@ -179,6 +187,7 @@ class NotificationEventListenerTest {
         // Assert
         verify(notificationService).createNotification(
                 userIdCaptor.capture(),
+                any(),
                 any(NotificationType.class),
                 any(String.class),
                 any(String.class),
@@ -202,6 +211,7 @@ class NotificationEventListenerTest {
         // Assert
         verify(notificationService).createNotification(
                 any(UserId.class),
+                any(),
                 eq(NotificationType.FRIEND_REQUEST),
                 any(String.class),
                 any(String.class),
@@ -226,6 +236,7 @@ class NotificationEventListenerTest {
         // Assert
         verify(notificationService).createNotification(
                 any(UserId.class),
+                any(),
                 any(NotificationType.class),
                 any(String.class),
                 messageCaptor.capture(),
@@ -252,6 +263,7 @@ class NotificationEventListenerTest {
         // Assert
         verify(notificationService).createNotification(
                 any(UserId.class),
+                any(),
                 any(NotificationType.class),
                 any(String.class),
                 any(String.class),
@@ -284,10 +296,12 @@ class NotificationEventListenerTest {
         // Assert
         verify(notificationService).createNotification(
                 userIdCaptor.capture(),
+                any(),
                 any(NotificationType.class),
                 any(String.class),
                 any(String.class),
-                any(String.class));
+                any(String.class),
+                any());
 
         assertThat(userIdCaptor.getValue().id()).isEqualTo(userId);
     }
@@ -307,10 +321,12 @@ class NotificationEventListenerTest {
         // Assert
         verify(notificationService).createNotification(
                 any(UserId.class),
+                any(),
                 eq(NotificationType.GAME_ADDED),
                 any(String.class),
                 any(String.class),
-                any(String.class));
+                any(String.class),
+                any());
     }
 
     @Test
@@ -331,10 +347,12 @@ class NotificationEventListenerTest {
         // Assert
         verify(notificationService).createNotification(
                 any(UserId.class),
+                any(),
                 any(NotificationType.class),
                 any(String.class),
                 messageCaptor.capture(),
-                any(String.class));
+                any(String.class),
+                any());
 
         assertThat(messageCaptor.getValue()).contains(gameName);
     }
@@ -357,10 +375,12 @@ class NotificationEventListenerTest {
         // Assert
         verify(notificationService).createNotification(
                 any(UserId.class),
+                any(),
                 any(NotificationType.class),
                 any(String.class),
                 any(String.class),
-                relatedEntityIdCaptor.capture());
+                relatedEntityIdCaptor.capture(),
+                any());
 
         assertThat(relatedEntityIdCaptor.getValue()).isEqualTo(gameId);
     }
@@ -391,10 +411,12 @@ class NotificationEventListenerTest {
         // Assert
         verify(notificationService).createNotification(
                 userIdCaptor.capture(),
+                any(),
                 any(NotificationType.class),
                 any(String.class),
                 any(String.class),
-                any(String.class));
+                any(String.class),
+                any());
 
         assertThat(userIdCaptor.getValue().id()).isEqualTo(userId);
     }
@@ -415,10 +437,12 @@ class NotificationEventListenerTest {
         // Assert
         verify(notificationService).createNotification(
                 any(UserId.class),
+                any(),
                 eq(NotificationType.ACHIEVEMENT),
                 any(String.class),
                 any(String.class),
-                any(String.class));
+                any(String.class),
+                any());
     }
 
     @Test
@@ -441,10 +465,12 @@ class NotificationEventListenerTest {
         // Assert
         verify(notificationService).createNotification(
                 any(UserId.class),
+                any(),
                 any(NotificationType.class),
                 any(String.class),
                 messageCaptor.capture(),
-                any(String.class));
+                any(String.class),
+                any());
 
         assertThat(messageCaptor.getValue()).contains(achievementName);
         assertThat(messageCaptor.getValue()).contains("100");
@@ -452,14 +478,15 @@ class NotificationEventListenerTest {
     }
 
     @Test
-    void handleAchievementAssignedShouldSetRelatedEntityIdToAchievementId() {
+    void handleAchievementAssignedShouldSetRelatedEntityIdToGameIdAndAchievementId() {
         // Arrange
         String achievementId = "first-win";
+        String gameId = "tictactoe";
         AchievementAssignedEvent event = new AchievementAssignedEvent(
                 UUID.randomUUID(),
                 achievementId,
                 "First Win",
-                "tictactoe",
+                gameId,
                 100);
 
         ArgumentCaptor<String> relatedEntityIdCaptor = ArgumentCaptor.forClass(String.class);
@@ -467,14 +494,16 @@ class NotificationEventListenerTest {
         // Act
         sut.handleAchievementAssigned(event);
 
-        // Assert
+        // Assert - relatedEntityId should be "gameId:achievementId" format
         verify(notificationService).createNotification(
                 any(UserId.class),
+                any(),
                 any(NotificationType.class),
                 any(String.class),
                 any(String.class),
-                relatedEntityIdCaptor.capture());
+                relatedEntityIdCaptor.capture(),
+                any());
 
-        assertThat(relatedEntityIdCaptor.getValue()).isEqualTo(achievementId);
+        assertThat(relatedEntityIdCaptor.getValue()).isEqualTo(gameId + ":" + achievementId);
     }
 }

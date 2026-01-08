@@ -19,6 +19,9 @@ public class JpaNotificationEntity {
     @Column(nullable = false)
     private UUID userId;
 
+    @Column
+    private UUID senderUserId;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private NotificationType type;
@@ -44,6 +47,7 @@ public class JpaNotificationEntity {
     public JpaNotificationEntity(
             UUID id,
             UUID userId,
+            UUID senderUserId,
             NotificationType type,
             String title,
             String message,
@@ -52,6 +56,7 @@ public class JpaNotificationEntity {
             boolean read) {
         this.id = id;
         this.userId = userId;
+        this.senderUserId = senderUserId;
         this.type = type;
         this.title = title;
         this.message = message;
@@ -64,6 +69,7 @@ public class JpaNotificationEntity {
         return new JpaNotificationEntity(
                 notification.getId().id(),
                 notification.getUserId().id(),
+                notification.getSenderUserId() != null ? notification.getSenderUserId().id() : null,
                 notification.getType(),
                 notification.getTitle(),
                 notification.getMessage(),
@@ -76,6 +82,7 @@ public class JpaNotificationEntity {
         return new Notification(
                 new NotificationId(id),
                 new UserId(userId),
+                senderUserId != null ? new UserId(senderUserId) : null,
                 type,
                 title,
                 message,
