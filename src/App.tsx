@@ -4,6 +4,7 @@ import MatchPage from './pages/Match';
 import { Toaster } from './components/ui/sonner';
 import NotFoundPage from './pages/NotFound';
 import { preloadChessPieces } from './lib/chess-utils';
+import MatchReviewPage from './pages/MatchReview';
 
 export const basename = '/play/blitz-chess';
 
@@ -17,6 +18,7 @@ function App() {
       <BrowserRouter basename={basename}>
         <Routes>
           <Route path="/match/:ticket" element={<MatchPage />} />
+          <Route path="/match/:ticket/review" element={<MatchReviewPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </BrowserRouter>
