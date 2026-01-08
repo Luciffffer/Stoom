@@ -64,8 +64,8 @@ def send_game_finished_event(session_id=None):
         "session_id": session_id,
         "game": {
             "id": "uuid-game-1",
-            "name": "tic tac toe",
-            "genre": "board game"
+            "name": "Tic Tac Teen",
+            "genre": ["board game", "easy"]
         },
         "start_time": now_dateTime(),
         "end_time": now_dateTime(),
@@ -98,7 +98,7 @@ def send_invalid_json():
 
     invalid_body = {
     "session_id": "88772",
-    "game": {"id": "uuid-game-1", "name": "chess", "genre": "board game"}
+    "game": {"id": "uuid-game-1", "name": "chess", "genre": ["board game", "hard"]}
 }  # bevat geen timestamp
 
     channel.basic_publish(

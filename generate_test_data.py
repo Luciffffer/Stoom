@@ -28,7 +28,7 @@ PLATFORM_EXCHANGE = "platform.events"
 
 # Games met genre als array
 GAMES = [
-    {"id": "tictactoe", "name": "Tic-Tac-Toe", "genre": ["board game", "easy"]},
+    {"id": "tictactoe", "name": "Tic Tac Teen", "genre": ["board game", "easy"]},
     {"id": "chess", "name": "Chess", "genre": ["board game", "hard"]},
     {"id": "sudoku", "name": "Sudoku", "genre": ["puzzle", "medium"]},
 ]
