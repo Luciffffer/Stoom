@@ -39,21 +39,21 @@ export function NotificationBell() {
 
   const handleAcceptFriendRequest = (
     requestId: string,
-    notificationId: string
+    notificationId: string,
   ) => {
     respondFriendRequestMutation.mutate(
       { requestId, status: 'ACCEPTED' },
-      { onSuccess: () => handleMarkAsRead(notificationId) }
+      { onSuccess: () => handleMarkAsRead(notificationId) },
     );
   };
 
   const handleRejectFriendRequest = (
     requestId: string,
-    notificationId: string
+    notificationId: string,
   ) => {
     respondFriendRequestMutation.mutate(
       { requestId, status: 'REJECTED' },
-      { onSuccess: () => handleMarkAsRead(notificationId) }
+      { onSuccess: () => handleMarkAsRead(notificationId) },
     );
   };
 
@@ -72,7 +72,7 @@ export function NotificationBell() {
         navigate(`/games/${notification.relatedEntityId}`);
         break;
       case 'ACHIEVEMENT':
-        navigate('/profile/achievements');
+        navigate(`/profile/${notification.userId}`);
         break;
       default:
         break;
@@ -102,10 +102,7 @@ export function NotificationBell() {
         </Button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent
-        className="w-[300px]! max-w-[420px]! sm:w-[420px]!"
-        align="end"
-      >
+      <DropdownMenuContent className="w-[450px] max-w-[450px]!" align="end">
         <DropdownMenuLabel className="flex items-center justify-between">
           <span>Notifications</span>
           {unreadCount > 0 && (
@@ -116,7 +113,8 @@ export function NotificationBell() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
 
-        <div className="max-h-96 overflow-y-auto pr-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-muted [&::-webkit-scrollbar-thumb]:rounded-full">
+        <div
+          className="max-h-96 overflow-y-auto pr-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-muted [&::-webkit-scrollbar-thumb]:rounded-full">
           {isLoading ? (
             <div className="p-4 text-center text-sm text-muted-foreground">
               Loading...

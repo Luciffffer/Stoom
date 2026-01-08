@@ -11,7 +11,6 @@ import {
 import type { Notification, NotificationType } from '@/model/notification';
 import { Button } from '@/components/ui/button';
 import UserAvatar from '@/components/layout/user-avatar';
-import { useNotificationImage } from '@/hooks/notifications/use-notification-image';
 
 interface NotificationItemProps {
   notification: Notification;
@@ -57,7 +56,7 @@ export function NotificationItem({
   onJoinLobby,
   isLobbyJoinPending = false,
 }: NotificationItemProps) {
-  const { imageUrl, imageFrameUrl } = useNotificationImage(notification);
+  const { imageUrl, imageFrameUrl } = notification;
   const [imageError, setImageError] = useState(false);
 
   const Icon = iconMap[notification.type];
