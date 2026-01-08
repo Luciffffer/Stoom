@@ -1,6 +1,7 @@
 package be.kdg.ipj3.chess.backend.web.api.match;
 
 import be.kdg.ipj3.chess.backend.application.auth.GameTicketService;
+import be.kdg.ipj3.chess.backend.application.match.MatchQueryService;
 import be.kdg.ipj3.chess.backend.application.match.MatchService;
 import be.kdg.ipj3.chess.backend.domain.match.MatchId;
 import be.kdg.ipj3.chess.backend.domain.user.UserId;
@@ -34,6 +35,9 @@ public class MatchRestControllerTest {
 
     @MockitoBean
     private MatchService matchService;
+
+    @MockitoBean
+    private MatchQueryService matchQueryService;
 
     @Test
     public void generateGameTicket_shouldReturnValidToken_whenMatchAndUserAreValid() throws Exception {

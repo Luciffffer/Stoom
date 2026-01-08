@@ -36,6 +36,7 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/ws/**").permitAll()
+                        .requestMatchers("/api/matches/review").permitAll()
                         .requestMatchers("/ai-bots/**").permitAll()
                         .anyRequest().authenticated()
                 )

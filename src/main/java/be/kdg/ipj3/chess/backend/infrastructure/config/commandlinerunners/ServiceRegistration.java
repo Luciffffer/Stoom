@@ -129,6 +129,7 @@ public class ServiceRegistration implements CommandLineRunner {
                             .map(aiBot -> AiBotDto.fromDomain(aiBot, this.baseUrl))
                             .toList(),
                     GAME_RULES,
+                    true,
                     true
             );
             registrationClient.registerService(request);

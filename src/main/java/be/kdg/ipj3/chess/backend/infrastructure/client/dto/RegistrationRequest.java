@@ -15,5 +15,6 @@ public record RegistrationRequest(
         List<AiBotDto> supportedAiBots,
 
         String gameRules,
-        boolean supportsPlayerStats
+        boolean supportsPlayerStats,
+        boolean supportsMatchReviews
 ) { }
