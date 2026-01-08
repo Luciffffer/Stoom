@@ -32,4 +32,5 @@ export interface Game {
   updatedAt: Date;
   frontendPlayMountUrl: string;
   isFavourite?: boolean;
+  supportsPlayerStats: boolean;
 }

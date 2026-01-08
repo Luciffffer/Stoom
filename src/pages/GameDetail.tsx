@@ -15,6 +15,7 @@ import FavouriteButton from '@/components/layout/game/favourite-button.tsx';
 import { OrderConfirmationDialog } from '@/components/layout/order/order-confirmation-dialog.tsx';
 import { Button } from '@/components/ui/button.tsx';
 import { useGamePageView } from '@/hooks/analytics/useGamePageView.ts';
+import Leaderboard from '@/components/layout/game/leaderboard';
 
 function GameDetail() {
   const { id } = useParams();
@@ -76,7 +77,7 @@ function GameDetail() {
 
   return (
     <>
-      <div className="px-6 mt-9 pb-24">
+      <div className="px-6 mt-9 pb-12">
         <section className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-7 gap-12 lg:gap-6">
           <div className="lg:col-span-5">
             <ImageSelect images={allImages.map(url => ({ url }))} />
@@ -179,6 +180,10 @@ function GameDetail() {
                 <p>{game?.gameSpecs.description}</p>
               )}
             </div>
+
+            {game && game.online && game.supportsPlayerStats && (
+              <Leaderboard game={game} />
+            )}
           </div>
           <aside className="col-span-1 lg:col-span-2">
             {isLoading || isError ? (
