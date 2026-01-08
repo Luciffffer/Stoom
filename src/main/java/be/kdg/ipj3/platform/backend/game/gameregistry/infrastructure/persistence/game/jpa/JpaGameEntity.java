@@ -49,6 +49,9 @@ public class JpaGameEntity {
     @Column(nullable = false)
     private boolean supportsPlayerStats;
 
+    @Column(nullable = false)
+    private boolean supportsMatchReviews;
+
     protected JpaGameEntity() { } // For JPA
 
     public JpaGameEntity(
@@ -61,7 +64,8 @@ public class JpaGameEntity {
             int version,
             LocalDateTime registeredAt,
             LocalDateTime lastUpdatedAt,
-            boolean supportsPlayerStats
+            boolean supportsPlayerStats,
+            boolean supportsMatchReviews
     ) {
         this.id = id;
         this.information = information;
@@ -73,6 +77,7 @@ public class JpaGameEntity {
         this.registeredAt = registeredAt;
         this.lastUpdatedAt = lastUpdatedAt;
         this.supportsPlayerStats = supportsPlayerStats;
+        this.supportsMatchReviews = supportsMatchReviews;
     }
 
     // Getters
@@ -112,7 +117,8 @@ public class JpaGameEntity {
                         .toList() : List.of(),
                 this.registeredAt,
                 this.lastUpdatedAt,
-                this.supportsPlayerStats
+                this.supportsPlayerStats,
+                this.supportsMatchReviews
         );
     }
 
@@ -127,7 +133,8 @@ public class JpaGameEntity {
                 game.getVersion(),
                 game.getRegisteredAt(),
                 game.getLastUpdatedAt(),
-                game.supportsPlayerStats()
+                game.supportsPlayerStats(),
+                game.supportsMatchReviews()
         );
 
         var achievementEntities = game.getAchievements().stream()

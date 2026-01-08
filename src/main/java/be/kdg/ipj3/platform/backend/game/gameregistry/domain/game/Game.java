@@ -25,6 +25,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
     private List<Achievement> achievements;
     private List<AiBot> supportedAiBots;
     private boolean supportsPlayerStats;
+    private boolean supportsMatchReviews;
 
     private final LocalDateTime registeredAt;
     private LocalDateTime lastUpdatedAt;
@@ -39,7 +40,8 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
             final GameInformation gameInformation,
             final List<Achievement> achievements,
             final List<AiBot> supportedAiBots,
-            final boolean supportsPlayerStats
+            final boolean supportsPlayerStats,
+            final boolean supportsMatchReviews
     ) {
         this.gameId = gameId;
         this.version = version;
@@ -53,6 +55,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         this.registeredAt = LocalDateTime.now();
         this.lastUpdatedAt = LocalDateTime.now();
         this.supportsPlayerStats = supportsPlayerStats;
+        this.supportsMatchReviews = supportsMatchReviews;
     }
 
     public Game(
@@ -67,7 +70,8 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
             final List<AiBot> supportedAiBots,
             final LocalDateTime registeredAt,
             final LocalDateTime lastUpdatedAt,
-            final boolean supportsPlayerStats
+            final boolean supportsPlayerStats,
+            final boolean supportsMatchReviews
     ) {
         this.gameId = gameId;
         this.version = version;
@@ -81,6 +85,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         this.registeredAt = registeredAt;
         this.lastUpdatedAt = lastUpdatedAt;
         this.supportsPlayerStats = supportsPlayerStats;
+        this.supportsMatchReviews = supportsMatchReviews;
     }
 
     // Setters / Updaters
@@ -94,7 +99,8 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
             final GameInformation newGameInformation,
             final List<Achievement> newAchievements,
             final List<AiBot> newSupportedAiBots,
-            final boolean supportsPlayerStats
+            final boolean supportsPlayerStats,
+            final boolean supportsMatchReviews
     ) {
         if (this.version >= newVersion) {
             return; // No update needed
@@ -109,6 +115,7 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
         this.supportedAiBots = new ArrayList<>(newSupportedAiBots);
         this.lastUpdatedAt = LocalDateTime.now();
         this.supportsPlayerStats = supportsPlayerStats;
+        this.supportsMatchReviews = supportsMatchReviews;
     }
 
     public void updateGameInformation(GameInformation newGameInformation) {
@@ -168,6 +175,10 @@ public class Game extends be.kdg.ipj3.platform.backend.common.domain.AggregateRo
 
     public boolean supportsPlayerStats() {
         return supportsPlayerStats;
+    }
+
+    public boolean supportsMatchReviews() {
+        return supportsMatchReviews;
     }
 
 }

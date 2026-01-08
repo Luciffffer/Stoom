@@ -10,11 +10,16 @@ import be.kdg.ipj3.platform.backend.lobby.lobby.api.dto.ReadyStatusRequestDto;
 import be.kdg.ipj3.platform.backend.lobby.lobby.application.LobbyService;
 import be.kdg.ipj3.platform.backend.lobby.lobby.application.LobbyWithPlayerProjectionData;
 import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.Lobby;
+import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.LobbyId;
 import be.kdg.ipj3.platform.backend.lobby.lobby.domain.lobby.player.PlayerId;
 import be.kdg.ipj3.platform.backend.user.api.UserCosmeticApi;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/lobbies")
@@ -27,6 +32,32 @@ public class LobbyController {
         this.lobbyService = lobbyService;
         this.authenticatedUserProvider = authenticatedUserProvider;
         this.userCosmeticApi = userCosmeticApi;
+    }
+
+    @GetMapping("/ended/game/{gameId}")
+    public ResponseEntity<List<LobbyDto>> getEndedLobbiesForUserAndGame(
+            @PathVariable final String gameId,
+            @RequestParam(required = false, defaultValue = "0") final int offset,
+            @RequestParam(required = false, defaultValue = "10") final int limit
+    ) {
+        final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
+
+        final List<LobbyWithPlayerProjectionData> lobbiesWithProjections =
+                lobbyService.getEndedLobbiesForPlayerWithProjections(
+                        playerId,
+                        new GameId(gameId),
+                        limit,
+                        offset
+                );
+
+        final List<LobbyDto> lobbyDtos = lobbiesWithProjections.stream()
+                .map(lobbyWithPlayerProjectionData -> LobbyDto.fromLobbyEnrichedWithPlayerProjections(
+                        lobbyWithPlayerProjectionData.lobby(),
+                        lobbyWithPlayerProjectionData.playerProjections(),
+                        userCosmeticApi))
+                .toList();
+
+        return ResponseEntity.ok(lobbyDtos);
     }
 
     @PostMapping
@@ -132,5 +163,18 @@ public class LobbyController {
                 new be.kdg.ipj3.platform.backend.user.api.UserId(request.friendId()));
 
         return ResponseEntity.status(201).build();
+    }
+
+    @GetMapping("/{lobbyId}")
+    public ResponseEntity<LobbyDto> getLobbyById(@PathVariable UUID lobbyId) {
+        final PlayerId playerId = new PlayerId(authenticatedUserProvider.getUserId());
+
+        final var lobbyWithPlayerProjectionData =
+                lobbyService.getLobbyByIdAndPlayerId(new LobbyId(lobbyId), playerId);
+
+        return ResponseEntity.ok(LobbyDto.fromLobbyEnrichedWithPlayerProjections(
+                lobbyWithPlayerProjectionData.lobby(),
+                lobbyWithPlayerProjectionData.playerProjections(),
+                userCosmeticApi));
     }
 }

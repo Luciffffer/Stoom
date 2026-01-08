@@ -109,6 +109,7 @@ class MatchRestControllerTest {
                 ),
                 List.of(),
                 List.of(),
+                false,
                 false
         );
         gameRepository.save(testGame);

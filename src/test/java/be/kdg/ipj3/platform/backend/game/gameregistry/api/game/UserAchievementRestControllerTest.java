@@ -107,6 +107,7 @@ class UserAchievementRestControllerTest {
                 new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
+                false,
                 false);
         gameRepository.save(testGame);
     }

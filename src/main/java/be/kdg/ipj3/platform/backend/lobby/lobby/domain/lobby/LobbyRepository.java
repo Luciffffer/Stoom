@@ -12,6 +12,8 @@ public interface LobbyRepository extends EntityRepository<Lobby, LobbyId> {
 
     Optional<Lobby> findLobbyByPlayerId(PlayerId playerId);
 
+    Optional<Lobby> findLobbyByIdAndPlayerId(LobbyId lobbyId, PlayerId playerId);
+
     Optional<Lobby> findLastByPlayerIdAndGameId(PlayerId playerId, GameId gameId);
 
     Optional<Lobby> findByMatchId(MatchId matchId);
@@ -22,6 +24,8 @@ public interface LobbyRepository extends EntityRepository<Lobby, LobbyId> {
     );
 
     List<Lobby> findAllPublicLobbiesInPreGameStatus();
+
+    List<Lobby> findEndedLobbiesByPlayerIdAndGameId(PlayerId playerId, GameId gameId, int limit, int offset);
 
     Optional<Lobby> findLobbyByInviteCode(String inviteCode);
 

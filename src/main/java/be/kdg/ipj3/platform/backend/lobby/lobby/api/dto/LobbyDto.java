@@ -9,6 +9,7 @@ import be.kdg.ipj3.platform.backend.user.api.dtos.CosmeticTypeDto;
 import be.kdg.ipj3.platform.backend.user.api.UserCosmeticApi;
 import be.kdg.ipj3.platform.backend.user.api.UserId;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -27,7 +28,8 @@ public record LobbyDto(
         List<AiPlayerDto> aiPlayers,
         boolean matchIntegrityViolation,
         String matchIntegrityViolationMessage,
-        UUID conversationId
+        UUID conversationId,
+        LocalDateTime lastUpdatedAt
 ) {
 
     public static LobbyDto fromLobbyEnrichedWithPlayerProjections(
@@ -86,7 +88,8 @@ public record LobbyDto(
                         .collect(Collectors.toList()),
                 lobby.isMatchIntegrityViolation(),
                 lobby.getMatchIntegrityViolationMessage(),
-                conversationId
+                conversationId,
+                lobby.getLastUpdatedAt()
         );
     }
 }

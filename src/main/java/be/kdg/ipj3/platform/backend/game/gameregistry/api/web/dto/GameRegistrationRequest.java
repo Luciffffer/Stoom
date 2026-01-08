@@ -48,6 +48,8 @@ public record GameRegistrationRequest(
         @NotBlank(message = "Game rules must not be blank")
         String gameRules,
 
-        Boolean supportsPlayerStats
+        Boolean supportsPlayerStats,
+
+        Boolean supportsMatchReviews
 ) {
 }

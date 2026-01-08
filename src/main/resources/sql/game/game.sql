@@ -15,7 +15,8 @@ INSERT INTO platform.games (
                             price,
                             frontend_play_mount_url,
                             multiplayer_type,
-                            supports_player_stats
+                            supports_player_stats,
+                            supports_match_reviews
 ) VALUES (
           2,
           1,
@@ -32,6 +33,7 @@ INSERT INTO platform.games (
           1.99,
           'http://localhost:5174/play/tictactoe/match',
           'ONLINE',
+          false,
           false
 );
 

@@ -225,6 +225,7 @@ class GameRestControllerTest {
                         )
                 ),
                 "Game rules",
+                false,
                 false
         );
 
@@ -290,6 +291,7 @@ class GameRestControllerTest {
                 new ArrayList<>(), // No achievements
                 new ArrayList<>(), // No AI bots
                 "Game rules",
+                false,
                 false
         );
 
@@ -375,6 +377,7 @@ class GameRestControllerTest {
                         )
                 ),
                 "Game rules",
+                false,
                 false
         );
 
@@ -464,6 +467,7 @@ class GameRestControllerTest {
                         )
                 ),
                 "Game rules",
+                false,
                 false
         );
 
@@ -528,6 +532,7 @@ class GameRestControllerTest {
                         )
                 ),
                 "Game rules",
+                false,
                 false
         );
 
@@ -593,6 +598,7 @@ class GameRestControllerTest {
                         )
                 ),
                 "Game rules",
+                false,
                 false
         );
 
@@ -658,6 +664,7 @@ class GameRestControllerTest {
                         )
                 ),
                 "Game rules",
+                false,
                 false
         );
 
@@ -719,6 +726,7 @@ class GameRestControllerTest {
                         )
                 ),
                 "Game rules",
+                false,
                 false
         );
 
@@ -760,6 +768,7 @@ class GameRestControllerTest {
                 List.of(),
                 List.of(),
                 "Rules",
+                false,
                 false
         );
 
@@ -831,6 +840,7 @@ class GameRestControllerTest {
                         "Rules"
                 ),
                 List.of(), List.of(),
+                false,
                 false
         ));
 
@@ -889,6 +899,7 @@ class GameRestControllerTest {
                 new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
+                false,
                 false
         ));
 
@@ -932,6 +943,7 @@ class GameRestControllerTest {
                 new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
+                false,
                 false
         ));
 
@@ -1002,6 +1014,7 @@ class GameRestControllerTest {
                 new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
+                false,
                 false
         ));
 
@@ -1045,6 +1058,7 @@ class GameRestControllerTest {
                 new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
+                false,
                 false
         ));
 
@@ -1100,6 +1114,7 @@ class GameRestControllerTest {
                 new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
+                false,
                 false
         ));
 
@@ -1143,6 +1158,7 @@ class GameRestControllerTest {
                 new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
+                false,
                 false
         ));
 
@@ -1197,6 +1213,7 @@ class GameRestControllerTest {
                 new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
+                false,
                 false
         ));
 
@@ -1240,6 +1257,7 @@ class GameRestControllerTest {
                 new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
+                false,
                 false
         ));
 
@@ -1283,6 +1301,7 @@ class GameRestControllerTest {
                 new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
+                false,
                 false
         ));
 
@@ -1338,6 +1357,7 @@ class GameRestControllerTest {
                 new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
+                false,
                 false
         ));
 
@@ -1381,6 +1401,7 @@ class GameRestControllerTest {
                 new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
+                false,
                 false
         ));
 
@@ -1434,6 +1455,7 @@ class GameRestControllerTest {
                 new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
+                false,
                 false
         ));
 
@@ -1477,6 +1499,7 @@ class GameRestControllerTest {
                 new ArrayList<>(),
                 LocalDateTime.now(),
                 LocalDateTime.now(),
+                false,
                 false
         ));
 
@@ -1517,6 +1540,7 @@ class GameRestControllerTest {
                 new ArrayList<>(),
                 LocalDateTime.now().minusDays(10),
                 LocalDateTime.now().minusDays(5),
+                false,
                 false
         ));
 
@@ -1545,6 +1569,7 @@ class GameRestControllerTest {
                 new ArrayList<>(),
                 LocalDateTime.now().minusDays(5),
                 LocalDateTime.now(),
+                false,
                 false
         ));
 
