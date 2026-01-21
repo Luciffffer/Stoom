@@ -1,0 +1,88 @@
+spring:
+  application:
+    name: anti-corruption-layer
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWK_SET_URI:http://localhost:8180/auth/realms/stoom/protocol/openid-connect/certs}
+      client:
+        registration:
+          keycloak:
+            client-id: ${CLIENT_ID:anti-corruption-layer}
+            client-secret: ${CLIENT_SECRET}
+            authorization-grant-type: client_credentials
+            scope: openid
+        provider:
+          keycloak:
+            token-uri: ${TOKEN_URI:http://localhost:8180/auth/realms/stoom/protocol/openid-connect/token}
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/postgres?currentSchema=anti-corruption-layer
+    username: ${DB_USER:user}
+    password: ${DB_PASS:password}
+
+  jpa:
+    hibernate:
+      ddl-auto: ${DDL_AUTO:validate}
+    open-in-view: false
+    defer-datasource-initialization: ${DEFER_DATASOURCE_INIT:false}
+    properties:
+      hibernate:
+        default_schema: anti-corruption-layer
+
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBIT_USER:user}
+    password: ${RABBIT_PASS:password}
+
+  jackson:
+    mapper:
+      accept-case-insensitive-enums: true
+
+service:
+  platform:
+    url: ${PLATFORM_SERVICE_URL:http://localhost:8090}
+    registration:
+      required: true
+      gameId: ${GAME_ID:kdg-chess}
+      baseUrl: ${BASE_URL:http://localhost:8050}
+      healthCheckUrl: ${HEALTH_CHECK_URL:${service.platform.registration.baseurl}/actuator/health}
+      version: ${VERSION:1}
+  game-server:
+    url: ${GAME_SERVER_URL:http://localhost:8080}
+    frontend-url: ${FRONTEND_MOUNT_URL:http://localhost:3333/game}
+  match:
+    inactivity-timeout-min: ${MATCH_INACTIVITY_TIMEOUT_MIN:30}
+    timeout-check-interval-ms: ${MATCH_TIMEOUT_CHECK_INTERVAL_MS:60000}
+    finished-grace-period-sec: ${MATCH_FINISHED_GRACE_PERIOD_SEC:10}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      gameRegistrationService:
+        register-health-indicator: true
+        sliding-window-size: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 5s
+        permitted-number-of-calls-in-half-open-state: 3
+        minimum-number-of-calls: 5
+  retry:
+    instances:
+      gameRegistrationService:
+        max-attempts: 3
+        wait-duration: 1s
+      gameServerRegistration:
+        max-attempts: 10
+        wait-duration: 2s
+
+
+server:
+  port: ${SERVER_PORT:8050}
