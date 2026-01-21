@@ -1,0 +1,10 @@
+.idea/
+
+**/.git/
+**/node_modules/
+**/dist/
+**/build/
+**/out/
+**/.gradle/
+
+.DS_Store
