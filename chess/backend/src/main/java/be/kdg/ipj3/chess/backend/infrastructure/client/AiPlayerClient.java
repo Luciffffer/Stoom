@@ -1,0 +1,15 @@
+package be.kdg.ipj3.chess.backend.infrastructure.client;
+
+import be.kdg.ipj3.chess.backend.infrastructure.client.dto.AiMoveRequest;
+import be.kdg.ipj3.chess.backend.infrastructure.client.dto.AiMoveResponse;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
+@FeignClient(name = "aiPlayerService", url = "${service.ai.url}")
+public interface AiPlayerClient {
+
+    @PostMapping("/games/best-move")
+    AiMoveResponse getBestMove(@RequestBody AiMoveRequest request);
+
+}

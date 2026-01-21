@@ -1,0 +1,62 @@
+[
+  {
+    "id": "first-game",
+    "name": "First Game",
+    "description": "Begin your journey of becoming a chess master by playing your very first game of Blitz Chess.",
+    "iconPath": "achievements/1-game-achievement.png"
+  },
+  {
+    "id": "10-games",
+    "name": "Getting the Hang of It",
+    "description": "Play a total of 10 Blitz Chess games and start honing your skills.",
+    "iconPath": "achievements/10-games-achievement.png"
+  },
+  {
+    "id": "20-games",
+    "name": "Rising Star",
+    "description": "Play a total of 20 Blitz Chess games and showcase your growing expertise.",
+    "iconPath": "achievements/20-games-achievement.png"
+  },
+  {
+    "id": "50-games",
+    "name": "Blitz Enthusiast",
+    "description": "Play a total of 50 Blitz Chess games and demonstrate your dedication to the game.",
+    "iconPath": "achievements/50-games-achievement.png"
+  },
+  {
+    "id": "en-passant",
+    "name": "What The En Passant?",
+    "description": "Execute the rare and strategic en passant move in a Blitz Chess game.",
+    "iconPath": "achievements/en-passant-achievement.png"
+  },
+  {
+    "id": "buzzer-beater",
+    "name": "Buzzer Beater",
+    "description": "Win a Blitz Chess game with less than 1 second remaining on your clock.",
+    "iconPath": "achievements/buzzer-beater-achievement.png"
+  },
+  {
+    "id": "the-berserker",
+    "name": "The Berserker",
+    "description": "Win a Blitz Chess game without using more than 50% of your total time.",
+    "iconPath": "achievements/the-berserker-achievement.png"
+  },
+  {
+    "id": "time-lord",
+    "name": "Time Lord",
+    "description": "Win on time while you have less than 5 seconds remaining in a Blitz Chess game.",
+    "iconPath": "achievements/time-lord-achievement.png"
+  },
+  {
+    "id": "the-disrespect",
+    "name": "The Disrespect",
+    "description": "Checkmate your opponent with a pawn.",
+    "iconPath": "achievements/the-disrespect-achievement.png"
+  },
+  {
+    "id": "promotion-commotion",
+    "name": "Promotion Commotion",
+    "description": "Promote to a rook, bishop, or knight (underpromotion).",
+    "iconPath": "achievements/promotion-commotion-achievement.png"
+  }
+]
