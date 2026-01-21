@@ -1,0 +1,25 @@
+image: gradle:8-jdk21-alpine
+
+stages:
+  - publish
+  - publish-main
+
+publish:
+  stage: publish
+  script:
+    - |
+    - SAFE_BRANCH="${CI_COMMIT_REF_SLUG}"
+    - export VERSION="${SAFE_BRANCH}-SNAPSHOT"
+    - gradle publish
+  only:
+    - branches
+  except:
+    - main
+
+publish-main:
+  stage: publish
+  script:
+    - 'gradle publish'
+  only:
+    - main
+
