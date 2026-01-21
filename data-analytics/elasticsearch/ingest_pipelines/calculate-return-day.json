@@ -1,0 +1,16 @@
+{
+  "processors": [
+    {
+      "script": {
+        "source": "if (ctx.first_game_date != null && ctx.all_game_dates != null) { ZonedDateTime firstGame = ZonedDateTime.parse(ctx.first_game_date); def minDays = null; for (entry in ctx.all_game_dates.entrySet()) { try { long epochMillis = Long.parseLong(entry.getKey()); ZonedDateTime gameDate = ZonedDateTime.ofInstant(Instant.ofEpochMilli(epochMillis), ZoneId.of('UTC')); long daysDiff = java.time.temporal.ChronoUnit.DAYS.between(firstGame, gameDate); if (daysDiff > 0) { if (minDays == null || daysDiff < minDays) { minDays = daysDiff; } } } catch (Exception e) { } } ctx.first_return_day = minDays; }"
+      }
+    },
+    {
+      "set": {
+        "value": "{{first_game_date}}",
+        "field": "@timestamp"
+      }
+    }
+  ],
+  "description": "Calculate first_return_day from first_game_date and all_game_dates"
+}

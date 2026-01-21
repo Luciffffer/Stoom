@@ -1,0 +1,174 @@
+# =============================================================================
+# COMPLETE TEST OMGEVING
+# ELK Stack + RabbitMQ + Data Generator + Init Container
+# =============================================================================
+
+networks:
+  test-network:
+    driver: bridge
+
+volumes:
+  es-test-data:
+  kibana-test-data:
+  rabbitmq-test-data:
+
+services:
+  # ===========================================================================
+  # ELASTICSEARCH
+  # ===========================================================================
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION:-8.15.1}
+    container_name: test-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - xpack.security.http.ssl.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - es-test-data:/usr/share/elasticsearch/data
+      - ./elasticsearch/config/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro
+    networks:
+      - test-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+
+  # ===========================================================================
+  # KIBANA
+  # ===========================================================================
+  kibana:
+    image: docker.elastic.co/kibana/kibana:${ELASTIC_VERSION:-8.15.1}
+    container_name: test-kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - SERVER_NAME=test-kibana
+    ports:
+      - "5601:5601"
+    volumes:
+      - kibana-test-data:/usr/share/kibana/data
+      - ./kibana/config/kibana.yml:/usr/share/kibana/config/kibana.yml:ro
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - test-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5601/api/status || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+
+  # ===========================================================================
+  # RABBITMQ
+  # ===========================================================================
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: test-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-user}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-password}
+    ports:
+      - "5672:5672"   # AMQP
+      - "15672:15672" # Management UI
+    volumes:
+      - rabbitmq-test-data:/var/lib/rabbitmq
+    networks:
+      - test-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # ===========================================================================
+  # LOGSTASH
+  # ===========================================================================
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.15.1
+    container_name: test-logstash
+    environment:
+      - "LS_JAVA_OPTS=-Xms256m -Xmx256m"
+      - ELASTICSEARCH_HOST=${ELASTICSEARCH_HOST:-http://elasticsearch:9200}
+      - RABBIT_HOST=${RABBIT_HOST:-rabbitmq}
+      - RABBIT_PORT=${RABBIT_PORT:-5672}
+      - RABBIT_USER=${RABBIT_USER:-user}
+      - RABBIT_PASSWORD=${RABBIT_PASSWORD:-password}
+      - RABBIT_QUEUE=${RABBIT_QUEUE:-analytics.queue}
+    ports:
+      - "9600:9600" # Logstash monitoring
+    volumes:
+      - ./logstash/pipeline/logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro
+      - ./logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - test-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9600"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+
+  # ===========================================================================
+  # INIT CONTAINER (Setup: Pipelines, Transforms, Dashboards + Optional Generator)
+  # ===========================================================================
+  init-setup:
+    build:
+      context: .
+      dockerfile: ./init/Dockerfile
+    container_name: test-init
+    environment:
+      ELASTICSEARCH_HOST: http://elasticsearch:9200
+      KIBANA_HOST: http://kibana:5601
+      RABBIT_HOST: rabbitmq
+      RABBIT_PORT: 5672
+      RABBIT_USER: user
+      RABBIT_PASSWORD: password
+      RUN_GENERATOR: "true"  # Set to "false" to skip data generation
+    volumes:
+      - ./elasticsearch/ingest_pipelines:/usr/share/elasticsearch/ingest_pipelines:ro
+      - ./elasticsearch/transforms:/usr/share/elasticsearch/transforms:ro
+      - ./kibana/saved_objects:/usr/share/kibana/saved_objects:ro
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      kibana:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      logstash:
+        condition: service_healthy
+    networks:
+      - test-network
+    restart: on-failure:3
+
+# =============================================================================
+# HOE TE GEBRUIKEN
+# =============================================================================
+#
+# Start alles:
+#   docker compose -f compose.test.yml up -d
+#
+# Volg logs:
+#   docker compose -f compose.test.yml logs -f data-generator
+#
+# Check RabbitMQ:
+#   http://localhost:15672 (user/password)
+#
+# Check Kibana:
+#   http://localhost:5601
+#
+# Cleanup:
+#   docker compose -f compose.test.yml down -v
+#
