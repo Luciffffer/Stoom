@@ -51,8 +51,6 @@
 - **Dynamic Discovery**: Games register themselves via service registry pattern
 - **Event-Driven**: Loose coupling through domain events and RabbitMQ
 
----
-
 ## Core Features
 
 ### User Management
@@ -93,8 +91,6 @@
 - **Game Analytics**: Player behavior and performance tracking
 - **Business Metrics**: Revenue, user engagement, game popularity
 - **Real-time Dashboards**: Kibana visualizations
-
----
 
 ## 🗂️ Project Structure
 
@@ -140,8 +136,6 @@ stoom/
     ├── tictactoe.yaml                 # Tic-Tac-Toe game
     └── kdg-chess.yaml                 # Third-party chess ACL
 ```
-
----
 
 ## Technology Stack
 
@@ -199,8 +193,6 @@ stoom/
 | **GitLab CI/CD** | Automated pipelines |
 | **Google Cloud Storage** | File storage |
 | **SendGrid** | Email delivery |
-
----
 
 ## Getting Started
 
@@ -317,8 +309,6 @@ docker compose -f kdg-chess.yaml up -d  # ACL for third-party game
 | **Kibana Dashboard** | http://localhost:5601 |
 | **Platform API** | http://localhost:80/api |
 
----
-
 ## Key Technical Patterns
 
 ### Domain-Driven Design (DDD)
@@ -364,8 +354,6 @@ docker compose -f kdg-chess.yaml up -d  # ACL for third-party game
 - **Test Containers**: Isolated database and RabbitMQ for tests
 - **Test Security Config**: Mock authentication for testing
 
----
-
 ## Platform Modules
 
 ### User Module
@@ -395,8 +383,6 @@ docker compose -f kdg-chess.yaml up -d  # ACL for third-party game
 - **Message History**: Persistent conversation storage
 - **WebSocket Events**: Live message delivery
 
----
-
 ## Game Services
 
 ### Blitz Chess
@@ -414,8 +400,6 @@ docker compose -f kdg-chess.yaml up -d  # ACL for third-party game
 - **Pattern**: Anti-Corruption Layer translates protocols
 - **Benefits**: Preserves platform domain model
 - **Backend**: Adapter service in Spring Boot
-
----
 
 ## Analytics & Monitoring
 
