@@ -1,0 +1,15 @@
+package be.kdg.ipj3.platform.backend.user.favourite.domain;
+
+import be.kdg.ipj3.platform.backend.game.api.GameId;
+import be.kdg.ipj3.platform.backend.user.api.UserId;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface FavouriteGameRepository {
+    void save(FavouriteGame favouriteGame);
+    Optional<FavouriteGame> findById(FavouriteGameId favouriteGameId);
+    Optional<FavouriteGame> findByGameIdAndUserId(GameId gameId, UserId userId);
+    List<FavouriteGame> findAllByUserId(UserId userId);
+    void delete(FavouriteGame favouriteGame);
+}

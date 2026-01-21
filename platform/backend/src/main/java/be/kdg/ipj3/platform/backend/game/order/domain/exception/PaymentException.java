@@ -1,0 +1,12 @@
+package be.kdg.ipj3.platform.backend.game.order.domain.exception;
+
+public class PaymentException extends RuntimeException {
+
+    public PaymentException(String message) {
+        super(message);
+    }
+
+    public PaymentException(String message, Throwable cause) {
+        super(message, cause);
+    }
+}

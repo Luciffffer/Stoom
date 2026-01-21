@@ -1,0 +1,98 @@
+spring:
+  application:
+    name: backend
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWK_SET_URI:http://localhost:8180/auth/realms/stoom/protocol/openid-connect/certs}
+      client:
+        registration:
+          keycloak:
+            client-id: ${CLIENT_ID:stoom-backend}
+            client-secret: ${CLIENT_SECRET}
+            authorization-grant-type: client_credentials
+            scope: openid
+        provider:
+          keycloak:
+            token-uri: ${TOKEN_URI:http://localhost:8180/auth/realms/stoom/protocol/openid-connect/token}
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/postgres?currentSchema=platform
+    username: ${DB_USER:user}
+    password: ${DB_PASS:password}
+
+  sql:
+    init:
+      mode: ${SQL_INIT_MODE:never}
+      data-locations: classpath:sql/user/friend.sql, classpath:sql/user/user.sql, classpath:sql/user/notification.sql, classpath:sql/game/game.sql, classpath:sql/game/achievements.sql, classpath:sql/game/ai_bots.sql, classpath:sql/game/orders.sql, classpath:sql/communication/chat.sql, classpath:sql/user/cosmetics.sql, classpath:sql/common/shedlock.sql
+
+  jpa:
+    hibernate:
+      ddl-auto: ${DDL_AUTO:validate}
+    open-in-view: false
+    defer-datasource-initialization: ${DEFER_DATASOURCE_INIT:false}
+    properties:
+      hibernate:
+        default_schema: platform
+
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBIT_USER:user}
+    password: ${RABBIT_PASS:password}
+
+  jackson:
+    mapper:
+      accept-case-insensitive-enums: true
+
+  cloud:
+    gcp:
+      project-id: ${GCP_PROJECT_ID:core-site-479301-t7}
+      credentials:
+        location: ${GCP_CREDENTIALS_LOCATION:file:src/main/resources/gcp-credentials.json}
+
+
+
+gcs:
+  bucket-name: ${GCS_BUCKET_NAME:stoom-images}
+
+logging:
+  level:
+    org:
+      springframework:
+        security: DEBUG
+
+keycloak:
+  server-url: ${KC_SERVER_URL:http://localhost:8180/}
+  realm: stoom
+  client-id: stoom-backend
+
+email:
+  sender: ${EMAIL_SENDER:console} # console or sendgrid
+  sender-email: ${SENDER_EMAIL:}    # empty string fallback
+  sendgrid:
+    api-key: ${SENDGRID_API_KEY:}   # empty string fallback
+    templates:
+      order-confirmation: ${SENDGRID_ORDER_CONFIRMATION_TEMPLATE_ID:d-1ce12b94f1604e4c8a2e82d8d97e6cbd}
+      notification: ${SENDGRID_NOTIFICATION_TEMPLATE_ID:d-155ab08c89fe4988a0b7e6245d272633}
+
+payment:
+  stripe:
+    secret-key: ${STRIPE_SECRET_KEY:}
+    webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+  provider: ${PAYMENT_PROVIDER_ENABLED:disabled} # enabled or disabled
+  frontend-base-url: ${APP_BASE_URL:http://localhost:5173}  # frontend base url
+
+chatbot:
+  api-url: ${CHATBOT_API_URL:http://localhost:8000/api}
+
+tokens:
+  achievement-reward: 100 # Number of tokens rewarded per achievement unlocked
+  starting-balance: 500  # Number of tokens new users start with

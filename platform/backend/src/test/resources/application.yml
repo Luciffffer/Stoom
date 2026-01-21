@@ -1,0 +1,62 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: create
+    open-in-view: false
+    defer-datasource-initialization: true
+    properties:
+      hibernate:
+        default_schema: platform
+
+  cloud:
+    gcp:
+      core:
+        enabled: false
+      storage:
+        enabled: false
+      pubsub:
+        binder:
+          enabled: false
+        enabled: false
+
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-id: test-client
+            client-secret: test-secret
+            authorization-grant-type: authorization_code
+            scope: openid
+        provider:
+          keycloak:
+            issuer-uri: http://localhost:8080/realms/test-realm
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/test-realm
+
+management:
+  health:
+    pubsub:
+      enabled: false
+
+gcs:
+  bucket-name: test-bucket
+
+keycloak:
+  server-url: http://localhost:8080
+  realm: test-realm
+  client-id: test-client
+
+chatbot:
+  api-url: localhost:9999
+
+tokens:
+  achievement-reward: 100 # Number of tokens rewarded per achievement unlocked
+  starting-balance: 500  # Number of tokens new users start with
+
+payment:
+  provider: disabled
+
+email:
+  sender: console

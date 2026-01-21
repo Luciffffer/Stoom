@@ -1,0 +1,8 @@
+package be.kdg.ipj3.platform.backend.common.domain.match;
+
+import java.util.UUID;
+
+public record MatchId(
+        UUID value
+) {
+}

@@ -1,0 +1,8 @@
+INSERT INTO orders (amount_paid, price_at_purchase, order_placed, paid_at, id, user_id, game_id, status) VALUES (NULL, 3.99, '2025-11-30 13:52:17.453707', NULL, '11dc49ca-8d75-41e7-8fba-2ce949c8da2b', '5d3b06c8-cb92-4bcd-b53a-083632d998ee', 'tictactoe', 'PENDING');
+INSERT INTO orders (amount_paid, price_at_purchase, order_placed, paid_at, id, user_id, game_id, status) VALUES (3.99, 3.99, '2025-11-30 13:52:17.453707', '2025-11-30 13:52:58.453707', '51e4ffce-37c4-400f-8b57-0e106399128a', '532625bc-a20f-4c98-94bc-18741c71a076', 'tictactoe', 'PAID');
+INSERT INTO orders (amount_paid, price_at_purchase, order_placed, paid_at, id, user_id, game_id, status) VALUES (2.50, 2.50, '2025-11-29 17:23:19.453707', '2025-11-29 17:24:23.453707', '240c4e7b-18f6-4f5f-b726-a59024111dfb', '1e8d9e1d-c86d-4579-875c-b30aa2537932', 'tictactoe', 'PAID');
+-- INSERT INTO orders (amount_paid, price_at_purchase, order_placed, paid_at, id, user_id, game_id, status) VALUES (2.50, 2.50, '2025-11-27 11:43:56.483707', '2025-11-27 11:45:26.483707', '9bf65677-357d-471e-85ff-af6c27cb8897', '25307410-8a9e-4a34-a846-c14ea1c40fda', 'tictactoe', 'PAID');
+INSERT INTO orders (amount_paid, price_at_purchase, order_placed, paid_at, id, user_id, game_id, status) VALUES (NULL, 2.50, '2025-11-25 21:17:12.483707', NULL, 'e6618097-be7e-4eb4-9e4d-049ffeb5d75c', '25307410-8a9e-4a34-a846-c14ea1c40fda', 'tictactoe', 'FAILED');
+INSERT INTO orders (amount_paid, price_at_purchase, order_placed, paid_at, id, user_id, game_id, status) VALUES (NULL, 2.50, '2025-11-25 21:12:34.483707', NULL, '15394b08-7ff9-4f12-a5b8-0d66e7ec246a', '25307410-8a9e-4a34-a846-c14ea1c40fda', 'tictactoe', 'CANCELED');
+
+

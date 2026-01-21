@@ -1,0 +1,123 @@
+### Get Keycloak Access Token
+
+POST http://auth.nichola.app/realms/stoom/protocol/openid-connect/token HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+
+client_id=backend-test-client&client_secret=Rzhipthc4ETeY9wEVll4Q3Nm3tdSsATF&username=jirivansteen&password=password&grant_type=password&scope=openid
+
+//saving the access token
+> {%
+    client.global.set("access_token", response.body.access_token);
+%}
+
+
+
+### Get friends of Tim
+GET http://localhost:8080/api/users/c9b44fcb-47c6-4fc3-8bd2-445701d232c7/friends
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+### Get friends of Jiri
+GET http://localhost:8080/api/users/1f6df4d2-7e83-49db-8c7e-6b8e1c54e5a0/friends
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+### Get friendrequests of jiri
+GET http://localhost:8080/api/users/82145678-82c2-46af-8c04-ff13185b32b2/friendrequests
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+### Get sent friendrequests of jiri
+GET http://localhost:8080/api/users/82145678-82c2-46af-8c04-ff13185b32b2/friendrequests/sent
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+
+
+/users/{id}
+
+### Get profile of jiri
+GET http://localhost:8080/api/users/82145678-82c2-46af-8c04-ff13185b32b2
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+
+
+### Create new order
+POST http://localhost:8080/api/orders
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+{
+  "gameId": "tictactoe"
+}
+
+### Get all orders of logged in user
+GET http://localhost:8080/api/orders
+Accept: application/json
+Authorization: Bearer {{access_token}}
+
+### Get specific order by id
+GET http://localhost:8080/api/orders/9bf65677-357d-471e-85ff-af6c27cb8897
+Accept: application/json
+Authorization: Bearer {{access_token}}
+
+### Try get someone else's order
+GET http://localhost:8080/api/orders/240c4e7b-18f6-4f5f-b726-a59024111dfb
+Accept: application/json
+Authorization: Bearer {{access_token}}
+
+
+###
+
+
+
+
+### Send friend request from Jiri to Tim (already friends)
+POST http://localhost:8080/api/friendrequests
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+{
+  "receiverId": "c9b44fcb-47c6-4fc3-8bd2-445701d232c7"
+}
+
+
+### Send friend request from Jiri to mohamed (already sent)
+POST http://localhost:8080/api/friendrequests
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+{
+  "receiverId": "f3121e63-4b94-4c76-9b43-9925df0b7657"
+}
+
+### Send friend request from Jiri to nichola
+POST http://localhost:8080/api/friendrequests
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+{
+  "receiverId": "b2f3e1a4-d67a-41b9-ae24-341ae7f56af9"
+}
+
+
+
+### Try to send friend request to yourself (should fail with 400)
+POST http://localhost:8080/api/friendrequests
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+{
+  "receiverId": "82145678-82c2-46af-8c04-ff13185b32b2"
+}
+
+
+
+###
+GET http://localhost:8080/api/games/tictactoe
+Accept: application/json
+Authorization: Bearer {{access_token}}
+
+
+
