@@ -1,0 +1,77 @@
+name: stoom-platform
+
+services:
+  platform-backend:
+    container_name: platform-backend
+    image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/platform/backend:latest
+    environment:
+        # Keycloak
+      - JWK_SET_URI=${JWK_SET_URI}
+      - TOKEN_URI=${TOKEN_URI}
+      - KC_SERVER_URL=http://keycloak:8180/auth/
+      - CLIENT_SECRET=${PLATFORM_CLIENT_SECRET}
+
+        # Redis
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+      
+        # Postgres
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_USER=${DB_USER}
+      - DB_PASS=${DB_PASS}
+      - SQL_INIT_MODE=always
+      - DDL_AUTO=create
+      - DEFER_DATASOURCE_INIT=true
+      
+        # RabbitMQ
+      - RABBIT_HOST=${RABBIT_HOST}
+      - RABBIT_PORT=${RABBIT_PORT}
+      - RABBIT_USER=${RABBIT_USER}
+      - RABBIT_PASS=${RABBIT_PASS}
+      
+        # Google Cloud Storage
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/gcp-credentials.json
+      - GCP_CREDENTIALS_LOCATION= # MAKE SURE THIS IS SET TO AN EMPTY STRING!!!
+
+        # Emails
+      - EMAIL_SENDER=sendgrid
+      - SENDER_EMAIL=${SENDER_EMAIL}
+      - SENDGRID_API_KEY=${SENDGRID_API_KEY}
+      - SENDGRID_ORDER_CONFIRMATION_TEMPLATE_ID=d-1ce12b94f1604e4c8a2e82d8d97e6cbd
+
+        # Stripe
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}
+      - PAYMENT_PROVIDER_ENABLED=enabled
+      - APP_BASE_URL=http://localhost:80
+
+        # Ai Chatbot
+      - CHATBOT_API_URL=http://ai-chatbot:8000/api
+    env_file:
+      - .env
+    volumes:
+      - ./gcp-credentials.json:/app/gcp-credentials.json:ro
+    networks:
+      - backend
+
+  platform-frontend:
+    container_name: platform-frontend
+    image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team12/platform/frontend:latest
+    environment:
+      - VITE_KC_URL=http://localhost:80/auth
+      - VITE_KC_REALM=stoom
+      - VITE_KC_CLIENT_ID=stoom-frontend
+      - VITE_KIBANA_DASHBOARD_ID=dc55bf68-7882-4486-8fae-4b43796202da
+      - VITE_KIBANA_BASE_URL=http://localhost:5601/app
+    env_file:
+      - .env
+    depends_on:
+      - platform-backend
+    networks:
+      - backend
+
+networks:
+  backend:
+    external: true
+    name: stoom_network

@@ -1,0 +1,10 @@
+postresql/
+volumes/
+.env
+gcp-credentials.json
+gitlab_token.txt
+rabbitmq/log
+rabbitmq/data
+/.idea
+ai-postgres/
+/ollama/

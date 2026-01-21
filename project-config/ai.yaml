@@ -1,0 +1,81 @@
+name: stoom-ai
+
+# This is the AI teams domain.
+# I did my best to get everything up and running, but the setup is quite complex.
+# I barely know why everything is needed, so I think it wouldn't be wise for me to write documentation on it.
+# Go fight the AI team for that.
+
+services:
+  # AI Player
+  ai-service:
+    container_name: ai-player
+    image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team4/ai-player
+    platform: linux/amd64
+    ports:
+      - "8000:8000"
+    networks:
+      - backend
+
+  # Chatbot
+  ai-chatbot:
+    container_name: ai-chatbot
+    image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team4/chatbot-and-recommendation-system
+    platform: linux/amd64
+    env_file:
+      - ./.env
+    ports:
+      - "8001:8000"
+    networks:
+      - backend
+
+  # Ollama
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: unless-stopped
+    env_file:
+      - ./.env
+    volumes:
+      - ./ollama:/root/.ollama
+      - ./init-scripts/ollama/ollama-init.sh:/ollama-init.sh:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["ollama serve & until ollama list >/dev/null 2>&1; do sleep 2; done && /ollama-init.sh && wait"]
+    healthcheck:
+      test: ['CMD', 'ollama', 'list']
+      interval: 20s
+      timeout: 10s
+      retries: 15
+      start_period: 120s
+    networks:
+      - backend
+
+  # Postgres for AI services
+  ai-postgres:
+    image: pgvector/pgvector:pg18
+    container_name: ai-postgres
+    restart: unless-stopped
+    env_file:
+        - ./.env
+    volumes:
+        - ./ai-postgres:/var/lib/postgresql
+        - ./init-scripts/sql/init-ai.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    ports:
+      - "5433:5432"
+    healthcheck:
+        test:
+            [
+                'CMD-SHELL',
+                'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"',
+            ]
+        interval: 10s
+        timeout: 5s
+        retries: 10
+        start_period: 30s
+    networks:
+      - backend
+
+
+networks:
+  backend:
+    external: true
+    name: stoom_network
